@@ -1,8 +1,11 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import App from './App.tsx'
+import i18n, { initialLanguage } from './i18n'
+import de from './i18n/locales/de.json'
+import pl from './i18n/locales/pl.json'
 
 const renderAt = (path: string) =>
   render(
@@ -92,5 +95,37 @@ describe('single page', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Nie znaleziono strony',
     )
+  })
+})
+
+const keys = (node: object, prefix = ''): string[] =>
+  Object.entries(node).flatMap(([key, value]) =>
+    typeof value === 'string'
+      ? [prefix + key]
+      : keys(value, `${prefix}${key}.`),
+  )
+
+describe('languages', () => {
+  afterEach(async () => {
+    localStorage.clear()
+    await i18n.changeLanguage('pl')
+  })
+
+  it('has every text in both Polish and German', () => {
+    expect(keys(de).sort()).toEqual(keys(pl).sort())
+  })
+
+  it('switches the page to German and remembers it', async () => {
+    renderAt('/')
+    await userEvent.click(screen.getByRole('button', { name: 'de' }))
+
+    expect(screen.getByRole('navigation', { name: 'Hauptmenü' })).toBeVisible()
+    expect(document.documentElement.lang).toBe('de')
+    expect(initialLanguage(['pl-PL'])).toBe('de')
+  })
+
+  it('starts in the browser language, falling back to Polish', () => {
+    expect(initialLanguage(['en-US', 'de-DE'])).toBe('de')
+    expect(initialLanguage(['en-US'])).toBe('pl')
   })
 })

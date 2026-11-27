@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import logo from '../assets/logo.webp'
 import { sections } from '../data/sections.ts'
 import Dialog from './Dialog.tsx'
+import LanguageSwitcher from './LanguageSwitcher.tsx'
 import MenuIcon from './MenuIcon.tsx'
 
 export default function Header() {
@@ -23,13 +24,16 @@ export default function Header() {
       <a href="#start" aria-label={t('nav.top')}>
         <img data-logo src={logo} alt="" className="h-11 w-auto" />
       </a>
-      <nav aria-label={t('nav.label')} className="flex gap-8 max-md:hidden">
-        {sections.map(({ id, key }) => (
-          <a key={id} href={`#${id}`} className="nav-line text-sm">
-            {t(`nav.${key}`)}
-          </a>
-        ))}
-      </nav>
+      <div className="flex items-center gap-8 max-md:hidden">
+        <nav aria-label={t('nav.label')} className="flex gap-8">
+          {sections.map(({ id, key }) => (
+            <a key={id} href={`#${id}`} className="nav-line text-sm">
+              {t(`nav.${key}`)}
+            </a>
+          ))}
+        </nav>
+        <LanguageSwitcher className="text-sm" />
+      </div>
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -55,6 +59,7 @@ export default function Header() {
               </a>
             ))}
           </nav>
+          <LanguageSwitcher className="mt-12 justify-center text-xl" />
         </Dialog>
       )}
     </header>
