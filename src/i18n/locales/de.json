@@ -1,0 +1,86 @@
+{
+  "brand": {
+    "name": "Cloudea",
+    "tagline": "Nails Studio"
+  },
+  "nav": {
+    "label": "Hauptmenü",
+    "language": "Sprache",
+    "about": "Über mich",
+    "services": "Leistungen",
+    "gallery": "Galerie",
+    "contact": "Kontakt",
+    "menu": "Menü",
+    "close": "Schließen",
+    "top": "Cloudea – zum Seitenanfang"
+  },
+  "book": "Termin buchen",
+  "hero": {
+    "photoAlt": "Die Cloudea-Stylistin in Weste und Krawatte rückt ihre Sonnenbrille zurecht"
+  },
+  "about": {
+    "heading": "Lernen wir uns kennen!",
+    "greeting": "Schön, dass du auf meiner Seite vorbeischaust!",
+    "body": "Ich heiße Klaudia und habe eine Schule für Nageldesign abgeschlossen. Ich arbeite mit Leidenschaft und Liebe zum Detail – mir ist wichtig, dass du dich in guten Händen fühlst.",
+    "photoAlt": "Lange Nägel in Lila, Mint und Weiß, einer mit Blümchen und einem Kristall verziert"
+  },
+  "services": {
+    "heading": "Leistungen",
+    "length": "Länge {{size}}",
+    "included": "inklusive",
+    "perNailFrom": "ab {{price}} / Nagel",
+    "category": {
+      "gel": "Gelmodellage",
+      "decorations": "Verzierungen",
+      "manicure": "Maniküre",
+      "pedicure": "Kosmetische Pediküre"
+    },
+    "item": {
+      "refill": "Auffüllen, Gel-Korrektur innerhalb von 3 Wochen",
+      "extension": "Gel-Verlängerung, Neumodellage",
+      "strengthening": "Verstärkung des Naturnagels (UV-Lack oder Gel)",
+      "reconstruction": "Aufbau abgekauter Nägel",
+      "french": "French / Babyboomer",
+      "powder": "Puder",
+      "princess": "Princess Nails",
+      "aura": "Aura, Ombré",
+      "other": "Weitere Verzierungen",
+      "manicure": "Maniküre",
+      "removal": "Entfernen der Modellage + Maniküre",
+      "soles": "Fußsohlenbehandlung ohne UV-Lack",
+      "hybrid": "UV-Lack ohne Fußsohlenbehandlung",
+      "solesHybrid": "Fußsohlenbehandlung + UV-Lack"
+    },
+    "note": {
+      "renewal": "Eine Modellage, die länger als 3 Wochen getragen wurde, gilt als Neumodellage.",
+      "technique": "Die Technik wähle ich individuell passend zu deinem Naturnagel."
+    },
+    "lengthChart": {
+      "caption": "Die Längen S, M und L auf der Nagelschablone",
+      "alt": "Schema einer Nagelschablone mit Feldern von 1 bis 9. Klammern markieren die Längen: S am kürzesten, M mittel, L am längsten."
+    }
+  },
+  "gallery": {
+    "heading": "Galerie",
+    "photo": {
+      "leopard": "Schwarze Mandelnägel mit Leopardenmuster",
+      "orange": "Lange orange-rosa Nägel mit Glitzer und Blume",
+      "nude": "Kurze eckige Nägel in Nude",
+      "blue": "French in Dunkelblau und Rosa mit Glitzerpartikeln",
+      "butterfly": "Langer Nagel mit Schmetterlingsflügel und Kristallen",
+      "french": "Dezentes French auf kurzen Nägeln"
+    },
+    "viewer": "Fotoansicht",
+    "previous": "Vorheriges Foto",
+    "next": "Nächstes Foto"
+  },
+  "contact": {
+    "instagram": "Instagram: cloudea_nails (öffnet in neuem Tab)",
+    "heading": "Kontakt",
+    "facebook": "Facebook: Cloudea nail studio (öffnet in neuem Tab)"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "back": "Zurück zur Startseite"
+  }
+}

@@ -1,9 +1,11 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import App from './App.tsx'
-import { storedTheme } from './lib/theme.ts'
+import i18n, { initialLanguage } from './i18n'
+import de from './i18n/locales/de.json'
+import pl from './i18n/locales/pl.json'
 
 const renderAt = (path: string) =>
   render(
@@ -11,9 +13,6 @@ const renderAt = (path: string) =>
       <App />
     </MemoryRouter>,
   )
-
-const bookingDialog = () =>
-  screen.queryByRole('dialog', { name: 'Umów wizytę' })
 
 describe('single page', () => {
   it('has every menu link pointing at a section on the page', () => {
@@ -41,35 +40,54 @@ describe('single page', () => {
     expect(screen.queryByRole('heading', { name: /Rekonstrukcja/ })).toBeNull()
   })
 
-  it('opens booking over the page and closes it again', async () => {
+  it('sends every booking button to Booksy', () => {
     renderAt('/')
-    expect(bookingDialog()).toBeNull()
+    const buttons = screen.getAllByRole('link', { name: 'Umów wizytę' })
+
+    expect(buttons.length).toBeGreaterThan(1)
+    for (const button of buttons) {
+      expect(button).toHaveAttribute(
+        'href',
+        'https://booksy.com/pl-pl/dl/show-business/367646',
+      )
+      expect(button).toHaveAttribute('target', '_blank')
+    }
+  })
+
+  it('links to the studio on Instagram', () => {
+    renderAt('/')
+    expect(screen.getByRole('link', { name: /Instagram/ })).toHaveAttribute(
+      'href',
+      'https://www.instagram.com/cloudea_nails/',
+    )
+  })
+
+  it('links to the studio on Facebook', () => {
+    renderAt('/')
+    expect(screen.getByRole('link', { name: /Facebook/ })).toHaveAttribute(
+      'href',
+      'https://www.facebook.com/people/Cloudea-nail-studio/61595852429050/',
+    )
+  })
+
+  it('shows gallery photos large and steps through them', async () => {
+    renderAt('/')
+    await userEvent.click(screen.getByRole('button', { name: /panterką/ }))
+    const viewer = screen.getByRole('dialog', { name: 'Podgląd zdjęcia' })
+    expect(within(viewer).getByText('1 / 6')).toBeInTheDocument()
 
     await userEvent.click(
-      screen.getAllByRole('link', { name: 'Umów wizytę' })[0],
+      within(viewer).getByRole('button', { name: 'Poprzednie zdjęcie' }),
     )
-    expect(bookingDialog()).toBeInTheDocument()
+    expect(within(viewer).getByText('6 / 6')).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Zamknij' }))
-    expect(bookingDialog()).toBeNull()
-  })
+    await userEvent.keyboard('{ArrowRight}')
+    expect(within(viewer).getByText('1 / 6')).toBeInTheDocument()
 
-  it('can be closed when booking is opened directly by address', async () => {
-    renderAt('/rezerwacja')
-    await userEvent.click(screen.getByRole('button', { name: 'Zamknij' }))
-    expect(bookingDialog()).toBeNull()
-  })
-
-  it('switches the theme from the header and remembers it', async () => {
-    renderAt('/')
-    const toggle = screen.getByRole('switch', { name: 'Ciemny motyw' })
-    expect(toggle).not.toBeChecked()
-
-    await userEvent.click(toggle)
-
-    expect(toggle).toBeChecked()
-    expect(document.documentElement.dataset.theme).toBe('dark')
-    expect(storedTheme()).toBe('dark')
+    await userEvent.click(
+      within(viewer).getByRole('button', { name: 'Zamknij' }),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
   it('shows a not-found page for unknown addresses', () => {
@@ -77,5 +95,37 @@ describe('single page', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Nie znaleziono strony',
     )
+  })
+})
+
+const keys = (node: object, prefix = ''): string[] =>
+  Object.entries(node).flatMap(([key, value]) =>
+    typeof value === 'string'
+      ? [prefix + key]
+      : keys(value, `${prefix}${key}.`),
+  )
+
+describe('languages', () => {
+  afterEach(async () => {
+    localStorage.clear()
+    await i18n.changeLanguage('pl')
+  })
+
+  it('has every text in both Polish and German', () => {
+    expect(keys(de).sort()).toEqual(keys(pl).sort())
+  })
+
+  it('switches the page to German and remembers it', async () => {
+    renderAt('/')
+    await userEvent.click(screen.getByRole('button', { name: 'de' }))
+
+    expect(screen.getByRole('navigation', { name: 'Hauptmenü' })).toBeVisible()
+    expect(document.documentElement.lang).toBe('de')
+    expect(initialLanguage(['pl-PL'])).toBe('de')
+  })
+
+  it('starts in the browser language, falling back to Polish', () => {
+    expect(initialLanguage(['en-US', 'de-DE'])).toBe('de')
+    expect(initialLanguage(['en-US'])).toBe('pl')
   })
 })

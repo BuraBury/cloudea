@@ -3,9 +3,8 @@ import { useTranslation } from 'react-i18next'
 import logo from '../assets/logo.webp'
 import { sections } from '../data/sections.ts'
 import Dialog from './Dialog.tsx'
-import ThemeToggle from './ThemeToggle.tsx'
-
-const indents = ['mr-24', 'ml-20', 'mr-10', 'ml-8']
+import LanguageSwitcher from './LanguageSwitcher.tsx'
+import MenuIcon from './MenuIcon.tsx'
 
 export default function Header() {
   const { t } = useTranslation()
@@ -25,30 +24,28 @@ export default function Header() {
       <a href="#start" aria-label={t('nav.top')}>
         <img data-logo src={logo} alt="" className="h-11 w-auto" />
       </a>
-      <nav
-        aria-label={t('nav.label')}
-        className="ml-auto flex gap-8 max-md:hidden"
-      >
-        {sections.map(({ id, key }) => (
-          <a key={id} href={`#${id}`} className="text-sm hover:underline">
-            {t(`nav.${key}`)}
-          </a>
-        ))}
-      </nav>
-      <div className="flex items-center gap-4 max-md:ml-auto md:ml-8">
-        <ThemeToggle />
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="text-sm tracking-widest uppercase md:hidden"
-        >
-          {t('nav.menu')}
-        </button>
+      <div className="flex items-center gap-8 max-md:hidden">
+        <nav aria-label={t('nav.label')} className="flex gap-8">
+          {sections.map(({ id, key }) => (
+            <a key={id} href={`#${id}`} className="nav-line text-sm">
+              {t(`nav.${key}`)}
+            </a>
+          ))}
+        </nav>
+        <LanguageSwitcher className="text-sm" />
       </div>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={t('nav.menu')}
+        className="-mr-2 grid size-11 cursor-pointer place-items-center rounded-full transition-colors hover:text-brown md:hidden"
+      >
+        <MenuIcon />
+      </button>
       {open && (
         <Dialog label={t('nav.label')} onClose={() => setOpen(false)}>
           <nav className="mt-16 flex flex-col items-center gap-6">
-            {sections.map(({ id, key }, index) => (
+            {sections.map(({ id, key }) => (
               <a
                 key={id}
                 href={`#${id}`}
@@ -56,12 +53,13 @@ export default function Header() {
                   event.preventDefault()
                   goTo(id)
                 }}
-                className={`text-4xl uppercase ${indents[index]}`}
+                className="nav-line text-4xl uppercase"
               >
                 {t(`nav.${key}`)}
               </a>
             ))}
           </nav>
+          <LanguageSwitcher className="mt-12 justify-center text-xl" />
         </Dialog>
       )}
     </header>

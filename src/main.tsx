@@ -7,9 +7,6 @@ import { BrowserRouter } from 'react-router'
 import App from './App.tsx'
 import './i18n'
 import './index.css'
-import { applyTheme, storedTheme } from './lib/theme.ts'
-
-applyTheme(storedTheme())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
