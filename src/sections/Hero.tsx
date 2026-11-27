@@ -10,7 +10,7 @@ import { useSectionProgress, useShift } from '../hooks/useScrollMotion.ts'
 const nameStyle =
   'block pl-[4vw] text-[min(22vw,25svh)] wide:text-[min(22vw,44svh)] wide:leading-[1.08]'
 const taglineStyle =
-  'absolute inset-x-0 bottom-24 block text-center text-[min(15vw,14svh)] md:bottom-[3svh] md:text-[min(11.5vw,14svh)] wide:static wide:pr-[4vw] wide:text-right wide:text-[min(12vw,24svh)] [@media(max-height:40rem)]:wide:pr-44'
+  'absolute inset-x-0 bottom-24 block text-center text-[min(15vw,14svh)] md:bottom-[3svh] md:text-[min(11.5vw,14svh)] wide:relative wide:inset-x-auto wide:bottom-auto wide:pr-[4vw] wide:text-right wide:text-[min(12vw,24svh)] [@media(max-height:40rem)]:wide:pr-44'
 const overPhotoStyle =
   'pointer-events-none absolute inset-0 z-20 font-display leading-[0.85] mask-no-repeat'
 const beigeStyle = `text-beige drop-shadow-[0_0_10px_rgb(20_17_15/0.55)] ${taglineStyle}`
@@ -72,6 +72,11 @@ export default function Hero() {
   const right = useShift(progress, 0, 40, { unit: 'vw' })
   // Only ever moves down, so the cut-off edge of the photo stays hidden.
   const photo = useShift(progress, 0, 160)
+  // Appears with the first bit of scrolling. Until then the foot of the section
+  // is the foot of the screen, so there is no edge to hide. A function, because
+  // the range form is handed to the browser's own scroll animation, which left
+  // the fade partly visible before any scrolling.
+  const fade = useTransform(progress, (p) => Math.min(1, p / 0.12))
 
   return (
     <section
@@ -86,10 +91,7 @@ export default function Hero() {
           {t('brand.name')}
         </motion.span>
         {/* Sits in front of the photo; "Cloudea" sits behind it. */}
-        <motion.span
-          style={{ x: right }}
-          className={`z-10 wide:relative ${taglineStyle}`}
-        >
+        <motion.span style={{ x: right }} className={`z-10 ${taglineStyle}`}>
           {t('brand.tagline')}
         </motion.span>
       </h1>
@@ -108,6 +110,13 @@ export default function Hero() {
         />
         <TaglineOverPhoto layout="stacked" x={right} photoY={photo} />
       </div>
+      {/* Melts the photo and the glow into the next section. It sits under the
+          tagline, so the lettering stays crisp. */}
+      <motion.div
+        aria-hidden="true"
+        style={{ opacity: fade }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-5 h-[35svh] bg-linear-to-t from-cream from-5% to-transparent"
+      />
     </section>
   )
 }
