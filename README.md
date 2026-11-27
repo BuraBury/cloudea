@@ -1,6 +1,6 @@
-# Cloudea Nail Studio
+# Cloudea Nails Studio
 
-Booking web app for Cloudea Nail Studio. React, TypeScript, Vite and Tailwind.
+Booking web app for Cloudea Nails Studio. React, TypeScript, Vite and Tailwind.
 The front end is being built first; there is no backend yet.
 
 ## Run it

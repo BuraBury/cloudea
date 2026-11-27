@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import Placeholder from '../components/Placeholder.tsx'
+import nails from '../assets/nails-flowers.webp'
 import { useSectionProgress, useShift } from '../hooks/useScrollMotion.ts'
 
 export default function About() {
@@ -28,7 +28,14 @@ export default function About() {
         </div>
         {/* Its own layer, so moving it leaves no trails on the background. */}
         <motion.div style={{ y: photo }} className="will-change-transform">
-          <Placeholder label={t('about.photo')} className="aspect-4/5" />
+          <img
+            src={nails}
+            alt={t('about.photoAlt')}
+            width={1000}
+            height={976}
+            loading="lazy"
+            className="h-auto w-full rounded-3xl shadow-lg"
+          />
         </motion.div>
       </div>
     </section>
