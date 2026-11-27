@@ -1,10 +1,72 @@
 {
+  "brand": {
+    "name": "Cloudea",
+    "tagline": "Nail Studio"
+  },
   "nav": {
-    "home": "Start",
+    "label": "Główne menu",
+    "about": "O mnie",
     "services": "Usługi",
     "gallery": "Galeria",
     "contact": "Kontakt",
-    "booking": "Umów wizytę"
+    "menu": "Menu",
+    "close": "Zamknij",
+    "top": "Cloudea – na górę strony",
+    "darkTheme": "Ciemny motyw"
+  },
+  "book": "Umów wizytę",
+  "hero": {
+    "photoAlt": "Stylistka Cloudea w kamizelce i krawacie, poprawia okulary przeciwsłoneczne"
+  },
+  "about": {
+    "heading": "Poznajmy się!",
+    "greeting": "Miło mi gościć Cię na moim profilu!",
+    "body": "Mam na imię Klaudia i jestem absolwentką szkoły stylizacji paznokci. Pracuję z pasją i dbałością o detale – zależy mi, abyś czuła, że jesteś w dobrych rękach.",
+    "photo": "Miejsce na zdjęcie"
+  },
+  "services": {
+    "heading": "Usługi",
+    "length": "Długość {{size}}",
+    "included": "w cenie",
+    "perNailFrom": "od {{price}} / paznokieć",
+    "category": {
+      "gel": "Stylizacja żelowa",
+      "decorations": "Zdobienia",
+      "manicure": "Manicure",
+      "pedicure": "Pedicure kosmetyczny"
+    },
+    "item": {
+      "refill": "Uzupełnienie, korekta żelowa do 3 tygodni",
+      "extension": "Przedłużenie żelowe, odnowa",
+      "strengthening": "Wzmocnienie naturalnej płytki (hybryda lub żel)",
+      "reconstruction": "Rekonstrukcja paznokci obgryzionych",
+      "french": "French / Baby Boomer",
+      "powder": "Pyłek",
+      "princess": "Princess nails",
+      "aura": "Aura, ombre",
+      "other": "Pozostałe zdobienia",
+      "manicure": "Manicure",
+      "removal": "Zdjęcie stylizacji + manicure",
+      "soles": "Opracowanie podeszwy bez hybrydy",
+      "hybrid": "Hybryda bez opracowania podeszwy",
+      "solesHybrid": "Opracowanie podeszwy + hybryda"
+    },
+    "note": {
+      "renewal": "Stylizacja noszona powyżej 3 tygodni traktowana jest jako odnowa.",
+      "technique": "Technikę dobieram indywidualnie do typu naturalnej płytki paznokcia."
+    }
+  },
+  "gallery": {
+    "heading": "Galeria",
+    "photo": "Zdjęcie {{number}}"
+  },
+  "contact": {
+    "heading": "Kontakt",
+    "details": "Adres, godziny otwarcia i profile społecznościowe pojawią się wkrótce."
+  },
+  "booking": {
+    "title": "Umów wizytę",
+    "soon": "Rezerwacja online będzie dostępna wkrótce."
   },
   "notFound": {
     "title": "Nie znaleziono strony",
