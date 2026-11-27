@@ -22,14 +22,11 @@ export default function Contact() {
         <h2 className="font-display text-taupe text-6xl md:text-8xl">
           {t('contact.heading')}
         </h2>
-        <div className="max-w-sm">
-          <address className="text-lg not-italic">
-            {address.street}
-            <br />
-            {address.city}
-          </address>
-          <p className="mt-3 text-sm">{t('contact.hours')}</p>
-        </div>
+        <address className="text-lg not-italic">
+          {address.street}
+          <br />
+          {address.city}
+        </address>
         <a
           href={instagramUrl}
           target="_blank"
