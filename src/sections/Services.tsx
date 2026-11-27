@@ -3,13 +3,15 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import LengthChart from '../components/LengthChart.tsx'
 import { serviceCategories } from '../data/services.ts'
+import { languages, type Language } from '../i18n'
 import { useSectionProgress, useShift } from '../hooks/useScrollMotion.ts'
 import { formatPrice } from '../lib/format.ts'
 
 type Item = (typeof serviceCategories)[number]['items'][number]
 
 function Price({ item }: { item: Item }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const { locale } = languages[i18n.language as Language]
 
   if ('sizes' in item) {
     return (
@@ -19,7 +21,7 @@ function Price({ item }: { item: Item }) {
             <dt className="text-xs text-taupe-dark">
               {t('services.length', { size })}
             </dt>
-            <dd>{formatPrice(price)}</dd>
+            <dd>{formatPrice(price, locale)}</dd>
           </div>
         ))}
       </dl>
@@ -27,13 +29,15 @@ function Price({ item }: { item: Item }) {
   }
 
   if ('perNailFrom' in item) {
-    const price = formatPrice(item.price)
+    const price = formatPrice(item.price, locale)
     return <p className="mt-1">{t('services.perNailFrom', { price })}</p>
   }
 
   return (
     <p className="mt-1">
-      {item.price === 0 ? t('services.included') : formatPrice(item.price)}
+      {item.price === 0
+        ? t('services.included')
+        : formatPrice(item.price, locale)}
     </p>
   )
 }
@@ -70,12 +74,13 @@ export default function Services() {
                   aria-expanded={open}
                   aria-controls={`services-${category.id}`}
                   onClick={() => setOpenId(open ? null : category.id)}
-                  className="flex w-full cursor-pointer items-center gap-5 py-5 text-left text-3xl uppercase md:gap-16 md:text-5xl"
+                  className="flex w-full cursor-pointer items-center gap-5 py-5 text-left text-3xl uppercase max-[24rem]:gap-3 max-[24rem]:text-2xl md:gap-16 md:text-5xl"
                 >
                   <span aria-hidden="true" className="text-taupe">
                     {String(index + 1).padStart(2, '0')}
                   </span>
-                  <span className="grow">
+                  {/* Long German words may break on narrow phones. */}
+                  <span className="min-w-0 grow wrap-break-word hyphens-auto">
                     {t(`services.category.${category.id}`)}
                   </span>
                   <span aria-hidden="true">{open ? '−' : '+'}</span>
