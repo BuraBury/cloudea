@@ -6,15 +6,15 @@ export default function LengthChart() {
 
   return (
     <figure className="mx-auto w-full max-w-72">
-      {/* The graphic is transparent with dark lettering, so in the dark theme
-          it gets a light card behind it. */}
+      {/* The graphic is transparent with dark lettering, so it gets a light card
+          behind it. */}
       <img
         src={chart}
         alt={t('services.lengthChart.alt')}
         width={924}
         height={1230}
         loading="lazy"
-        className="block h-auto w-full rounded-3xl in-data-[theme=dark]:bg-[#f1eae2]"
+        className="block h-auto w-full rounded-3xl bg-[#ffe6e3]"
       />
       <figcaption className="mt-3 text-center text-sm text-taupe-dark">
         {t('services.lengthChart.caption')}

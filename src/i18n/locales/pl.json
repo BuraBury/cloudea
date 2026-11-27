@@ -1,18 +1,18 @@
 {
   "brand": {
     "name": "Cloudea",
-    "tagline": "Nail Studio"
+    "tagline": "Nails Studio"
   },
   "nav": {
     "label": "Główne menu",
+    "language": "Język",
     "about": "O mnie",
     "services": "Usługi",
     "gallery": "Galeria",
     "contact": "Kontakt",
     "menu": "Menu",
     "close": "Zamknij",
-    "top": "Cloudea – na górę strony",
-    "darkTheme": "Ciemny motyw"
+    "top": "Cloudea – na górę strony"
   },
   "book": "Umów wizytę",
   "hero": {
@@ -22,7 +22,7 @@
     "heading": "Poznajmy się!",
     "greeting": "Miło mi gościć Cię na moim profilu!",
     "body": "Mam na imię Klaudia i jestem absolwentką szkoły stylizacji paznokci. Pracuję z pasją i dbałością o detale – zależy mi, abyś czuła, że jesteś w dobrych rękach.",
-    "photo": "Miejsce na zdjęcie"
+    "photoAlt": "Długie paznokcie w odcieniach fioletu, mięty i bieli, jeden ozdobiony kwiatkami i kryształkiem"
   },
   "services": {
     "heading": "Usługi",
@@ -62,15 +62,22 @@
   },
   "gallery": {
     "heading": "Galeria",
-    "photo": "Zdjęcie {{number}}"
+    "photo": {
+      "leopard": "Czarne migdałowe paznokcie z panterką",
+      "orange": "Pomarańczowo-różowe długie paznokcie z brokatem i kwiatem",
+      "nude": "Krótkie kwadratowe paznokcie w kolorze nude",
+      "blue": "French w odcieniach granatu i różu z drobinkami",
+      "butterfly": "Długi paznokieć ze skrzydłem motyla i kryształkami",
+      "french": "Delikatny french na krótkich paznokciach"
+    },
+    "viewer": "Podgląd zdjęcia",
+    "previous": "Poprzednie zdjęcie",
+    "next": "Następne zdjęcie"
   },
   "contact": {
+    "instagram": "Instagram: cloudea_nails (otwiera się w nowej karcie)",
     "heading": "Kontakt",
-    "details": "Adres, godziny otwarcia i profile społecznościowe pojawią się wkrótce."
-  },
-  "booking": {
-    "title": "Umów wizytę",
-    "soon": "Rezerwacja online będzie dostępna wkrótce."
+    "facebook": "Facebook: Cloudea nail studio (otwiera się w nowej karcie)"
   },
   "notFound": {
     "title": "Nie znaleziono strony",

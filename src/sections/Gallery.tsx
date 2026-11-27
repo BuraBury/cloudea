@@ -1,65 +1,102 @@
-import { motion, type MotionValue } from 'motion/react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import Placeholder from '../components/Placeholder.tsx'
-import { useSectionProgress, useShift } from '../hooks/useScrollMotion.ts'
+import PhotoViewer from '../components/PhotoViewer.tsx'
+import blue from '../assets/gallery/blue.webp'
+import butterfly from '../assets/gallery/butterfly.webp'
+import french from '../assets/gallery/french.webp'
+import leopard from '../assets/gallery/leopard.webp'
+import nude from '../assets/gallery/nude.webp'
+import orange from '../assets/gallery/orange.webp'
 
-// Each photo has its own tilt and drift distance, so they move at their own pace.
+// Each photo has its own slight tilt.
 const photos = [
-  { tilt: -4, drift: 60 },
-  { tilt: 3, drift: 180 },
-  { tilt: -2, drift: 100 },
-  { tilt: 4, drift: 220 },
-  { tilt: 2, drift: 140 },
-  { tilt: -3, drift: 80 },
-  { tilt: 3, drift: 200 },
-  { tilt: -4, drift: 120 },
-]
+  { id: 'leopard', src: leopard, tilt: -4 },
+  { id: 'orange', src: orange, tilt: 3 },
+  { id: 'nude', src: nude, tilt: -2 },
+  { id: 'blue', src: blue, tilt: 4 },
+  { id: 'butterfly', src: butterfly, tilt: 2 },
+  { id: 'french', src: french, tilt: -3 },
+] as const
 
-function Photo({
-  number,
-  tilt,
-  drift,
-  progress,
-}: (typeof photos)[number] & {
-  number: number
-  progress: MotionValue<number>
-}) {
+type RibbonProps = {
+  /** The second run of photos, there only to make the loop seamless. */
+  copy?: boolean
+  onOpen: (index: number) => void
+}
+
+function Run({ copy = false, onOpen }: RibbonProps) {
   const { t } = useTranslation()
-  const y = useShift(progress, drift, 0, { input: [0, 0.6] })
 
   return (
-    <motion.li style={{ y, rotate: tilt }} className="will-change-transform">
-      <Placeholder
-        label={t('gallery.photo', { number })}
-        className="aspect-3/4"
-      />
-    </motion.li>
+    <ul
+      aria-hidden={copy || undefined}
+      className={`flex shrink-0 gap-5 pr-5 md:gap-8 md:pr-8 ${copy ? 'ribbon-copy' : ''}`}
+    >
+      {photos.map(({ id, src, tilt }, index) => (
+        <li
+          key={id}
+          style={{ rotate: `${tilt}deg` }}
+          className="w-[max(14rem,22vw)] shrink-0"
+        >
+          <button
+            type="button"
+            tabIndex={copy ? -1 : undefined}
+            onClick={() => onOpen(index)}
+            className="block w-full rounded-2xl transition-transform hover:scale-105"
+          >
+            <img
+              src={src}
+              alt={copy ? '' : t(`gallery.photo.${id}`)}
+              width={1179}
+              height={1160}
+              draggable={false}
+              className="aspect-square h-auto w-full rounded-2xl object-cover shadow-lg"
+            />
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }
 
 export default function Gallery() {
   const { t } = useTranslation()
-  const ref = useRef<HTMLElement>(null)
-  const progress = useSectionProgress(ref)
+  const [open, setOpen] = useState<number | null>(null)
+  // The element that had focus before the viewer opened, to give it back.
+  const opener = useRef<HTMLElement | null>(null)
+
+  const openPhoto = (index: number) => {
+    opener.current = document.activeElement as HTMLElement | null
+    setOpen(index)
+  }
+
+  const close = () => {
+    setOpen(null)
+    requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }))
+  }
 
   return (
-    <section ref={ref} id="galeria" className="py-24">
-      <div className="mx-auto max-w-5xl px-5">
-        <h2 className="text-center font-display text-6xl text-taupe uppercase md:text-8xl">
-          {t('gallery.heading')}
-        </h2>
-        <ul className="mt-16 grid grid-cols-2 gap-5 md:grid-cols-4 md:gap-8 lg:pr-24">
-          {photos.map((photo, index) => (
-            <Photo
-              key={index}
-              number={index + 1}
-              progress={progress}
-              {...photo}
-            />
-          ))}
-        </ul>
+    <section id="galeria" className="scroll-mt-16">
+      {/* Not shown, but it still names the section for screen readers. */}
+      <h2 className="sr-only">{t('gallery.heading')}</h2>
+      {/* An endless ribbon of photos, flowing from left to right. */}
+      <div className="ribbon overflow-hidden">
+        <div className="ribbon-track flex w-max py-6">
+          <Run onOpen={openPhoto} />
+          <Run copy onOpen={openPhoto} />
+        </div>
       </div>
+      {open !== null && (
+        <PhotoViewer
+          photos={photos.map(({ id, src }) => ({
+            src,
+            alt: t(`gallery.photo.${id}`),
+          }))}
+          index={open}
+          onChange={setOpen}
+          onClose={close}
+        />
+      )}
     </section>
   )
 }
