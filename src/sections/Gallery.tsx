@@ -1,6 +1,7 @@
 import { motion, type MotionValue } from 'motion/react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import PhotoViewer from '../components/PhotoViewer.tsx'
 import blue from '../assets/gallery/blue.webp'
 import butterfly from '../assets/gallery/butterfly.webp'
 import french from '../assets/gallery/french.webp'
@@ -25,20 +26,30 @@ function Photo({
   tilt,
   drift,
   progress,
-}: (typeof photos)[number] & { progress: MotionValue<number> }) {
+  onOpen,
+}: (typeof photos)[number] & {
+  progress: MotionValue<number>
+  onOpen: (button: HTMLButtonElement) => void
+}) {
   const { t } = useTranslation()
   const y = useShift(progress, drift, 0, { input: [0, 0.6] })
 
   return (
     <motion.li style={{ y, rotate: tilt }} className="will-change-transform">
-      <img
-        src={src}
-        alt={t(`gallery.photo.${id}`)}
-        width={1179}
-        height={1160}
-        loading="lazy"
-        className="aspect-square h-auto w-full rounded-2xl object-cover shadow-lg"
-      />
+      <button
+        type="button"
+        onClick={(event) => onOpen(event.currentTarget)}
+        className="block w-full rounded-2xl transition-transform hover:scale-105"
+      >
+        <img
+          src={src}
+          alt={t(`gallery.photo.${id}`)}
+          width={1179}
+          height={1160}
+          loading="lazy"
+          className="aspect-square h-auto w-full rounded-2xl object-cover shadow-lg"
+        />
+      </button>
     </motion.li>
   )
 }
@@ -47,17 +58,55 @@ export default function Gallery() {
   const { t } = useTranslation()
   const ref = useRef<HTMLElement>(null)
   const progress = useSectionProgress(ref)
+  // The giant heading slides across, mirroring the services one: left to right.
+  const bannerRef = useRef<HTMLDivElement>(null)
+  const bannerProgress = useSectionProgress(bannerRef)
+  const slide = useShift(bannerProgress, -60, 30, { unit: 'vw' })
+  const [open, setOpen] = useState<number | null>(null)
+  // The photo that was clicked, to put keyboard focus back on it.
+  const opener = useRef<HTMLButtonElement>(null)
+
+  const close = () => {
+    setOpen(null)
+    requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }))
+  }
+
   return (
-    <section ref={ref} id="galeria" className="py-24">
-      <div className="mx-auto max-w-5xl px-5">
-        <h2 className="text-center font-display text-6xl text-taupe uppercase md:text-8xl">
+    <section ref={ref} id="galeria" className="pt-4 pb-24">
+      {/* The same giant lettering as the services heading. */}
+      <div ref={bannerRef}>
+        <motion.h2
+          style={{ x: slide }}
+          className="text-right font-display text-[24vw] leading-none whitespace-nowrap text-brown uppercase"
+        >
           {t('gallery.heading')}
-        </h2>
-        <ul className="mt-16 grid grid-cols-2 gap-5 md:grid-cols-3 md:gap-8 lg:px-24">
-          {photos.map((photo) => (
-            <Photo key={photo.id} progress={progress} {...photo} />
+        </motion.h2>
+      </div>
+      <div className="mx-auto max-w-5xl px-5">
+        <ul className="mt-10 grid grid-cols-2 gap-5 md:grid-cols-3 md:gap-8 lg:px-24">
+          {photos.map((photo, index) => (
+            <Photo
+              key={photo.id}
+              progress={progress}
+              onOpen={(button) => {
+                opener.current = button
+                setOpen(index)
+              }}
+              {...photo}
+            />
           ))}
         </ul>
+        {open !== null && (
+          <PhotoViewer
+            photos={photos.map(({ id, src }) => ({
+              src,
+              alt: t(`gallery.photo.${id}`),
+            }))}
+            index={open}
+            onChange={setOpen}
+            onClose={close}
+          />
+        )}
       </div>
     </section>
   )

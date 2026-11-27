@@ -46,7 +46,7 @@ export default function Dialog({ label, onClose, children }: Props) {
         event.preventDefault()
         close()
       }}
-      className="m-0 h-dvh max-h-none w-screen max-w-none overflow-auto bg-cream p-6 text-ink outline-none!"
+      className="m-0 h-dvh max-h-none w-screen max-w-none overflow-auto has-[figure]:overflow-hidden bg-cream p-6 text-ink outline-none!"
     >
       <div className="-mt-3.5 -mr-3 flex justify-end">
         <button

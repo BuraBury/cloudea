@@ -48,8 +48,8 @@ export default function Services() {
   const slide = useShift(progress, 60, -30, { unit: 'vw' })
 
   return (
-    <section id="uslugi" className="pb-32">
-      <div ref={bannerRef} className="py-12">
+    <section id="uslugi" className="pb-8">
+      <div ref={bannerRef} className="pt-4 pb-10">
         <motion.h2
           style={{ x: slide }}
           className="font-display text-brown text-[24vw] leading-none whitespace-nowrap uppercase"

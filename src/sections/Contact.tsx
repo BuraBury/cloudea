@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import logo from '../assets/logo.webp'
 import BookButton from '../components/BookButton.tsx'
-import { facebookUrl, instagramUrl } from '../data/links.ts'
+import { address, facebookUrl, instagramUrl } from '../data/links.ts'
 import { useSectionProgress, useShift } from '../hooks/useScrollMotion.ts'
 
 export default function Contact() {
@@ -22,7 +22,14 @@ export default function Contact() {
         <h2 className="font-display text-taupe text-6xl md:text-8xl">
           {t('contact.heading')}
         </h2>
-        <p className="max-w-sm">{t('contact.details')}</p>
+        <div className="max-w-sm">
+          <address className="text-lg not-italic">
+            {address.street}
+            <br />
+            {address.city}
+          </address>
+          <p className="mt-3 text-sm">{t('contact.hours')}</p>
+        </div>
         <a
           href={instagramUrl}
           target="_blank"
