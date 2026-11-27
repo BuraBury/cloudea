@@ -1,1 +1,55 @@
 @import 'tailwindcss';
+
+@theme {
+  --color-cream: #f1eae2;
+  --color-beige: #eadcc5; /* lettering over the portrait */
+  --color-taupe: #8c7e70; /* brand; large text and decoration only */
+  --color-taupe-dark: #72675d; /* small text */
+  --color-ink: #14110f;
+  --color-brown: #3b2b24;
+  --font-serif: 'Instrument Serif', serif;
+  --font-sans: 'Inter Variable', sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 4rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brown);
+    outline-offset: 3px;
+  }
+}
+
+/* Dark theme, chosen with the switch in the header. The colour names keep
+   their roles: cream is the background, ink the text, brown the button. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-cream: #15100e;
+  --color-ink: #efe6da;
+  --color-brown: #d8c3a5;
+  --color-taupe: #a38f80;
+  --color-taupe-dark: #b9a797;
+  --color-beige: #3b2b24; /* lettering over the portrait */
+
+  /* The logo is a single dark colour, so lighten it. */
+  [data-logo] {
+    filter: brightness(0) invert(0.86) sepia(0.25);
+  }
+
+  /* A warm, low light behind the portrait. */
+  #start {
+    background: radial-gradient(60% 55% at 50% 68%, #4a342a, transparent 100%);
+  }
+}

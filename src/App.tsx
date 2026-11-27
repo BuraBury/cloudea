@@ -1,33 +1,19 @@
-import { useTranslation } from 'react-i18next'
-import { Link, Route, Routes } from 'react-router'
+import { Route, Routes, useLocation } from 'react-router'
+import HomePage from './pages/HomePage.tsx'
 import NotFoundPage from './pages/NotFoundPage.tsx'
-import PlaceholderPage from './pages/PlaceholderPage.tsx'
-import { routes } from './routes.ts'
+
+const homePaths = ['/', '/rezerwacja']
 
 export default function App() {
-  const { t } = useTranslation()
+  const { pathname } = useLocation()
+
+  // Booking is a layer over the single page. Rendering both addresses from the
+  // same element keeps the page mounted, so the scroll position survives.
+  if (homePaths.includes(pathname)) return <HomePage />
 
   return (
-    <>
-      <nav className="flex flex-wrap gap-4 p-4">
-        {routes.map(({ path, page }) => (
-          <Link key={path} to={path}>
-            {t(`nav.${page}`)}
-          </Link>
-        ))}
-      </nav>
-      <main className="p-4">
-        <Routes>
-          {routes.map(({ path, page }) => (
-            <Route
-              key={path}
-              path={path}
-              element={<PlaceholderPage page={page} />}
-            />
-          ))}
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </main>
-    </>
+    <Routes>
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   )
 }
