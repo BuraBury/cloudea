@@ -14,7 +14,7 @@ export default function About() {
     <section
       ref={ref}
       id="o-mnie"
-      className="grid min-h-svh content-center py-24"
+      className="pt-24 pb-12"
     >
       <div className="mx-auto grid w-full max-w-5xl items-center gap-12 px-5 md:grid-cols-2">
         <div>

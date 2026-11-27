@@ -68,12 +68,15 @@
       "blue": "French w odcieniach granatu i różu z drobinkami",
       "butterfly": "Długi paznokieć ze skrzydłem motyla i kryształkami",
       "french": "Delikatny french na krótkich paznokciach"
-    }
+    },
+    "viewer": "Podgląd zdjęcia",
+    "previous": "Poprzednie zdjęcie",
+    "next": "Następne zdjęcie"
   },
   "contact": {
     "instagram": "Instagram: cloudea_nails (otwiera się w nowej karcie)",
     "heading": "Kontakt",
-    "details": "Adres i godziny otwarcia pojawią się wkrótce.",
+    "hours": "Godziny otwarcia pojawią się wkrótce.",
     "facebook": "Facebook: Cloudea nail studio (otwiera się w nowej karcie)"
   },
   "notFound": {

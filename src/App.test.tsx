@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
@@ -65,6 +65,26 @@ describe('single page', () => {
       'href',
       'https://www.facebook.com/people/Cloudea-nail-studio/61595852429050/',
     )
+  })
+
+  it('shows gallery photos large and steps through them', async () => {
+    renderAt('/')
+    await userEvent.click(screen.getByRole('button', { name: /panterką/ }))
+    const viewer = screen.getByRole('dialog', { name: 'Podgląd zdjęcia' })
+    expect(within(viewer).getByText('1 / 6')).toBeInTheDocument()
+
+    await userEvent.click(
+      within(viewer).getByRole('button', { name: 'Poprzednie zdjęcie' }),
+    )
+    expect(within(viewer).getByText('6 / 6')).toBeInTheDocument()
+
+    await userEvent.keyboard('{ArrowRight}')
+    expect(within(viewer).getByText('1 / 6')).toBeInTheDocument()
+
+    await userEvent.click(
+      within(viewer).getByRole('button', { name: 'Zamknij' }),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
   it('shows a not-found page for unknown addresses', () => {
