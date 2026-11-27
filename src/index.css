@@ -1,18 +1,16 @@
 @import 'tailwindcss';
 
-/* Windows wide enough for the hero lettering to overlap the portrait. */
-@custom-variant wide (@media (width >= 48rem) and (min-aspect-ratio: 17/10));
-
 @theme {
-  --color-cream: #f1eae2;
-  --color-taupe: #8c7e70; /* brand; large text and decoration only */
-  --color-taupe-dark: #4f453d; /* small text */
-  --color-ink: #14110f;
-  --color-beige: #eadcc5; /* lettering over the portrait */
-  --color-brown: #3b2b24;
-  --color-glow: #d6b99c; /* gradient behind the portrait */
-  --color-glass: rgb(255 249 242 / 0.5); /* booking button */
-  --color-glass-edge: rgb(255 255 255 / 0.8);
+  --color-cream: #b83358; /* page background: raspberry */
+  --color-ink: #fff0ee; /* text */
+  --color-brown: #c6fdb4; /* mint: headings and lettering */
+  --color-taupe: #c6fdb4; /* mint: second headings and decoration */
+  --color-taupe-dark: #ffe3e3; /* small text */
+  --color-glow: #d9577a; /* gradient behind the sections */
+  --color-speck: #fff;
+  --color-speck-glow: #ffe1e8;
+  --color-glass: rgb(255 255 255 / 0.16); /* booking button */
+  --color-glass-edge: rgb(255 255 255 / 0.5);
   --font-display: 'Modak', cursive;
   --font-sans: 'DM Sans Variable', sans-serif;
 }
@@ -26,6 +24,15 @@
     html {
       scroll-behavior: smooth;
     }
+  }
+
+  /* The logo file is brown; this turns it white. */
+  [data-logo] {
+    filter: brightness(0) invert(1);
+  }
+
+  :root {
+    color-scheme: dark;
   }
 
   body {
@@ -61,6 +68,65 @@
 }
 
 @layer components {
+  /* One piece of glitter; its size, timing and path are set where it is made.
+     Dots have a soft glow; the sparkle shape would clip one off. */
+  .speck {
+    background: var(--color-speck);
+    box-shadow: 0 0 4px 1px var(--color-speck-glow);
+    opacity: var(--peak);
+  }
+
+  .sparkle {
+    clip-path: polygon(
+      50% 0,
+      60% 40%,
+      100% 50%,
+      60% 60%,
+      50% 100%,
+      40% 60%,
+      0 50%,
+      40% 40%
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .speck {
+      animation:
+        float var(--float-time) ease-in-out var(--float-delay) infinite
+          alternate,
+        twinkle var(--twinkle-time) ease-in-out var(--twinkle-delay) infinite
+          alternate;
+    }
+  }
+
+  /* A line under a menu link that grows from left to right on hover. */
+  .nav-line {
+    position: relative;
+  }
+
+  .nav-line::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: -0.25rem;
+    left: 0;
+    height: 2px;
+    background: var(--color-brown);
+    scale: 0 1;
+    transform-origin: left;
+  }
+
+  .nav-line:hover::after,
+  .nav-line:focus-visible::after {
+    scale: 1 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nav-line::after {
+      transition: scale 0.3s ease-out;
+    }
+  }
+
   /* Frosted glass: what is behind shows through, blurred. */
   .glass {
     background: linear-gradient(
@@ -71,27 +137,113 @@
     border: 1px solid var(--color-glass-edge);
     box-shadow:
       inset 0 1px 1px var(--color-glass-edge),
-      0 10px 30px rgb(59 43 36 / 0.22);
+      0 10px 30px rgb(90 10 35 / 0.3);
     backdrop-filter: blur(14px) saturate(1.6);
+    /* Mint is unreadable on the pink glass. */
+    color: #fff;
+    text-shadow: 0 1px 3px rgb(90 10 35 / 0.6);
   }
 }
 
-/* Dark theme, chosen with the switch in the header. The colour names keep
-   their roles: cream is the background, ink the text, brown the button. */
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --color-cream: #15100e;
-  --color-ink: #efe6da;
-  --color-brown: #d8c3a5;
-  --color-beige: #d8c3a5; /* same as the rest, so one colour in dark */
-  --color-taupe: #a38f80;
-  --color-taupe-dark: #b9a797;
-  --color-glow: #4a342a;
-  --color-glass: rgb(239 230 218 / 0.12);
-  --color-glass-edge: rgb(239 230 218 / 0.35);
+@keyframes twinkle {
+  from {
+    opacity: 0.1;
+    scale: 0.6;
+  }
+}
 
-  /* The logo is a single dark colour, so lighten it. */
-  [data-logo] {
-    filter: brightness(0) invert(0.86) sepia(0.25);
+@keyframes float {
+  to {
+    translate: var(--float-x) var(--float-y);
+  }
+}
+
+/* The home page composition. Everything is sized from the portrait and the
+   window width, so the arrangement stays the same on any screen. Narrower
+   windows stretch the name more, to keep it tall beside the portrait. */
+@layer components {
+  .hero {
+    --photo: min(84.7svh, 150vw);
+    --name: min(25.6vw, 51svh);
+    --stretch: 1.9;
+    /* How far the name rises above the portrait, so more of it shows. */
+    --lift: calc(var(--name) * 0.8);
+    --tagline: min(15vw, 14svh);
+  }
+
+  /* The name sits behind the top of the portrait. */
+  .hero-name {
+    position: absolute;
+    top: max(4.5rem, 100% - var(--photo) - var(--name) * 0.06 - var(--lift));
+    right: 0;
+    left: 0;
+    display: block;
+    text-align: center;
+    font-size: var(--name);
+    line-height: 1;
+    scale: 1 var(--stretch);
+    transform-origin: top;
+  }
+
+  /* The tagline crosses the portrait below the face. */
+  .hero-tagline {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--photo) * 0.19);
+    left: 0;
+    display: block;
+    text-align: center;
+    white-space: nowrap;
+    font-size: var(--tagline);
+    line-height: 0.85;
+  }
+
+  .hero-photo {
+    --photo-width: calc(var(--photo) * 0.8);
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: var(--photo-width);
+    max-width: none;
+    height: var(--photo);
+    margin-left: calc(var(--photo-width) / -2);
+  }
+
+  @media (min-aspect-ratio: 3/5) {
+    .hero {
+      --stretch: 1.6;
+      --lift: calc(var(--name) * 0.45);
+    }
+  }
+
+  @media (min-aspect-ratio: 1/1) {
+    .hero {
+      --stretch: 1.4;
+      --lift: 0px;
+    }
+  }
+
+  @media (min-aspect-ratio: 6/5) {
+    .hero {
+      --tagline: min(12vw, 21svh);
+    }
+
+    .hero-tagline {
+      padding-right: 4vw;
+      text-align: right;
+    }
+  }
+
+  @media (min-aspect-ratio: 3/2) {
+    .hero {
+      --stretch: 1.2;
+    }
+  }
+
+  /* Short wide windows: stay clear of the floating booking button. */
+  @media (min-aspect-ratio: 6/5) and (max-height: 40rem) {
+    .hero-tagline {
+      padding-right: 9rem;
+    }
   }
 }

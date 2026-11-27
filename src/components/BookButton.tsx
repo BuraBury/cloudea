@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { booksyUrl } from '../data/links.ts'
 
 const styles = {
-  wide: 'flex h-14 w-full items-center justify-center rounded-full',
+  large:
+    'grid size-40 place-items-center rounded-full p-4 text-center text-base transition-transform hover:scale-105',
+  wide: 'flex h-12 w-full items-center justify-center rounded-full text-sm',
   round:
-    'grid size-32 place-items-center rounded-full p-4 text-center transition-transform hover:scale-105',
+    'grid size-24 place-items-center rounded-full p-2 text-center text-xs transition-transform hover:scale-105',
 }
 
 type Props = { shape?: keyof typeof styles; className?: string }
@@ -13,12 +15,13 @@ export default function BookButton({ shape = 'wide', className = '' }: Props) {
   const { t } = useTranslation()
 
   return (
-    <Link
-      to="/rezerwacja"
-      state={{ fromPage: true }}
-      className={`glass text-sm font-medium tracking-widest text-brown uppercase ${styles[shape]} ${className}`}
+    <a
+      href={booksyUrl}
+      target="_blank"
+      rel="noreferrer"
+      className={`glass font-medium tracking-widest uppercase ${styles[shape]} ${className}`}
     >
       {t('book')}
-    </Link>
+    </a>
   )
 }

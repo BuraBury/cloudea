@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import App from './App.tsx'
-import { storedTheme } from './lib/theme.ts'
 
 const renderAt = (path: string) =>
   render(
@@ -11,9 +10,6 @@ const renderAt = (path: string) =>
       <App />
     </MemoryRouter>,
   )
-
-const bookingDialog = () =>
-  screen.queryByRole('dialog', { name: 'Umów wizytę' })
 
 describe('single page', () => {
   it('has every menu link pointing at a section on the page', () => {
@@ -41,35 +37,34 @@ describe('single page', () => {
     expect(screen.queryByRole('heading', { name: /Rekonstrukcja/ })).toBeNull()
   })
 
-  it('opens booking over the page and closes it again', async () => {
+  it('sends every booking button to Booksy', () => {
     renderAt('/')
-    expect(bookingDialog()).toBeNull()
+    const buttons = screen.getAllByRole('link', { name: 'Umów wizytę' })
 
-    await userEvent.click(
-      screen.getAllByRole('link', { name: 'Umów wizytę' })[0],
+    expect(buttons.length).toBeGreaterThan(1)
+    for (const button of buttons) {
+      expect(button).toHaveAttribute(
+        'href',
+        'https://booksy.com/pl-pl/dl/show-business/367646',
+      )
+      expect(button).toHaveAttribute('target', '_blank')
+    }
+  })
+
+  it('links to the studio on Instagram', () => {
+    renderAt('/')
+    expect(screen.getByRole('link', { name: /Instagram/ })).toHaveAttribute(
+      'href',
+      'https://www.instagram.com/cloudea_nails/',
     )
-    expect(bookingDialog()).toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Zamknij' }))
-    expect(bookingDialog()).toBeNull()
   })
 
-  it('can be closed when booking is opened directly by address', async () => {
-    renderAt('/rezerwacja')
-    await userEvent.click(screen.getByRole('button', { name: 'Zamknij' }))
-    expect(bookingDialog()).toBeNull()
-  })
-
-  it('switches the theme from the header and remembers it', async () => {
+  it('links to the studio on Facebook', () => {
     renderAt('/')
-    const toggle = screen.getByRole('switch', { name: 'Ciemny motyw' })
-    expect(toggle).not.toBeChecked()
-
-    await userEvent.click(toggle)
-
-    expect(toggle).toBeChecked()
-    expect(document.documentElement.dataset.theme).toBe('dark')
-    expect(storedTheme()).toBe('dark')
+    expect(screen.getByRole('link', { name: /Facebook/ })).toHaveAttribute(
+      'href',
+      'https://www.facebook.com/people/Cloudea-nail-studio/61595852429050/',
+    )
   })
 
   it('shows a not-found page for unknown addresses', () => {
