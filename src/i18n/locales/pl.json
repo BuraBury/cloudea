@@ -1,0 +1,13 @@
+{
+  "nav": {
+    "home": "Start",
+    "services": "Usługi",
+    "gallery": "Galeria",
+    "contact": "Kontakt",
+    "booking": "Umów wizytę"
+  },
+  "notFound": {
+    "title": "Nie znaleziono strony",
+    "back": "Wróć na stronę główną"
+  }
+}
