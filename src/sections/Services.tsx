@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import LengthChart from '../components/LengthChart.tsx'
@@ -41,7 +41,6 @@ function Price({ item }: { item: Item }) {
 export default function Services() {
   const { t } = useTranslation()
   const [openId, setOpenId] = useState<string | null>(serviceCategories[0].id)
-  const reduced = useReducedMotion()
 
   // The giant heading slides across while the section comes into view.
   const bannerRef = useRef<HTMLDivElement>(null)
@@ -64,14 +63,7 @@ export default function Services() {
           const open = openId === category.id
           return (
             <li key={category.id} className="relative">
-              {/* The dividing line draws itself as it appears. */}
-              <motion.div
-                className="h-px origin-left bg-ink/25"
-                initial={reduced ? false : { scaleX: 0 }}
-                whileInView={{ scaleX: 1 }}
-                viewport={{ once: false, amount: 1 }}
-                transition={{ duration: 0.8, ease: 'easeOut' }}
-              />
+              <div className="h-px bg-ink/25" />
               <h3>
                 <button
                   type="button"
