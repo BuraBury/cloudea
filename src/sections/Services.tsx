@@ -48,7 +48,7 @@ export default function Services() {
   const slide = useShift(progress, 60, -30, { unit: 'vw' })
 
   return (
-    <section id="uslugi" className="pb-8">
+    <section id="uslugi" className="pb-6">
       <div ref={bannerRef} className="pt-4 pb-10">
         <motion.h2
           style={{ x: slide }}

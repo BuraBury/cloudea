@@ -247,3 +247,46 @@
     }
   }
 }
+
+/* The gallery ribbon. The track holds the photos twice and starts one run to
+   the left, so by the time it has moved right by a whole run it looks exactly
+   as it did at the start. */
+.ribbon-track {
+  animation: ribbon 40s linear infinite;
+}
+/* Holds still while someone is picking a photo. */
+@media (hover: hover) {
+  .ribbon:hover .ribbon-track {
+    animation-play-state: paused;
+  }
+}
+@keyframes ribbon {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+/* With the keyboard, or with animations turned off, it is an ordinary row to
+   scroll through. */
+.ribbon:has(:focus-visible) {
+  overflow-x: auto;
+}
+.ribbon:has(:focus-visible) .ribbon-track {
+  animation: none;
+}
+.ribbon:has(:focus-visible) .ribbon-copy {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ribbon {
+    overflow-x: auto;
+  }
+  .ribbon-track {
+    animation: none;
+  }
+  .ribbon-copy {
+    display: none;
+  }
+}

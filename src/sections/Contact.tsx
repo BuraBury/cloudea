@@ -16,7 +16,7 @@ export default function Contact() {
     <section
       ref={ref}
       id="kontakt"
-      className="flex min-h-svh flex-col items-center justify-between gap-10 px-5 pt-24 text-center"
+      className="flex min-h-svh flex-col items-center scroll-mt-16 justify-between gap-10 px-5 pt-10 text-center"
     >
       <div className="flex flex-col items-center gap-8">
         <h2 className="font-display text-taupe text-6xl md:text-8xl">
