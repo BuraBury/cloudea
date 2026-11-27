@@ -56,7 +56,7 @@ export default function Header() {
                   event.preventDefault()
                   goTo(id)
                 }}
-                className={`font-serif text-5xl uppercase ${indents[index]}`}
+                className={`text-4xl uppercase ${indents[index]}`}
               >
                 {t(`nav.${key}`)}
               </a>

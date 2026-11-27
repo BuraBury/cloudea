@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import LengthChart from '../components/LengthChart.tsx'
 import { serviceCategories } from '../data/services.ts'
 import { useSectionProgress, useShift } from '../hooks/useScrollMotion.ts'
 import { formatPrice } from '../lib/format.ts'
@@ -52,7 +53,7 @@ export default function Services() {
       <div ref={bannerRef} className="py-12">
         <motion.h2
           style={{ x: slide }}
-          className="font-serif text-[24vw] leading-none whitespace-nowrap uppercase"
+          className="font-display text-brown text-[24vw] leading-none whitespace-nowrap uppercase"
         >
           {t('services.heading')}
         </motion.h2>
@@ -77,7 +78,7 @@ export default function Services() {
                   aria-expanded={open}
                   aria-controls={`services-${category.id}`}
                   onClick={() => setOpenId(open ? null : category.id)}
-                  className="flex w-full cursor-pointer items-center gap-5 py-5 text-left font-serif text-3xl uppercase md:gap-16 md:text-5xl"
+                  className="flex w-full cursor-pointer items-center gap-5 py-5 text-left text-3xl uppercase md:gap-16 md:text-5xl"
                 >
                   <span aria-hidden="true" className="text-taupe">
                     {String(index + 1).padStart(2, '0')}
@@ -89,24 +90,38 @@ export default function Services() {
                 </button>
               </h3>
               <div id={`services-${category.id}`} hidden={!open}>
-                <ul className="divide-y divide-ink/10 md:pl-28">
-                  {category.items.map((item) => (
-                    <li key={item.id} className="py-4">
-                      <h4 className="font-serif text-2xl">
-                        {t(`services.item.${item.id}`)}
-                      </h4>
-                      <Price item={item} />
-                    </li>
-                  ))}
-                </ul>
-                {category.notes.map((note) => (
-                  <p
-                    key={note}
-                    className="pb-3 text-sm text-taupe-dark md:pl-28"
-                  >
-                    {t(`services.note.${note}`)}
-                  </p>
-                ))}
+                {/* Categories priced by length show what S, M and L mean. */}
+                <div
+                  className={
+                    category.items.some((item) => 'sizes' in item)
+                      ? 'grid items-start gap-8 pb-8 md:grid-cols-[1fr_13rem] md:pr-20 lg:grid-cols-[1fr_16rem] lg:pr-0'
+                      : undefined
+                  }
+                >
+                  <div>
+                    <ul className="divide-y divide-ink/10 md:pl-28">
+                      {category.items.map((item) => (
+                        <li key={item.id} className="py-4">
+                          <h4 className="text-xl">
+                            {t(`services.item.${item.id}`)}
+                          </h4>
+                          <Price item={item} />
+                        </li>
+                      ))}
+                    </ul>
+                    {category.notes.map((note) => (
+                      <p
+                        key={note}
+                        className="pb-3 text-sm text-taupe-dark md:pl-28"
+                      >
+                        {t(`services.note.${note}`)}
+                      </p>
+                    ))}
+                  </div>
+                  {category.items.some((item) => 'sizes' in item) && (
+                    <LengthChart />
+                  )}
+                </div>
               </div>
             </li>
           )

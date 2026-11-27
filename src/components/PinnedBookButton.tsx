@@ -21,7 +21,7 @@ export default function PinnedBookButton() {
 
   return (
     <div className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 md:inset-x-auto md:right-8 md:bottom-8">
-      <BookButton className="shadow-lg md:hidden" />
+      <BookButton className="md:hidden" />
       <BookButton shape="round" className="max-md:hidden" />
     </div>
   )

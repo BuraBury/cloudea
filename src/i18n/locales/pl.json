@@ -54,6 +54,10 @@
     "note": {
       "renewal": "Stylizacja noszona powyżej 3 tygodni traktowana jest jako odnowa.",
       "technique": "Technikę dobieram indywidualnie do typu naturalnej płytki paznokcia."
+    },
+    "lengthChart": {
+      "caption": "Długości S, M i L na formie do paznokci",
+      "alt": "Schemat formy do paznokci z polami od 1 do 9. Klamry zaznaczają długości: S najkrótsza, M średnia, L najdłuższa."
     }
   },
   "gallery": {

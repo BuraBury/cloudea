@@ -1,14 +1,20 @@
 @import 'tailwindcss';
 
+/* Windows wide enough for the hero lettering to overlap the portrait. */
+@custom-variant wide (@media (width >= 48rem) and (min-aspect-ratio: 17/10));
+
 @theme {
   --color-cream: #f1eae2;
   --color-beige: #eadcc5; /* lettering over the portrait */
   --color-taupe: #8c7e70; /* brand; large text and decoration only */
-  --color-taupe-dark: #72675d; /* small text */
+  --color-taupe-dark: #4f453d; /* small text */
   --color-ink: #14110f;
   --color-brown: #3b2b24;
-  --font-serif: 'Instrument Serif', serif;
-  --font-sans: 'Inter Variable', sans-serif;
+  --color-glow: #c9a583; /* gradient behind the portrait */
+  --color-glass: rgb(255 249 242 / 0.5); /* booking button */
+  --color-glass-edge: rgb(255 255 255 / 0.8);
+  --font-display: 'Modak', cursive;
+  --font-sans: 'DM Sans Variable', sans-serif;
 }
 
 @layer base {
@@ -26,9 +32,47 @@
     @apply bg-cream font-sans text-ink antialiased;
   }
 
+  /* A warm, low light behind the portrait. */
+  #start {
+    background: radial-gradient(
+      60% 55% at 50% 68%,
+      var(--color-glow),
+      transparent 100%
+    );
+  }
+
+  /* The same glow in the other sections. It is centred and fades out inside
+     each one, so there are no hard edges between them. */
+  #o-mnie,
+  #uslugi,
+  #galeria,
+  #kontakt {
+    background: radial-gradient(
+      60% 50% at 50% 50%,
+      var(--color-glow),
+      transparent 100%
+    );
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-brown);
     outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Frosted glass: what is behind shows through, blurred. */
+  .glass {
+    background: linear-gradient(
+      135deg,
+      var(--color-glass-edge),
+      var(--color-glass) 55%
+    );
+    border: 1px solid var(--color-glass-edge);
+    box-shadow:
+      inset 0 1px 1px var(--color-glass-edge),
+      0 10px 30px rgb(59 43 36 / 0.22);
+    backdrop-filter: blur(14px) saturate(1.6);
   }
 }
 
@@ -42,14 +86,12 @@
   --color-taupe: #a38f80;
   --color-taupe-dark: #b9a797;
   --color-beige: #3b2b24; /* lettering over the portrait */
+  --color-glow: #4a342a;
+  --color-glass: rgb(239 230 218 / 0.12);
+  --color-glass-edge: rgb(239 230 218 / 0.35);
 
   /* The logo is a single dark colour, so lighten it. */
   [data-logo] {
     filter: brightness(0) invert(0.86) sepia(0.25);
-  }
-
-  /* A warm, low light behind the portrait. */
-  #start {
-    background: radial-gradient(60% 55% at 50% 68%, #4a342a, transparent 100%);
   }
 }

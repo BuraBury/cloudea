@@ -18,7 +18,7 @@ export default function Contact() {
       className="flex min-h-svh flex-col items-center justify-between gap-10 border-t border-ink/15 px-5 pt-24 text-center"
     >
       <div className="flex flex-col items-center gap-8">
-        <h2 className="font-serif text-6xl md:text-8xl">
+        <h2 className="font-display text-brown text-6xl md:text-8xl">
           {t('contact.heading')}
         </h2>
         <p className="max-w-sm">{t('contact.details')}</p>

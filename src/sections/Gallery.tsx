@@ -44,20 +44,22 @@ export default function Gallery() {
   const progress = useSectionProgress(ref)
 
   return (
-    <section ref={ref} id="galeria" className="mx-auto max-w-5xl px-5 py-24">
-      <h2 className="text-center font-serif text-6xl text-taupe uppercase md:text-8xl">
-        {t('gallery.heading')}
-      </h2>
-      <ul className="mt-16 grid grid-cols-2 gap-5 md:grid-cols-4 md:gap-8 lg:pr-24">
-        {photos.map((photo, index) => (
-          <Photo
-            key={index}
-            number={index + 1}
-            progress={progress}
-            {...photo}
-          />
-        ))}
-      </ul>
+    <section ref={ref} id="galeria" className="py-24">
+      <div className="mx-auto max-w-5xl px-5">
+        <h2 className="text-center font-display text-6xl text-taupe uppercase md:text-8xl">
+          {t('gallery.heading')}
+        </h2>
+        <ul className="mt-16 grid grid-cols-2 gap-5 md:grid-cols-4 md:gap-8 lg:pr-24">
+          {photos.map((photo, index) => (
+            <Photo
+              key={index}
+              number={index + 1}
+              progress={progress}
+              {...photo}
+            />
+          ))}
+        </ul>
+      </div>
     </section>
   )
 }
