@@ -14,20 +14,22 @@ export default function About() {
     <section
       ref={ref}
       id="o-mnie"
-      className="mx-auto grid min-h-svh max-w-5xl content-center items-center gap-12 px-5 py-24 md:grid-cols-2"
+      className="grid min-h-svh content-center py-24"
     >
-      <div>
-        <h2 className="border-b border-ink/25 pb-3 font-serif text-5xl uppercase md:text-7xl">
-          {t('about.heading')}
-        </h2>
-        <p className="mt-4 font-serif text-2xl text-taupe-dark italic md:text-3xl">
-          {t('about.greeting')}
-        </p>
-        <p className="mt-6 max-w-md text-lg">{t('about.body')}</p>
+      <div className="mx-auto grid w-full max-w-5xl items-center gap-12 px-5 md:grid-cols-2">
+        <div>
+          <h2 className="border-b border-ink/25 pb-3 font-display text-brown text-5xl uppercase md:text-7xl">
+            {t('about.heading')}
+          </h2>
+          <p className="mt-4 text-xl text-taupe-dark italic md:text-2xl">
+            {t('about.greeting')}
+          </p>
+          <p className="mt-6 max-w-md text-lg">{t('about.body')}</p>
+        </div>
+        <motion.div style={{ y: photo }}>
+          <Placeholder label={t('about.photo')} className="aspect-4/5" />
+        </motion.div>
       </div>
-      <motion.div style={{ y: photo }}>
-        <Placeholder label={t('about.photo')} className="aspect-4/5" />
-      </motion.div>
     </section>
   )
 }

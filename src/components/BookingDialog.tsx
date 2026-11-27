@@ -17,7 +17,7 @@ export default function BookingDialog() {
   return (
     <Dialog label={t('booking.title')} onClose={close}>
       <div className="mx-auto mt-24 max-w-xl text-center">
-        <h2 className="font-serif text-6xl">{t('booking.title')}</h2>
+        <h2 className="font-display text-6xl">{t('booking.title')}</h2>
         <p className="mt-6">{t('booking.soon')}</p>
       </div>
     </Dialog>
