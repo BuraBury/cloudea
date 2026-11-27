@@ -11,11 +11,7 @@ export default function About() {
   const photo = useShift(progress, 80, -80)
 
   return (
-    <section
-      ref={ref}
-      id="o-mnie"
-      className="pt-24 pb-12"
-    >
+    <section ref={ref} id="o-mnie" className="pt-24 pb-12">
       <div className="mx-auto grid w-full max-w-5xl items-center gap-12 px-5 md:grid-cols-2">
         <div>
           <h2 className="border-b border-ink/25 pb-3 font-display text-taupe text-5xl uppercase md:text-7xl">
