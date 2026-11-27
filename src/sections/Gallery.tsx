@@ -29,7 +29,7 @@ function Photo({
   const y = useShift(progress, drift, 0, { input: [0, 0.6] })
 
   return (
-    <motion.li style={{ y, rotate: tilt }}>
+    <motion.li style={{ y, rotate: tilt }} className="will-change-transform">
       <Placeholder
         label={t('gallery.photo', { number })}
         className="aspect-3/4"
