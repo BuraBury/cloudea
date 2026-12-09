@@ -90,6 +90,9 @@
     "heading": "Kontakt",
     "facebook": "Facebook: Cloudea nail studio (öffnet in neuem Tab)"
   },
+  "footer": {
+    "rights": "Alle Rechte vorbehalten"
+  },
   "notFound": {
     "title": "Seite nicht gefunden",
     "back": "Zurück zur Startseite"
