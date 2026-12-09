@@ -7,4 +7,5 @@ export const facebookUrl =
 export const address = {
   street: 'Armii Krajowej 96',
   city: '59-900 Zgorzelec',
+  town: 'Zgorzelec',
 }

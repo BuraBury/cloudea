@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import Footer from '../components/Footer.tsx'
 import Header from '../components/Header.tsx'
 import PinnedBookButton from '../components/PinnedBookButton.tsx'
 import About from '../sections/About.tsx'
@@ -28,6 +29,7 @@ export default function HomePage() {
         <Gallery />
         <Contact />
       </main>
+      <Footer />
       <PinnedBookButton />
     </>
   )
