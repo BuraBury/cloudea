@@ -15,8 +15,9 @@
     "check": "npm run format:check && npm run lint && npm test && npm run build"
   },
   "dependencies": {
-    "@fontsource-variable/dm-sans": "^5.3.0",
-    "@fontsource/modak": "^5.3.0",
+    "@fontsource-variable/montserrat": "^5.3.1",
+    "@fontsource-variable/playfair-display": "^5.3.1",
+    "@fontsource/pinyon-script": "^5.3.1",
     "i18next": "^27.2.10",
     "motion": "^14.14.0",
     "react": "^19.3.1",

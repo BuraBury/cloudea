@@ -1,39 +1,174 @@
-import { motion } from 'motion/react'
-import { useRef } from 'react'
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  type Variants,
+} from 'motion/react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import nails from '../assets/nails-flowers.webp'
-import { useSectionProgress, useShift } from '../hooks/useScrollMotion.ts'
+import nude from '../assets/gallery/nude.webp'
+import portrait from '../assets/portrait.webp'
+import { useSectionProgress } from '../hooks/useScrollMotion.ts'
+
+/**
+ * The reasons from the top of the circle, clockwise, one every 60 degrees,
+ * and where each label sits relative to its dot. Labels on the sides sit a
+ * little above or below their dot and start just inside it, clear of the
+ * line, which leaves room for the longest German word on a 360px phone.
+ */
+const reasons = [
+  ['easyCare', 'bottom-(--gap) left-0 w-(--wide) -translate-x-1/2'],
+  ['confidence', '-top-(--lift) -left-(--in) w-(--label) -translate-y-1/2'],
+  ['time', 'top-(--lift) -left-(--in) w-(--label) -translate-y-1/2'],
+  ['safe', 'top-(--gap) left-0 w-(--wide) -translate-x-1/2'],
+  ['personal', 'top-(--lift) -right-(--in) w-(--label) -translate-y-1/2'],
+  ['lasting', '-top-(--lift) -right-(--in) w-(--label) -translate-y-1/2'],
+] as const
+
+// The CSS keyword `ease`, for slow fades without any bounce.
+const ease = [0.25, 0.1, 0.25, 1] as const
+
+function Reasons() {
+  const { t } = useTranslation()
+  const reduced = useReducedMotion()
+
+  // The circle stays pinned to the screen while the page scrolls past a tall
+  // track. The first reason is there from the start; the track is split into
+  // one step for each of the others plus a last one in which the full circle
+  // rests before the page moves on. Each step brings in the next dot;
+  // scrolling back takes them away again.
+  const track = useRef<HTMLDivElement>(null)
+  const progress = useSectionProgress(track, ['start start', 'end end'])
+  const [steps, setSteps] = useState(1)
+  useMotionValueEvent(progress, 'change', (p) =>
+    setSteps(Math.min(reasons.length, 1 + Math.floor(p * reasons.length))),
+  )
+  // With reduced motion nothing is pinned and everything is there at once.
+  const shown = reduced ? reasons.length : steps
+
+  const heading: Variants = {
+    hidden: reduced ? { opacity: 1 } : { opacity: 0, y: 10 },
+    shown: { opacity: 1, y: 0, transition: { duration: 1.4, ease } },
+  }
+
+  return (
+    <div ref={track} className={reduced ? undefined : 'h-[310svh]'}>
+      <div
+        className={`photo-veil flex items-center justify-center overflow-hidden px-2 ${
+          reduced
+            ? 'min-h-[36rem] py-36 md:min-h-[48rem]'
+            : 'sticky top-0 h-svh pt-16'
+        }`}
+      >
+        <img
+          src={nude}
+          alt=""
+          width={1179}
+          height={1164}
+          loading="lazy"
+          // Fades out at the top and bottom, so the photo melts into the
+          // page instead of starting and stopping at a hard edge.
+          className="absolute inset-0 h-full w-full object-cover [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]"
+        />
+        {/* Sized so the side labels still fit a 360px phone; the circle grows
+            with wider phones, then in two steps for tablets and computers,
+            where it is also held to the screen height. The heading scales
+            with the circle. Placement uses left/top only, so the fades are
+            free to use opacity. */}
+        <motion.div
+          initial="hidden"
+          whileInView="shown"
+          viewport={{ once: true, amount: 0.4 }}
+          className="relative size-[calc(var(--r)*2)] shrink-0 [--dot:16px] [--gap:14px] [--in:6px] [--label:104px] [--lift:24px] [--r:clamp(88px,calc(88px+(100vw-360px)*0.45),112px)] [--wide:116px] md:[--dot:20px] md:[--gap:24px] md:[--in:8px] md:[--label:170px] md:[--lift:36px] md:[--r:180px] md:[--wide:230px] lg:[--dot:22px] lg:[--gap:26px] lg:[--in:10px] lg:[--label:210px] lg:[--lift:40px] lg:[--r:min(240px,30svh)] lg:[--wide:270px]"
+        >
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full border border-ivory"
+          />
+          <div className="absolute inset-0 grid place-items-center text-center">
+            <motion.h3
+              variants={heading}
+              className="w-[calc(var(--r)*1.5)] font-serif text-[calc(var(--r)*0.216)] leading-[1.15] italic"
+            >
+              {t('about.reasons.heading')}
+            </motion.h3>
+          </div>
+          <ul>
+            {reasons.map(([key, place], i) => {
+              const angle = (i * Math.PI) / 3
+              const x = Math.sin(angle).toFixed(4)
+              const y = (-Math.cos(angle)).toFixed(4)
+              return (
+                <motion.li
+                  key={key}
+                  initial={false}
+                  animate={{ opacity: i < shown ? 1 : 0 }}
+                  transition={{ duration: 0.6, ease }}
+                  className="absolute size-0"
+                  style={{
+                    left: `calc(50% + var(--r) * ${x})`,
+                    top: `calc(50% + var(--r) * ${y})`,
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-[calc(var(--dot)/2)] -left-[calc(var(--dot)/2)] size-(--dot) rounded-full bg-wine shadow-[0_0_0_3px_var(--color-night)]"
+                  />
+                  <span
+                    className={`absolute text-center text-[8px] leading-[1.5] tracking-[0.14em] uppercase md:text-[12px] md:tracking-[0.24em] lg:text-[13px] ${place}`}
+                  >
+                    {t(`about.reasons.item.${key}`)}
+                  </span>
+                </motion.li>
+              )
+            })}
+          </ul>
+        </motion.div>
+      </div>
+    </div>
+  )
+}
 
 export default function About() {
   const { t } = useTranslation()
-  const ref = useRef<HTMLElement>(null)
-  const progress = useSectionProgress(ref)
-  const photo = useShift(progress, 80, -80)
 
   return (
-    <section ref={ref} id="o-mnie" className="pt-24 pb-12">
-      <div className="mx-auto grid w-full max-w-5xl items-center gap-12 px-5 md:grid-cols-2">
+    // The card that slides up over the pinned hero: on top of it, opaque,
+    // with rounded top corners and a soft shadow cast upwards onto it. That
+    // movement is the section's animation; its content holds still.
+    <section
+      id="o-mnie"
+      className="relative z-10 rounded-t-[28px] border-t border-ivory/10 bg-night shadow-[0_-30px_60px_rgb(0_0_0/0.55)] md:rounded-t-[48px]"
+    >
+      <div className="mx-auto grid w-full max-w-5xl items-center gap-14 px-5 pt-28 pb-24 md:grid-cols-2 md:gap-16 md:pb-32">
         <div>
-          <h2 className="border-b border-ink/25 pb-3 font-display text-taupe text-5xl uppercase md:text-7xl">
+          <h2 className="font-serif text-4xl leading-tight text-ivory md:text-6xl">
             {t('about.heading')}
           </h2>
-          <p className="mt-4 text-xl text-taupe-dark italic md:text-2xl">
+          <div aria-hidden="true" className="mt-5 h-px w-16 bg-wine" />
+          <p className="mt-6 font-serif text-xl text-ivory/90 italic md:text-2xl">
             {t('about.greeting')}
           </p>
-          <p className="mt-6 max-w-md text-lg">{t('about.body')}</p>
+          <p className="mt-6 max-w-md leading-relaxed font-light text-muted md:text-lg">
+            {t('about.body')}
+          </p>
         </div>
-        {/* Its own layer, so moving it leaves no trails on the background. */}
-        <motion.div style={{ y: photo }} className="will-change-transform">
-          <img
-            src={nails}
-            alt={t('about.photoAlt')}
-            width={1000}
-            height={976}
-            loading="lazy"
-            className="h-auto w-full rounded-3xl shadow-lg"
+        <div className="relative isolate mx-auto w-full max-w-sm md:max-w-none">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 translate-2 rounded-[2px] border border-ivory/40 md:translate-3"
           />
-        </motion.div>
+          <img
+            src={portrait}
+            alt={t('hero.photoAlt')}
+            width={1122}
+            height={1402}
+            loading="lazy"
+            className="block h-auto w-full rounded-[2px]"
+          />
+        </div>
       </div>
+      <Reasons />
     </section>
   )
 }

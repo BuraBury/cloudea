@@ -1,57 +1,101 @@
-import { motion, useTransform } from 'motion/react'
-import { useRef } from 'react'
+import {
+  MotionConfig,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react'
 import { useTranslation } from 'react-i18next'
-import Specks from '../components/Specks.tsx'
-import portrait from '../assets/portrait.webp'
-import { useSectionProgress, useShift } from '../hooks/useScrollMotion.ts'
+import leopard from '../assets/gallery/leopard.webp'
+import { usePhone } from '../hooks/useScrollMotion.ts'
+
+// Slow and calm: a long ease-out, no spring, each line a little after the last.
+const fadeIn = (delay: number) => ({
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 1.3, delay, ease: 'easeOut' as const },
+})
 
 export default function Hero() {
   const { t } = useTranslation()
-  const ref = useRef<HTMLElement>(null)
-  const progress = useSectionProgress(ref, ['start start', 'end start'])
-  const left = useShift(progress, 0, -40, { unit: 'vw' })
-  const right = useShift(progress, 0, 40, { unit: 'vw' })
-  // Only ever moves down, so the cut-off edge of the photo stays hidden.
-  const photo = useShift(progress, 0, 160)
-  // Appears with the first bit of scrolling. Until then the foot of the section
-  // is the foot of the screen, so there is no edge to hide. A function, because
-  // the range form is handed to the browser's own scroll animation, which left
-  // the fade partly visible before any scrolling.
-  const fade = useTransform(progress, (p) => Math.min(1, p / 0.12))
+  const reduced = useReducedMotion()
+  const phone = usePhone()
+
+  // The hero stays pinned while the about section slides up over it, like the
+  // next page laid on top. Over that first screen of scrolling it recedes:
+  // it shrinks a little, rounds its corners, darkens, and its text fades.
+  // Halved on phones; for visitors who prefer reduced motion it simply
+  // scrolls away.
+  const { scrollY } = useScroll()
+  const away = useTransform(scrollY, (y) =>
+    reduced ? 0 : Math.min(1, Math.max(0, y / window.innerHeight)),
+  )
+  const depth = phone ? 0.5 : 1
+  const scale = useTransform(away, [0, 1], [1, 1 - 0.1 * depth])
+  const radius = useTransform(away, [0, 1], [0, 32 * depth])
+  const dim = useTransform(away, [0, 1], [0, 0.75])
+  const textFade = useTransform(away, [0, 0.55], [1, 0])
+  const textLift = useTransform(away, [0, 0.55], [0, -40 * depth])
 
   return (
-    <section
-      ref={ref}
+    <motion.section
       id="start"
-      className="hero relative isolate h-svh min-h-144 overflow-hidden"
+      style={{ scale, borderRadius: radius }}
+      className={`photo-veil flex h-svh min-h-144 flex-col overflow-hidden px-6 pt-16 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:px-12 md:pb-14 lg:px-20 ${reduced ? '' : 'sticky top-0'}`}
     >
-      <Specks />
-      {/* One composition at every size, set out in index.css: the name behind
-          the portrait, the tagline in front of it, below the face. */}
-      <h1 className="font-display text-brown">
-        <motion.span style={{ x: left }} className="hero-name">
-          {t('brand.name')}
-        </motion.span>
-        <motion.span style={{ x: right }} className="hero-tagline z-10">
-          {t('brand.tagline')}
-        </motion.span>
-      </h1>
-      <motion.img
-        style={{ y: photo }}
-        src={portrait}
-        alt={t('hero.photoAlt')}
-        width={1122}
-        height={1402}
+      <img
+        src={leopard}
+        alt={t('gallery.photo.leopard')}
+        width={1179}
+        height={1161}
         fetchPriority="high"
-        className="hero-photo"
+        className="absolute inset-0 size-full object-cover"
       />
-      {/* Melts the photo and the glow into the next section. It sits under the
-          tagline, so the lettering stays crisp. */}
+      {/* Darkens the whole hero as it recedes. */}
       <motion.div
         aria-hidden="true"
-        style={{ opacity: fade }}
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-5 h-[35svh] bg-linear-to-t from-cream from-5% to-transparent"
+        style={{ opacity: dim }}
+        className="pointer-events-none absolute inset-0 z-10 bg-night"
       />
-    </section>
+      <motion.div
+        style={{ opacity: textFade, y: textLift }}
+        className="flex flex-1 flex-col"
+      >
+        {/* "user": for visitors who prefer reduced motion the text only
+            fades, without rising. */}
+        <MotionConfig reducedMotion="user">
+          {/* The studio name comes first for screen readers, but is shown
+              last, as a small label at the foot of the photo. */}
+          <motion.h1
+            {...fadeIn(1)}
+            className="spaced order-last mt-14 text-muted md:mt-20"
+          >
+            {t('brand.name')} {t('brand.tagline')}
+          </motion.h1>
+          <div className="mt-auto max-w-xl">
+            <motion.p
+              {...fadeIn(0.2)}
+              className="font-serif text-[2.625rem] leading-[1.08] md:text-6xl lg:text-7xl"
+            >
+              {t('hero.heading')}
+              <span className="mt-2 block font-script text-[1.5em] leading-none">
+                {t('hero.headingScript')}
+              </span>
+            </motion.p>
+            <motion.div
+              {...fadeIn(0.5)}
+              aria-hidden="true"
+              className="mt-6 mb-4 h-px w-12 bg-wine md:mt-8 md:mb-5"
+            />
+            <motion.p
+              {...fadeIn(0.6)}
+              className="max-w-68 text-[0.8125rem] leading-[1.7] font-light md:max-w-sm md:text-base"
+            >
+              {t('hero.lead')}
+            </motion.p>
+          </div>
+        </MotionConfig>
+      </motion.div>
+    </motion.section>
   )
 }
