@@ -1,14 +1,14 @@
 @import 'tailwindcss';
 
-/* Version B of the redesign: near-black, ivory, and burgundy kept to small
-   details. Burgundy is too dark for text on this background, so it is only
-   for lines, dots and rings. */
+/* The studio's grey, taken from its Instagram posts, with ivory, and gold
+   kept to small details: lines, dots and rings. */
 @theme {
-  --color-night: #161514; /* page background */
-  --color-deep: #0e0d0d; /* deeper sections */
+  --color-night: #5d605e; /* page background */
+  --color-deep: #4f504e; /* deeper sections */
+  --color-shade: #161514; /* near-black, only for darkening photos */
   --color-ivory: #f2ede6; /* text and thin outlines */
-  --color-muted: #b8b1a8; /* small text */
-  --color-wine: #7a1e26; /* accent, never for text */
+  --color-muted: #e2ddd6; /* small text, light enough to read on both greys */
+  --color-gold: #d4b47a; /* accent for lines, dots and rings */
   --font-serif: 'Playfair Display Variable', serif;
   --font-script: 'Pinyon Script', cursive;
   --font-sans: 'Montserrat Variable', sans-serif;
@@ -78,7 +78,10 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background: linear-gradient(rgb(22 21 20 / 0.68), rgb(22 21 20 / 0.95));
+    background: linear-gradient(
+      color-mix(in srgb, var(--color-shade) 68%, transparent),
+      color-mix(in srgb, var(--color-shade) 95%, transparent)
+    );
   }
 
   .photo-veil > :not(img, picture) {
