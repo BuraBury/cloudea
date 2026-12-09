@@ -234,7 +234,7 @@ function Reasons() {
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute -top-[calc(var(--dot)/2)] -left-[calc(var(--dot)/2)] size-(--dot) rounded-full bg-gold shadow-[0_0_0_3px_var(--color-shade)]"
+                    className="absolute -top-[calc(var(--dot)/2)] -left-[calc(var(--dot)/2)] size-(--dot) rounded-full bg-ivory shadow-[0_0_0_3px_var(--color-shade)]"
                   />
                   <span
                     className={`absolute text-center text-[8px] leading-[1.5] tracking-[0.14em] uppercase md:text-[12px] md:tracking-[0.24em] lg:text-[13px] ${place}`}
