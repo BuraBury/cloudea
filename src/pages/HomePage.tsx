@@ -18,8 +18,12 @@ export default function HomePage() {
     <>
       <Header />
       <main className="overflow-x-clip">
-        <Hero />
-        <About />
+        {/* The hero stays pinned behind the about section while it slides
+            over it; this wrapper ends the pinning once about has passed. */}
+        <div>
+          <Hero />
+          <About />
+        </div>
         <Services />
         <Gallery />
         <Contact />

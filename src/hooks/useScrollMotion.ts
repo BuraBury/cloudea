@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 
 const phone = '(max-width: 767px)'
 
-function usePhone() {
+export function usePhone() {
   return useSyncExternalStore(
     (onChange) => {
       const query = window.matchMedia(phone)
