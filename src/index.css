@@ -113,14 +113,6 @@
       transition: scale 0.6s ease-out;
     }
   }
-
-  /* Booking buttons: a thin ivory outline over a dark, blurred backdrop. */
-  .glass {
-    background: rgb(22 21 20 / 0.55);
-    border: 1px solid rgb(242 237 230 / 0.7);
-    backdrop-filter: blur(8px);
-    color: var(--color-ivory);
-  }
 }
 
 /* The gallery ribbon. The track holds the photos twice and starts one run to

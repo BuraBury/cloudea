@@ -26,7 +26,6 @@
     "heading": "Lernen wir uns kennen!",
     "greeting": "Schön, dass du auf meiner Seite vorbeischaust!",
     "body": "Ich heiße Klaudia und habe eine Schule für Nageldesign abgeschlossen. Ich arbeite mit Leidenschaft und Liebe zum Detail – mir ist wichtig, dass du dich in guten Händen fühlst.",
-    "photoAlt": "Lange Nägel in Lila, Mint und Weiß, einer mit Blümchen und einem Kristall verziert",
     "reasons": {
       "heading": "Gründe für einen Termin",
       "item": {
@@ -69,10 +68,6 @@
     "note": {
       "renewal": "Eine Modellage, die länger als 3 Wochen getragen wurde, gilt als Neumodellage.",
       "technique": "Die Technik wähle ich individuell passend zu deinem Naturnagel."
-    },
-    "lengthChart": {
-      "caption": "Die Längen S, M und L auf der Nagelschablone",
-      "alt": "Schema einer Nagelschablone mit Feldern von 1 bis 9. Klammern markieren die Längen: S am kürzesten, M mittel, L am längsten."
     },
     "notesHeading": "Gut zu wissen"
   },
