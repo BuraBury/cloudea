@@ -107,7 +107,10 @@ export default function Services() {
     <section
       id="uslugi"
       aria-labelledby="uslugi-heading"
-      className="bg-deep px-5 py-24 md:py-36"
+      // Deeper than the page, but blended into it at both ends so there is no
+      // hard line. The bottom blend stays short, clear of the speech bubble,
+      // whose tail is filled with the deep colour.
+      className="bg-[linear-gradient(to_bottom,var(--color-night),var(--color-deep)_10rem,var(--color-deep)_calc(100%-5rem),var(--color-night))] px-5 py-24 md:py-36"
     >
       <div className="mx-auto max-w-5xl">
         <h2
@@ -133,9 +136,7 @@ export default function Services() {
             {...fadeIn()}
             className="mx-auto mt-20 max-w-xl pb-7 md:mt-28 md:max-w-2xl"
           >
-            <h3 className="pl-5 font-script text-[1.875rem] md:text-4xl">
-              {t('services.notesHeading')}
-            </h3>
+            <h3 className="spaced pl-5">{t('services.notesHeading')}</h3>
             <div className="relative mt-4 rounded-[40px] border border-ivory/70 px-7 py-5 text-center text-[0.6875rem] leading-[1.7] tracking-[0.06em] uppercase md:px-10 md:py-6 md:text-xs">
               {notes.map((note) => (
                 <p key={note} className="text-balance">
