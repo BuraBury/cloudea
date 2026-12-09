@@ -25,12 +25,12 @@ const sizes = {
   pinned: {
     ring: false,
     box: 'size-[60px] md:size-[72px]',
-    core: 'size-full bg-night/85 text-[0.4375rem] shadow-[0_0_6px_1px_rgb(122_30_38),0_0_18px_6px_rgb(122_30_38/0.55)] md:text-[0.5rem]',
+    core: 'size-full bg-night/85 text-[0.4375rem] shadow-[0_0_6px_1px_var(--color-gold),0_0_18px_6px_color-mix(in_srgb,var(--color-gold)_55%,transparent)] md:text-[0.5rem]',
   },
   // The one in the contact section, inside a slowly turning ring of text.
   large: {
     ring: true,
-    box: 'size-52 bg-[radial-gradient(closest-side,rgb(22_21_20/0.45)_70%,transparent)] md:size-60',
+    box: 'size-52 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-night)_45%,transparent)_70%,transparent)] md:size-60',
     core: 'size-28 bg-night/55 text-[0.625rem] md:size-32 md:text-[0.6875rem]',
   },
 }
@@ -96,7 +96,7 @@ export default function BookButton({ size = 'pinned', className = '' }: Props) {
         </motion.svg>
       )}
       <span
-        className={`grid place-items-center rounded-full border border-wine px-1 text-center leading-relaxed font-normal tracking-[0.3em] uppercase backdrop-blur-sm transition-colors duration-700 group-hover:border-ivory group-focus-visible:border-ivory ${core}`}
+        className={`grid place-items-center rounded-full border border-gold px-1 text-center leading-relaxed font-normal tracking-[0.3em] uppercase backdrop-blur-sm transition-colors duration-700 group-hover:border-ivory group-focus-visible:border-ivory ${core}`}
       >
         {/* Each line ends in letter spacing; the same space on the left
             keeps the capitals centred. */}
