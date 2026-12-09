@@ -14,31 +14,36 @@ export function formatPrice(amount: number, locale = 'pl-PL'): string {
 const numberParts = new Set(['integer', 'group', 'decimal', 'fraction'])
 
 /**
- * Several prices sharing one currency sign, like "130 · 140 · 160 zł". The
- * sign stays wherever the locale puts it.
+ * Several prices sharing one currency sign, in pieces: the numbers alone, and
+ * what goes before and after them, so the sign stays wherever the locale puts
+ * it. For 130, 140 and 160 in Polish: "", ["130", "140", "160"] and " zł".
  */
-export function formatPrices(amounts: number[], locale = 'pl-PL'): string {
-  const numbers = amounts
-    .map((amount) => {
-      const parts = priceFormat(amount, locale).formatToParts(amount)
-      return parts
-        .filter((part) => numberParts.has(part.type))
-        .map((part) => part.value)
-        .join('')
-    })
-    .join(' · ')
+export function priceParts(amounts: number[], locale = 'pl-PL') {
+  const numbers = amounts.map((amount) =>
+    priceFormat(amount, locale)
+      .formatToParts(amount)
+      .filter((part) => numberParts.has(part.type))
+      .map((part) => part.value)
+      .join(''),
+  )
 
   const last = amounts[amounts.length - 1]
-  let placed = false
-  return priceFormat(last, locale)
-    .formatToParts(last)
-    .map((part) => {
-      if (!numberParts.has(part.type)) return part.value
-      if (placed) return ''
-      placed = true
-      return numbers
-    })
-    .join('')
+  const parts = priceFormat(last, locale).formatToParts(last)
+  const first = parts.findIndex((part) => numberParts.has(part.type))
+  const end = parts.findLastIndex((part) => numberParts.has(part.type))
+  const join = (from: typeof parts) => from.map((part) => part.value).join('')
+
+  return {
+    before: join(parts.slice(0, first)),
+    numbers,
+    after: join(parts.slice(end + 1)),
+  }
+}
+
+/** Several prices sharing one currency sign, like "130 · 140 · 160 zł". */
+export function formatPrices(amounts: number[], locale = 'pl-PL'): string {
+  const { before, numbers, after } = priceParts(amounts, locale)
+  return before + numbers.join(' · ') + after
 }
 
 export function formatDate(date: Date, locale = 'pl-PL'): string {
