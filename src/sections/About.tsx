@@ -98,12 +98,22 @@ function Reasons() {
           // page instead of starting and stopping at a hard edge.
           className="absolute inset-0 h-full w-full object-cover [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]"
         />
+        {/* The photo's dark veil fades into the grey page at the top and
+            bottom too, over the same stretch as the photo itself. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[18%] bg-linear-to-b from-night"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[18%] bg-linear-to-t from-night"
+        />
         {/* Darkens the whole circle as it recedes. */}
         {!reduced && (
           <motion.div
             aria-hidden="true"
             style={{ opacity: dim }}
-            className="pointer-events-none absolute inset-0 z-10 bg-night"
+            className="pointer-events-none absolute inset-0 z-10 bg-shade"
           />
         )}
         {/* Sized so the side labels still fit a 360px phone; the circle grows
@@ -148,7 +158,7 @@ function Reasons() {
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute -top-[calc(var(--dot)/2)] -left-[calc(var(--dot)/2)] size-(--dot) rounded-full bg-wine shadow-[0_0_0_3px_var(--color-night)]"
+                    className="absolute -top-[calc(var(--dot)/2)] -left-[calc(var(--dot)/2)] size-(--dot) rounded-full bg-gold shadow-[0_0_0_3px_var(--color-shade)]"
                   />
                   <span
                     className={`absolute text-center text-[8px] leading-[1.5] tracking-[0.14em] uppercase md:text-[12px] md:tracking-[0.24em] lg:text-[13px] ${place}`}
@@ -181,7 +191,7 @@ export default function About() {
           <h2 className="font-serif text-4xl leading-tight text-ivory md:text-6xl">
             {t('about.heading')}
           </h2>
-          <div aria-hidden="true" className="mt-5 h-px w-16 bg-wine" />
+          <div aria-hidden="true" className="mt-5 h-px w-16 bg-gold" />
           <p className="mt-6 font-serif text-xl text-ivory/90 italic md:text-2xl">
             {t('about.greeting')}
           </p>
@@ -192,7 +202,7 @@ export default function About() {
         <div className="relative isolate mx-auto w-full max-w-sm md:max-w-none">
           <div
             aria-hidden="true"
-            className="absolute inset-0 -z-10 translate-2 rounded-[2px] border border-ivory/40 md:translate-3"
+            className="absolute inset-0 -z-10 translate-2 rounded-[2px] border border-ivory/40 shadow-[0_0_6px_1px_var(--color-ivory),0_0_18px_6px_color-mix(in_srgb,var(--color-ivory)_55%,transparent),inset_0_0_6px_1px_var(--color-ivory)] md:translate-3"
           />
           <img
             src={portrait}
