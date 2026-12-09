@@ -1,7 +1,6 @@
 import { motion, useTransform } from 'motion/react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import Specks from '../components/Specks.tsx'
 import portrait from '../assets/portrait.webp'
 import { useSectionProgress, useShift } from '../hooks/useScrollMotion.ts'
 
@@ -25,10 +24,9 @@ export default function Hero() {
       id="start"
       className="hero relative isolate h-svh min-h-144 overflow-hidden"
     >
-      <Specks />
       {/* One composition at every size, set out in index.css: the name behind
           the portrait, the tagline in front of it, below the face. */}
-      <h1 className="font-display text-brown">
+      <h1 className="font-serif text-ivory">
         <motion.span style={{ x: left }} className="hero-name">
           {t('brand.name')}
         </motion.span>
@@ -50,7 +48,7 @@ export default function Hero() {
       <motion.div
         aria-hidden="true"
         style={{ opacity: fade }}
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-5 h-[35svh] bg-linear-to-t from-cream from-5% to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-5 h-[35svh] bg-linear-to-t from-night from-5% to-transparent"
       />
     </section>
   )

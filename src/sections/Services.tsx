@@ -18,7 +18,7 @@ function Price({ item }: { item: Item }) {
       <dl className="mt-2 flex gap-8">
         {Object.entries(item.sizes).map(([size, price]) => (
           <div key={size}>
-            <dt className="text-xs text-taupe-dark">
+            <dt className="text-xs text-muted">
               {t('services.length', { size })}
             </dt>
             <dd>{formatPrice(price, locale)}</dd>
@@ -56,7 +56,7 @@ export default function Services() {
       <div ref={bannerRef} className="pt-4 pb-10">
         <motion.h2
           style={{ x: slide }}
-          className="font-display text-brown text-[24vw] leading-none whitespace-nowrap uppercase"
+          className="font-serif text-ivory text-[24vw] leading-none whitespace-nowrap uppercase"
         >
           {t('services.heading')}
         </motion.h2>
@@ -67,7 +67,7 @@ export default function Services() {
           const open = openId === category.id
           return (
             <li key={category.id} className="relative">
-              <div className="h-px bg-ink/25" />
+              <div className="h-px bg-ivory/25" />
               <h3>
                 <button
                   type="button"
@@ -76,7 +76,7 @@ export default function Services() {
                   onClick={() => setOpenId(open ? null : category.id)}
                   className="flex w-full cursor-pointer items-center gap-5 py-5 text-left text-3xl uppercase max-[24rem]:gap-3 max-[24rem]:text-2xl md:gap-16 md:text-5xl"
                 >
-                  <span aria-hidden="true" className="text-taupe">
+                  <span aria-hidden="true" className="text-ivory">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   {/* Long German words may break on narrow phones. */}
@@ -96,7 +96,7 @@ export default function Services() {
                   }
                 >
                   <div>
-                    <ul className="divide-y divide-ink/10 md:pl-28">
+                    <ul className="divide-y divide-ivory/10 md:pl-28">
                       {category.items.map((item) => (
                         <li key={item.id} className="py-4">
                           <h4 className="text-xl">
@@ -109,7 +109,7 @@ export default function Services() {
                     {category.notes.map((note) => (
                       <p
                         key={note}
-                        className="pb-3 text-sm text-taupe-dark md:pl-28"
+                        className="pb-3 text-sm text-muted md:pl-28"
                       >
                         {t(`services.note.${note}`)}
                       </p>

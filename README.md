@@ -1,10 +1,10 @@
-# Cloudea Nails Studio
+# Cloudea Nail Studio
 
 <p align="center">
   <img src="docs/logo.png" alt="Cloudea Nail Studio logo" width="480">
 </p>
 
-Website for Cloudea Nails Studio, a nail studio at Armii Krajowej 96,
+Website for Cloudea Nail Studio, a nail studio at Armii Krajowej 96,
 59-900 Zgorzelec. It is a single page in Polish and German. Booking happens on
 [Booksy](https://booksy.com/pl-pl/dl/show-business/367646); there is no backend.
 

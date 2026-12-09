@@ -19,7 +19,7 @@ export default function Contact() {
       className="flex min-h-svh flex-col items-center scroll-mt-16 justify-between gap-10 px-5 pt-10 text-center"
     >
       <div className="flex flex-col items-center gap-8">
-        <h2 className="font-display text-taupe text-6xl md:text-8xl">
+        <h2 className="font-serif text-ivory text-6xl md:text-8xl">
           {t('contact.heading')}
         </h2>
         <address className="text-lg not-italic">

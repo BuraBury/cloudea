@@ -46,14 +46,14 @@ export default function Dialog({ label, onClose, children }: Props) {
         event.preventDefault()
         close()
       }}
-      className="m-0 h-dvh max-h-none w-screen max-w-none overflow-auto has-[figure]:overflow-hidden bg-cream p-6 text-ink outline-none!"
+      className="m-0 h-dvh max-h-none w-screen max-w-none overflow-auto has-[figure]:overflow-hidden bg-night p-6 text-ivory outline-none!"
     >
       <div className="-mt-3.5 -mr-3 flex justify-end">
         <button
           type="button"
           onClick={close}
           aria-label={t('nav.close')}
-          className="grid size-11 cursor-pointer place-items-center rounded-full transition-colors hover:text-brown"
+          className="grid size-11 cursor-pointer place-items-center rounded-full transition-colors hover:text-muted"
         >
           <MenuIcon open={!closing} from="closed" />
         </button>
