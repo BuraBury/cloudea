@@ -1,25 +1,33 @@
-# Cloudea Nails Studio
+# Cloudea Nail Studio
 
 <p align="center">
   <img src="docs/logo.png" alt="Cloudea Nail Studio logo" width="480">
 </p>
 
-Website for Cloudea Nails Studio, a nail studio at Armii Krajowej 96,
+Website for Cloudea Nail Studio, a nail studio at Armii Krajowej 96,
 59-900 Zgorzelec. It is a single page in Polish and German. Booking happens on
 [Booksy](https://booksy.com/pl-pl/dl/show-business/367646); there is no backend.
 
 ## What's on the page
 
-- **Home:** the studio name around the stylist's portrait, with scroll movement
-  and floating glitter.
-- **O mnie / Über mich:** a short introduction.
-- **Usługi / Leistungen:** the price list by category, with a chart explaining
-  the S, M and L lengths.
+- **Home:** a full-screen nail photo under a dark veil with the line "Czasem
+  wystarczy nowa _stylizacja_".
+- **O mnie / Über mich:** the stylist's portrait and a short introduction, then
+  a circle of six reasons to book that appear one by one while scrolling.
+- **Usługi / Leistungen:** the whole price list as outlined pills, with the notes
+  in a speech bubble.
 - **Galeria / Galerie:** a ribbon of photos flowing from left to right. A click
   opens a photo full screen; arrows, keyboard and swipe change it.
 - **Kontakt:** address, Instagram, Facebook and booking.
 
-The booking button stays pinned while scrolling.
+The booking button stays pinned while scrolling, inside a slowly turning ring
+of text ("Życie nie jest idealne. Twoje paznokcie mogą.").
+
+The look follows the studio's Instagram posts: near-black and ivory, burgundy
+only for thin lines and dots (it is too dark for text), Playfair Display for
+headings, Pinyon Script for one word, Montserrat for body text and labels in
+wide-spaced capitals, and a faint film grain over the page. Motion is slow
+fades, never bounces, and stops for visitors who prefer reduced motion.
 
 ## Built with
 
@@ -65,9 +73,9 @@ The site is then at <http://localhost:5173>.
   to the list in `src/sections/Gallery.tsx`, and describe it under
   `gallery.photo` in every language file. With fewer than six photos, check that
   the ribbon still fills a wide screen.
-- **Colours:** the `@theme` block at the top of `src/index.css`. The names
-  (`cream`, `ink`, `brown`, `taupe`) are from an earlier design and no longer
-  describe the colours.
+- **Colours and fonts:** the `@theme` block at the top of `src/index.css`.
+  Photos get the shared dark veil with the `photo-veil` class; small labels in
+  wide-spaced capitals use `spaced`.
 
 ## Languages
 
@@ -85,8 +93,6 @@ Prices are always in PLN, formatted for the chosen language by
 ## Before going live
 
 - Have the German text proofread.
-- Confirm the studio's name: the page says "Nails Studio", while the logo and
-  Booksy say "Nail Studio".
-- Confirm permission to publish the photos and the length chart.
+- Confirm permission to publish the photos.
 - Check the price list against Booksy.
 - Test on real phones and in Safari.

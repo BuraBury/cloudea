@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatPrice } from './format.ts'
+import { formatDate, formatPrice, formatPrices } from './format.ts'
 
 // Intl separates the amount and currency with a non-breaking space.
 const plain = (text: string) => text.replace(/\s/g, ' ')
@@ -11,6 +11,17 @@ describe('formatPrice', () => {
 
   it('shows grosze when there are any', () => {
     expect(plain(formatPrice(12.5))).toBe('12,50 zł')
+  })
+})
+
+describe('formatPrices', () => {
+  it('lists several prices with one currency sign', () => {
+    expect(plain(formatPrices([130, 140, 160]))).toBe('130 · 140 · 160 zł')
+  })
+
+  it('follows the locale, wherever it puts the sign', () => {
+    expect(plain(formatPrices([1500, 12.5], 'de-DE'))).toBe('1.500 · 12,50 PLN')
+    expect(plain(formatPrices([130, 140], 'en-US'))).toBe('PLN 130 · 140')
   })
 })
 
