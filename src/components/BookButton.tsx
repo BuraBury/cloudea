@@ -19,25 +19,31 @@ const turnSeconds = 40
 const hoverSpeed = 2.5
 
 const sizes = {
-  // The button pinned to the corner of the screen.
+  // The button pinned to the corner of the screen. It floats over the page, so
+  // it is just the round button with a glowing outline, which covers little of
+  // what scrolls past beneath it.
   pinned: {
-    box: 'size-[108px] md:size-[132px]',
-    core: 'size-[60px] text-[0.4375rem] md:size-[72px] md:text-[0.5rem]',
+    ring: false,
+    box: 'size-[60px] md:size-[72px]',
+    core: 'size-full bg-night/85 text-[0.4375rem] shadow-[0_0_6px_1px_rgb(122_30_38),0_0_18px_6px_rgb(122_30_38/0.55)] md:text-[0.5rem]',
   },
-  // The one in the contact section.
+  // The one in the contact section, inside a slowly turning ring of text.
   large: {
-    box: 'size-52 md:size-60',
-    core: 'size-28 text-[0.625rem] md:size-32 md:text-[0.6875rem]',
+    ring: true,
+    box: 'size-52 bg-[radial-gradient(closest-side,rgb(22_21_20/0.45)_70%,transparent)] md:size-60',
+    core: 'size-28 bg-night/55 text-[0.625rem] md:size-32 md:text-[0.6875rem]',
   },
 }
 
 type Props = { size?: keyof typeof sizes; className?: string }
 
-/** A round link to Booksy inside a slowly turning ring of text. */
+/** A round link to Booksy, in the large size inside a slowly turning ring of
+ *  text. */
 export default function BookButton({ size = 'pinned', className = '' }: Props) {
   const { t } = useTranslation()
   const pathId = useId()
   const reduced = useReducedMotion()
+  const { ring, box, core } = sizes[size]
 
   // The ring eases up to a quicker pace under the pointer or keyboard focus
   // and back down after, without jumping.
@@ -45,7 +51,7 @@ export default function BookButton({ size = 'pinned', className = '' }: Props) {
   const speed = useRef(1)
   const target = useRef(1)
   useAnimationFrame((_, delta) => {
-    if (reduced) return
+    if (reduced || !ring) return
     speed.current += (target.current - speed.current) * Math.min(1, delta / 600)
     rotate.set(
       (rotate.get() + (delta / 1000) * (360 / turnSeconds) * speed.current) %
@@ -64,31 +70,33 @@ export default function BookButton({ size = 'pinned', className = '' }: Props) {
       onPointerLeave={slow}
       onFocus={quicken}
       onBlur={slow}
-      className={`group relative grid place-items-center rounded-full bg-[radial-gradient(closest-side,rgb(22_21_20/0.45)_70%,transparent)] text-ivory ${sizes[size].box} ${className}`}
+      className={`group relative grid place-items-center rounded-full text-ivory ${box} ${className}`}
     >
-      <motion.svg
-        aria-hidden="true"
-        viewBox="0 0 100 100"
-        style={{ rotate }}
-        className="pointer-events-none absolute inset-0 size-full overflow-visible"
-      >
-        <defs>
-          <path id={pathId} d={ringPath} />
-        </defs>
-        <text className="fill-ivory font-serif text-[10.5px] italic">
-          <textPath
-            href={`#${pathId}`}
-            textLength={circumference}
-            lengthAdjust="spacing"
-          >
-            {/* The space after the dot is a hard one, so it is kept and the
-                end of the sentence meets the start with the same gap. */}
-            {`${t('bookRing')} ·\u00a0`}
-          </textPath>
-        </text>
-      </motion.svg>
+      {ring && (
+        <motion.svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          style={{ rotate }}
+          className="pointer-events-none absolute inset-0 size-full overflow-visible"
+        >
+          <defs>
+            <path id={pathId} d={ringPath} />
+          </defs>
+          <text className="fill-ivory font-serif text-[10.5px] italic">
+            <textPath
+              href={`#${pathId}`}
+              textLength={circumference}
+              lengthAdjust="spacing"
+            >
+              {/* The space after the dot is a hard one, so it is kept and the
+                  end of the sentence meets the start with the same gap. */}
+              {`${t('bookRing')} ·\u00a0`}
+            </textPath>
+          </text>
+        </motion.svg>
+      )}
       <span
-        className={`grid place-items-center rounded-full border border-wine bg-night/55 px-1 text-center leading-relaxed font-normal tracking-[0.3em] uppercase backdrop-blur-sm transition-colors duration-700 group-hover:border-ivory group-focus-visible:border-ivory ${sizes[size].core}`}
+        className={`grid place-items-center rounded-full border border-wine px-1 text-center leading-relaxed font-normal tracking-[0.3em] uppercase backdrop-blur-sm transition-colors duration-700 group-hover:border-ivory group-focus-visible:border-ivory ${core}`}
       >
         {/* Each line ends in letter spacing; the same space on the left
             keeps the capitals centred. */}
