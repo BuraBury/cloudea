@@ -1,8 +1,9 @@
 import { motion, useReducedMotion, type MotionProps } from 'motion/react'
+import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { serviceCategories } from '../data/services.ts'
 import { languages, type Language } from '../i18n'
-import { formatPrice, formatPrices } from '../lib/format.ts'
+import { formatPrice, priceParts } from '../lib/format.ts'
 
 type Category = (typeof serviceCategories)[number]
 type Item = Category['items'][number]
@@ -28,15 +29,43 @@ function Price({ item }: { item: Item }) {
 
   if ('sizes' in item) {
     const sizes = Object.entries(item.sizes)
+    const { before, numbers, after } = priceParts(
+      sizes.map(([, price]) => price),
+      locale,
+    )
+    // Two rows on a grid, so each size sits right above its own price and
+    // the dots between the sizes above the dots between the prices.
+    const label = 'text-[0.5625rem] font-light text-ivory/70'
+    const dot = 'px-[0.3em]'
     return (
       <>
-        <span aria-hidden="true">
-          <span className="block -mr-[0.25em] text-[0.5625rem] font-light tracking-[0.25em] text-ivory/70">
-            {sizes.map(([size]) => size).join(' · ')}
-          </span>
-          {formatPrices(
-            sizes.map(([, price]) => price),
-            locale,
+        <span
+          aria-hidden="true"
+          className="inline-grid grid-flow-col grid-rows-[auto_auto] justify-items-center"
+        >
+          {before && (
+            <>
+              <span />
+              <span>{before}</span>
+            </>
+          )}
+          {sizes.map(([size], i) => (
+            <Fragment key={size}>
+              {i > 0 && (
+                <>
+                  <span className={`${label} ${dot}`}>·</span>
+                  <span className={dot}>·</span>
+                </>
+              )}
+              <span className={label}>{size}</span>
+              <span>{numbers[i]}</span>
+            </Fragment>
+          ))}
+          {after && (
+            <>
+              <span />
+              <span>{after}</span>
+            </>
           )}
         </span>
         <span className="sr-only">
