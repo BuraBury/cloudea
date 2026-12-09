@@ -1,15 +1,11 @@
 import { motion, useReducedMotion, type MotionProps } from 'motion/react'
 import { useTranslation } from 'react-i18next'
-import LengthChart from '../components/LengthChart.tsx'
 import { serviceCategories } from '../data/services.ts'
 import { languages, type Language } from '../i18n'
 import { formatPrice, formatPrices } from '../lib/format.ts'
 
 type Category = (typeof serviceCategories)[number]
 type Item = Category['items'][number]
-
-const pricedByLength = (category: Category) =>
-  category.items.some((item) => 'sizes' in item)
 
 /** A slow fade from just below, once, as the element scrolls into view. */
 function useFadeIn() {
@@ -105,10 +101,6 @@ export default function Services() {
   const { t } = useTranslation()
   const fadeIn = useFadeIn()
 
-  // Categories priced by length sit beside the S/M/L chart; the rest share
-  // two columns on wider screens.
-  const charted = serviceCategories.filter(pricedByLength)
-  const others = serviceCategories.filter((c) => !pricedByLength(c))
   const notes = serviceCategories.flatMap((category) => category.notes)
 
   return (
@@ -125,26 +117,15 @@ export default function Services() {
           {t('services.heading')}
         </h2>
 
-        <div className="mt-14 grid gap-14 md:mt-24 md:gap-20">
-          {charted.map((category) => (
-            <div
+        {/* Two columns of categories on wider screens. */}
+        <div className="mt-14 gap-16 md:mt-24 md:columns-2">
+          {serviceCategories.map((category) => (
+            <CategoryPrices
               key={category.id}
-              className="grid items-center gap-12 md:grid-cols-2 md:gap-16"
-            >
-              <CategoryPrices category={category} />
-              <LengthChart />
-            </div>
+              category={category}
+              className="mb-14 break-inside-avoid last:mb-0 md:mb-20"
+            />
           ))}
-
-          <div className="gap-16 md:columns-2">
-            {others.map((category) => (
-              <CategoryPrices
-                key={category.id}
-                category={category}
-                className="mb-14 break-inside-avoid last:mb-0 md:mb-20"
-              />
-            ))}
-          </div>
         </div>
 
         {notes.length > 0 && (
