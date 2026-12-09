@@ -16,7 +16,7 @@ export default function LengthChart() {
         loading="lazy"
         className="block h-auto w-full rounded-3xl bg-[#ffe6e3]"
       />
-      <figcaption className="mt-3 text-center text-sm text-taupe-dark">
+      <figcaption className="mt-3 text-center text-sm text-muted">
         {t('services.lengthChart.caption')}
       </figcaption>
     </figure>

@@ -14,10 +14,10 @@ export default function About() {
     <section ref={ref} id="o-mnie" className="pt-24 pb-12">
       <div className="mx-auto grid w-full max-w-5xl items-center gap-12 px-5 md:grid-cols-2">
         <div>
-          <h2 className="border-b border-ink/25 pb-3 font-display text-taupe text-5xl uppercase md:text-7xl">
+          <h2 className="border-b border-ivory/25 pb-3 font-serif text-ivory text-5xl uppercase md:text-7xl">
             {t('about.heading')}
           </h2>
-          <p className="mt-4 text-xl text-taupe-dark italic md:text-2xl">
+          <p className="mt-4 text-xl text-muted italic md:text-2xl">
             {t('about.greeting')}
           </p>
           <p className="mt-6 max-w-md text-lg">{t('about.body')}</p>

@@ -1,18 +1,17 @@
 @import 'tailwindcss';
 
+/* Version B of the redesign: near-black, ivory, and burgundy kept to small
+   details. Burgundy is too dark for text on this background, so it is only
+   for lines, dots and rings. */
 @theme {
-  --color-cream: #b83358; /* page background: raspberry */
-  --color-ink: #fff0ee; /* text */
-  --color-brown: #c6fdb4; /* mint: headings and lettering */
-  --color-taupe: #c6fdb4; /* mint: second headings and decoration */
-  --color-taupe-dark: #ffe3e3; /* small text */
-  --color-glow: #d9577a; /* gradient behind the sections */
-  --color-speck: #fff;
-  --color-speck-glow: #ffe1e8;
-  --color-glass: rgb(255 255 255 / 0.16); /* booking button */
-  --color-glass-edge: rgb(255 255 255 / 0.5);
-  --font-display: 'Modak', cursive;
-  --font-sans: 'DM Sans Variable', sans-serif;
+  --color-night: #161514; /* page background */
+  --color-deep: #0e0d0d; /* deeper sections */
+  --color-ivory: #f2ede6; /* text and thin outlines */
+  --color-muted: #b8b1a8; /* small text */
+  --color-wine: #7a1e26; /* accent, never for text */
+  --font-serif: 'Playfair Display Variable', serif;
+  --font-script: 'Pinyon Script', cursive;
+  --font-sans: 'Montserrat Variable', sans-serif;
 }
 
 @layer base {
@@ -36,67 +35,55 @@
   }
 
   body {
-    @apply bg-cream font-sans text-ink antialiased;
+    @apply bg-night font-sans font-light text-ivory antialiased;
   }
 
-  /* A warm, low light behind the portrait. */
-  #start {
-    background: radial-gradient(
-      60% 55% at 50% 68%,
-      var(--color-glow),
-      transparent 100%
-    );
-  }
-
-  /* The same glow in the other sections. It is centred and fades out inside
-     each one, so there are no hard edges between them. */
-  #o-mnie,
-  #uslugi,
-  #galeria,
-  #kontakt {
-    background: radial-gradient(
-      60% 50% at 50% 50%,
-      var(--color-glow),
-      transparent 100%
-    );
+  /* A very faint film grain over the whole page, in place of the old glitter. */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brown);
-    outline-offset: 3px;
+    outline: 1px solid var(--color-ivory);
+    outline-offset: 4px;
   }
 }
 
 @layer components {
-  /* One piece of glitter; its size, timing and path are set where it is made.
-     Dots have a soft glow; the sparkle shape would clip one off. */
-  .speck {
-    background: var(--color-speck);
-    box-shadow: 0 0 4px 1px var(--color-speck-glow);
-    opacity: var(--peak);
+  /* Labels in wide-spaced capitals, like "W O L N E  T E R M I N Y". */
+  .spaced {
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
   }
 
-  .sparkle {
-    clip-path: polygon(
-      50% 0,
-      60% 40%,
-      100% 50%,
-      60% 60%,
-      50% 100%,
-      40% 60%,
-      0 50%,
-      40% 40%
-    );
+  /* The dark veil every photo gets, so they read as one set. Put it on the
+     element that holds the photo; its other children sit above the veil. */
+  .photo-veil {
+    position: relative;
+    isolation: isolate;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .speck {
-      animation:
-        float var(--float-time) ease-in-out var(--float-delay) infinite
-          alternate,
-        twinkle var(--twinkle-time) ease-in-out var(--twinkle-delay) infinite
-          alternate;
-    }
+  .photo-veil::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(rgb(22 21 20 / 0.68), rgb(22 21 20 / 0.95));
+  }
+
+  .photo-veil > :not(img, picture) {
+    position: relative;
+    z-index: 1;
   }
 
   /* A line under a menu link that grows from left to right on hover. */
@@ -110,8 +97,8 @@
     right: 0;
     bottom: -0.25rem;
     left: 0;
-    height: 2px;
-    background: var(--color-brown);
+    height: 1px;
+    background: var(--color-ivory);
     scale: 0 1;
     transform-origin: left;
   }
@@ -123,38 +110,16 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .nav-line::after {
-      transition: scale 0.3s ease-out;
+      transition: scale 0.6s ease-out;
     }
   }
 
-  /* Frosted glass: what is behind shows through, blurred. */
+  /* Booking buttons: a thin ivory outline over a dark, blurred backdrop. */
   .glass {
-    background: linear-gradient(
-      135deg,
-      var(--color-glass-edge),
-      var(--color-glass) 55%
-    );
-    border: 1px solid var(--color-glass-edge);
-    box-shadow:
-      inset 0 1px 1px var(--color-glass-edge),
-      0 10px 30px rgb(90 10 35 / 0.3);
-    backdrop-filter: blur(14px) saturate(1.6);
-    /* Mint is unreadable on the pink glass. */
-    color: #fff;
-    text-shadow: 0 1px 3px rgb(90 10 35 / 0.6);
-  }
-}
-
-@keyframes twinkle {
-  from {
-    opacity: 0.1;
-    scale: 0.6;
-  }
-}
-
-@keyframes float {
-  to {
-    translate: var(--float-x) var(--float-y);
+    background: rgb(22 21 20 / 0.55);
+    border: 1px solid rgb(242 237 230 / 0.7);
+    backdrop-filter: blur(8px);
+    color: var(--color-ivory);
   }
 }
 

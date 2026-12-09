@@ -20,7 +20,7 @@ export default function Header() {
   }
 
   return (
-    <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-ink/15 bg-cream/90 px-5 backdrop-blur md:px-8">
+    <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-ivory/15 bg-night/90 px-5 backdrop-blur md:px-8">
       <a href="#start" aria-label={t('nav.top')}>
         <img data-logo src={logo} alt="" className="h-11 w-auto" />
       </a>
@@ -38,7 +38,7 @@ export default function Header() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t('nav.menu')}
-        className="-mr-2 grid size-11 cursor-pointer place-items-center rounded-full transition-colors hover:text-brown md:hidden"
+        className="-mr-2 grid size-11 cursor-pointer place-items-center rounded-full transition-colors hover:text-muted md:hidden"
       >
         <MenuIcon />
       </button>

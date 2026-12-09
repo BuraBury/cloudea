@@ -112,7 +112,7 @@ export default function PhotoViewer({
         <div className="relative z-10 flex items-center gap-6">
           <figcaption
             aria-live="polite"
-            className="order-2 w-12 text-center text-sm text-taupe-dark"
+            className="order-2 w-12 text-center text-sm text-muted"
           >
             {index + 1} / {photos.length}
           </figcaption>
@@ -122,7 +122,7 @@ export default function PhotoViewer({
               type="button"
               aria-label={t(`gallery.${name as keyof typeof arrows}`)}
               onClick={() => move(arrow.step)}
-              className={`grid size-12 cursor-pointer place-items-center rounded-full bg-black/30 text-white transition-colors hover:text-brown ${arrow.order}`}
+              className={`grid size-12 cursor-pointer place-items-center rounded-full bg-black/30 text-white transition-colors hover:text-muted ${arrow.order}`}
             >
               <svg
                 aria-hidden="true"
