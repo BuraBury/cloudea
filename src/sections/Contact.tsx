@@ -76,7 +76,7 @@ export default function Contact() {
           </svg>
           Cloudea nail studio
         </a>
-        <BookButton shape="large" />
+        <BookButton size="large" />
       </div>
       <div aria-hidden="true" className="overflow-hidden">
         <motion.img
