@@ -5,11 +5,12 @@ import {
   useTransform,
   type Variants,
 } from 'motion/react'
-import { useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import nude from '../assets/gallery/nude.webp'
 import portrait from '../assets/portrait.webp'
 import { usePhone, useSectionProgress } from '../hooks/useScrollMotion.ts'
+import { useJumping } from '../lib/scroll.ts'
 
 /**
  * The reasons from the top of the circle, clockwise, one every 60 degrees,
@@ -36,16 +37,79 @@ function Reasons() {
   // The circle stays pinned to the screen while the page scrolls past a tall
   // track. The first reason is there from the start; the track is split into
   // one step for each of the others plus a last one in which the full circle
-  // rests before the page moves on. Each step brings in the next dot;
-  // scrolling back takes them away again.
+  // rests before the page moves on. Each step brings in the next dot. Once a
+  // dot is in it stays, so scrolling back up keeps the circle as it is.
+  const holder = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const progress = useSectionProgress(track, ['start start', 'end end'])
   const [steps, setSteps] = useState(1)
-  useMotionValueEvent(progress, 'change', (p) =>
-    setSteps(Math.min(reasons.length, 1 + Math.floor(p * reasons.length))),
-  )
+  const [revealed, setRevealed] = useState(false)
+  useMotionValueEvent(progress, 'change', (p) => {
+    const reached = Math.min(reasons.length, 1 + Math.floor(p * reasons.length))
+    setSteps((before) => Math.max(before, reached))
+    if (p >= 1) setRevealed(true)
+  })
   // With reduced motion nothing is pinned and everything is there at once.
-  const shown = reduced ? reasons.length : steps
+  // While a jump from the menu passes the circle, it shows every reason at
+  // once, as if they had all come in.
+  const jumping = useJumping()
+  const shown = reduced || jumping ? reasons.length : steps
+
+  // The reveal is only for the first time down. Once the page has scrolled
+  // past it, the track shrinks to nothing, so scrolling back up or down again
+  // passes the circle without holding on it. That waits until scrolling comes
+  // to rest, and then moves the page by what was taken away, so the screen
+  // shows the same as before.
+  const [shrunk, setShrunk] = useState(false)
+  const before = useRef<{ y: number; start: number; height: number }>(null)
+  useEffect(() => {
+    if (reduced || !revealed || shrunk || jumping) return
+    const shrink = () => {
+      const box = holder.current
+      if (!box) return
+      before.current = {
+        y: window.scrollY,
+        start: box.getBoundingClientRect().top + window.scrollY,
+        height: box.offsetHeight,
+      }
+      setShrunk(true)
+    }
+    // Right away after a jump from the menu, which ends at rest; otherwise
+    // once the current scrolling ends.
+    if (!('onscrollend' in window)) {
+      let timer = 0
+      const wait = () => {
+        clearTimeout(timer)
+        timer = window.setTimeout(shrink, 150)
+      }
+      wait()
+      addEventListener('scroll', wait, { passive: true })
+      return () => {
+        clearTimeout(timer)
+        removeEventListener('scroll', wait)
+      }
+    }
+    const timer = window.setTimeout(shrink, 150)
+    const restart = () => clearTimeout(timer)
+    addEventListener('scroll', restart, { passive: true, once: true })
+    addEventListener('scrollend', shrink)
+    return () => {
+      clearTimeout(timer)
+      removeEventListener('scroll', restart)
+      removeEventListener('scrollend', shrink)
+    }
+  }, [reduced, revealed, shrunk, jumping])
+  useLayoutEffect(() => {
+    const box = holder.current
+    const was = before.current
+    if (!shrunk || !box || !was) return
+    before.current = null
+    // Positions inside the stretch that was taken away all showed the same
+    // still circle, so they land where it now begins.
+    const removed = was.height - box.offsetHeight
+    const inside = Math.min(removed, Math.max(0, was.y - was.start))
+    window.scrollTo({ top: was.y - inside, behavior: 'instant' })
+  }, [shrunk])
 
   // After the track the circle stays pinned for one more screen, while the
   // services section slides up over it like the next page laid on top, the
@@ -65,15 +129,27 @@ function Reasons() {
   }
 
   return (
-    <div className={reduced ? undefined : 'relative h-[410svh]'}>
+    <div
+      ref={holder}
+      className={
+        reduced ? undefined : `relative ${shrunk ? 'h-[200svh]' : 'h-[410svh]'}`
+      }
+    >
       {/* Markers for the two stretches of scrolling: the track, in which
           the reasons come in, and the last screen, in which the services
           section covers the circle. Services pulls itself up by that one
-          screen to overlap it. */}
+          screen to overlap it. While the reasons come in the screen holds
+          still, so jumps from the menu pass over that stretch
+          (data-jump-skip). */}
       <div
         ref={track}
         aria-hidden="true"
-        className={reduced ? undefined : 'absolute inset-x-0 top-0 h-[310svh]'}
+        data-jump-skip={reduced ? undefined : true}
+        className={
+          reduced
+            ? undefined
+            : `absolute inset-x-0 top-0 ${shrunk ? 'h-svh' : 'h-[310svh]'}`
+        }
       />
       <div
         ref={cover}
@@ -149,7 +225,7 @@ function Reasons() {
                   key={key}
                   initial={false}
                   animate={{ opacity: i < shown ? 1 : 0 }}
-                  transition={{ duration: 0.6, ease }}
+                  transition={{ duration: jumping ? 0 : 0.6, ease }}
                   className="absolute size-0"
                   style={{
                     left: `calc(50% + var(--r) * ${x})`,

@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import logo from '../assets/logo.webp'
 import { sections } from '../data/sections.ts'
+import { scrollToSection } from '../lib/scroll.ts'
 import Dialog from './Dialog.tsx'
 import LanguageSwitcher from './LanguageSwitcher.tsx'
 import MenuIcon from './MenuIcon.tsx'
@@ -10,24 +11,33 @@ export default function Header() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
+  // Every link to a section scrolls there in the same time, however far.
   const goTo = (id: string) => {
+    scrollToSection(id)
+    window.history.replaceState(window.history.state, '', `#${id}`)
+  }
+  const link = (id: string) => ({
+    href: `#${id}`,
+    onClick: (event: MouseEvent) => {
+      event.preventDefault()
+      goTo(id)
+    },
+  })
+  const goFromMenu = (id: string) => {
     setOpen(false)
     // Wait for the menu to close and release the page scroll.
-    requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView()
-      window.history.replaceState(window.history.state, '', `#${id}`)
-    })
+    requestAnimationFrame(() => goTo(id))
   }
 
   return (
     <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-ivory/15 bg-night/90 px-5 backdrop-blur md:px-8">
-      <a href="#start" aria-label={t('nav.top')}>
+      <a {...link('start')} aria-label={t('nav.top')}>
         <img data-logo src={logo} alt="" className="h-11 w-auto" />
       </a>
       <div className="flex items-center gap-8 max-md:hidden">
         <nav aria-label={t('nav.label')} className="flex gap-8">
           {sections.map(({ id, key }) => (
-            <a key={id} href={`#${id}`} className="nav-line text-sm">
+            <a key={id} {...link(id)} className="nav-line text-sm">
               {t(`nav.${key}`)}
             </a>
           ))}
@@ -51,7 +61,7 @@ export default function Header() {
                 href={`#${id}`}
                 onClick={(event) => {
                   event.preventDefault()
-                  goTo(id)
+                  goFromMenu(id)
                 }}
                 className="nav-line text-4xl uppercase"
               >
