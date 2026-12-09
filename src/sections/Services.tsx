@@ -100,6 +100,7 @@ function CategoryPrices({
 export default function Services() {
   const { t } = useTranslation()
   const fadeIn = useFadeIn()
+  const reduced = useReducedMotion()
 
   const notes = serviceCategories.flatMap((category) => category.notes)
 
@@ -110,7 +111,13 @@ export default function Services() {
       // Deeper than the page, but blended into it at both ends so there is no
       // hard line. The bottom blend stays short, clear of the speech bubble,
       // whose tail is filled with the deep colour.
-      className="bg-[linear-gradient(to_bottom,var(--color-night),var(--color-deep)_10rem,var(--color-deep)_calc(100%-5rem),var(--color-night))] px-5 py-24 md:py-36"
+      //
+      // Like the about section over the hero, it is a card that slides up
+      // over the pinned reasons circle: on top of it, opaque, with rounded top
+      // corners and a soft shadow cast upwards. It is pulled up by one screen
+      // to overlap the last screen of the circle's track; for visitors who
+      // prefer reduced motion nothing is pinned, so it simply follows.
+      className={`relative z-10 rounded-t-[28px] border-t border-ivory/10 bg-[linear-gradient(to_bottom,var(--color-night),var(--color-deep)_10rem,var(--color-deep)_calc(100%-5rem),var(--color-night))] px-5 py-24 shadow-[0_-30px_60px_rgb(0_0_0/0.55)] md:rounded-t-[48px] md:py-36 ${reduced ? '' : '-mt-[100svh]'}`}
     >
       <div className="mx-auto max-w-5xl">
         <h2

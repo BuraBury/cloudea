@@ -2,13 +2,14 @@ import {
   motion,
   useMotionValueEvent,
   useReducedMotion,
+  useTransform,
   type Variants,
 } from 'motion/react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import nude from '../assets/gallery/nude.webp'
 import portrait from '../assets/portrait.webp'
-import { useSectionProgress } from '../hooks/useScrollMotion.ts'
+import { usePhone, useSectionProgress } from '../hooks/useScrollMotion.ts'
 
 /**
  * The reasons from the top of the circle, clockwise, one every 60 degrees,
@@ -46,14 +47,41 @@ function Reasons() {
   // With reduced motion nothing is pinned and everything is there at once.
   const shown = reduced ? reasons.length : steps
 
+  // After the track the circle stays pinned for one more screen, while the
+  // services section slides up over it like the next page laid on top, the
+  // way the about section covers the hero. Meanwhile the circle recedes the
+  // same way the hero does: it shrinks a little, rounds its corners and
+  // darkens. Halved on phones.
+  const cover = useRef<HTMLDivElement>(null)
+  const covered = useSectionProgress(cover, ['start end', 'start start'])
+  const depth = usePhone() ? 0.5 : 1
+  const scale = useTransform(covered, [0, 1], [1, 1 - 0.1 * depth])
+  const radius = useTransform(covered, [0, 1], [0, 32 * depth])
+  const dim = useTransform(covered, [0, 1], [0, 0.75])
+
   const heading: Variants = {
     hidden: reduced ? { opacity: 1 } : { opacity: 0, y: 10 },
     shown: { opacity: 1, y: 0, transition: { duration: 1.4, ease } },
   }
 
   return (
-    <div ref={track} className={reduced ? undefined : 'h-[310svh]'}>
+    <div className={reduced ? undefined : 'relative h-[410svh]'}>
+      {/* Markers for the two stretches of scrolling: the track, in which
+          the reasons come in, and the last screen, in which the services
+          section covers the circle. Services pulls itself up by that one
+          screen to overlap it. */}
       <div
+        ref={track}
+        aria-hidden="true"
+        className={reduced ? undefined : 'absolute inset-x-0 top-0 h-[310svh]'}
+      />
+      <div
+        ref={cover}
+        aria-hidden="true"
+        className={reduced ? undefined : 'absolute inset-x-0 bottom-0 h-svh'}
+      />
+      <motion.div
+        style={reduced ? undefined : { scale, borderRadius: radius }}
         className={`photo-veil flex items-center justify-center overflow-hidden px-2 ${
           reduced
             ? 'min-h-[36rem] py-36 md:min-h-[48rem]'
@@ -70,6 +98,14 @@ function Reasons() {
           // page instead of starting and stopping at a hard edge.
           className="absolute inset-0 h-full w-full object-cover [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]"
         />
+        {/* Darkens the whole circle as it recedes. */}
+        {!reduced && (
+          <motion.div
+            aria-hidden="true"
+            style={{ opacity: dim }}
+            className="pointer-events-none absolute inset-0 z-10 bg-night"
+          />
+        )}
         {/* Sized so the side labels still fit a 360px phone; the circle grows
             with wider phones, then in two steps for tablets and computers,
             where it is also held to the screen height. The heading scales
@@ -124,7 +160,7 @@ function Reasons() {
             })}
           </ul>
         </motion.div>
-      </div>
+      </motion.div>
     </div>
   )
 }
