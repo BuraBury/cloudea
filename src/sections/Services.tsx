@@ -1,129 +1,189 @@
-import { motion } from 'motion/react'
-import { useRef, useState } from 'react'
+import { motion, useReducedMotion, type MotionProps } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import LengthChart from '../components/LengthChart.tsx'
 import { serviceCategories } from '../data/services.ts'
 import { languages, type Language } from '../i18n'
-import { useSectionProgress, useShift } from '../hooks/useScrollMotion.ts'
-import { formatPrice } from '../lib/format.ts'
+import { formatPrice, formatPrices } from '../lib/format.ts'
 
-type Item = (typeof serviceCategories)[number]['items'][number]
+type Category = (typeof serviceCategories)[number]
+type Item = Category['items'][number]
+
+const pricedByLength = (category: Category) =>
+  category.items.some((item) => 'sizes' in item)
+
+/** A slow fade from just below, once, as the element scrolls into view. */
+function useFadeIn() {
+  const reduced = useReducedMotion()
+
+  return (order = 0): MotionProps =>
+    reduced
+      ? {}
+      : {
+          initial: { opacity: 0, y: 10 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport: { once: true, margin: '0px 0px -8% 0px' },
+          transition: { duration: 1.2, ease: 'easeOut', delay: order * 0.08 },
+        }
+}
 
 function Price({ item }: { item: Item }) {
   const { t, i18n } = useTranslation()
   const { locale } = languages[i18n.language as Language]
 
   if ('sizes' in item) {
+    const sizes = Object.entries(item.sizes)
     return (
-      <dl className="mt-2 flex gap-8">
-        {Object.entries(item.sizes).map(([size, price]) => (
-          <div key={size}>
-            <dt className="text-xs text-muted">
-              {t('services.length', { size })}
-            </dt>
-            <dd>{formatPrice(price, locale)}</dd>
-          </div>
-        ))}
-      </dl>
+      <>
+        <span aria-hidden="true">
+          <span className="block -mr-[0.25em] text-[0.5625rem] font-light tracking-[0.25em] text-ivory/70">
+            {sizes.map(([size]) => size).join(' · ')}
+          </span>
+          {formatPrices(
+            sizes.map(([, price]) => price),
+            locale,
+          )}
+        </span>
+        <span className="sr-only">
+          {sizes
+            .map(
+              ([size, price]) =>
+                `${t('services.length', { size })}: ${formatPrice(price, locale)}`,
+            )
+            .join(', ')}
+        </span>
+      </>
     )
   }
 
   if ('perNailFrom' in item) {
     const price = formatPrice(item.price, locale)
-    return <p className="mt-1">{t('services.perNailFrom', { price })}</p>
+    return t('services.perNailFrom', { price })
   }
 
+  return item.price === 0
+    ? t('services.included')
+    : formatPrice(item.price, locale)
+}
+
+function CategoryPrices({
+  category,
+  className = '',
+}: {
+  category: Category
+  className?: string
+}) {
+  const { t } = useTranslation()
+  const fadeIn = useFadeIn()
+
   return (
-    <p className="mt-1">
-      {item.price === 0
-        ? t('services.included')
-        : formatPrice(item.price, locale)}
-    </p>
+    <div className={className}>
+      <h3 className="spaced text-center">
+        {t(`services.category.${category.id}`)}
+      </h3>
+      <ul className="mt-5 grid gap-2.5">
+        {category.items.map((item, index) => (
+          <motion.li
+            key={item.id}
+            {...fadeIn(index)}
+            className="flex items-center justify-between gap-4 rounded-[26px] border border-ivory/70 px-5 py-3 text-[0.8125rem] leading-snug md:text-sm"
+          >
+            {/* A long German word breaks rather than overflows on narrow phones. */}
+            <span className="min-w-0 wrap-break-word">
+              {t(`services.item.${item.id}`)}
+            </span>
+            <span className="shrink-0 text-right font-semibold whitespace-nowrap">
+              <Price item={item} />
+            </span>
+          </motion.li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
 export default function Services() {
   const { t } = useTranslation()
-  const [openId, setOpenId] = useState<string | null>(serviceCategories[0].id)
+  const fadeIn = useFadeIn()
 
-  // The giant heading slides across while the section comes into view.
-  const bannerRef = useRef<HTMLDivElement>(null)
-  const progress = useSectionProgress(bannerRef)
-  const slide = useShift(progress, 60, -30, { unit: 'vw' })
+  // Categories priced by length sit beside the S/M/L chart; the rest share
+  // two columns on wider screens.
+  const charted = serviceCategories.filter(pricedByLength)
+  const others = serviceCategories.filter((c) => !pricedByLength(c))
+  const notes = serviceCategories.flatMap((category) => category.notes)
 
   return (
-    <section id="uslugi" className="pb-6">
-      <div ref={bannerRef} className="pt-4 pb-10">
-        <motion.h2
-          style={{ x: slide }}
-          className="font-serif text-ivory text-[24vw] leading-none whitespace-nowrap uppercase"
+    <section
+      id="uslugi"
+      aria-labelledby="uslugi-heading"
+      className="bg-deep px-5 py-24 md:py-36"
+    >
+      <div className="mx-auto max-w-5xl">
+        <h2
+          id="uslugi-heading"
+          className="text-center font-serif text-[2.75rem] leading-tight md:text-6xl"
         >
           {t('services.heading')}
-        </motion.h2>
-      </div>
+        </h2>
 
-      <ol className="mx-auto max-w-5xl px-5 lg:pr-24">
-        {serviceCategories.map((category, index) => {
-          const open = openId === category.id
-          return (
-            <li key={category.id} className="relative">
-              <div className="h-px bg-ivory/25" />
-              <h3>
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  aria-controls={`services-${category.id}`}
-                  onClick={() => setOpenId(open ? null : category.id)}
-                  className="flex w-full cursor-pointer items-center gap-5 py-5 text-left text-3xl uppercase max-[24rem]:gap-3 max-[24rem]:text-2xl md:gap-16 md:text-5xl"
-                >
-                  <span aria-hidden="true" className="text-ivory">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  {/* Long German words may break on narrow phones. */}
-                  <span className="min-w-0 grow wrap-break-word hyphens-auto">
-                    {t(`services.category.${category.id}`)}
-                  </span>
-                  <span aria-hidden="true">{open ? '−' : '+'}</span>
-                </button>
-              </h3>
-              <div id={`services-${category.id}`} hidden={!open}>
-                {/* Categories priced by length show what S, M and L mean. */}
-                <div
-                  className={
-                    category.items.some((item) => 'sizes' in item)
-                      ? 'grid items-start gap-8 pb-8 md:grid-cols-[1fr_13rem] md:pr-20 lg:grid-cols-[1fr_16rem] lg:pr-0'
-                      : undefined
-                  }
-                >
-                  <div>
-                    <ul className="divide-y divide-ivory/10 md:pl-28">
-                      {category.items.map((item) => (
-                        <li key={item.id} className="py-4">
-                          <h4 className="text-xl">
-                            {t(`services.item.${item.id}`)}
-                          </h4>
-                          <Price item={item} />
-                        </li>
-                      ))}
-                    </ul>
-                    {category.notes.map((note) => (
-                      <p
-                        key={note}
-                        className="pb-3 text-sm text-muted md:pl-28"
-                      >
-                        {t(`services.note.${note}`)}
-                      </p>
-                    ))}
-                  </div>
-                  {category.items.some((item) => 'sizes' in item) && (
-                    <LengthChart />
-                  )}
-                </div>
-              </div>
-            </li>
-          )
-        })}
-      </ol>
+        <div className="mt-14 grid gap-14 md:mt-24 md:gap-20">
+          {charted.map((category) => (
+            <div
+              key={category.id}
+              className="grid items-center gap-12 md:grid-cols-2 md:gap-16"
+            >
+              <CategoryPrices category={category} />
+              <LengthChart />
+            </div>
+          ))}
+
+          <div className="gap-16 md:columns-2">
+            {others.map((category) => (
+              <CategoryPrices
+                key={category.id}
+                category={category}
+                className="mb-14 break-inside-avoid last:mb-0 md:mb-20"
+              />
+            ))}
+          </div>
+        </div>
+
+        {notes.length > 0 && (
+          <motion.div
+            {...fadeIn()}
+            className="mx-auto mt-20 max-w-xl pb-7 md:mt-28 md:max-w-2xl"
+          >
+            <h3 className="pl-5 font-script text-[1.875rem] md:text-4xl">
+              {t('services.notesHeading')}
+            </h3>
+            <div className="relative mt-4 rounded-[40px] border border-ivory/70 px-7 py-5 text-center text-[0.6875rem] leading-[1.7] tracking-[0.06em] uppercase md:px-10 md:py-6 md:text-xs">
+              {notes.map((note) => (
+                <p key={note} className="text-balance">
+                  {t(`services.note.${note}`)}
+                </p>
+              ))}
+              {/* The bubble's tail: it covers a piece of the outline and
+                  draws two sides of a triangle below it. */}
+              <svg
+                aria-hidden="true"
+                width="32"
+                height="28"
+                viewBox="0 0 32 28"
+                className="absolute top-full left-10 overflow-visible"
+              >
+                <path
+                  d="M0.5 -0.5 V27 L30 -0.5"
+                  className="fill-deep stroke-ivory/70"
+                />
+                <path
+                  d="M1.5 0 H28.5"
+                  className="stroke-deep"
+                  strokeWidth="2"
+                />
+              </svg>
+            </div>
+          </motion.div>
+        )}
+      </div>
     </section>
   )
 }

@@ -26,18 +26,18 @@ describe('single page', () => {
     }
   })
 
-  it('opens one price category at a time', async () => {
+  it('shows the whole price list at once', () => {
     renderAt('/')
-    const pedicure = screen.getByRole('button', { name: /Pedicure/ })
-    expect(screen.queryByRole('heading', { name: /podeszwy \+/ })).toBeNull()
+    const prices = screen.getByRole('region', { name: 'Usługi' })
 
-    await userEvent.click(pedicure)
-
-    expect(pedicure).toHaveAttribute('aria-expanded', 'true')
+    for (const name of Object.values(pl.services.category)) {
+      expect(
+        within(prices).getByRole('heading', { level: 3, name }),
+      ).toBeInTheDocument()
+    }
     expect(
-      screen.getByRole('heading', { name: /podeszwy \+ hybryda/ }),
-    ).toBeVisible()
-    expect(screen.queryByRole('heading', { name: /Rekonstrukcja/ })).toBeNull()
+      within(prices).getByText('Opracowanie podeszwy + hybryda').closest('li'),
+    ).toHaveTextContent(/170\s*zł/)
   })
 
   it('sends every booking button to Booksy', () => {
