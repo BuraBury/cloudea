@@ -31,9 +31,8 @@ export default function Header() {
 
   return (
     <>
-      {/* Solid, not blurred, so Safari carries the colour up behind its own bar. */}
       <header
-        className={`pointer-events-none fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-end px-5 transition-[background-color,box-shadow] duration-500 ease-out motion-reduce:transition-none md:h-20 md:px-12 lg:px-20 ${pastFirstScreen ? 'bg-deep shadow-[inset_0_-1px_0_rgb(242_237_230/0.15)]' : 'bg-linear-to-b from-shade/60 to-transparent'}`}
+        className={`pointer-events-none fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-end px-5 transition-[background-color,backdrop-filter] duration-500 ease-out motion-reduce:transition-none md:h-20 md:px-12 lg:px-20 ${pastFirstScreen ? 'bg-shade/50 backdrop-blur-md' : 'bg-linear-to-b from-shade/60 to-transparent'}`}
       >
         {/* Ends the letters, not the button padding, at the page margin. */}
         <div className="pointer-events-auto flex items-center gap-12 max-md:hidden md:-mr-3 lg:gap-16">
