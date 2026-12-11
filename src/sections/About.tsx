@@ -1,7 +1,6 @@
 import {
   motion,
   useMotionValueEvent,
-  useReducedMotion,
   useTransform,
   type Variants,
 } from 'motion/react'
@@ -10,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import nude from '../assets/gallery/nude.webp'
 import portraitSmall from '../assets/portrait-768.webp'
 import portrait from '../assets/portrait.webp'
+import { useReducedMotion } from '../hooks/useReducedMotion.ts'
 import { useSectionProgress } from '../hooks/useSectionProgress.ts'
 import { useJumping } from '../lib/scroll.ts'
 

@@ -1,5 +1,6 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
+import { useReducedMotion } from '../hooks/useReducedMotion.ts'
 import BookButton from './BookButton.tsx'
 
 export default function PinnedBookButton() {
