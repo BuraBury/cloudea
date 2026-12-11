@@ -27,7 +27,7 @@ export default function Hero() {
   const away = useTransform(scrollY, (y) =>
     reduced ? 0 : Math.min(1, Math.max(0, y / window.innerHeight)),
   )
-  const dim = useTransform(away, [0, 1], [0, 0.75])
+  const dim = useTransform(away, [0, 1], [0, 0.3])
   const textFade = useTransform(away, [0, 0.55], [1, 0])
 
   return (
