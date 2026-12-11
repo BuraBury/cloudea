@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import { m } from 'motion/react'
 import { useReducedMotion } from '../hooks/useReducedMotion.ts'
 
 const lines = [
@@ -17,7 +17,7 @@ export default function MenuIcon({ open = false, from }: Props) {
   return (
     <span aria-hidden="true" className="relative block size-7">
       {lines.map((line) => (
-        <motion.span
+        <m.span
           key={line.closed.y}
           className="absolute top-1/2 left-1 -mt-px h-0.5 w-5 rounded-full bg-current"
           initial={line[reduced || !from ? state : from]}

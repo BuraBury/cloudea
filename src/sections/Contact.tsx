@@ -8,7 +8,7 @@ export default function Contact() {
   return (
     <section
       id="kontakt"
-      className="flex min-h-svh flex-col items-center justify-center px-5 py-24 text-center"
+      className="flex min-h-svh flex-col items-center justify-center bg-deep px-5 py-24 text-center"
     >
       <div className="flex flex-col items-center gap-8">
         <h2 className="font-serif text-white text-6xl md:text-8xl">

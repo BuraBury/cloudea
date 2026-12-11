@@ -25,7 +25,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="border-t border-ivory/15 bg-deep px-5 pt-14 pb-[calc(3rem+env(safe-area-inset-bottom))] text-center md:pt-16">
+    <footer className="border-t border-ivory/15 bg-shade px-5 pt-14 pb-[calc(3rem+env(safe-area-inset-bottom))] text-center md:pt-16">
       <div className="mx-auto flex max-w-5xl flex-col items-center">
         <a href="#start" onClick={toTop} aria-label={t('nav.top')}>
           <img

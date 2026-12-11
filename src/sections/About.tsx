@@ -1,5 +1,5 @@
 import {
-  motion,
+  m,
   useMotionValueEvent,
   useTransform,
   type Variants,
@@ -7,7 +7,9 @@ import {
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import nude from '../assets/gallery/nude.webp'
+import portraitSmallAvif from '../assets/portrait-768.avif'
 import portraitSmall from '../assets/portrait-768.webp'
+import portraitAvif from '../assets/portrait.avif'
 import portrait from '../assets/portrait.webp'
 import { useReducedMotion } from '../hooks/useReducedMotion.ts'
 import { useSectionProgress } from '../hooks/useSectionProgress.ts'
@@ -24,6 +26,9 @@ const reasons = [
 ] as const
 
 const ease = [0.25, 0.1, 0.25, 1] as const
+
+const portraitSizes =
+  '(min-width: 64rem) 460px, (min-width: 48rem) calc(50vw - 52px), min(24rem, 100vw - 40px)'
 
 function Reasons() {
   const { t } = useTranslation()
@@ -144,24 +149,16 @@ function Reasons() {
           width={1179}
           height={1164}
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[18%] bg-linear-to-b from-night"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[18%] bg-linear-to-t from-night"
+          className="absolute inset-0 h-full w-full object-cover"
         />
         {!reduced && (
-          <motion.div
+          <m.div
             aria-hidden="true"
             style={{ opacity: dim }}
             className="pointer-events-none absolute inset-0 z-10 bg-shade"
           />
         )}
-        <motion.div
+        <m.div
           initial="hidden"
           whileInView="shown"
           viewport={{ once: true, amount: 0.4 }}
@@ -173,12 +170,12 @@ function Reasons() {
             className="absolute inset-0 rounded-full border border-ivory"
           />
           <div className="absolute inset-0 grid place-items-center text-center">
-            <motion.h3
+            <m.h3
               variants={heading}
               className="w-[calc(var(--r)*1.5)] font-serif text-[calc(var(--r)*0.216)] leading-[1.15] italic"
             >
               {t('about.reasons.heading')}
-            </motion.h3>
+            </m.h3>
           </div>
           <ul>
             {reasons.map(([key, place], i) => {
@@ -186,7 +183,7 @@ function Reasons() {
               const x = Math.sin(angle).toFixed(4)
               const y = (-Math.cos(angle)).toFixed(4)
               return (
-                <motion.li
+                <m.li
                   key={key}
                   initial={false}
                   animate={{ opacity: i < shown ? 1 : 0 }}
@@ -206,11 +203,11 @@ function Reasons() {
                   >
                     {t(`about.reasons.item.${key}`)}
                   </span>
-                </motion.li>
+                </m.li>
               )
             })}
           </ul>
-        </motion.div>
+        </m.div>
       </div>
     </div>
   )
@@ -244,16 +241,23 @@ export default function About() {
               aria-hidden="true"
               className="absolute inset-0 -z-10 translate-2 rounded-[2px] border border-ivory/40 shadow-[0_0_6px_1px_var(--color-ivory),0_0_18px_6px_color-mix(in_srgb,var(--color-ivory)_55%,transparent),inset_0_0_6px_1px_var(--color-ivory)] md:translate-3"
             />
-            <img
-              src={portrait}
-              srcSet={`${portraitSmall} 768w, ${portrait} 1122w`}
-              sizes="(min-width: 64rem) 460px, (min-width: 48rem) calc(50vw - 52px), min(24rem, 100vw - 40px)"
-              alt={t('hero.photoAlt')}
-              width={1122}
-              height={1402}
-              loading="lazy"
-              className="block h-auto w-full rounded-[2px]"
-            />
+            <picture>
+              <source
+                type="image/avif"
+                srcSet={`${portraitSmallAvif} 768w, ${portraitAvif} 1122w`}
+                sizes={portraitSizes}
+              />
+              <img
+                src={portrait}
+                srcSet={`${portraitSmall} 768w, ${portrait} 1122w`}
+                sizes={portraitSizes}
+                alt={t('hero.photoAlt')}
+                width={1122}
+                height={1402}
+                loading="lazy"
+                className="block h-auto w-full rounded-[2px]"
+              />
+            </picture>
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { motion, type MotionProps } from 'motion/react'
+import { m, type MotionProps } from 'motion/react'
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { serviceCategories } from '../data/services.ts'
@@ -105,7 +105,7 @@ function CategoryPrices({
       </h3>
       <ul className="mt-5 grid gap-2.5">
         {category.items.map((item, index) => (
-          <motion.li
+          <m.li
             key={item.id}
             {...fadeIn(index)}
             className="flex items-center justify-between gap-4 rounded-[26px] border border-ivory/70 bg-deep/70 px-5 py-3 text-[0.8125rem] leading-snug md:text-sm"
@@ -116,7 +116,7 @@ function CategoryPrices({
             <span className="shrink-0 text-right font-semibold whitespace-nowrap">
               <Price item={item} />
             </span>
-          </motion.li>
+          </m.li>
         ))}
       </ul>
     </div>
@@ -135,7 +135,7 @@ export default function Services() {
       id="uslugi"
       aria-labelledby="uslugi-heading"
       // Pulled up one screen to slide over the pinned reasons circle.
-      className={`relative z-10 rounded-t-[28px] border-t border-ivory/30 bg-[linear-gradient(to_bottom,transparent_98svh,var(--color-deep)_98svh,var(--color-deep)_calc(100%-5rem),var(--color-night))] px-5 pt-14 pb-24 shadow-[0_-40px_40px_rgb(0_0_0/0.5)] md:rounded-t-[48px] md:pt-20 md:pb-36 ${reduced ? '' : '-mt-[100svh]'}`}
+      className={`relative z-10 rounded-t-[28px] border-t border-ivory/30 bg-[linear-gradient(to_bottom,transparent_98svh,var(--color-deep)_98svh)] px-5 pt-14 pb-12 shadow-[0_-50px_40px_-10px_rgb(0_0_0/0.5)] md:rounded-t-[48px] md:pt-20 md:pb-16 ${reduced ? '' : '-mt-[100svh]'}`}
     >
       <div
         aria-hidden="true"
@@ -159,7 +159,7 @@ export default function Services() {
           ))}
         </div>
 
-        <motion.div
+        <m.div
           {...fadeIn()}
           className="mx-auto mt-20 max-w-xl pb-7 md:mt-28 md:max-w-2xl"
         >
@@ -184,7 +184,7 @@ export default function Services() {
               <path d="M1.5 0 H28.5" className="stroke-deep" strokeWidth="2" />
             </svg>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   )
