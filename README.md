@@ -1,11 +1,16 @@
 # Cloudea Nail Studio
 
 <p align="center">
-  <img src="docs/logo.png" alt="Cloudea Nail Studio logo" width="480">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
+    <img src="docs/logo-light.png" alt="Cloudea Nail Studio logo" width="480">
+  </picture>
 </p>
 
 Website for Cloudea Nail Studio: a single page in Polish and German, with
 booking on Booksy.
+
+**Live site:** [cloudea-nails.com](https://cloudea-nails.com)
 
 Built with React, TypeScript, Vite and Tailwind CSS.
 
@@ -39,5 +44,8 @@ Work happens on `dev`. `main` is production and only changes with a release.
 2. Merge `dev` into `main` with a pull request.
 3. Publish a GitHub release from `main`, tagged like `v1.0.0`, listing what
    changed.
+
+Every push to `main` goes live: Cloudflare builds it and runs
+`npx wrangler deploy` with the settings in `wrangler.jsonc`.
 
 The live version is in the page source, in `<meta name="version">`.

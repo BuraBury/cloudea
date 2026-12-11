@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cloudea",
+  "compatibility_date": "2026-12-08",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./dist",
+    // React Router shows the "not found" page, so every path gets index.html.
+    "not_found_handling": "single-page-application",
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+}
