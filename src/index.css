@@ -35,10 +35,11 @@
     @apply bg-night font-sans font-light text-white antialiased;
   }
 
+  /* Starts below the header: Safari tints its top bar from the topmost fixed layer, and grain there reads as page content. */
   body::after {
     content: '';
     position: fixed;
-    inset: 0;
+    inset: 4rem 0 0;
     z-index: 50;
     pointer-events: none;
     opacity: 0.07;
@@ -223,5 +224,33 @@
   }
   .ribbon-copy {
     display: none;
+  }
+}
+
+@keyframes scroll-dim {
+  to {
+    opacity: 0.3;
+  }
+}
+
+@keyframes scroll-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) and (animation-range: 0 1px) {
+    .scroll-dim {
+      animation: scroll-dim linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+
+    .scroll-fade-out {
+      animation: scroll-fade-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 55svh;
+    }
   }
 }

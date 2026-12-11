@@ -1,7 +1,6 @@
 import { useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { sections } from '../data/sections.ts'
-import { useHideOnScrollDown } from '../hooks/useHideOnScrollDown.ts'
 import { usePastFirstScreen } from '../hooks/usePastFirstScreen.ts'
 import { scrollToSection } from '../lib/scroll.ts'
 import Dialog from './Dialog.tsx'
@@ -11,7 +10,6 @@ import MenuIcon from './MenuIcon.tsx'
 export default function Header() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
-  const hidden = useHideOnScrollDown(64)
   const pastFirstScreen = usePastFirstScreen()
 
   const goTo = (id: string) => {
@@ -34,7 +32,7 @@ export default function Header() {
   return (
     <>
       <header
-        className={`pointer-events-none fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-end px-5 transition-[translate,background-color,backdrop-filter] duration-500 ease-out focus-within:translate-y-0 motion-reduce:transition-none md:h-20 md:px-12 lg:px-20 ${hidden ? '-translate-y-full' : ''} ${pastFirstScreen ? 'bg-shade/50 backdrop-blur-md' : 'bg-linear-to-b from-shade/60 to-transparent'}`}
+        className={`pointer-events-none fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-end px-5 transition-[background-color,backdrop-filter] duration-500 ease-out motion-reduce:transition-none md:h-20 md:px-12 lg:px-20 ${pastFirstScreen ? 'bg-shade/50 backdrop-blur-md' : 'bg-linear-to-b from-shade/60 to-transparent'}`}
       >
         {/* Ends the letters, not the button padding, at the page margin. */}
         <div className="pointer-events-auto flex items-center gap-12 max-md:hidden md:-mr-3 lg:gap-16">
