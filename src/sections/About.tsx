@@ -149,15 +149,7 @@ function Reasons() {
           width={1179}
           height={1164}
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[18%] bg-linear-to-b from-night"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[18%] bg-linear-to-t from-night"
+          className="absolute inset-0 h-full w-full object-cover"
         />
         {!reduced && (
           <m.div
