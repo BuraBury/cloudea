@@ -91,7 +91,7 @@ export default function PhotoViewer({
         <div className="relative z-10 flex items-center gap-6">
           <figcaption
             aria-live="polite"
-            className="order-2 w-12 text-center text-sm text-muted"
+            className="order-2 w-12 text-center text-sm text-white"
           >
             {index + 1} / {photos.length}
           </figcaption>
