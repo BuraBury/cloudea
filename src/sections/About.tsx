@@ -9,7 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import nude from '../assets/gallery/nude.webp'
 import portrait from '../assets/portrait.webp'
-import { usePhone, useSectionProgress } from '../hooks/useScrollMotion.ts'
+import { useSectionProgress } from '../hooks/useScrollMotion.ts'
 import { useJumping } from '../lib/scroll.ts'
 
 /**
@@ -113,16 +113,11 @@ function Reasons() {
 
   // After the track the circle stays pinned for one more screen, while the
   // services section slides up over it like the next page laid on top, the
-  // way the about section covers the hero. Meanwhile the circle recedes the
-  // same way the hero does: it shrinks a little, rounds its corners and
-  // darkens. Halved on phones. What it uncovers at the sides is dark, so the
-  // glass of the services section has no pale edges, and the circle itself
-  // fades out, so only the photo shows through behind the prices.
+  // way the about section covers the hero. Meanwhile the photo darkens without
+  // moving or changing size, and the circle on it fades out, so only the photo
+  // shows through the glass behind the prices.
   const cover = useRef<HTMLDivElement>(null)
   const covered = useSectionProgress(cover, ['start end', 'start start'])
-  const depth = usePhone() ? 0.5 : 1
-  const scale = useTransform(covered, [0, 1], [1, 1 - 0.1 * depth])
-  const radius = useTransform(covered, [0, 1], [0, 32 * depth])
   const dim = useTransform(covered, [0, 1], [0, 0.3])
   const circleFade = useTransform(covered, [0.1, 0.55], [1, 0])
 
@@ -137,9 +132,17 @@ function Reasons() {
       className={
         reduced
           ? 'bg-night'
-          : `relative bg-[linear-gradient(var(--color-night)_4px,var(--color-shade)_4px)] ${shrunk ? 'h-[200svh]' : 'h-[410svh]'}`
+          : `relative bg-night ${shrunk ? 'h-[200svh]' : 'h-[410svh]'}`
       }
     >
+      {/* Covers the join with the introduction, where a thin dark line shows
+          when it falls between two pixels. */}
+      <div
+        aria-hidden="true"
+        className={
+          reduced ? 'hidden' : 'absolute inset-x-0 -top-px z-1 h-[3px] bg-night'
+        }
+      />
       {/* Markers for the two stretches of scrolling: the track, in which
           the reasons come in, and the last screen, in which the services
           section covers the circle. Services pulls itself up by that one
@@ -161,8 +164,7 @@ function Reasons() {
         aria-hidden="true"
         className={reduced ? undefined : 'absolute inset-x-0 bottom-0 h-svh'}
       />
-      <motion.div
-        style={reduced ? undefined : { scale, borderRadius: radius }}
+      <div
         className={`photo-veil flex items-center justify-center overflow-hidden px-2 ${
           reduced
             ? 'min-h-[36rem] py-36 md:min-h-[48rem]'
@@ -189,7 +191,7 @@ function Reasons() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-[18%] bg-linear-to-t from-night"
         />
-        {/* Darkens the whole circle as it recedes. */}
+        {/* Darkens the whole photo as it is covered. */}
         {!reduced && (
           <motion.div
             aria-hidden="true"
@@ -252,7 +254,7 @@ function Reasons() {
             })}
           </ul>
         </motion.div>
-      </motion.div>
+      </div>
     </div>
   )
 }
