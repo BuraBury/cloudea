@@ -50,6 +50,26 @@ The site is then at <http://localhost:5173>.
 
 `check` stops at the first step that fails, so make sure it reaches the end.
 
+## Branches and releases
+
+Development happens on `dev`: start feature branches from it and open pull
+requests into it. `main` is production and only changes with a release.
+
+The version is in `package.json`. Raise the last number for a fix, price, photo
+or text, the middle one for a new section or feature, and the first one for a
+redesign. The first public version is 1.0.0.
+
+To release:
+
+1. On a branch from `dev`, run `npm version <number> --no-git-tag-version`, then
+   merge it into `dev`.
+2. Merge `dev` into `main` with a pull request.
+3. Publish a GitHub release from `main`, tagged with `v` and the number, such as
+   `v1.0.0`, and list what changed.
+
+To see which version is online, open the page source and look for
+`<meta name="version">`.
+
 ## Where things are
 
     src/
