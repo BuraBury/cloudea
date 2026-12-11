@@ -3,7 +3,7 @@ import { initReactI18next } from 'react-i18next'
 import de from './locales/de.json'
 import pl from './locales/pl.json'
 
-const defaultLanguage = 'pl'
+export const defaultLanguage = 'pl'
 
 export const resources = {
   pl: { translation: pl },
@@ -42,11 +42,8 @@ export function chooseLanguage(language: Language) {
     // Storage can be blocked.
   }
   i18n.changeLanguage(language)
-}
-
-i18n.on('languageChanged', (language) => {
   document.documentElement.lang = language
-})
+}
 
 i18n.use(initReactI18next).init({
   resources,

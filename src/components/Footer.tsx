@@ -1,13 +1,22 @@
-import type { MouseEvent } from 'react'
+import { useSyncExternalStore, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import logo from '../assets/logo.webp'
 import { address } from '../data/links.ts'
 import { scrollToSection } from '../lib/scroll.ts'
 
-const year = new Date().getFullYear()
+const neverChanges = () => () => {}
+
+// The prerendered page shows the build year, so hydrate with it before showing today's.
+const useYear = () =>
+  useSyncExternalStore(
+    neverChanges,
+    () => new Date().getFullYear(),
+    () => import.meta.env.VITE_BUILD_YEAR as number,
+  )
 
 export default function Footer() {
   const { t } = useTranslation()
+  const year = useYear()
 
   const toTop = (event: MouseEvent) => {
     event.preventDefault()
@@ -25,6 +34,7 @@ export default function Footer() {
             alt=""
             width={485}
             height={150}
+            loading="lazy"
             className="h-12 w-auto"
           />
         </a>
