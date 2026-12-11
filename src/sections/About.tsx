@@ -8,6 +8,7 @@ import {
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import nude from '../assets/gallery/nude.webp'
+import portraitSmall from '../assets/portrait-768.webp'
 import portrait from '../assets/portrait.webp'
 import { useSectionProgress } from '../hooks/useScrollMotion.ts'
 import { useJumping } from '../lib/scroll.ts'
@@ -293,6 +294,10 @@ export default function About() {
             />
             <img
               src={portrait}
+              srcSet={`${portraitSmall} 768w, ${portrait} 1122w`}
+              // The photo's width in the layout: half the grid from md up,
+              // at most max-w-sm below it.
+              sizes="(min-width: 64rem) 460px, (min-width: 48rem) calc(50vw - 52px), min(24rem, 100vw - 40px)"
               alt={t('hero.photoAlt')}
               width={1122}
               height={1402}
