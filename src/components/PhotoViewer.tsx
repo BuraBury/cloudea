@@ -3,8 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Dialog from './Dialog.tsx'
 
-// One photo fades into the next while both drift a little the way you are
-// going. `direction` is 1 forwards and -1 back.
 const drift = {
   enter: (direction: number) => ({ x: `${direction * 6}%`, opacity: 0 }),
   center: { x: '0%', opacity: 1 },
@@ -23,7 +21,6 @@ type Props = {
   onClose: () => void
 }
 
-/** One photo at full size, with the others a click, key press or swipe away. */
 export default function PhotoViewer({
   photos,
   index,
@@ -36,7 +33,6 @@ export default function PhotoViewer({
   const swipeStart = useRef<number | null>(null)
   const photo = photos[index]
 
-  // Wraps around at both ends.
   const move = (step: number) => {
     setDirection(step)
     onChange((index + step + photos.length) % photos.length)
@@ -54,7 +50,6 @@ export default function PhotoViewer({
   return (
     <Dialog label={t('gallery.viewer')} onClose={onClose}>
       <figure className="flex h-[calc(100%-2rem)] flex-col items-center gap-4">
-        {/* Both photos share this space while one fades into the other. */}
         <div
           className="relative min-h-0 w-full flex-1 touch-pan-y"
           onPointerDown={(event) => (swipeStart.current = event.clientX)}
@@ -80,14 +75,12 @@ export default function PhotoViewer({
                 src={photo.src}
                 alt={photo.alt}
                 draggable={false}
-                /* Rounded twice: some browsers drop the radius of a moving
-                   picture for a moment, but keep a clip path. */
+                /* Clip path too: some browsers drop the radius while it moves. */
                 className="max-h-full max-w-full rounded-2xl object-contain [clip-path:inset(0_round_var(--radius-2xl))]"
               />
             </motion.div>
           </AnimatePresence>
         </div>
-        {/* The arrows sit under the photo, either side of the counter. */}
         <div className="relative z-10 flex items-center gap-6">
           <figcaption
             aria-live="polite"

@@ -10,15 +10,10 @@ import { useTranslation } from 'react-i18next'
 import nude from '../assets/gallery/nude.webp'
 import portraitSmall from '../assets/portrait-768.webp'
 import portrait from '../assets/portrait.webp'
-import { useSectionProgress } from '../hooks/useScrollMotion.ts'
+import { useSectionProgress } from '../hooks/useSectionProgress.ts'
 import { useJumping } from '../lib/scroll.ts'
 
-/**
- * The reasons from the top of the circle, clockwise, one every 60 degrees,
- * and where each label sits relative to its dot. Labels on the sides sit a
- * little above or below their dot and start just inside it, clear of the
- * line, which leaves room for the longest German word on a 360px phone.
- */
+// Side labels start inside their dot so the longest German word fits a 360px phone.
 const reasons = [
   ['easyCare', 'bottom-(--gap) left-0 w-(--wide) -translate-x-1/2'],
   ['confidence', '-top-(--lift) -left-(--in) w-(--label) -translate-y-1/2'],
@@ -28,18 +23,12 @@ const reasons = [
   ['lasting', '-top-(--lift) -right-(--in) w-(--label) -translate-y-1/2'],
 ] as const
 
-// The CSS keyword `ease`, for slow fades without any bounce.
 const ease = [0.25, 0.1, 0.25, 1] as const
 
 function Reasons() {
   const { t } = useTranslation()
   const reduced = useReducedMotion()
 
-  // The circle stays pinned to the screen while the page scrolls past a tall
-  // track. The first reason is there from the start; the track is split into
-  // one step for each of the others plus a last one in which the full circle
-  // rests before the page moves on. Each step brings in the next dot. Once a
-  // dot is in it stays, so scrolling back up keeps the circle as it is.
   const holder = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const progress = useSectionProgress(track, ['start start', 'end end'])
@@ -50,17 +39,10 @@ function Reasons() {
     setSteps((before) => Math.max(before, reached))
     if (p >= 1) setRevealed(true)
   })
-  // With reduced motion nothing is pinned and everything is there at once.
-  // While a jump from the menu passes the circle, it shows every reason at
-  // once, as if they had all come in.
   const jumping = useJumping()
   const shown = reduced || jumping ? reasons.length : steps
 
-  // The reveal is only for the first time down. Once the page has scrolled
-  // past it, the track shrinks to nothing, so scrolling back up or down again
-  // passes the circle without holding on it. That waits until scrolling comes
-  // to rest, and then moves the page by what was taken away, so the screen
-  // shows the same as before.
+  // After the first reveal the track collapses, so later scrolling doesn't hold on the circle.
   const [shrunk, setShrunk] = useState(false)
   const before = useRef<{ y: number; start: number; height: number }>(null)
   useEffect(() => {
@@ -75,8 +57,6 @@ function Reasons() {
       }
       setShrunk(true)
     }
-    // Right away after a jump from the menu, which ends at rest; otherwise
-    // once the current scrolling ends.
     if (!('onscrollend' in window)) {
       let timer = 0
       const wait = () => {
@@ -105,18 +85,11 @@ function Reasons() {
     const was = before.current
     if (!shrunk || !box || !was) return
     before.current = null
-    // Positions inside the stretch that was taken away all showed the same
-    // still circle, so they land where it now begins.
     const removed = was.height - box.offsetHeight
     const inside = Math.min(removed, Math.max(0, was.y - was.start))
     window.scrollTo({ top: was.y - inside, behavior: 'instant' })
   }, [shrunk])
 
-  // After the track the circle stays pinned for one more screen, while the
-  // services section slides up over it like the next page laid on top, the
-  // way the about section covers the hero. Meanwhile the photo darkens without
-  // moving or changing size, and the circle on it fades out, so only the photo
-  // shows through the glass behind the prices.
   const cover = useRef<HTMLDivElement>(null)
   const covered = useSectionProgress(cover, ['start end', 'start start'])
   const dim = useTransform(covered, [0, 1], [0, 0.3])
@@ -136,20 +109,13 @@ function Reasons() {
           : `relative bg-night ${shrunk ? 'h-[200svh]' : 'h-[410svh]'}`
       }
     >
-      {/* Covers the join with the introduction, where a thin dark line shows
-          when it falls between two pixels. */}
+      {/* Hides a hairline that shows at the join on subpixel boundaries. */}
       <div
         aria-hidden="true"
         className={
           reduced ? 'hidden' : 'absolute inset-x-0 -top-px z-1 h-[3px] bg-night'
         }
       />
-      {/* Markers for the two stretches of scrolling: the track, in which
-          the reasons come in, and the last screen, in which the services
-          section covers the circle. Services pulls itself up by that one
-          screen to overlap it. While the reasons come in the screen holds
-          still, so jumps from the menu pass over that stretch
-          (data-jump-skip). */}
       <div
         ref={track}
         aria-hidden="true"
@@ -178,12 +144,8 @@ function Reasons() {
           width={1179}
           height={1164}
           loading="lazy"
-          // Fades out at the top and bottom, so the photo melts into the
-          // page instead of starting and stopping at a hard edge.
           className="absolute inset-0 h-full w-full object-cover [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]"
         />
-        {/* The photo's dark veil fades into the grey page at the top and
-            bottom too, over the same stretch as the photo itself. */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-[18%] bg-linear-to-b from-night"
@@ -192,7 +154,6 @@ function Reasons() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-[18%] bg-linear-to-t from-night"
         />
-        {/* Darkens the whole photo as it is covered. */}
         {!reduced && (
           <motion.div
             aria-hidden="true"
@@ -200,11 +161,6 @@ function Reasons() {
             className="pointer-events-none absolute inset-0 z-10 bg-shade"
           />
         )}
-        {/* Sized so the side labels still fit a 360px phone; the circle grows
-            with wider phones, then in two steps for tablets and computers,
-            where it is also held to the screen height. The heading scales
-            with the circle. Placement uses left/top only, so the fades are
-            free to use opacity. */}
         <motion.div
           initial="hidden"
           whileInView="shown"
@@ -264,10 +220,6 @@ export default function About() {
   const { t } = useTranslation()
 
   return (
-    // The card that slides up over the pinned hero: on top of it, with rounded
-    // top corners and a soft shadow cast upwards onto it. That movement is the
-    // section's animation; its content holds still. The introduction is frosted
-    // glass with the hero showing through, and turns solid before the reasons.
     <section
       id="o-mnie"
       className="relative z-10 rounded-t-[28px] border-t border-ivory/30 shadow-[0_-30px_60px_rgb(0_0_0/0.55)] md:rounded-t-[48px]"
@@ -295,8 +247,6 @@ export default function About() {
             <img
               src={portrait}
               srcSet={`${portraitSmall} 768w, ${portrait} 1122w`}
-              // The photo's width in the layout: half the grid from md up,
-              // at most max-w-sm below it.
               sizes="(min-width: 64rem) 460px, (min-width: 48rem) calc(50vw - 52px), min(24rem, 100vw - 40px)"
               alt={t('hero.photoAlt')}
               width={1122}
