@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useReducedMotion } from '../hooks/useReducedMotion.ts'
@@ -62,7 +62,7 @@ export default function PhotoViewer({
           }}
         >
           <AnimatePresence initial={false} custom={direction}>
-            <motion.div
+            <m.div
               key={photo.src}
               custom={direction}
               variants={reduced ? undefined : drift}
@@ -79,7 +79,7 @@ export default function PhotoViewer({
                 /* Clip path too: some browsers drop the radius while it moves. */
                 className="max-h-full max-w-full rounded-2xl object-contain [clip-path:inset(0_round_var(--radius-2xl))]"
               />
-            </motion.div>
+            </m.div>
           </AnimatePresence>
         </div>
         <div className="relative z-10 flex items-center gap-6">
