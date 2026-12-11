@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
+import { useReducedMotion } from '../hooks/useReducedMotion.ts'
 
 const lines = [
   { closed: { y: -4, rotate: 0 }, open: { y: 0, rotate: 45 } },

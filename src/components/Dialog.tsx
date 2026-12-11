@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { prefersReducedMotion } from '../hooks/useReducedMotion.ts'
 import MenuIcon, { menuIconSeconds } from './MenuIcon.tsx'
 
 type Props = { label: string; onClose: () => void; children: ReactNode }
@@ -16,8 +17,7 @@ export default function Dialog({ label, onClose, children }: Props) {
   }, [closing, onClose])
 
   const close = () => {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (still) onClose()
+    if (prefersReducedMotion()) onClose()
     else setClosing(true)
   }
 

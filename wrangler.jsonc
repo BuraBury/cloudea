@@ -5,8 +5,7 @@
   "observability": { "enabled": true },
   "assets": {
     "directory": "./dist",
-    // React Router shows the "not found" page, so every path gets index.html.
-    "not_found_handling": "single-page-application",
+    "not_found_handling": "404-page",
   },
   "workers_dev": true,
   "preview_urls": true,

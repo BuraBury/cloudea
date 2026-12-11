@@ -1,7 +1,8 @@
-import { motion, useReducedMotion, type MotionProps } from 'motion/react'
+import { motion, type MotionProps } from 'motion/react'
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { serviceCategories } from '../data/services.ts'
+import { useReducedMotion } from '../hooks/useReducedMotion.ts'
 import { languages, type Language } from '../i18n'
 import { formatPrice, priceParts } from '../lib/format.ts'
 
