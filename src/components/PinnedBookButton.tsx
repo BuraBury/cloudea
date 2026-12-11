@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useReducedMotion } from '../hooks/useReducedMotion.ts'
 import BookButton from './BookButton.tsx'
@@ -21,7 +21,7 @@ export default function PinnedBookButton() {
   return (
     <AnimatePresence>
       {!atContact && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -29,7 +29,7 @@ export default function PinnedBookButton() {
           className="fixed right-[max(2.25rem,env(safe-area-inset-right))] bottom-[max(2.25rem,env(safe-area-inset-bottom))] z-20 md:right-16 md:bottom-16"
         >
           <BookButton />
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   )
