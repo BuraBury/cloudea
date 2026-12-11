@@ -89,6 +89,38 @@
     z-index: 1;
   }
 
+  /* Frosted glass behind a card that slides over a pinned photo. Put it in the
+     card as an empty layer. It is clear along the top edge, more solid from
+     where the text starts (--tint), and fully solid at the bottom, where the
+     photo ends, in the colour of what follows. */
+  .glass {
+    --glass: var(--color-night);
+    --tint: 82%;
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(
+      color-mix(in oklab, var(--glass) 30%, transparent),
+      color-mix(in oklab, var(--glass) var(--tint), transparent) 3.5rem 60%,
+      var(--glass) 96%
+    );
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--color-ivory) 35%, transparent),
+      inset 0 3rem 3rem -3rem
+        color-mix(in oklab, var(--color-ivory) 30%, transparent);
+    -webkit-backdrop-filter: blur(10px) saturate(1.6) brightness(1.4);
+    backdrop-filter: blur(10px) saturate(1.6) brightness(1.4);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: var(--glass);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
   /* A line under a menu link that grows from left to right on hover. */
   .nav-line {
     position: relative;
@@ -138,8 +170,33 @@
     transform: translateX(0);
   }
 }
-/* With the keyboard, or with animations turned off, it is an ordinary row to
-   scroll through. */
+/* The sentence above the photos: one centred line, or with motion an endless
+   one. It loops like the ribbon of photos, but the opposite way. */
+.phrase {
+  padding-inline: 1.25rem;
+  text-align: center;
+}
+.phrase-copy {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .phrase {
+    width: max-content;
+    padding-inline: 0;
+    white-space: nowrap;
+    animation: ribbon 90s linear infinite reverse;
+  }
+  .phrase-copy {
+    display: inline;
+  }
+}
+@media (hover: hover) {
+  .phrase:hover {
+    animation-play-state: paused;
+  }
+}
+/* With the keyboard, or with animations turned off, the photos are an ordinary
+   row to scroll through. */
 .ribbon:has(:focus-visible) {
   overflow-x: auto;
 }
