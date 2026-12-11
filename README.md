@@ -5,7 +5,7 @@
 </p>
 
 Website for Cloudea Nail Studio: a single page in Polish and German, with
-booking on [Booksy](https://booksy.com/pl-pl/dl/show-business/367646).
+booking on Booksy.
 
 Built with React, TypeScript, Vite and Tailwind CSS.
 
