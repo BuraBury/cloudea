@@ -1,26 +1,17 @@
 import { AnimatePresence, m } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useInView } from '../hooks/useInView.ts'
+import { usePastFirstScreen } from '../hooks/usePastFirstScreen.ts'
 import { useReducedMotion } from '../hooks/useReducedMotion.ts'
 import BookButton from './BookButton.tsx'
 
 export default function PinnedBookButton() {
-  const [atContact, setAtContact] = useState(false)
+  const pastHero = usePastFirstScreen()
+  const atContact = useInView('kontakt', 0.4)
   const reduced = useReducedMotion()
-
-  useEffect(() => {
-    const target = document.getElementById('kontakt')
-    if (!target) return
-    const observer = new IntersectionObserver(
-      ([entry]) => setAtContact(entry.isIntersecting),
-      { threshold: 0.4 },
-    )
-    observer.observe(target)
-    return () => observer.disconnect()
-  }, [])
 
   return (
     <AnimatePresence>
-      {!atContact && (
+      {pastHero && !atContact && (
         <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

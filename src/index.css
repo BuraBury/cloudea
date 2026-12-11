@@ -8,7 +8,6 @@
   --color-muted: #e2ddd6;
   --color-gold: #d4b47a;
   --font-serif: 'Playfair Display Variable', serif;
-  --font-script: 'Pinyon Script', cursive;
   --font-sans: 'Montserrat Variable', sans-serif;
 }
 
@@ -86,13 +85,40 @@
   .glass {
     --glass: var(--color-night);
     --tint: 82%;
+    --edge: 30%;
+    --rise: calc(var(--tint) - var(--edge));
     position: absolute;
     z-index: -1;
     pointer-events: none;
     border-radius: inherit;
+    /* Eases into the tint: a straight ramp leaves a visible edge where it stops. */
     background: linear-gradient(
-      color-mix(in oklab, var(--glass) 30%, transparent),
-      color-mix(in oklab, var(--glass) var(--tint), transparent) 3.5rem 60%,
+      color-mix(in oklab, var(--glass) var(--edge), transparent),
+      color-mix(
+          in oklab,
+          var(--glass) calc(var(--edge) + var(--rise) * 0.488),
+          transparent
+        )
+        1.4rem,
+      color-mix(
+          in oklab,
+          var(--glass) calc(var(--edge) + var(--rise) * 0.784),
+          transparent
+        )
+        2.8rem,
+      color-mix(
+          in oklab,
+          var(--glass) calc(var(--edge) + var(--rise) * 0.936),
+          transparent
+        )
+        4.2rem,
+      color-mix(
+          in oklab,
+          var(--glass) calc(var(--edge) + var(--rise) * 0.992),
+          transparent
+        )
+        5.6rem,
+      color-mix(in oklab, var(--glass) var(--tint), transparent) 7rem 60%,
       var(--glass) 96%
     );
     box-shadow:

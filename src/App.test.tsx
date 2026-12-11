@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
 import i18n, { initialLanguage } from './i18n'
 import de from './i18n/locales/de.json'
@@ -41,8 +41,13 @@ describe('single page', () => {
   })
 
   it('sends every booking button to Booksy', () => {
+    // The pinned button shows only once the hero is scrolled away.
+    const scrolled = vi
+      .spyOn(window, 'scrollY', 'get')
+      .mockReturnValue(window.innerHeight)
     renderAt('/')
     const buttons = screen.getAllByRole('link', { name: 'Umów wizytę' })
+    scrolled.mockRestore()
 
     expect(buttons.length).toBeGreaterThan(1)
     for (const button of buttons) {
