@@ -1,17 +1,18 @@
-import {
-  MotionConfig,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'motion/react'
+import { MotionConfig, motion, useScroll, useTransform } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import leopard from '../assets/gallery/leopard.webp'
+import { useReducedMotion } from '../hooks/useReducedMotion.ts'
+
+const rise = (delay: number) => ({
+  initial: { y: 12 },
+  animate: { y: 0 },
+  transition: { duration: 1.3, delay, ease: 'easeOut' as const },
+})
 
 const fadeIn = (delay: number) => ({
+  ...rise(delay),
   initial: { opacity: 0, y: 12 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 1.3, delay, ease: 'easeOut' as const },
 })
 
 export default function Hero() {
@@ -20,7 +21,7 @@ export default function Hero() {
 
   const { scrollY } = useScroll()
   const away = useTransform(scrollY, (y) =>
-    reduced ? 0 : Math.min(1, Math.max(0, y / window.innerHeight)),
+    reduced || y <= 0 ? 0 : Math.min(1, y / window.innerHeight),
   )
   const dim = useTransform(away, [0, 1], [0, 0.3])
   const textFade = useTransform(away, [0, 0.55], [1, 0])
@@ -58,8 +59,9 @@ export default function Hero() {
             {t('brand.name')} {t('brand.tagline')}
           </motion.h1>
           <div className="mt-auto max-w-xl">
+            {/* Visible from the first paint: it is the page's largest content. */}
             <motion.p
-              {...fadeIn(0.2)}
+              {...rise(0.2)}
               className="font-serif text-[2.625rem] leading-[1.08] md:text-6xl lg:text-7xl"
             >
               {t('hero.heading')}

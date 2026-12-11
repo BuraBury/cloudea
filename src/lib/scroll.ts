@@ -1,5 +1,6 @@
 import { animate } from 'motion/react'
 import { useSyncExternalStore } from 'react'
+import { prefersReducedMotion } from '../hooks/useReducedMotion.ts'
 
 const jumpSeconds = 0.9
 
@@ -21,6 +22,7 @@ export function useJumping() {
       return () => listeners.delete(onChange)
     },
     () => jumping,
+    () => false,
   )
 }
 
@@ -53,7 +55,7 @@ export function scrollToSection(id: string) {
   const to = Math.max(0, place.getBoundingClientRect().top + from - padding)
 
   current?.stop()
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (prefersReducedMotion()) {
     window.scrollTo({ top: to, behavior: 'instant' })
     return
   }

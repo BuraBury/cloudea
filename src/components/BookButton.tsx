@@ -1,12 +1,8 @@
-import {
-  motion,
-  useAnimationFrame,
-  useMotionValue,
-  useReducedMotion,
-} from 'motion/react'
+import { motion, useAnimationFrame, useMotionValue } from 'motion/react'
 import { useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { booksyUrl } from '../data/links.ts'
+import { useReducedMotion } from '../hooks/useReducedMotion.ts'
 
 const radius = 40
 const circumference = 2 * Math.PI * radius
