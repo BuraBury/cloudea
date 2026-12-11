@@ -6,8 +6,6 @@ export default function PinnedBookButton() {
   const [atContact, setAtContact] = useState(false)
   const reduced = useReducedMotion()
 
-  // The contact section has its own button, so the pinned one steps aside there
-  // instead of covering the contact details.
   useEffect(() => {
     const target = document.getElementById('kontakt')
     if (!target) return

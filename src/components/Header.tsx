@@ -11,7 +11,6 @@ export default function Header() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
-  // Every link to a section scrolls there in the same time, however far.
   const goTo = (id: string) => {
     scrollToSection(id)
     window.history.replaceState(window.history.state, '', `#${id}`)
@@ -25,15 +24,12 @@ export default function Header() {
   })
   const goFromMenu = (id: string) => {
     setOpen(false)
-    // Wait for the menu to close and release the page scroll.
+    // Waits for the dialog to close and release the page scroll.
     requestAnimationFrame(() => goTo(id))
   }
 
   return (
-    // A plain solid background, with no backdrop blur and no film grain over
-    // it (see body::after in index.css): Safari then carries the same colour
-    // on above the header, behind its own toolbar or the status bar. With a
-    // blur or the grain it shows the page scrolling past there instead.
+    // Solid with no blur or grain, so Safari tints its status bar to match.
     <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-ivory/15 bg-night px-5 md:px-8">
       <a {...link('start')} aria-label={t('nav.top')}>
         <img
