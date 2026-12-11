@@ -38,14 +38,32 @@ Needs Node 26.
 
 Work happens on `dev`. `main` is production and only changes with a release.
 
-1. On a branch from `dev`, run `npm version <number> --no-git-tag-version` and
-   merge it into `dev`. Raise the last number for a fix or new content, the
-   middle one for a new feature, the first one for a redesign.
-2. Merge `dev` into `main` with a pull request.
-3. Publish a GitHub release from `main`, tagged like `v1.0.0`, listing what
-   changed.
+To release, merge `dev` into `main` with a pull request titled like
+`Release v1.3.0`. Everything else is automatic: the `release` workflow uses
+[semantic-release](https://semantic-release.gitbook.io/) to read the commit
+messages since the last release, then sets the version, commits it to `main`,
+tags it like `v1.3.0`, publishes a GitHub release with notes grouped by type,
+and merges `main` back into `dev`. Pull `dev` afterwards.
+
+Commit messages follow
+[Conventional Commits](https://www.conventionalcommits.org/):
+`<type>(<scope>): <description>`, for example
+`fix(header): keep the status bar grey on iOS Safari`. The type decides the
+next version:
+
+| Commits since the last release                     | Next version |
+| :------------------------------------------------- | :----------- |
+| `feat!:`, `fix!:` or a `BREAKING CHANGE:` footer   | `2.0.0`      |
+| at least one `feat`                                | `1.3.0`      |
+| anything else: `fix`, `perf`, `refactor`, `chore`… | `1.2.4`      |
+
+Every release gets a version and a GitHub release, even one with only
+`refactor` or `chore` commits. A commit whose message doesn't follow the
+format is left out of the version and the notes.
 
 Every push to `main` goes live: Cloudflare builds it and runs
-`npx wrangler deploy` with the settings in `wrangler.jsonc`.
+`npx wrangler deploy` with the settings in `wrangler.jsonc`. The release
+commit is a second push, so the version on the page catches up a minute or
+two after the merge.
 
 The live version is in the page source, in `<meta name="version">`.
