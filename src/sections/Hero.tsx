@@ -67,7 +67,7 @@ export default function Hero() {
               last, as a small label at the foot of the photo. */}
           <motion.h1
             {...fadeIn(1)}
-            className="spaced order-last mt-14 text-muted md:mt-20"
+            className="spaced order-last mt-14 text-white md:mt-20"
           >
             {t('brand.name')} {t('brand.tagline')}
           </motion.h1>

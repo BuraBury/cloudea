@@ -70,7 +70,7 @@ export default function BookButton({ size = 'pinned', className = '' }: Props) {
       onPointerLeave={slow}
       onFocus={quicken}
       onBlur={slow}
-      className={`group relative grid place-items-center rounded-full text-ivory ${box} ${className}`}
+      className={`group relative grid place-items-center rounded-full text-white ${box} ${className}`}
     >
       {ring && (
         <motion.svg
@@ -82,7 +82,7 @@ export default function BookButton({ size = 'pinned', className = '' }: Props) {
           <defs>
             <path id={pathId} d={ringPath} />
           </defs>
-          <text className="fill-ivory font-serif text-[10.5px] italic">
+          <text className="fill-white font-serif text-[10.5px] italic">
             <textPath
               href={`#${pathId}`}
               textLength={circumference}
