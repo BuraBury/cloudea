@@ -15,10 +15,9 @@ const renderAt = (path: string) =>
   )
 
 describe('single page', () => {
-  it('has every menu link pointing at a section on the page', async () => {
+  it('has every menu link pointing at a section on the page', () => {
     const { container } = renderAt('/')
-    await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
-    const menu = screen.getByRole('dialog', { name: 'Główne menu' })
+    const menu = screen.getByRole('navigation', { name: 'Główne menu' })
     const links = within(menu).getAllByRole('link')
 
     expect(links).toHaveLength(4)
@@ -102,10 +101,9 @@ describe('languages', () => {
 
   it('switches the page to German and remembers it', async () => {
     renderAt('/')
-    await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
     await userEvent.click(screen.getByRole('button', { name: 'de' }))
 
-    expect(screen.getByRole('dialog', { name: 'Hauptmenü' })).toBeVisible()
+    expect(screen.getByRole('navigation', { name: 'Hauptmenü' })).toBeVisible()
     expect(document.documentElement.lang).toBe('de')
     expect(initialLanguage(['pl-PL'])).toBe('de')
   })
