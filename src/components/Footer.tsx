@@ -4,15 +4,11 @@ import logo from '../assets/logo.webp'
 import { address } from '../data/links.ts'
 import { scrollToSection } from '../lib/scroll.ts'
 
-// Read once when the page loads, for the copyright line.
 const year = new Date().getFullYear()
 
-/** The foot of the page: the logo and the copyright, nothing more. The
- *  address and social links are just above, in the contact section. */
 export default function Footer() {
   const { t } = useTranslation()
 
-  // Back to the top in the same steady jump as the menu.
   const toTop = (event: MouseEvent) => {
     event.preventDefault()
     scrollToSection('start')

@@ -1,4 +1,3 @@
-// The studio's price list. Amounts are in PLN; names live in the translations.
 export const serviceCategories = [
   {
     id: 'gel',
