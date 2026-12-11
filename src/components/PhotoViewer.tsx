@@ -3,33 +3,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Dialog from './Dialog.tsx'
 
-const seconds = 0.6
-
-// Going forwards, the current photo drops away to the left, tipping over as it
-// falls, while the new one slides in from the right. Going back mirrors it.
-// `direction` is 1 or -1.
-const slide = {
-  enter: (direction: number) => ({
-    x: `${direction * 100}%`,
-    y: '0%',
-    rotate: 0,
-    opacity: 1,
-    zIndex: 0,
-  }),
-  center: { x: '0%', y: '0%', rotate: 0, opacity: 1, zIndex: 0 },
-  // In front of the new photo, and speeding up the way a falling thing does.
-  exit: (direction: number) => ({
-    x: `${direction * -70}%`,
-    y: '60%',
-    rotate: direction * -25,
-    opacity: 0,
-    zIndex: 1,
-    transition: {
-      duration: seconds,
-      ease: 'easeIn' as const,
-      zIndex: { duration: 0 },
-    },
-  }),
+// One photo fades into the next while both drift a little the way you are
+// going. `direction` is 1 forwards and -1 back.
+const drift = {
+  enter: (direction: number) => ({ x: `${direction * 6}%`, opacity: 0 }),
+  center: { x: '0%', opacity: 1 },
+  exit: (direction: number) => ({ x: `${direction * -6}%`, opacity: 0 }),
 }
 
 const arrows = {
@@ -75,7 +54,7 @@ export default function PhotoViewer({
   return (
     <Dialog label={t('gallery.viewer')} onClose={onClose}>
       <figure className="flex h-[calc(100%-2rem)] flex-col items-center gap-4">
-        {/* Both photos share this space while one slides over to the other. */}
+        {/* Both photos share this space while one fades into the other. */}
         <div
           className="relative min-h-0 w-full flex-1 touch-pan-y"
           onPointerDown={(event) => (swipeStart.current = event.clientX)}
@@ -90,11 +69,11 @@ export default function PhotoViewer({
             <motion.div
               key={photo.src}
               custom={direction}
-              variants={reduced ? undefined : slide}
+              variants={reduced ? undefined : drift}
               initial="enter"
               animate="center"
               exit="exit"
-              transition={{ duration: seconds, ease: 'easeOut' }}
+              transition={{ duration: 0.45, ease: 'easeOut' }}
               className="absolute inset-0 flex items-center justify-center"
             >
               <img
