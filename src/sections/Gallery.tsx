@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useInView } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import PhotoViewer from '../components/PhotoViewer.tsx'
 import blue from '../assets/gallery/blue.webp'
@@ -21,10 +22,12 @@ const photos = [
 type RibbonProps = {
   /** The second run of photos, there only to make the loop seamless. */
   copy?: boolean
+  /** Whether the ribbon is close enough to load every photo. */
+  near: boolean
   onOpen: (index: number) => void
 }
 
-function Run({ copy = false, onOpen }: RibbonProps) {
+function Run({ copy = false, near, onOpen }: RibbonProps) {
   const { t } = useTranslation()
 
   return (
@@ -45,6 +48,7 @@ function Run({ copy = false, onOpen }: RibbonProps) {
             className="block w-full rounded-2xl transition-transform hover:scale-105"
           >
             <img
+              loading={near ? 'eager' : 'lazy'}
               src={src}
               alt={copy ? '' : t(`gallery.photo.${id}`)}
               width={1179}
@@ -94,6 +98,11 @@ function Phrase() {
 export default function Gallery() {
   const { t } = useTranslation()
   const [open, setOpen] = useState<number | null>(null)
+  // The photos wait until the visitor is about two phone screens away, then
+  // load together. With lazy loading alone, each one would only load as it
+  // slides into view.
+  const ribbon = useRef<HTMLDivElement>(null)
+  const near = useInView(ribbon, { once: true, margin: '1500px 0px' })
   // The element that had focus before the viewer opened, to give it back.
   const opener = useRef<HTMLElement | null>(null)
 
@@ -113,10 +122,10 @@ export default function Gallery() {
       <h2 className="sr-only">{t('gallery.heading')}</h2>
       <Phrase />
       {/* An endless ribbon of photos, flowing from left to right. */}
-      <div className="ribbon overflow-hidden">
+      <div ref={ribbon} className="ribbon overflow-hidden">
         <div className="ribbon-track flex w-max py-6">
-          <Run onOpen={openPhoto} />
-          <Run copy onOpen={openPhoto} />
+          <Run near={near} onOpen={openPhoto} />
+          <Run copy near={near} onOpen={openPhoto} />
         </div>
       </div>
       {open !== null && (
