@@ -33,7 +33,14 @@ export default function Hero() {
   return (
     <motion.section
       id="start"
-      className={`photo-veil flex h-svh min-h-144 flex-col overflow-hidden px-6 pt-16 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:px-12 md:pb-14 lg:px-20 ${reduced ? '' : 'sticky top-0'}`}
+      // Phone browsers show the page through their see-through bottom toolbar,
+      // so a hero that ends above the toolbar lets the about section peek out
+      // beneath it. --under carries the photo on below the toolbar: by the
+      // toolbar's own height (at least 4rem on phones, as not every browser
+      // reports it), plus 3rem for the strip by the home indicator, which no
+      // viewport unit includes. The bottom padding grows by the same amount,
+      // so the text stays above the toolbar.
+      className={`photo-veil flex h-[calc(100svh+var(--under))] min-h-[calc(36rem+var(--under))] flex-col overflow-hidden px-6 pt-16 pb-[calc(6.5rem+env(safe-area-inset-bottom)+var(--under))] [--under:calc(max(100lvh-100svh,4rem)+3rem)] md:px-12 md:pb-[calc(3.5rem+var(--under))] md:[--under:calc(100lvh-100svh)] lg:px-20 ${reduced ? '' : 'sticky top-0'}`}
     >
       <img
         src={leopard}
