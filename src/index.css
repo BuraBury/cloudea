@@ -226,3 +226,31 @@
     display: none;
   }
 }
+
+@keyframes scroll-dim {
+  to {
+    opacity: 0.3;
+  }
+}
+
+@keyframes scroll-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) and (animation-range: 0 1px) {
+    .scroll-dim {
+      animation: scroll-dim linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+
+    .scroll-fade-out {
+      animation: scroll-fade-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 55svh;
+    }
+  }
+}
