@@ -51,13 +51,6 @@ export default function Hero() {
         className="flex flex-1 flex-col"
       >
         <MotionConfig reducedMotion="user">
-          {/* First for screen readers, shown last. */}
-          <motion.h1
-            {...fadeIn(1)}
-            className="spaced order-last mt-14 text-white md:mt-20"
-          >
-            {t('brand.name')} {t('brand.tagline')}
-          </motion.h1>
           <div className="mt-auto max-w-xl">
             {/* Visible from the first paint: it is the page's largest content. */}
             <motion.p
@@ -74,12 +67,12 @@ export default function Hero() {
               aria-hidden="true"
               className="mt-6 mb-4 h-px w-12 bg-gold md:mt-8 md:mb-5"
             />
-            <motion.p
+            <motion.h1
               {...fadeIn(0.6)}
-              className="max-w-68 text-[0.8125rem] leading-[1.7] font-light md:max-w-sm md:text-base"
+              className="text-[0.8125rem] leading-[1.7] font-light md:text-base"
             >
-              {t('hero.lead')}
-            </motion.p>
+              {t('brand.name')} {t('brand.tagline')}
+            </motion.h1>
           </div>
         </MotionConfig>
       </motion.div>
