@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { sections } from '../data/sections.ts'
+import { useHideOnScrollDown } from '../hooks/useHideOnScrollDown.ts'
 import { scrollToSection } from '../lib/scroll.ts'
 import Dialog from './Dialog.tsx'
 import LanguageSwitcher from './LanguageSwitcher.tsx'
@@ -9,11 +10,19 @@ import MenuIcon from './MenuIcon.tsx'
 export default function Header() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const { hidden, pastFirstScreen } = useHideOnScrollDown(64)
 
   const goTo = (id: string) => {
     scrollToSection(id)
     window.history.replaceState(window.history.state, '', `#${id}`)
   }
+  const link = (id: string) => ({
+    href: `#${id}`,
+    onClick: (event: MouseEvent) => {
+      event.preventDefault()
+      goTo(id)
+    },
+  })
   const goFromMenu = (id: string) => {
     setOpen(false)
     // Waits for the dialog to close and release the page scroll.
@@ -22,12 +31,28 @@ export default function Header() {
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-end bg-linear-to-b from-shade/60 to-transparent px-5">
+      <header
+        className={`pointer-events-none fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-end px-5 transition-[translate,background-color,backdrop-filter] duration-500 ease-out focus-within:translate-y-0 motion-reduce:transition-none md:h-20 md:px-12 lg:px-20 ${hidden ? '-translate-y-full' : ''} ${pastFirstScreen ? 'bg-shade/50 backdrop-blur-md' : 'bg-linear-to-b from-shade/60 to-transparent'}`}
+      >
+        <div className="pointer-events-auto flex items-center gap-12 max-md:hidden lg:gap-16">
+          <nav aria-label={t('nav.label')} className="flex gap-12 lg:gap-16">
+            {sections.map(({ id, key }) => (
+              <a
+                key={id}
+                {...link(id)}
+                className="nav-line text-xs tracking-[0.18em] uppercase"
+              >
+                {t(`nav.${key}`)}
+              </a>
+            ))}
+          </nav>
+          <LanguageSwitcher className="text-xs tracking-[0.18em]" />
+        </div>
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label={t('nav.menu')}
-          className="-mr-2 grid size-11 pointer-events-auto cursor-pointer place-items-center rounded-full transition-colors hover:text-muted"
+          className="pointer-events-auto -mr-2 grid size-11 cursor-pointer place-items-center rounded-full transition-colors hover:text-muted md:hidden"
         >
           <MenuIcon />
         </button>
