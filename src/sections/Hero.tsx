@@ -38,7 +38,7 @@ export default function Hero() {
         width={1179}
         height={1161}
         fetchPriority="high"
-        className="absolute inset-0 size-full object-cover"
+        className="absolute inset-0 size-full object-cover object-[50%_15%]"
       />
       <motion.div
         aria-hidden="true"
