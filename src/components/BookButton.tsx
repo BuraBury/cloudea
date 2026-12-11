@@ -24,8 +24,8 @@ const sizes = {
   // what scrolls past beneath it.
   pinned: {
     ring: false,
-    box: 'size-[60px] md:size-[72px]',
-    core: 'size-full bg-night/95 text-[0.4375rem] md:text-[0.5rem]',
+    box: 'size-[68px] md:size-[80px]',
+    core: 'size-full bg-night/95 text-[0.5625rem] md:text-[0.625rem]',
   },
   // The one in the contact section, inside a slowly turning ring of text.
   large: {
