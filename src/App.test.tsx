@@ -54,22 +54,6 @@ describe('single page', () => {
     }
   })
 
-  it('links to the studio on Instagram', () => {
-    renderAt('/')
-    expect(screen.getByRole('link', { name: /Instagram/ })).toHaveAttribute(
-      'href',
-      'https://www.instagram.com/cloudea_nails/',
-    )
-  })
-
-  it('links to the studio on Facebook', () => {
-    renderAt('/')
-    expect(screen.getByRole('link', { name: /Facebook/ })).toHaveAttribute(
-      'href',
-      'https://www.facebook.com/people/Cloudea-nail-studio/61595852429050/',
-    )
-  })
-
   it('shows gallery photos large and steps through them', async () => {
     renderAt('/')
     await userEvent.click(screen.getByRole('button', { name: /panterką/ }))

@@ -9,7 +9,6 @@ import leopard from '../assets/gallery/leopard.webp'
 import nude from '../assets/gallery/nude.webp'
 import orange from '../assets/gallery/orange.webp'
 
-// Each photo has its own slight tilt.
 const photos = [
   { id: 'leopard', src: leopard, tilt: -4 },
   { id: 'orange', src: orange, tilt: 3 },
@@ -19,15 +18,13 @@ const photos = [
   { id: 'french', src: french, tilt: -3 },
 ] as const
 
-type RibbonProps = {
-  /** The second run of photos, there only to make the loop seamless. */
+type RunProps = {
   copy?: boolean
-  /** Whether the ribbon is close enough to load every photo. */
   near: boolean
   onOpen: (index: number) => void
 }
 
-function Run({ copy = false, near, onOpen }: RibbonProps) {
+function Run({ copy = false, near, onOpen }: RunProps) {
   const { t } = useTranslation()
 
   return (
@@ -63,12 +60,8 @@ function Run({ copy = false, near, onOpen }: RibbonProps) {
   )
 }
 
-/** How often the sentence is repeated: two halves that are the same, each wide
- *  enough for a very large screen. */
 const phrases = 12
 
-/** The studio's sentence, flowing above the photos the opposite way. Only the
- *  first one is read out, and the only one shown when motion is reduced. */
 function Phrase() {
   const { t } = useTranslation()
 
@@ -98,12 +91,9 @@ function Phrase() {
 export default function Gallery() {
   const { t } = useTranslation()
   const [open, setOpen] = useState<number | null>(null)
-  // The photos wait until the visitor is about two phone screens away, then
-  // load together. With lazy loading alone, each one would only load as it
-  // slides into view.
+  // Loads every photo together once near, not one by one as each slides in.
   const ribbon = useRef<HTMLDivElement>(null)
   const near = useInView(ribbon, { once: true, margin: '1500px 0px' })
-  // The element that had focus before the viewer opened, to give it back.
   const opener = useRef<HTMLElement | null>(null)
 
   const openPhoto = (index: number) => {
@@ -118,10 +108,8 @@ export default function Gallery() {
 
   return (
     <section id="galeria" className="scroll-mt-16">
-      {/* Not shown, but it still names the section for screen readers. */}
       <h2 className="sr-only">{t('gallery.heading')}</h2>
       <Phrase />
-      {/* An endless ribbon of photos, flowing from left to right. */}
       <div ref={ribbon} className="ribbon overflow-hidden">
         <div className="ribbon-track flex w-max py-6">
           <Run near={near} onOpen={openPhoto} />

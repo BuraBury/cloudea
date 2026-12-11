@@ -1,14 +1,12 @@
 @import 'tailwindcss';
 
-/* The studio's grey, taken from its Instagram posts, with ivory, and gold
-   kept to small details: lines, dots and rings. */
 @theme {
-  --color-night: #5d605e; /* page background */
-  --color-deep: #4f504e; /* deeper sections */
-  --color-shade: #161514; /* near-black, only for darkening photos */
-  --color-ivory: #f2ede6; /* thin outlines, and the S, M, L labels */
-  --color-muted: #e2ddd6; /* the copyright line, and links under the pointer */
-  --color-gold: #d4b47a; /* accent for lines, dots and rings */
+  --color-night: #5d605e;
+  --color-deep: #4f504e;
+  --color-shade: #161514;
+  --color-ivory: #f2ede6;
+  --color-muted: #e2ddd6;
+  --color-gold: #d4b47a;
   --font-serif: 'Playfair Display Variable', serif;
   --font-script: 'Pinyon Script', cursive;
   --font-sans: 'Montserrat Variable', sans-serif;
@@ -25,7 +23,7 @@
     }
   }
 
-  /* The logo file is brown; this turns it white. */
+  /* The logo file is brown. */
   [data-logo] {
     filter: brightness(0) invert(1);
   }
@@ -38,10 +36,7 @@
     @apply bg-night font-sans font-light text-white antialiased;
   }
 
-  /* A very faint film grain over the whole page, in place of the old glitter.
-     It starts below the header: Safari on iOS 26 tints the status bar from
-     the fixed layer at the top of the screen, and with the grain there it
-     shows the page scrolling past instead of the header's solid grey. */
+  /* Starts below the header, or Safari tints its status bar from the grain. */
   body::after {
     content: '';
     position: fixed;
@@ -60,7 +55,6 @@
 }
 
 @layer components {
-  /* Labels in wide-spaced capitals, like "W O L N E  T E R M I N Y". */
   .spaced {
     font-size: 0.6875rem;
     font-weight: 400;
@@ -68,8 +62,6 @@
     text-transform: uppercase;
   }
 
-  /* The dark veil every photo gets, so they read as one set. Put it on the
-     element that holds the photo; its other children sit above the veil. */
   .photo-veil {
     position: relative;
     isolation: isolate;
@@ -92,10 +84,6 @@
     z-index: 1;
   }
 
-  /* Frosted glass behind a card that slides over a pinned photo. Put it in the
-     card as an empty layer. It is clear along the top edge, more solid from
-     where the text starts (--tint), and fully solid at the bottom, where the
-     photo ends, in the colour of what follows. */
   .glass {
     --glass: var(--color-night);
     --tint: 82%;
@@ -124,7 +112,6 @@
     }
   }
 
-  /* A line under a menu link that grows from left to right on hover. */
   .nav-line {
     position: relative;
   }
@@ -153,13 +140,10 @@
   }
 }
 
-/* The gallery ribbon. The track holds the photos twice and starts one run to
-   the left, so by the time it has moved right by a whole run it looks exactly
-   as it did at the start. */
+/* The track holds two identical runs, so shifting by half loops seamlessly. */
 .ribbon-track {
   animation: ribbon 40s linear infinite;
 }
-/* Holds still while someone is picking a photo. */
 @media (hover: hover) {
   .ribbon:hover .ribbon-track {
     animation-play-state: paused;
@@ -173,8 +157,6 @@
     transform: translateX(0);
   }
 }
-/* The sentence above the photos: one centred line, or with motion an endless
-   one. It loops like the ribbon of photos, but the opposite way. */
 .phrase {
   padding-inline: 1.25rem;
   text-align: center;
@@ -198,8 +180,6 @@
     animation-play-state: paused;
   }
 }
-/* With the keyboard, or with animations turned off, the photos are an ordinary
-   row to scroll through. */
 .ribbon:has(:focus-visible) {
   overflow-x: auto;
 }

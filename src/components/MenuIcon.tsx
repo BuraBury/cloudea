@@ -1,7 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react'
 
-// Closed, the lines sit one above the other. Open, they move to the middle and
-// turn opposite ways, crossing into an X.
 const lines = [
   { closed: { y: -4, rotate: 0 }, open: { y: 0, rotate: 45 } },
   { closed: { y: 4, rotate: 0 }, open: { y: 0, rotate: -45 } },
@@ -11,7 +9,6 @@ export const menuIconSeconds = 0.35
 
 type Props = { open?: boolean; from?: 'closed' | 'open' }
 
-/** Two lines that cross into an X. */
 export default function MenuIcon({ open = false, from }: Props) {
   const reduced = useReducedMotion()
   const state = open ? 'open' : 'closed'
