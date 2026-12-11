@@ -35,7 +35,7 @@ function Price({ item }: { item: Item }) {
     )
     // Two rows on a grid, so each size sits right above its own price and
     // the dots between the sizes above the dots between the prices.
-    const label = 'text-[0.5625rem] font-light text-ivory/70'
+    const label = 'text-[0.5625rem] font-light text-ivory/85'
     const dot = 'px-[0.3em]'
     return (
       <>
@@ -110,7 +110,7 @@ function CategoryPrices({
           <motion.li
             key={item.id}
             {...fadeIn(index)}
-            className="flex items-center justify-between gap-4 rounded-[26px] border border-ivory/70 px-5 py-3 text-[0.8125rem] leading-snug md:text-sm"
+            className="flex items-center justify-between gap-4 rounded-[26px] border border-ivory/70 bg-deep/70 px-5 py-3 text-[0.8125rem] leading-snug md:text-sm"
           >
             {/* A long German word breaks rather than overflows on narrow phones. */}
             <span className="min-w-0 wrap-break-word">
@@ -142,12 +142,18 @@ export default function Services() {
       // whose tail is filled with the deep colour.
       //
       // Like the about section over the hero, it is a card that slides up
-      // over the pinned reasons circle: on top of it, opaque, with rounded top
-      // corners and a soft shadow cast upwards. It is pulled up by one screen
-      // to overlap the last screen of the circle's track; for visitors who
-      // prefer reduced motion nothing is pinned, so it simply follows.
-      className={`relative z-10 rounded-t-[28px] border-t border-ivory/10 bg-[linear-gradient(to_bottom,var(--color-night),var(--color-deep)_10rem,var(--color-deep)_calc(100%-5rem),var(--color-night))] px-5 py-24 shadow-[0_-30px_60px_rgb(0_0_0/0.55)] md:rounded-t-[48px] md:py-36 ${reduced ? '' : '-mt-[100svh]'}`}
+      // over the pinned reasons circle: on top of it, with rounded top corners
+      // and a soft shadow cast upwards. The circle is behind its first screen
+      // only, so that screen is frosted glass and the section's own background
+      // starts just before it ends. It is pulled up by one screen to overlap
+      // the last screen of the circle's track; for visitors who prefer reduced
+      // motion nothing is pinned, so it simply follows.
+      className={`relative z-10 rounded-t-[28px] border-t border-ivory/30 bg-[linear-gradient(to_bottom,transparent_98svh,var(--color-deep)_98svh,var(--color-deep)_calc(100%-5rem),var(--color-night))] px-5 pt-14 pb-24 shadow-[0_-40px_40px_rgb(0_0_0/0.5)] md:rounded-t-[48px] md:pt-20 md:pb-36 ${reduced ? '' : '-mt-[100svh]'}`}
     >
+      <div
+        aria-hidden="true"
+        className="glass inset-x-0 top-0 h-svh [--glass:var(--color-deep)] [--tint:68%]"
+      />
       <div className="mx-auto max-w-5xl">
         <h2
           id="uslugi-heading"
