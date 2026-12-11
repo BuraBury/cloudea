@@ -4,13 +4,11 @@ import MenuIcon, { menuIconSeconds } from './MenuIcon.tsx'
 
 type Props = { label: string; onClose: () => void; children: ReactNode }
 
-/** Full-screen layer. The native dialog handles focus and the Escape key. */
 export default function Dialog({ label, onClose, children }: Props) {
   const { t } = useTranslation()
   const ref = useRef<HTMLDialogElement>(null)
   const [closing, setClosing] = useState(false)
 
-  // Gives the X time to turn back into the menu lines before the layer goes.
   useEffect(() => {
     if (!closing) return
     const timer = setTimeout(onClose, menuIconSeconds * 1000)
@@ -27,8 +25,7 @@ export default function Dialog({ label, onClose, children }: Props) {
     const dialog = ref.current
     if (dialog && !dialog.open) {
       dialog.showModal()
-      // Otherwise the close button is focused and shows its focus ring as soon
-      // as the layer opens. Keyboard users still get the ring after Tab.
+      // Otherwise the close button opens with a visible focus ring.
       dialog.focus()
     }
     document.body.style.overflow = 'hidden'
