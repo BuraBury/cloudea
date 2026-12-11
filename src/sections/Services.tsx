@@ -1,4 +1,4 @@
-import { motion, type MotionProps } from 'motion/react'
+import { m, type MotionProps } from 'motion/react'
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { serviceCategories } from '../data/services.ts'
@@ -105,7 +105,7 @@ function CategoryPrices({
       </h3>
       <ul className="mt-5 grid gap-2.5">
         {category.items.map((item, index) => (
-          <motion.li
+          <m.li
             key={item.id}
             {...fadeIn(index)}
             className="flex items-center justify-between gap-4 rounded-[26px] border border-ivory/70 bg-deep/70 px-5 py-3 text-[0.8125rem] leading-snug md:text-sm"
@@ -116,7 +116,7 @@ function CategoryPrices({
             <span className="shrink-0 text-right font-semibold whitespace-nowrap">
               <Price item={item} />
             </span>
-          </motion.li>
+          </m.li>
         ))}
       </ul>
     </div>
@@ -159,7 +159,7 @@ export default function Services() {
           ))}
         </div>
 
-        <motion.div
+        <m.div
           {...fadeIn()}
           className="mx-auto mt-20 max-w-xl pb-7 md:mt-28 md:max-w-2xl"
         >
@@ -184,7 +184,7 @@ export default function Services() {
               <path d="M1.5 0 H28.5" className="stroke-deep" strokeWidth="2" />
             </svg>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   )
