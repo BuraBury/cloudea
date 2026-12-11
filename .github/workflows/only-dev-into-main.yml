@@ -1,0 +1,36 @@
+name: Only dev into main
+
+# main is production and only takes pull requests from dev. Any other pull
+# request opened against main is moved to dev.
+#
+# pull_request_target runs this file as it is in the repository, not as the pull
+# request changes it. Never check out or run the pull request's code here.
+on:
+  pull_request_target:
+    types: [opened, reopened, edited, synchronize]
+    branches: [main]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  only-dev-into-main:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Move the pull request to dev unless it comes from dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [ "$HEAD_REPO" = "$REPO" ] && [ "$HEAD_BRANCH" = "dev" ]; then
+            echo "Release from dev, allowed."
+            exit 0
+          fi
+          if ! gh api --silent -X PATCH "repos/$REPO/pulls/$PR" -f base=dev; then
+            echo "::error::Only dev can go into main. Change this pull request's base to dev."
+            exit 1
+          fi
+          echo "::notice::Only dev can go into main, so this pull request now targets dev."

@@ -50,6 +50,15 @@ The site is then at <http://localhost:5173>.
 
 `check` stops at the first step that fails, so make sure it reaches the end.
 
+## Branches
+
+- `main` is production. It only takes pull requests from `dev`.
+- `dev` is where development happens. Start feature branches from it and open
+  pull requests into it.
+
+A pull request opened against `main` from any other branch is moved to `dev` by
+`.github/workflows/only-dev-into-main.yml`.
+
 ## Where things are
 
     src/
