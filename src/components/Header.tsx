@@ -2,6 +2,7 @@ import { useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { sections } from '../data/sections.ts'
 import { useHideOnScrollDown } from '../hooks/useHideOnScrollDown.ts'
+import { usePastFirstScreen } from '../hooks/usePastFirstScreen.ts'
 import { scrollToSection } from '../lib/scroll.ts'
 import Dialog from './Dialog.tsx'
 import LanguageSwitcher from './LanguageSwitcher.tsx'
@@ -10,7 +11,8 @@ import MenuIcon from './MenuIcon.tsx'
 export default function Header() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
-  const { hidden, pastFirstScreen } = useHideOnScrollDown(64)
+  const hidden = useHideOnScrollDown(64)
+  const pastFirstScreen = usePastFirstScreen()
 
   const goTo = (id: string) => {
     scrollToSection(id)
