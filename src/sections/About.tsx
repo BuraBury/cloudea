@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next'
 import nude from '../assets/gallery/nude.webp'
 import portraitSmall from '../assets/portrait-768.webp'
 import portrait from '../assets/portrait.webp'
-import { usePhone, useSectionProgress } from '../hooks/useScrollMotion.ts'
+import { useSectionProgress } from '../hooks/useScrollMotion.ts'
 import { useJumping } from '../lib/scroll.ts'
 
 /**
@@ -114,15 +114,13 @@ function Reasons() {
 
   // After the track the circle stays pinned for one more screen, while the
   // services section slides up over it like the next page laid on top, the
-  // way the about section covers the hero. Meanwhile the circle recedes the
-  // same way the hero does: it shrinks a little, rounds its corners and
-  // darkens. Halved on phones.
+  // way the about section covers the hero. Meanwhile the photo darkens without
+  // moving or changing size, and the circle on it fades out, so only the photo
+  // shows through the glass behind the prices.
   const cover = useRef<HTMLDivElement>(null)
   const covered = useSectionProgress(cover, ['start end', 'start start'])
-  const depth = usePhone() ? 0.5 : 1
-  const scale = useTransform(covered, [0, 1], [1, 1 - 0.1 * depth])
-  const radius = useTransform(covered, [0, 1], [0, 32 * depth])
-  const dim = useTransform(covered, [0, 1], [0, 0.75])
+  const dim = useTransform(covered, [0, 1], [0, 0.3])
+  const circleFade = useTransform(covered, [0.1, 0.55], [1, 0])
 
   const heading: Variants = {
     hidden: reduced ? { opacity: 1 } : { opacity: 0, y: 10 },
@@ -133,9 +131,19 @@ function Reasons() {
     <div
       ref={holder}
       className={
-        reduced ? undefined : `relative ${shrunk ? 'h-[200svh]' : 'h-[410svh]'}`
+        reduced
+          ? 'bg-night'
+          : `relative bg-night ${shrunk ? 'h-[200svh]' : 'h-[410svh]'}`
       }
     >
+      {/* Covers the join with the introduction, where a thin dark line shows
+          when it falls between two pixels. */}
+      <div
+        aria-hidden="true"
+        className={
+          reduced ? 'hidden' : 'absolute inset-x-0 -top-px z-1 h-[3px] bg-night'
+        }
+      />
       {/* Markers for the two stretches of scrolling: the track, in which
           the reasons come in, and the last screen, in which the services
           section covers the circle. Services pulls itself up by that one
@@ -157,8 +165,7 @@ function Reasons() {
         aria-hidden="true"
         className={reduced ? undefined : 'absolute inset-x-0 bottom-0 h-svh'}
       />
-      <motion.div
-        style={reduced ? undefined : { scale, borderRadius: radius }}
+      <div
         className={`photo-veil flex items-center justify-center overflow-hidden px-2 ${
           reduced
             ? 'min-h-[36rem] py-36 md:min-h-[48rem]'
@@ -185,7 +192,7 @@ function Reasons() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-[18%] bg-linear-to-t from-night"
         />
-        {/* Darkens the whole circle as it recedes. */}
+        {/* Darkens the whole photo as it is covered. */}
         {!reduced && (
           <motion.div
             aria-hidden="true"
@@ -202,6 +209,7 @@ function Reasons() {
           initial="hidden"
           whileInView="shown"
           viewport={{ once: true, amount: 0.4 }}
+          style={reduced ? undefined : { opacity: circleFade }}
           className="relative size-[calc(var(--r)*2)] shrink-0 [--dot:16px] [--gap:14px] [--in:6px] [--label:104px] [--lift:24px] [--r:clamp(88px,calc(88px+(100vw-360px)*0.45),112px)] [--wide:116px] md:[--dot:20px] md:[--gap:24px] md:[--in:8px] md:[--label:170px] md:[--lift:36px] md:[--r:180px] md:[--wide:230px] lg:[--dot:22px] lg:[--gap:26px] lg:[--in:10px] lg:[--label:210px] lg:[--lift:40px] lg:[--r:min(240px,30svh)] lg:[--wide:270px]"
         >
           <div
@@ -247,7 +255,7 @@ function Reasons() {
             })}
           </ul>
         </motion.div>
-      </motion.div>
+      </div>
     </div>
   )
 }
@@ -256,43 +264,47 @@ export default function About() {
   const { t } = useTranslation()
 
   return (
-    // The card that slides up over the pinned hero: on top of it, opaque,
-    // with rounded top corners and a soft shadow cast upwards onto it. That
-    // movement is the section's animation; its content holds still.
+    // The card that slides up over the pinned hero: on top of it, with rounded
+    // top corners and a soft shadow cast upwards onto it. That movement is the
+    // section's animation; its content holds still. The introduction is frosted
+    // glass with the hero showing through, and turns solid before the reasons.
     <section
       id="o-mnie"
-      className="relative z-10 rounded-t-[28px] border-t border-ivory/10 bg-night shadow-[0_-30px_60px_rgb(0_0_0/0.55)] md:rounded-t-[48px]"
+      className="relative z-10 rounded-t-[28px] border-t border-ivory/30 shadow-[0_-30px_60px_rgb(0_0_0/0.55)] md:rounded-t-[48px]"
     >
-      <div className="mx-auto grid w-full max-w-5xl items-center gap-14 px-5 pt-28 pb-24 md:grid-cols-2 md:gap-16 md:pb-32">
-        <div>
-          <h2 className="font-serif text-4xl leading-tight text-ivory md:text-6xl">
-            {t('about.heading')}
-          </h2>
-          <div aria-hidden="true" className="mt-5 h-px w-16 bg-gold" />
-          <p className="mt-6 font-serif text-xl text-ivory/90 italic md:text-2xl">
-            {t('about.greeting')}
-          </p>
-          <p className="mt-6 max-w-md leading-relaxed font-light text-muted md:text-lg">
-            {t('about.body')}
-          </p>
-        </div>
-        <div className="relative isolate mx-auto w-full max-w-sm md:max-w-none">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 translate-2 rounded-[2px] border border-ivory/40 shadow-[0_0_6px_1px_var(--color-ivory),0_0_18px_6px_color-mix(in_srgb,var(--color-ivory)_55%,transparent),inset_0_0_6px_1px_var(--color-ivory)] md:translate-3"
-          />
-          <img
-            src={portrait}
-            srcSet={`${portraitSmall} 768w, ${portrait} 1122w`}
-            // The photo's width in the layout: half the grid from md up,
-            // at most max-w-sm below it.
-            sizes="(min-width: 64rem) 460px, (min-width: 48rem) calc(50vw - 52px), min(24rem, 100vw - 40px)"
-            alt={t('hero.photoAlt')}
-            width={1122}
-            height={1402}
-            loading="lazy"
-            className="block h-auto w-full rounded-[2px]"
-          />
+      <div className="relative rounded-[inherit]">
+        <div aria-hidden="true" className="glass inset-0" />
+        <div className="mx-auto grid w-full max-w-5xl items-center gap-14 px-5 pt-16 pb-24 md:grid-cols-2 md:gap-16 md:pt-20 md:pb-32">
+          <div>
+            <h2 className="font-serif text-4xl leading-tight text-ivory md:text-6xl">
+              {t('about.heading')}
+            </h2>
+            <div aria-hidden="true" className="mt-5 h-px w-16 bg-gold" />
+            <p className="mt-6 font-serif text-xl text-ivory/90 italic md:text-2xl">
+              {t('about.greeting')}
+            </p>
+            <p className="mt-6 max-w-md leading-relaxed font-light text-muted md:text-lg">
+              {t('about.body')}
+            </p>
+          </div>
+          <div className="relative isolate mx-auto w-full max-w-sm md:max-w-none">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 translate-2 rounded-[2px] border border-ivory/40 shadow-[0_0_6px_1px_var(--color-ivory),0_0_18px_6px_color-mix(in_srgb,var(--color-ivory)_55%,transparent),inset_0_0_6px_1px_var(--color-ivory)] md:translate-3"
+            />
+            <img
+              src={portrait}
+              srcSet={`${portraitSmall} 768w, ${portrait} 1122w`}
+              // The photo's width in the layout: half the grid from md up,
+              // at most max-w-sm below it.
+              sizes="(min-width: 64rem) 460px, (min-width: 48rem) calc(50vw - 52px), min(24rem, 100vw - 40px)"
+              alt={t('hero.photoAlt')}
+              width={1122}
+              height={1402}
+              loading="lazy"
+              className="block h-auto w-full rounded-[2px]"
+            />
+          </div>
         </div>
       </div>
       <Reasons />
