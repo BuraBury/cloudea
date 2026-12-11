@@ -135,7 +135,7 @@ export default function Services() {
       id="uslugi"
       aria-labelledby="uslugi-heading"
       // Pulled up one screen to slide over the pinned reasons circle.
-      className={`relative z-10 rounded-t-[28px] border-t border-ivory/30 bg-[linear-gradient(to_bottom,transparent_98svh,var(--color-deep)_98svh)] px-5 pt-14 pb-24 shadow-[0_-40px_40px_rgb(0_0_0/0.5)] md:rounded-t-[48px] md:pt-20 md:pb-36 ${reduced ? '' : '-mt-[100svh]'}`}
+      className={`relative z-10 rounded-t-[28px] border-t border-ivory/30 bg-[linear-gradient(to_bottom,transparent_98svh,var(--color-deep)_98svh)] px-5 pt-14 pb-12 shadow-[0_-50px_40px_-10px_rgb(0_0_0/0.5)] md:rounded-t-[48px] md:pt-20 md:pb-16 ${reduced ? '' : '-mt-[100svh]'}`}
     >
       <div
         aria-hidden="true"
