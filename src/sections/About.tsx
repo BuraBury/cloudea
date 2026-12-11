@@ -276,14 +276,14 @@ export default function About() {
         <div aria-hidden="true" className="glass inset-0" />
         <div className="mx-auto grid w-full max-w-5xl items-center gap-14 px-5 pt-16 pb-24 md:grid-cols-2 md:gap-16 md:pt-20 md:pb-32">
           <div>
-            <h2 className="font-serif text-4xl leading-tight text-ivory md:text-6xl">
+            <h2 className="font-serif text-4xl leading-tight text-white md:text-6xl">
               {t('about.heading')}
             </h2>
             <div aria-hidden="true" className="mt-5 h-px w-16 bg-gold" />
-            <p className="mt-6 font-serif text-xl text-ivory/90 italic md:text-2xl">
+            <p className="mt-6 font-serif text-xl text-white italic md:text-2xl">
               {t('about.greeting')}
             </p>
-            <p className="mt-6 max-w-md leading-relaxed font-light text-muted md:text-lg">
+            <p className="mt-6 max-w-md leading-relaxed font-light text-white md:text-lg">
               {t('about.body')}
             </p>
           </div>

@@ -6,8 +6,8 @@
   --color-night: #5d605e; /* page background */
   --color-deep: #4f504e; /* deeper sections */
   --color-shade: #161514; /* near-black, only for darkening photos */
-  --color-ivory: #f2ede6; /* text and thin outlines */
-  --color-muted: #e2ddd6; /* small text, light enough to read on both greys */
+  --color-ivory: #f2ede6; /* thin outlines, and the S, M, L labels */
+  --color-muted: #e2ddd6; /* the copyright line, and links under the pointer */
   --color-gold: #d4b47a; /* accent for lines, dots and rings */
   --font-serif: 'Playfair Display Variable', serif;
   --font-script: 'Pinyon Script', cursive;
@@ -35,7 +35,7 @@
   }
 
   body {
-    @apply bg-night font-sans font-light text-ivory antialiased;
+    @apply bg-night font-sans font-light text-white antialiased;
   }
 
   /* A very faint film grain over the whole page, in place of the old glitter. */
