@@ -4,9 +4,8 @@
   <img src="docs/logo.png" alt="Cloudea Nail Studio logo" width="480">
 </p>
 
-Website for Cloudea Nail Studio in Zgorzelec: a single page in Polish and
-German, with booking on
-[Booksy](https://booksy.com/pl-pl/dl/show-business/367646).
+Website for Cloudea Nail Studio: a single page in Polish and German, with
+booking on [Booksy](https://booksy.com/pl-pl/dl/show-business/367646).
 
 Built with React, TypeScript, Vite and Tailwind CSS.
 
