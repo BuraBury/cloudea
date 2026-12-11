@@ -30,7 +30,10 @@ export default function Header() {
   }
 
   return (
-    <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-ivory/15 bg-night/95 px-5 backdrop-blur md:px-8">
+    // A plain solid background, with no backdrop blur: Safari then carries the
+    // same colour on above the header, behind its own toolbar or the status
+    // bar. With a blur it shows the page scrolling past there instead.
+    <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-ivory/15 bg-night px-5 md:px-8">
       <a {...link('start')} aria-label={t('nav.top')}>
         <img
           data-logo
