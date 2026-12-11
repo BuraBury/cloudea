@@ -1,4 +1,4 @@
-import { motion, useAnimationFrame, useMotionValue } from 'motion/react'
+import { m, useAnimationFrame, useMotionValue } from 'motion/react'
 import { useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { booksyUrl } from '../data/links.ts'
@@ -58,7 +58,7 @@ export default function BookButton({ size = 'pinned', className = '' }: Props) {
       className={`group relative grid place-items-center rounded-full text-white ${box} ${className}`}
     >
       {ring && (
-        <motion.svg
+        <m.svg
           aria-hidden="true"
           viewBox="0 0 100 100"
           style={{ rotate }}
@@ -77,7 +77,7 @@ export default function BookButton({ size = 'pinned', className = '' }: Props) {
               {`${t('bookRing')} ·\u00a0`}
             </textPath>
           </text>
-        </motion.svg>
+        </m.svg>
       )}
       <span
         className={`grid place-items-center rounded-full border border-gold shadow-[0_0_6px_1px_var(--color-gold),0_0_18px_6px_color-mix(in_srgb,var(--color-gold)_55%,transparent)] px-1 text-center leading-relaxed font-normal tracking-[0.3em] uppercase backdrop-blur-sm transition-colors duration-700 group-hover:border-ivory group-focus-visible:border-ivory ${core}`}
