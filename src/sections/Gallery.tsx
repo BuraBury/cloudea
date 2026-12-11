@@ -59,6 +59,38 @@ function Run({ copy = false, onOpen }: RibbonProps) {
   )
 }
 
+/** How often the sentence is repeated: two halves that are the same, each wide
+ *  enough for a very large screen. */
+const phrases = 12
+
+/** The studio's sentence, flowing above the photos the opposite way. Only the
+ *  first one is read out, and the only one shown when motion is reduced. */
+function Phrase() {
+  const { t } = useTranslation()
+
+  return (
+    <div className="overflow-hidden pt-10 pb-4 font-serif text-2xl leading-normal tracking-wide italic md:pt-14 md:pb-6 md:text-4xl">
+      <p className="phrase">
+        {Array.from({ length: phrases }, (_, i) => (
+          <span
+            key={i}
+            aria-hidden={i > 0 || undefined}
+            className={i > 0 ? 'phrase-copy' : undefined}
+          >
+            {t('bookRing')}
+            <span
+              aria-hidden="true"
+              className="phrase-copy px-[0.6em] text-gold"
+            >
+              ·
+            </span>
+          </span>
+        ))}
+      </p>
+    </div>
+  )
+}
+
 export default function Gallery() {
   const { t } = useTranslation()
   const [open, setOpen] = useState<number | null>(null)
@@ -79,6 +111,7 @@ export default function Gallery() {
     <section id="galeria" className="scroll-mt-16">
       {/* Not shown, but it still names the section for screen readers. */}
       <h2 className="sr-only">{t('gallery.heading')}</h2>
+      <Phrase />
       {/* An endless ribbon of photos, flowing from left to right. */}
       <div className="ribbon overflow-hidden">
         <div className="ribbon-track flex w-max py-6">
