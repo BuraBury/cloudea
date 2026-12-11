@@ -30,9 +30,16 @@ export default function Header() {
   }
 
   return (
-    <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-ivory/15 bg-night/90 px-5 backdrop-blur md:px-8">
+    <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-ivory/15 bg-night/95 px-5 backdrop-blur md:px-8">
       <a {...link('start')} aria-label={t('nav.top')}>
-        <img data-logo src={logo} alt="" className="h-11 w-auto" />
+        <img
+          data-logo
+          src={logo}
+          alt=""
+          width={485}
+          height={150}
+          className="h-11 w-auto"
+        />
       </a>
       <div className="flex items-center gap-8 max-md:hidden">
         <nav aria-label={t('nav.label')} className="flex gap-8">
