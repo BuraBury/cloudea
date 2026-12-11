@@ -1,19 +1,8 @@
-import { MotionConfig, m, useScroll, useTransform } from 'motion/react'
+import { m, useScroll, useTransform } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import leopard from '../assets/gallery/leopard.webp'
+import emblem from '../assets/emblem.webp'
 import { useReducedMotion } from '../hooks/useReducedMotion.ts'
-
-const rise = (delay: number) => ({
-  initial: { y: 12 },
-  animate: { y: 0 },
-  transition: { duration: 1.3, delay, ease: 'easeOut' as const },
-})
-
-const fadeIn = (delay: number) => ({
-  ...rise(delay),
-  initial: { opacity: 0, y: 12 },
-  animate: { opacity: 1, y: 0 },
-})
 
 export default function Hero() {
   const { t } = useTranslation()
@@ -24,7 +13,7 @@ export default function Hero() {
     reduced || y <= 0 ? 0 : Math.min(1, y / window.innerHeight),
   )
   const dim = useTransform(away, [0, 1], [0, 0.3])
-  const textFade = useTransform(away, [0, 0.55], [1, 0])
+  const logoFade = useTransform(away, [0, 0.55], [1, 0])
 
   return (
     <m.section
@@ -46,32 +35,19 @@ export default function Hero() {
         style={{ opacity: dim }}
         className="pointer-events-none absolute inset-0 z-10 bg-shade"
       />
-      <m.div style={{ opacity: textFade }} className="flex flex-1 flex-col">
-        <MotionConfig reducedMotion="user">
-          <div className="mt-auto max-w-xl">
-            {/* Visible from the first paint: it is the page's largest content. */}
-            <m.p
-              {...rise(0.2)}
-              className="font-serif text-[2.625rem] leading-[1.08] md:text-6xl lg:text-7xl"
-            >
-              {t('hero.heading')}
-              <span className="mt-2 block font-script text-[1.5em] leading-none">
-                {t('hero.headingScript')}
-              </span>
-            </m.p>
-            <m.div
-              {...fadeIn(0.5)}
-              aria-hidden="true"
-              className="mt-6 mb-4 h-px w-12 bg-gold md:mt-8 md:mb-5"
-            />
-            <m.h1
-              {...fadeIn(0.6)}
-              className="text-[0.8125rem] leading-[1.7] font-light md:text-base"
-            >
-              {t('brand.name')} {t('brand.tagline')}
-            </m.h1>
-          </div>
-        </MotionConfig>
+      <m.div
+        style={{ opacity: logoFade }}
+        className="flex flex-1 items-center justify-center"
+      >
+        <h1>
+          <img
+            src={emblem}
+            alt={`${t('brand.name')} ${t('brand.tagline')}`}
+            width={366}
+            height={720}
+            className="h-48 w-auto md:h-64 lg:h-72"
+          />
+        </h1>
       </m.div>
     </m.section>
   )
