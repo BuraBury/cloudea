@@ -107,7 +107,7 @@ export default function Gallery() {
   }
 
   return (
-    <section id="galeria" className="scroll-mt-16">
+    <section id="galeria" className="scroll-mt-16 bg-deep">
       <h2 className="sr-only">{t('gallery.heading')}</h2>
       <Phrase />
       <div ref={ribbon} className="ribbon overflow-hidden">
