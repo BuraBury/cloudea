@@ -1,4 +1,4 @@
-import { MotionConfig, motion, useScroll, useTransform } from 'motion/react'
+import { MotionConfig, m, useScroll, useTransform } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import leopard from '../assets/gallery/leopard.webp'
 import { useReducedMotion } from '../hooks/useReducedMotion.ts'
@@ -27,7 +27,7 @@ export default function Hero() {
   const textFade = useTransform(away, [0, 0.55], [1, 0])
 
   return (
-    <motion.section
+    <m.section
       id="start"
       // --under extends the photo beneath see-through phone toolbars (min 4rem,
       // as not every browser reports them) and the home-indicator strip (3rem).
@@ -41,19 +41,16 @@ export default function Hero() {
         fetchPriority="high"
         className="absolute inset-0 size-full object-cover object-[50%_15%]"
       />
-      <motion.div
+      <m.div
         aria-hidden="true"
         style={{ opacity: dim }}
         className="pointer-events-none absolute inset-0 z-10 bg-shade"
       />
-      <motion.div
-        style={{ opacity: textFade }}
-        className="flex flex-1 flex-col"
-      >
+      <m.div style={{ opacity: textFade }} className="flex flex-1 flex-col">
         <MotionConfig reducedMotion="user">
           <div className="mt-auto max-w-xl">
             {/* Visible from the first paint: it is the page's largest content. */}
-            <motion.p
+            <m.p
               {...rise(0.2)}
               className="font-serif text-[2.625rem] leading-[1.08] md:text-6xl lg:text-7xl"
             >
@@ -61,21 +58,21 @@ export default function Hero() {
               <span className="mt-2 block font-script text-[1.5em] leading-none">
                 {t('hero.headingScript')}
               </span>
-            </motion.p>
-            <motion.div
+            </m.p>
+            <m.div
               {...fadeIn(0.5)}
               aria-hidden="true"
               className="mt-6 mb-4 h-px w-12 bg-gold md:mt-8 md:mb-5"
             />
-            <motion.h1
+            <m.h1
               {...fadeIn(0.6)}
               className="text-[0.8125rem] leading-[1.7] font-light md:text-base"
             >
               {t('brand.name')} {t('brand.tagline')}
-            </motion.h1>
+            </m.h1>
           </div>
         </MotionConfig>
-      </motion.div>
-    </motion.section>
+      </m.div>
+    </m.section>
   )
 }
