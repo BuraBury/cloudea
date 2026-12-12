@@ -66,3 +66,21 @@ Every push to `main` goes live: Cloudflare builds it and runs
 `npx wrangler deploy` with the settings in `wrangler.jsonc`.
 
 The live version is in the page source, in `<meta name="version">`.
+
+### The next major version
+
+The next major version is built on `next`, alongside the official one. Every push
+to `next` goes live on [beta.cloudea-nails.com](https://beta.cloudea-nails.com)
+as its own Worker, `cloudea-beta`, deployed with
+`npx wrangler deploy --env beta`. `public/_headers` keeps the beta out of search
+engines.
+
+- Work on the next version branches from `next` and merges back into it.
+- Fixes for the official site still go through `dev`. After each release, merge
+  `dev` into `next`.
+- Versions on `next` look like `4.0.0-beta.1`. Their GitHub releases are marked
+  as pre-releases.
+
+When it is ready, set the final version on `next`, merge it into `dev` and
+release as above. Then delete `next`, the `cloudea-beta` Worker and the beta
+settings.

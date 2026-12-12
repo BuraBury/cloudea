@@ -9,4 +9,13 @@
   },
   "workers_dev": true,
   "preview_urls": true,
+  "env": {
+    "beta": {
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        { "pattern": "beta.cloudea-nails.com", "custom_domain": true },
+      ],
+    },
+  },
 }
