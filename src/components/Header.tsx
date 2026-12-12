@@ -14,7 +14,7 @@ export default function Header() {
   return (
     <header
       style={{ height: headerHeight }}
-      className="fixed inset-x-0 top-0 z-30 flex items-center justify-between px-5 md:px-12 lg:px-20"
+      className="fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-4 px-5 max-[22rem]:gap-2 md:px-12 lg:px-20"
     >
       <div
         aria-hidden="true"
@@ -22,11 +22,11 @@ export default function Header() {
       />
       <a
         href="#top"
-        className="font-serif text-lg whitespace-nowrap md:text-2xl"
+        className="font-serif text-lg leading-tight text-balance md:text-2xl"
       >
         {t('brand.short')}
       </a>
-      <div className="flex items-center gap-4 text-sm max-[22rem]:gap-2 md:gap-14 md:text-base">
+      <div className="flex shrink-0 items-center gap-4 text-sm max-[22rem]:gap-2 md:gap-14 md:text-base">
         <LanguageSwitcher />
         <Button href={booksyUrl} text={t('book')} icon={<ArrowIcon />} />
       </div>
