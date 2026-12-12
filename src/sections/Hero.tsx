@@ -6,7 +6,10 @@ export default function Hero() {
   const { t } = useTranslation()
 
   return (
-    <section className="pearl relative isolate grid h-svh place-items-center overflow-hidden">
+    <section
+      id="hero"
+      className="pearl relative isolate grid h-svh place-items-center overflow-hidden"
+    >
       <PearlCanvas className="absolute inset-0 -z-10 size-full" />
       <h1>
         <Logo className="h-48 w-auto md:h-64 lg:h-72" />
