@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react'
-import { useInView } from 'motion/react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import PhotoViewer from '../components/PhotoViewer.tsx'
+import { useInView } from '../hooks/useInView.ts'
 import blue from '../assets/gallery/blue.webp'
 import butterfly from '../assets/gallery/butterfly.webp'
 import french from '../assets/gallery/french.webp'
@@ -88,32 +88,22 @@ function Phrase() {
   )
 }
 
+const nearby = { rootMargin: '1500px 0px' }
+
 export default function Gallery() {
   const { t } = useTranslation()
   const [open, setOpen] = useState<number | null>(null)
   // Loads every photo together once near, not one by one as each slides in.
-  const ribbon = useRef<HTMLDivElement>(null)
-  const near = useInView(ribbon, { once: true, margin: '1500px 0px' })
-  const opener = useRef<HTMLElement | null>(null)
-
-  const openPhoto = (index: number) => {
-    opener.current = document.activeElement as HTMLElement | null
-    setOpen(index)
-  }
-
-  const close = () => {
-    setOpen(null)
-    requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }))
-  }
+  const near = useInView('galeria', nearby)
 
   return (
-    <section id="galeria" className="scroll-mt-16 bg-deep">
+    <section id="galeria" className="bg-deep">
       <h2 className="sr-only">{t('gallery.heading')}</h2>
       <Phrase />
-      <div ref={ribbon} className="ribbon overflow-hidden">
+      <div className="ribbon overflow-hidden">
         <div className="ribbon-track flex w-max py-6">
-          <Run near={near} onOpen={openPhoto} />
-          <Run copy near={near} onOpen={openPhoto} />
+          <Run near={near} onOpen={setOpen} />
+          <Run copy near={near} onOpen={setOpen} />
         </div>
       </div>
       {open !== null && (
@@ -124,7 +114,7 @@ export default function Gallery() {
           }))}
           index={open}
           onChange={setOpen}
-          onClose={close}
+          onClose={() => setOpen(null)}
         />
       )}
     </section>

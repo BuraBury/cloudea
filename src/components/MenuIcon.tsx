@@ -1,33 +1,15 @@
-import { m } from 'motion/react'
-import { useReducedMotion } from '../hooks/useReducedMotion.ts'
+const line =
+  'absolute top-1/2 left-1 -mt-px h-0.5 w-5 rounded-full bg-current transition-[translate,rotate] duration-350 motion-reduce:transition-none'
 
-const lines = [
-  { closed: { y: -4, rotate: 0 }, open: { y: 0, rotate: 45 } },
-  { closed: { y: 4, rotate: 0 }, open: { y: 0, rotate: -45 } },
-]
-
-export const menuIconSeconds = 0.35
-
-type Props = { open?: boolean; from?: 'closed' | 'open' }
-
-export default function MenuIcon({ open = false, from }: Props) {
-  const reduced = useReducedMotion()
-  const state = open ? 'open' : 'closed'
-
+export default function MenuIcon({ open = false }) {
   return (
     <span aria-hidden="true" className="relative block size-7">
-      {lines.map((line) => (
-        <m.span
-          key={line.closed.y}
-          className="absolute top-1/2 left-1 -mt-px h-0.5 w-5 rounded-full bg-current"
-          initial={line[reduced || !from ? state : from]}
-          animate={line[state]}
-          transition={{
-            duration: reduced ? 0 : menuIconSeconds,
-            ease: 'easeInOut',
-          }}
-        />
-      ))}
+      <span
+        className={`${line} ${open ? 'rotate-45 starting:-translate-y-1 starting:rotate-0' : '-translate-y-1'}`}
+      />
+      <span
+        className={`${line} ${open ? '-rotate-45 starting:translate-y-1 starting:rotate-0' : 'translate-y-1'}`}
+      />
     </span>
   )
 }

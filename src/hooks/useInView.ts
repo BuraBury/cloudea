@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react'
 
-export function useInView(id: string, threshold: number) {
+export function useInView(id: string, options: IntersectionObserverInit) {
   const [inView, setInView] = useState(false)
 
   useEffect(() => {
-    const target = document.getElementById(id)
-    if (!target) return
     const observer = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
-      { threshold },
+      options,
     )
-    observer.observe(target)
+    observer.observe(document.getElementById(id)!)
     return () => observer.disconnect()
-  }, [id, threshold])
+  }, [id, options])
 
   return inView
 }

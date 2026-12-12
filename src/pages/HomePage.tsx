@@ -19,13 +19,16 @@ export default function HomePage() {
     <>
       <Header />
       <main className="overflow-x-clip">
-        {/* Ends the sticky hero once About has passed. */}
+        {/* Ends the sticky hero once Services has passed. */}
         <div>
           <Hero />
+          <Services />
+        </div>
+        <Gallery />
+        {/* Continues the gallery's colour behind About's rounded corners. */}
+        <div className="bg-deep">
           <About />
         </div>
-        <Services />
-        <Gallery />
         <Contact />
       </main>
       <Footer />
