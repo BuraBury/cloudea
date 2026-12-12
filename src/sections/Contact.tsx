@@ -1,15 +1,22 @@
 import { useTranslation } from 'react-i18next'
 import BookButton from '../components/BookButton.tsx'
 import { address, facebookUrl, instagramUrl } from '../data/links.ts'
+import { useReducedMotion } from '../hooks/useReducedMotion.ts'
 
 export default function Contact() {
   const { t } = useTranslation()
+  const reduced = useReducedMotion()
 
   return (
     <section
       id="kontakt"
-      className="flex min-h-svh flex-col items-center justify-center bg-deep px-5 py-24 text-center"
+      // Pulled up one screen to slide over the pinned reasons circle.
+      className={`sheet flex min-h-svh flex-col items-center justify-center px-5 py-24 text-center ${reduced ? '' : '-mt-[100svh]'}`}
     >
+      <div
+        aria-hidden="true"
+        className="glass inset-x-0 top-0 h-svh [--glass:var(--color-deep)] [--tint:68%]"
+      />
       <div className="flex flex-col items-center gap-8">
         <h2 className="font-serif text-white text-6xl md:text-8xl">
           {t('contact.heading')}

@@ -78,6 +78,20 @@
     z-index: 1;
   }
 
+  .sheet {
+    position: relative;
+    z-index: 10;
+    border-top: 1px solid
+      color-mix(in oklab, var(--color-ivory) 30%, transparent);
+    border-radius: 28px 28px 0 0;
+    background: linear-gradient(transparent 98svh, var(--color-deep) 98svh);
+    box-shadow: 0 -50px 40px -10px rgb(0 0 0 / 0.5);
+
+    @media (width >= 48rem) {
+      border-radius: 48px 48px 0 0;
+    }
+  }
+
   .glass {
     --glass: var(--color-night);
     --tint: 82%;
