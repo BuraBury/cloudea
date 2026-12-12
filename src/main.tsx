@@ -1,6 +1,5 @@
 import '@fontsource-variable/montserrat'
 import '@fontsource-variable/playfair-display'
-import '@fontsource-variable/playfair-display/wght-italic.css'
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
