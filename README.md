@@ -41,8 +41,9 @@ content without the scroll effects.
 - **Address and links:** `src/data/links.ts`.
 - **Texts:** `src/i18n/locales/pl.json` and `de.json`. Both need the same keys.
 - **Section order:** `src/pages/HomePage.tsx`, and the same order in
-  `src/data/sections.ts` for the menu. Contact has to follow About, as it slides
-  over the end of it.
+  `src/data/sections.ts` for the menu. About has to follow Gallery, as it slides
+  over the pinned gallery, and Contact has to follow About, as it slides over
+  the end of it.
 - **Gallery photos:** add the file to `src/assets/gallery`, list it in
   `src/sections/Gallery.tsx` and describe it under `gallery.photo` in both
   language files.

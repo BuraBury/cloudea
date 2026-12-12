@@ -25,8 +25,8 @@ export default function HomePage() {
           <Services />
         </div>
         <Gallery />
-        {/* Continues the gallery's colour behind About's rounded corners. */}
-        <div className="bg-deep">
+        {/* Slides over the pinned gallery and continues its colour behind About's rounded corners. */}
+        <div className="bg-deep pinnable:-mt-[100svh]">
           <About />
         </div>
         <Contact />
