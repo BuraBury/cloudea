@@ -22,11 +22,6 @@
     }
   }
 
-  /* The logo file is brown. */
-  [data-logo] {
-    filter: brightness(0) invert(1);
-  }
-
   :root {
     color-scheme: dark;
   }

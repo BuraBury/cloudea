@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import leopard from '../assets/gallery/leopard.webp'
-import emblem from '../assets/emblem.webp'
+import Logo from '../components/Logo.tsx'
 import { useReducedMotion } from '../hooks/useReducedMotion.ts'
 
 export default function Hero() {
@@ -28,13 +28,10 @@ export default function Hero() {
       />
       <div className="scroll-fade-out flex flex-1 items-center justify-center">
         <h1>
-          <img
-            src={emblem}
-            alt={`${t('brand.name')} ${t('brand.tagline')}`}
-            width={366}
-            height={720}
-            className="h-48 w-auto md:h-64 lg:h-72"
-          />
+          <Logo className="h-48 w-auto md:h-64 lg:h-72" />
+          <span className="sr-only">
+            {t('brand.name')} {t('brand.tagline')}
+          </span>
         </h1>
       </div>
     </section>
