@@ -1,14 +1,30 @@
 import type { ReactNode } from 'react'
 
-type Props = { href: string; text: string; icon?: ReactNode }
+type Props = {
+  href: string
+  text: string
+  icon?: ReactNode
+  variant?: keyof typeof variants
+}
 
-export default function Button({ href, text, icon }: Props) {
+const variants = {
+  underlined: 'border-b border-current py-2.5',
+  filled:
+    'h-14 rounded-xs bg-beige px-7 text-dark-brown transition-colors duration-300 hover:bg-blue outline-beige',
+}
+
+export default function Button({
+  href,
+  text,
+  icon,
+  variant = 'underlined',
+}: Props) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="group inline-flex items-center gap-2 border-b border-current py-2.5 whitespace-nowrap md:gap-4"
+      className={`group inline-flex items-center gap-2 whitespace-nowrap md:gap-4 ${variants[variant]}`}
     >
       {text}
       {icon && (
