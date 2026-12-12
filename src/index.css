@@ -33,6 +33,10 @@
     );
   }
 
+  .section {
+    @apply px-5 py-14 md:py-20;
+  }
+
   .section-heading {
     @apply font-serif text-[2.75rem] leading-tight text-balance md:text-6xl;
   }

@@ -92,7 +92,7 @@ function Notes() {
   const { t } = useTranslation()
 
   return (
-    <ul className="mt-14 grid gap-6 pb-7 leading-relaxed text-brown/80 md:mt-20 md:grid-cols-2 md:gap-16">
+    <ul className="mt-14 grid gap-6 leading-relaxed text-brown/80 md:mt-20 md:grid-cols-2 md:gap-16">
       {notes.map((note) => (
         <li
           key={note}
@@ -112,7 +112,7 @@ export default function Services() {
     <section
       id="uslugi"
       aria-labelledby="uslugi-heading"
-      className="bg-beige px-5 pt-14 pb-12 text-brown md:pt-20 md:pb-16"
+      className="section bg-beige text-brown"
     >
       <div className="mx-auto max-w-5xl">
         <h2 id="uslugi-heading" className="section-heading text-center">
