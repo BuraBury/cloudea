@@ -26,7 +26,7 @@ export default function Header() {
       >
         {t('brand.short')}
       </a>
-      <div className="flex items-center gap-2 text-sm md:gap-8 md:text-base">
+      <div className="flex items-center gap-4 text-sm max-[22rem]:gap-2 md:gap-14 md:text-base">
         <LanguageSwitcher />
         <Button href={booksyUrl} text={t('book')} icon={<ArrowIcon />} />
       </div>
