@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import App from './App.tsx'
+import { booksyUrl } from './data/links.ts'
 import { initialLanguage } from './i18n'
 import de from './i18n/locales/de.json'
 import pl from './i18n/locales/pl.json'
@@ -19,6 +20,14 @@ describe('pages', () => {
     expect(
       screen.getByRole('heading', { name: 'Cloudea Nail Studio' }),
     ).toBeInTheDocument()
+  })
+
+  it('links the navbar button to Booksy', () => {
+    renderAt('/')
+    expect(screen.getByRole('link', { name: 'Umów wizytę' })).toHaveAttribute(
+      'href',
+      booksyUrl,
+    )
   })
 
   it('links back home from an unknown address', () => {
