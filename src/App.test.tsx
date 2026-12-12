@@ -57,7 +57,7 @@ describe('pages', () => {
   it('shows the address with booking and social links', () => {
     renderAt('/')
     const contact = within(
-      screen.getByRole('region', { name: 'Do zobaczenia' }),
+      screen.getByRole('region', { name: 'Do zobaczenia w studiu' }),
     )
     const link = (name: RegExp) => contact.getByRole('link', { name })
 
