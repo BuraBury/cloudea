@@ -15,6 +15,10 @@
     @apply bg-beige font-sans text-brown antialiased;
   }
 
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+
   :focus-visible {
     outline: 1px solid currentColor;
     outline-offset: 4px;
@@ -61,5 +65,69 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
+  }
+}
+
+/* The track holds two identical runs, so shifting by half loops seamlessly. */
+.ribbon-track {
+  animation: ribbon 85s linear infinite;
+}
+
+/* With the section's padding, as tall as About, which the portrait's height sets. */
+.ribbon-photo {
+  --portrait-height: calc(min(100cqw - 2.5rem, 64rem) * 0.4 * 1402 / 1122);
+  width: min(80cqw, 26rem);
+
+  @variant sm {
+    width: calc(var(--portrait-height) - 3.5rem);
+  }
+
+  @variant md {
+    width: calc(var(--portrait-height) - 5rem);
+  }
+}
+
+@media (hover: hover) {
+  .ribbon:hover .ribbon-track {
+    animation-play-state: paused;
+  }
+}
+
+.ribbon:has(:focus-visible) {
+  overflow-x: auto;
+
+  .ribbon-track {
+    animation: none;
+  }
+
+  .ribbon-copy {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ribbon {
+    overflow-x: auto;
+  }
+
+  .ribbon-track {
+    animation: none;
+  }
+
+  .ribbon-copy {
+    display: none;
+  }
+}
+
+@keyframes ribbon {
+  from {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes drift {
+  from {
+    opacity: 0;
+    translate: var(--from);
   }
 }

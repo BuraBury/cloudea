@@ -54,6 +54,29 @@ describe('pages', () => {
     expect(within(about).getByRole('img')).toHaveAccessibleName(/Stylistka/)
   })
 
+  it('shows gallery photos large and steps through them', async () => {
+    renderAt('/')
+    const gallery = screen.getByRole('region', { name: 'Galeria' })
+    await userEvent.click(
+      within(gallery).getByRole('button', { name: /panterkę/ }),
+    )
+    const viewer = within(
+      screen.getByRole('dialog', { name: 'Podgląd zdjęcia' }),
+    )
+    expect(viewer.getByText('1 / 10')).toBeInTheDocument()
+
+    await userEvent.click(
+      viewer.getByRole('button', { name: 'Poprzednie zdjęcie' }),
+    )
+    expect(viewer.getByText('10 / 10')).toBeInTheDocument()
+
+    await userEvent.keyboard('{ArrowRight}')
+    expect(viewer.getByText('1 / 10')).toBeInTheDocument()
+
+    await userEvent.click(viewer.getByRole('button', { name: 'Zamknij' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('shows the address with booking and social links', () => {
     renderAt('/')
     const contact = within(
