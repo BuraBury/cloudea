@@ -40,13 +40,10 @@ export default function About() {
       className="relative bg-blue pt-20 md:flex md:min-h-[53vw] md:items-center md:py-[8vw]"
     >
       <div className="px-5 md:max-w-[54vw] md:pr-0 md:pl-[5.5vw]">
-        <h2
-          id="o-mnie-heading"
-          className="font-serif text-[3.25rem] leading-[1.1] text-balance md:text-[7vw]"
-        >
+        <h2 id="o-mnie-heading" className="section-heading">
           {t('about.heading')}
         </h2>
-        <p className="mt-6 max-w-[30em] leading-relaxed font-medium text-white md:mt-[2.5vw] md:text-[clamp(1rem,1.3vw,1.5rem)]">
+        <p className="mt-6 max-w-[30em] leading-relaxed font-medium text-beige md:mt-[2.5vw]">
           {t('about.body')}
         </p>
       </div>

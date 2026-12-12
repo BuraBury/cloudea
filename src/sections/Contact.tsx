@@ -15,7 +15,7 @@ function SocialLink({ href, label, icon }: SocialLinkProps) {
       target="_blank"
       rel="noreferrer"
       aria-label={label}
-      className="grid size-14 place-items-center rounded-full border border-beige transition-colors duration-300 hover:bg-beige hover:text-red"
+      className="grid size-14 place-items-center rounded-full border border-beige transition-colors duration-300 hover:bg-beige hover:text-dark-brown"
     >
       {icon}
     </a>
@@ -29,21 +29,18 @@ export default function Contact() {
     <section
       id="kontakt"
       aria-labelledby="kontakt-heading"
-      className="flex min-h-svh flex-col items-center justify-center bg-red px-5 pt-28 pb-20 text-center text-beige"
+      className="flex min-h-svh flex-col items-center justify-center bg-dark-brown px-5 pt-28 pb-20 text-center text-beige"
     >
-      <h2
-        id="kontakt-heading"
-        className="font-serif text-[3.25rem] leading-[1.1] text-balance md:text-[7vw]"
-      >
+      <h2 id="kontakt-heading" className="section-heading">
         {t('contact.heading')}
       </h2>
       <h3 className="spaced mt-12 md:mt-16">{t('contact.address')}</h3>
-      <address className="mt-4 text-lg leading-relaxed not-italic md:text-xl">
+      <address className="mt-4 leading-relaxed not-italic">
         {address.street}
         <br />
         {address.city}
       </address>
-      <div className="mt-12 text-lg md:mt-14 md:text-xl">
+      <div className="mt-12 md:mt-14">
         <Button href={booksyUrl} text={t('book')} icon={<ArrowIcon />} />
       </div>
       <div className="mt-12 flex gap-4">

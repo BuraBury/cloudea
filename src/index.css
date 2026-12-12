@@ -2,8 +2,9 @@
 
 @theme {
   --color-beige: #e5e3da;
-  --color-blue: #a9c0cb;
-  --color-red: #5a1d22;
+  --color-blue: #879ead;
+  --color-brown: #352820;
+  --color-dark-brown: #29211c;
   --color-grey: #d2ccc2;
   --font-serif: 'Playfair Display Variable', serif;
   --font-sans: 'Montserrat Variable', sans-serif;
@@ -11,7 +12,7 @@
 
 @layer base {
   body {
-    @apply bg-beige font-sans text-red antialiased;
+    @apply bg-beige font-sans text-brown antialiased;
   }
 
   :focus-visible {
@@ -32,6 +33,10 @@
     );
   }
 
+  .section-heading {
+    @apply font-serif text-[2.75rem] leading-tight text-balance md:text-6xl;
+  }
+
   .spaced {
     font-size: 0.6875rem;
     letter-spacing: 0.42em;
@@ -40,7 +45,7 @@
 
   .glass {
     border-bottom: 1px solid
-      color-mix(in oklab, var(--color-red) 15%, transparent);
+      color-mix(in oklab, var(--color-brown) 15%, transparent);
     background: color-mix(in oklab, var(--color-beige) 30%, transparent);
     -webkit-backdrop-filter: blur(5px);
     backdrop-filter: blur(5px);

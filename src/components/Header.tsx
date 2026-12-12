@@ -15,7 +15,7 @@ export default function Header() {
   return (
     <header
       style={{ height: headerHeight }}
-      className={`fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-4 px-4 transition-colors duration-500 max-[22rem]:gap-2 ${overContact ? 'text-beige' : ''}`}
+      className={`fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-4 px-4 transition-colors duration-500 max-[22rem]:gap-2 ${overContact ? 'text-beige [@media(prefers-reduced-transparency:reduce)]:text-brown' : ''}`}
     >
       <div
         aria-hidden="true"
