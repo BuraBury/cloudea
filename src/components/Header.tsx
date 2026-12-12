@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { booksyUrl } from '../data/links.ts'
 import { useInView } from '../hooks/useInView.ts'
 import Button from './Button.tsx'
+import LanguageSwitcher from './LanguageSwitcher.tsx'
 import ArrowIcon from './icons/ArrowIcon.tsx'
 
 const headerHeight = 80
@@ -13,16 +14,22 @@ export default function Header() {
   return (
     <header
       style={{ height: headerHeight }}
-      className="fixed inset-x-0 top-0 z-30 flex items-center justify-between px-5 md:px-12 lg:px-20"
+      className="fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-4 px-4 max-[22rem]:gap-2"
     >
       <div
         aria-hidden="true"
         className={`glass absolute inset-0 -z-10 transition-opacity duration-500 ${overHero ? 'opacity-0' : ''}`}
       />
-      <a href="#top" className="font-serif text-xl md:text-2xl">
+      <a
+        href="#top"
+        className="font-serif text-lg leading-tight text-balance md:text-2xl"
+      >
         {t('brand.short')}
       </a>
-      <Button href={booksyUrl} text={t('book')} icon={<ArrowIcon />} />
+      <div className="flex shrink-0 items-center gap-4 text-sm max-[22rem]:gap-2 md:gap-14 md:text-base">
+        <LanguageSwitcher />
+        <Button href={booksyUrl} text={t('book')} icon={<ArrowIcon />} />
+      </div>
     </header>
   )
 }
