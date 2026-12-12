@@ -1,35 +1,19 @@
 import { useTranslation } from 'react-i18next'
-import leopard from '../assets/gallery/leopard.webp'
 import Logo from '../components/Logo.tsx'
+import PearlCanvas from '../components/PearlCanvas.tsx'
 
 export default function Hero() {
   const { t } = useTranslation()
 
   return (
-    <section
-      // --under extends the photo beneath see-through phone toolbars and the home indicator.
-      className="photo-veil top-0 flex h-[calc(100svh+var(--under))] min-h-[calc(36rem+var(--under))] flex-col overflow-hidden px-6 pt-16 pb-[calc(6.5rem+env(safe-area-inset-bottom)+var(--under))] [--under:calc(max(100lvh-100svh,4rem)+3rem)] md:px-12 md:pb-[calc(3.5rem+var(--under))] md:[--under:calc(100lvh-100svh)] lg:px-20 motion-safe:sticky"
-    >
-      <img
-        src={leopard}
-        alt={t('gallery.photo.leopard')}
-        width={1179}
-        height={1161}
-        fetchPriority="high"
-        className="absolute inset-0 size-full object-cover object-[50%_15%]"
-      />
-      <div
-        aria-hidden="true"
-        className="scroll-dim pointer-events-none absolute inset-0 z-10 bg-shade opacity-0"
-      />
-      <div className="scroll-fade-out flex flex-1 items-center justify-center">
-        <h1>
-          <Logo className="h-48 w-auto md:h-64 lg:h-72" />
-          <span className="sr-only">
-            {t('brand.name')} {t('brand.tagline')}
-          </span>
-        </h1>
-      </div>
+    <section className="pearl relative isolate grid h-svh place-items-center overflow-hidden">
+      <PearlCanvas className="absolute inset-0 -z-10 size-full" />
+      <h1 className="text-white">
+        <Logo className="h-48 w-auto md:h-64 lg:h-72" />
+        <span className="sr-only">
+          {t('brand.name')} {t('brand.tagline')}
+        </span>
+      </h1>
     </section>
   )
 }
