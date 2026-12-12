@@ -11,6 +11,13 @@
   --font-sans: 'Montserrat Variable', sans-serif;
 }
 
+/* Leaves out landscape phones, too short for the gallery below the header. */
+@custom-variant pinnable {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
+    @slot;
+  }
+}
+
 @layer base {
   html {
     scroll-padding-top: 4rem;
@@ -241,7 +248,7 @@
 
 @keyframes dim {
   to {
-    opacity: 0.3;
+    opacity: var(--dim, 0.3);
   }
 }
 
@@ -269,6 +276,19 @@
       animation: fade-in linear both;
       animation-timeline: view();
       animation-range: cover 0% cover 20%;
+    }
+
+    .gallery {
+      view-timeline: --gallery;
+    }
+
+    .gallery-dim {
+      @variant pinnable {
+        --dim: 0.5;
+        animation: dim linear both;
+        animation-timeline: --gallery;
+        animation-range: contain;
+      }
     }
 
     /* Pinned for the first half of "contain", covered by Contact in the second. */
