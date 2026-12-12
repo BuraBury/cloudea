@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useState, type AnimationEvent, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import nude from '../assets/gallery/nude.webp'
 import portraitSmallAvif from '../assets/portrait-768.avif'
@@ -18,6 +18,36 @@ const reasons = [
 
 const portraitSizes =
   '(min-width: 64rem) 460px, (min-width: 48rem) calc(50vw - 52px), min(24rem, 100vw - 40px)'
+
+type ReasonProps = { index: number; label: string; place: string }
+
+function Reason({ index, label, place }: ReasonProps) {
+  const [shown, setShown] = useState(false)
+
+  // Both events also fire while scrolling back up, so the opacity tells if it had appeared.
+  const keepOnceShown = ({ currentTarget }: AnimationEvent) => {
+    if (Number(getComputedStyle(currentTarget).opacity) > 0.5) setShown(true)
+  }
+
+  return (
+    <li
+      style={{ '--i': index } as CSSProperties}
+      onAnimationStart={keepOnceShown}
+      onAnimationEnd={keepOnceShown}
+      className={`absolute top-[calc(50%-var(--r)*cos(var(--i)*60deg))] left-[calc(50%+var(--r)*sin(var(--i)*60deg))] size-0 ${shown ? '' : 'reason'}`}
+    >
+      <span
+        aria-hidden="true"
+        className="absolute -top-[calc(var(--dot)/2)] -left-[calc(var(--dot)/2)] size-(--dot) rounded-full bg-ivory shadow-[0_0_0_3px_var(--color-shade)]"
+      />
+      <span
+        className={`absolute text-center text-[8px] leading-[1.5] tracking-[0.14em] uppercase md:text-[12px] md:tracking-[0.24em] lg:text-[13px] ${place}`}
+      >
+        {label}
+      </span>
+    </li>
+  )
+}
 
 function Reasons() {
   const { t } = useTranslation()
@@ -54,21 +84,12 @@ function Reasons() {
           </div>
           <ul>
             {reasons.map(([key, place], i) => (
-              <li
+              <Reason
                 key={key}
-                style={{ '--i': i } as CSSProperties}
-                className="reason absolute top-[calc(50%-var(--r)*cos(var(--i)*60deg))] left-[calc(50%+var(--r)*sin(var(--i)*60deg))] size-0"
-              >
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-[calc(var(--dot)/2)] -left-[calc(var(--dot)/2)] size-(--dot) rounded-full bg-ivory shadow-[0_0_0_3px_var(--color-shade)]"
-                />
-                <span
-                  className={`absolute text-center text-[8px] leading-[1.5] tracking-[0.14em] uppercase md:text-[12px] md:tracking-[0.24em] lg:text-[13px] ${place}`}
-                >
-                  {t(`about.reasons.item.${key}`)}
-                </span>
-              </li>
+                index={i}
+                label={t(`about.reasons.item.${key}`)}
+                place={place}
+              />
             ))}
           </ul>
         </div>

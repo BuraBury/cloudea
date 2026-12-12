@@ -41,6 +41,8 @@ function Run({ copy = false, near, onOpen }: RunProps) {
           <button
             type="button"
             tabIndex={copy ? -1 : undefined}
+            // A clicked photo would get focus back from the viewer and unpin the gallery.
+            onMouseDown={(event) => event.preventDefault()}
             onClick={() => onOpen(index)}
             className="block w-full rounded-2xl transition-transform hover:scale-105"
           >
@@ -97,14 +99,25 @@ export default function Gallery() {
   const near = useInView('galeria', nearby)
 
   return (
-    <section id="galeria" className="bg-deep">
-      <h2 className="sr-only">{t('gallery.heading')}</h2>
-      <Phrase />
-      <div className="ribbon overflow-hidden">
-        <div className="ribbon-track flex w-max py-6">
-          <Run near={near} onOpen={setOpen} />
-          <Run copy near={near} onOpen={setOpen} />
+    // The extra screen at the end is where About slides over the pinned gallery.
+    <section
+      id="galeria"
+      className="gallery bg-deep pinnable:after:block pinnable:after:h-svh"
+    >
+      {/* Unpinned while a photo has keyboard focus, or About could hide it. */}
+      <div className="relative pinnable:not-has-focus-visible:sticky pinnable:not-has-focus-visible:top-16">
+        <h2 className="sr-only">{t('gallery.heading')}</h2>
+        <Phrase />
+        <div className="ribbon overflow-hidden">
+          <div className="ribbon-track flex w-max py-6">
+            <Run near={near} onOpen={setOpen} />
+            <Run copy near={near} onOpen={setOpen} />
+          </div>
         </div>
+        <div
+          aria-hidden="true"
+          className="gallery-dim pointer-events-none absolute inset-0 bg-shade opacity-0"
+        />
       </div>
       {open !== null && (
         <PhotoViewer
