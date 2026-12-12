@@ -11,6 +11,16 @@
 }
 
 @layer base {
+  :root {
+    --portrait-height: calc(min(100cqw - 2.5rem, 64rem) * 0.4 * 1402 / 1122);
+    --gallery-photo: min(80cqw, 26rem);
+
+    /* Leaves room for the arrows, so the gallery is as tall as About. */
+    @variant sm {
+      --gallery-photo: calc(var(--portrait-height) - 4.5rem);
+    }
+  }
+
   body {
     @apply bg-beige font-sans text-brown antialiased;
   }
@@ -68,60 +78,22 @@
   }
 }
 
-/* The track holds two identical runs, so shifting by half loops seamlessly. */
-.ribbon-track {
-  animation: ribbon 85s linear infinite;
+.gallery-photos {
+  @apply -my-2 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 py-2 motion-safe:scroll-smooth md:gap-8;
+  scrollbar-width: none;
+
+  > li {
+    width: var(--gallery-photo);
+    @apply shrink-0 snap-start;
+  }
 }
 
-/* With the section's padding, as tall as About, which the portrait's height sets. */
-.ribbon-photo {
-  --portrait-height: calc(min(100cqw - 2.5rem, 64rem) * 0.4 * 1402 / 1122);
-  width: min(80cqw, 26rem);
-
-  @variant sm {
-    width: calc(var(--portrait-height) - 3.5rem);
-  }
+/* Half the gallery: the photo, the arrows and the section's bottom padding. */
+.pearl-band {
+  height: calc((var(--gallery-photo) + 4.5rem + 3.5rem) / 2);
 
   @variant md {
-    width: calc(var(--portrait-height) - 5rem);
-  }
-}
-
-@media (hover: hover) {
-  .ribbon:hover .ribbon-track {
-    animation-play-state: paused;
-  }
-}
-
-.ribbon:has(:focus-visible) {
-  overflow-x: auto;
-
-  .ribbon-track {
-    animation: none;
-  }
-
-  .ribbon-copy {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ribbon {
-    overflow-x: auto;
-  }
-
-  .ribbon-track {
-    animation: none;
-  }
-
-  .ribbon-copy {
-    display: none;
-  }
-}
-
-@keyframes ribbon {
-  from {
-    transform: translateX(-50%);
+    height: calc((var(--gallery-photo) + 4.5rem + 5rem) / 2);
   }
 }
 
