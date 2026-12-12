@@ -43,6 +43,12 @@
     "body": "Mam na imię Klaudia i jestem absolwentką szkoły stylizacji paznokci. Pracuję z pasją i dbałością o detale, żebyś czuła, że jesteś w dobrych rękach.",
     "photoAlt": "Stylistka Cloudea w kamizelce i krawacie, poprawia okulary przeciwsłoneczne"
   },
+  "contact": {
+    "heading": "Do zobaczenia",
+    "address": "Adres",
+    "instagram": "Instagram: cloudea_nails (otwiera się w nowej karcie)",
+    "facebook": "Facebook: Cloudea nail studio (otwiera się w nowej karcie)"
+  },
   "notFound": {
     "title": "Nie znaleziono strony",
     "back": "Wróć na stronę główną"
