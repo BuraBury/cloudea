@@ -2,10 +2,8 @@ const vertexSource = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
 
 const fragmentSource = `
 precision highp float;
-uniform vec2 r;
-uniform float t;
-uniform vec3 k;
-uniform float z;
+uniform vec2 resolution;
+uniform float seconds;
 
 float h(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -32,9 +30,9 @@ float fbm(vec2 p) {
 }
 
 void main() {
-  vec2 uv = gl_FragCoord.xy / r.y;
-  uv = vec2(uv.x * 1.1 + uv.y * .35, uv.y * .55) * 2.2 * z;
-  float s = t * .035;
+  vec2 uv = gl_FragCoord.xy / resolution.y;
+  uv = vec2(uv.x * 1.1 + uv.y * .35, uv.y * .55) * 1.21;
+  float s = seconds * .035;
   vec2 q = vec2(fbm(uv + vec2(0., s)), fbm(uv + vec2(5.2, 1.3) - s));
   vec2 w = vec2(
     fbm(uv + 3.2 * q + vec2(1.7, 9.2) + s * 1.3),
@@ -50,11 +48,9 @@ void main() {
   );
   vec3 ir = .5 + .5 * cos(6.2831 * (f * 1.3 + w.y * .8 + vec3(0., .33, .67)));
   vec3 c = base + (ir - .5) * .022 * (.3 + ridge) + sheen * .2 + ridge * .06;
-  gl_FragColor = vec4(c * k, 1.);
+  gl_FragColor = vec4(c * vec3(1., .99, .975), 1.);
 }`
 
-const scale = 0.55
-const tint = [1, 0.99, 0.975] as const
 const maxPixelRatio = 1.5
 const resolutionScale = 0.6
 
@@ -78,13 +74,9 @@ function createProgram(gl: WebGLRenderingContext) {
   return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null
 }
 
-export function startPearlAnimation(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext('webgl', {
-    antialias: false,
-    premultipliedAlpha: false,
-  })
-  const program = gl && createProgram(gl)
-  if (!program) return () => {}
+function createPearl(gl: WebGLRenderingContext) {
+  const program = createProgram(gl)
+  if (!program) return null
 
   gl.useProgram(program)
 
@@ -99,32 +91,50 @@ export function startPearlAnimation(canvas: HTMLCanvasElement) {
   gl.enableVertexAttribArray(position)
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
 
-  const resolution = gl.getUniformLocation(program, 'r')
-  const time = gl.getUniformLocation(program, 't')
-  gl.uniform1f(gl.getUniformLocation(program, 'z'), scale)
-  gl.uniform3f(gl.getUniformLocation(program, 'k'), ...tint)
+  const resolution = gl.getUniformLocation(program, 'resolution')
+  const seconds = gl.getUniformLocation(program, 'seconds')
+
+  return {
+    resize(width: number, height: number) {
+      gl.viewport(0, 0, width, height)
+      gl.uniform2f(resolution, width, height)
+    },
+    draw(time: number) {
+      gl.uniform1f(seconds, time)
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+    },
+    dispose() {
+      gl.deleteBuffer(buffer)
+      gl.deleteProgram(program)
+    },
+  }
+}
+
+export function startPearlAnimation(canvas: HTMLCanvasElement) {
+  const gl = canvas.getContext('webgl', {
+    antialias: false,
+    premultipliedAlpha: false,
+  })
+  const pearl = gl && createPearl(gl)
+  if (!pearl) return () => {}
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   const seed = Math.random() * 100
   let visible = true
-  let frame = 0
 
-  const draw = (milliseconds: number) => {
-    gl.uniform1f(time, seed + milliseconds / 1000)
-    gl.drawArrays(gl.TRIANGLES, 0, 3)
-  }
+  const draw = (milliseconds: number) => pearl.draw(seed + milliseconds / 1000)
 
   const animate = (milliseconds: number) => {
     if (visible && !reducedMotion.matches) draw(milliseconds)
     frame = requestAnimationFrame(animate)
   }
+  let frame = requestAnimationFrame(animate)
 
   const resizeObserver = new ResizeObserver(() => {
     const quality = Math.min(devicePixelRatio, maxPixelRatio) * resolutionScale
     canvas.width = Math.max(2, Math.trunc(canvas.clientWidth * quality))
     canvas.height = Math.max(2, Math.trunc(canvas.clientHeight * quality))
-    gl.viewport(0, 0, canvas.width, canvas.height)
-    gl.uniform2f(resolution, canvas.width, canvas.height)
+    pearl.resize(canvas.width, canvas.height)
     draw(performance.now())
   })
   resizeObserver.observe(canvas)
@@ -134,13 +144,10 @@ export function startPearlAnimation(canvas: HTMLCanvasElement) {
   })
   intersectionObserver.observe(canvas)
 
-  frame = requestAnimationFrame(animate)
-
   return () => {
     cancelAnimationFrame(frame)
     resizeObserver.disconnect()
     intersectionObserver.disconnect()
-    gl.deleteBuffer(buffer)
-    gl.deleteProgram(program)
+    pearl.dispose()
   }
 }
