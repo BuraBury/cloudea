@@ -1,27 +1,12 @@
-import { m, type MotionProps } from 'motion/react'
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
+import Sheet from '../components/Sheet.tsx'
 import { serviceCategories } from '../data/services.ts'
-import { useReducedMotion } from '../hooks/useReducedMotion.ts'
 import { languages, type Language } from '../i18n'
-import { formatPrice, priceParts } from '../lib/format.ts'
+import { currencySign, formatPrice } from '../lib/format.ts'
 
 type Category = (typeof serviceCategories)[number]
 type Item = Category['items'][number]
-
-function useFadeIn() {
-  const reduced = useReducedMotion()
-
-  return (order = 0): MotionProps =>
-    reduced
-      ? {}
-      : {
-          initial: { opacity: 0, y: 10 },
-          whileInView: { opacity: 1, y: 0 },
-          viewport: { once: true, margin: '0px 0px -8% 0px' },
-          transition: { duration: 1.2, ease: 'easeOut', delay: order * 0.08 },
-        }
-}
 
 function Price({ item }: { item: Item }) {
   const { t, i18n } = useTranslation()
@@ -29,10 +14,6 @@ function Price({ item }: { item: Item }) {
 
   if ('sizes' in item) {
     const sizes = Object.entries(item.sizes)
-    const { before, numbers, after } = priceParts(
-      sizes.map(([, price]) => price),
-      locale,
-    )
     const label = 'text-[0.5625rem] font-light text-ivory/85'
     const dot = 'px-[0.3em]'
     return (
@@ -41,13 +22,7 @@ function Price({ item }: { item: Item }) {
           aria-hidden="true"
           className="inline-grid grid-flow-col grid-rows-[auto_auto] justify-items-center"
         >
-          {before && (
-            <>
-              <span />
-              <span>{before}</span>
-            </>
-          )}
-          {sizes.map(([size], i) => (
+          {sizes.map(([size, price], i) => (
             <Fragment key={size}>
               {i > 0 && (
                 <>
@@ -56,15 +31,10 @@ function Price({ item }: { item: Item }) {
                 </>
               )}
               <span className={label}>{size}</span>
-              <span>{numbers[i]}</span>
+              <span>{price}</span>
             </Fragment>
           ))}
-          {after && (
-            <>
-              <span />
-              <span>{after}</span>
-            </>
-          )}
+          <span className="row-start-2 pl-[0.3em]">{currencySign(locale)}</span>
         </span>
         <span className="sr-only">
           {sizes
@@ -96,7 +66,6 @@ function CategoryPrices({
   className?: string
 }) {
   const { t } = useTranslation()
-  const fadeIn = useFadeIn()
 
   return (
     <div className={className}>
@@ -104,11 +73,10 @@ function CategoryPrices({
         {t(`services.category.${category.id}`)}
       </h3>
       <ul className="mt-5 grid gap-2.5">
-        {category.items.map((item, index) => (
-          <m.li
+        {category.items.map((item) => (
+          <li
             key={item.id}
-            {...fadeIn(index)}
-            className="flex items-center justify-between gap-4 rounded-[26px] border border-ivory/70 bg-deep/70 px-5 py-3 text-[0.8125rem] leading-snug md:text-sm"
+            className="reveal flex items-center justify-between gap-4 rounded-[26px] border border-ivory/70 bg-deep/70 px-5 py-3 text-[0.8125rem] leading-snug md:text-sm"
           >
             <span className="min-w-0 wrap-break-word">
               {t(`services.item.${item.id}`)}
@@ -116,7 +84,7 @@ function CategoryPrices({
             <span className="shrink-0 text-right font-semibold whitespace-nowrap">
               <Price item={item} />
             </span>
-          </m.li>
+          </li>
         ))}
       </ul>
     </div>
@@ -125,22 +93,15 @@ function CategoryPrices({
 
 export default function Services() {
   const { t } = useTranslation()
-  const fadeIn = useFadeIn()
-  const reduced = useReducedMotion()
 
   const notes = serviceCategories.flatMap((category) => category.notes)
 
   return (
-    <section
+    <Sheet
       id="uslugi"
       aria-labelledby="uslugi-heading"
-      // Pulled up one screen to slide over the pinned reasons circle.
-      className={`relative z-10 rounded-t-[28px] border-t border-ivory/30 bg-[linear-gradient(to_bottom,transparent_98svh,var(--color-deep)_98svh)] px-5 pt-14 pb-12 shadow-[0_-50px_40px_-10px_rgb(0_0_0/0.5)] md:rounded-t-[48px] md:pt-20 md:pb-16 ${reduced ? '' : '-mt-[100svh]'}`}
+      className="px-5 pt-14 pb-12 md:pt-20 md:pb-16"
     >
-      <div
-        aria-hidden="true"
-        className="glass inset-x-0 top-0 h-svh [--glass:var(--color-deep)] [--tint:68%]"
-      />
       <div className="mx-auto max-w-5xl">
         <h2
           id="uslugi-heading"
@@ -159,10 +120,7 @@ export default function Services() {
           ))}
         </div>
 
-        <m.div
-          {...fadeIn()}
-          className="mx-auto mt-20 max-w-xl pb-7 md:mt-28 md:max-w-2xl"
-        >
+        <div className="reveal mx-auto mt-20 max-w-xl pb-7 md:mt-28 md:max-w-2xl">
           <h3 className="spaced pl-5">{t('services.notesHeading')}</h3>
           <div className="relative mt-4 rounded-[40px] border border-ivory/70 px-7 py-5 text-center text-[0.6875rem] leading-[1.7] tracking-[0.06em] uppercase md:px-10 md:py-6 md:text-xs">
             {notes.map((note) => (
@@ -184,8 +142,8 @@ export default function Services() {
               <path d="M1.5 0 H28.5" className="stroke-deep" strokeWidth="2" />
             </svg>
           </div>
-        </m.div>
+        </div>
       </div>
-    </section>
+    </Sheet>
   )
 }
