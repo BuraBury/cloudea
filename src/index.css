@@ -8,16 +8,38 @@
   --color-grey: #d2ccc2;
   --font-serif: 'Playfair Display Variable', serif;
   --font-sans: 'Montserrat Variable', sans-serif;
+  --text-label: 0.6875rem;
+  --text-heading: clamp(2.75rem, 6.5vw, 3.75rem);
+  --text-heading--line-height: 1.25;
+  --spacing-gutter: 1.25rem;
+  --spacing-section: 3.5rem;
+  --container-page: 64rem;
+  --breakpoint-xs: 22rem;
 }
 
 @layer base {
   :root {
-    --portrait-height: calc(min(100cqw - 2.5rem, 64rem) * 0.4 * 1402 / 1122);
+    --portrait-width: min(100%, 26rem);
     --gallery-photo: min(80cqw, 26rem);
+    --gallery-arrows: 4.5rem;
+    /* Half as tall as the rest of the gallery. */
+    --gallery-pearl: calc(
+      (var(--gallery-photo) + var(--gallery-arrows) + var(--spacing-section)) /
+        2
+    );
 
-    /* Leaves room for the arrows, so the part under the pearl is as tall as About. */
     @variant sm {
-      --gallery-photo: calc(var(--portrait-height) - 4.5rem);
+      --portrait-width: calc(
+        min(100cqw - 2 * var(--spacing-gutter), var(--container-page)) * 0.4
+      );
+      /* With the arrows as tall as the portrait, which makes the gallery match About. */
+      --gallery-photo: calc(
+        var(--portrait-width) * 1402 / 1122 - var(--gallery-arrows)
+      );
+    }
+
+    @variant md {
+      --spacing-section: 5rem;
     }
   }
 
@@ -47,18 +69,12 @@
     );
   }
 
-  .section {
-    @apply px-5 py-14 md:py-20;
-  }
-
-  .section-heading {
-    @apply font-serif text-[clamp(2.75rem,6.5vw,3.75rem)] leading-tight text-balance;
+  .page-width {
+    @apply mx-auto w-full max-w-page;
   }
 
   .spaced {
-    font-size: 0.6875rem;
-    letter-spacing: 0.42em;
-    text-transform: uppercase;
+    @apply text-label tracking-[0.42em] uppercase;
   }
 
   .glass {
@@ -75,25 +91,6 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
-  }
-}
-
-.gallery-photos {
-  @apply relative -my-2 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 py-2 motion-safe:scroll-smooth md:gap-8;
-  scrollbar-width: none;
-
-  > li {
-    width: var(--gallery-photo);
-    @apply shrink-0 snap-start;
-  }
-}
-
-/* Half as tall as the rest: the photo, the arrows and the section's bottom padding. */
-.gallery-pearl {
-  height: calc((var(--gallery-photo) + 4.5rem + 3.5rem) / 2);
-
-  @variant md {
-    height: calc((var(--gallery-photo) + 4.5rem + 5rem) / 2);
   }
 }
 

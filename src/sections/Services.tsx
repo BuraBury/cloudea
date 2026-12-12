@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Section, SectionHeading } from '../components/Section.tsx'
 import { serviceCategories } from '../data/services.ts'
 import { currencySign, formatPrice } from '../lib/format.ts'
 
@@ -12,7 +13,7 @@ const notes = serviceCategories.flatMap((category) => category.notes)
 function SizePrices({ sizes }: { sizes: Sizes }) {
   const { t, i18n } = useTranslation()
   const prices = Object.entries(sizes)
-  const label = 'text-[0.5625rem] font-normal'
+  const label = 'text-label font-normal'
   const dot = 'px-[0.3em]'
 
   return (
@@ -65,7 +66,7 @@ function CategoryPrices({ category }: { category: Category }) {
   const { t } = useTranslation()
 
   return (
-    <div className="mb-14 break-inside-avoid last:mb-0 md:mb-20">
+    <div className="mb-section break-inside-avoid last:mb-0">
       <h3 className="spaced text-center">
         {t(`services.category.${category.id}`)}
       </h3>
@@ -73,7 +74,7 @@ function CategoryPrices({ category }: { category: Category }) {
         {category.items.map((item) => (
           <li
             key={item.id}
-            className="flex items-center justify-between gap-x-2 rounded-[26px] border border-grey px-4 py-3 leading-snug max-[22rem]:flex-wrap md:gap-x-4 md:px-5"
+            className="flex items-center justify-between gap-x-2 rounded-3xl border border-grey px-4 py-3 leading-snug max-xs:flex-wrap md:gap-x-4 md:px-5"
           >
             <span className="min-w-0 wrap-break-word">
               {t(`services.item.${item.id}`)}
@@ -92,12 +93,9 @@ function Notes() {
   const { t } = useTranslation()
 
   return (
-    <ul className="mt-14 grid gap-6 leading-relaxed text-brown/80 md:mt-20 md:grid-cols-2 md:gap-16">
+    <ul className="mt-section grid gap-6 leading-relaxed text-brown/80 md:grid-cols-2 md:gap-16">
       {notes.map((note) => (
-        <li
-          key={note}
-          className="mx-5.25 border-l border-brown pl-5 md:max-w-88"
-        >
+        <li key={note} className="mx-5 border-l border-brown pl-5 md:max-w-sm">
           {t(`services.note.${note}`)}
         </li>
       ))}
@@ -109,22 +107,18 @@ export default function Services() {
   const { t } = useTranslation()
 
   return (
-    <section
-      id="uslugi"
-      aria-labelledby="uslugi-heading"
-      className="section bg-beige text-brown"
-    >
-      <div className="mx-auto max-w-5xl">
-        <h2 id="uslugi-heading" className="section-heading text-center">
+    <Section id="uslugi" className="px-gutter py-section">
+      <div className="page-width">
+        <SectionHeading sectionId="uslugi" className="text-center">
           {t('services.heading')}
-        </h2>
-        <div className="mt-14 gap-16 md:mt-24 md:columns-2">
+        </SectionHeading>
+        <div className="mt-section gap-16 md:columns-2">
           {serviceCategories.map((category) => (
             <CategoryPrices key={category.id} category={category} />
           ))}
         </div>
         <Notes />
       </div>
-    </section>
+    </Section>
   )
 }

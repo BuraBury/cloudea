@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import IconButton from './IconButton.tsx'
-import ArrowIcon from './icons/ArrowIcon.tsx'
 import CloseIcon from './icons/CloseIcon.tsx'
+import PhotoArrows from './PhotoArrows.tsx'
 
 const swipeDistance = 50
 
@@ -20,27 +20,27 @@ export default function PhotoViewer({
   onClose,
 }: Props) {
   const { t } = useTranslation()
-  const ref = useRef<HTMLDialogElement>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
   const swipeStart = useRef(0)
   const [direction, setDirection] = useState(1)
   const photo = photos[index]
 
   useLayoutEffect(() => {
-    const dialog = ref.current!
-    dialog.showModal()
+    const element = dialog.current!
+    element.showModal()
     // Otherwise the close button opens with a visible focus ring.
-    dialog.focus()
-    return () => dialog.close()
+    element.focus()
+    return () => element.close()
   }, [])
 
-  const move = (step: number) => {
+  const move = (step: 1 | -1) => {
     setDirection(step)
     onChange((index + step + photos.length) % photos.length)
   }
 
   return (
     <dialog
-      ref={ref}
+      ref={dialog}
       tabIndex={-1}
       aria-label={t('gallery.viewer')}
       onCancel={onClose}
@@ -48,7 +48,7 @@ export default function PhotoViewer({
         if (key === 'ArrowLeft') move(-1)
         if (key === 'ArrowRight') move(1)
       }}
-      className="m-0 h-dvh max-h-none w-screen max-w-none flex-col gap-4 overflow-hidden bg-dark-brown p-5 text-beige outline-none! open:flex"
+      className="m-0 h-dvh max-h-none w-screen max-w-none flex-col gap-4 overflow-hidden bg-dark-brown p-gutter text-beige outline-none! open:flex"
     >
       <div className="flex justify-end">
         <IconButton
@@ -74,21 +74,11 @@ export default function PhotoViewer({
           className="absolute inset-0 m-auto max-h-full max-w-full motion-safe:animate-[drift_0.45s_ease-out]"
         />
       </div>
-      <div className="flex items-center justify-center gap-6">
-        <IconButton
-          label={t('gallery.previous')}
-          icon={<ArrowIcon direction="left" />}
-          onClick={() => move(-1)}
-        />
+      <PhotoArrows onMove={move}>
         <p aria-live="polite" className="w-14 text-center">
           {index + 1} / {photos.length}
         </p>
-        <IconButton
-          label={t('gallery.next')}
-          icon={<ArrowIcon />}
-          onClick={() => move(1)}
-        />
-      </div>
+      </PhotoArrows>
     </dialog>
   )
 }

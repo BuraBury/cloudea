@@ -24,18 +24,23 @@ Needs Node 26.
 ## Where things are
 
 - `src/pages/HomePage.tsx`: the order of the sections.
-- `src/sections`: one file per section of the page.
-- `src/components`: parts shared between sections. `Button` takes a text and an
+- `src/sections`: one file per section of the page, built from `Section` and
+  `SectionHeading`.
+- `src/components`: the building blocks of the page. `Button` takes a text and an
   optional icon from `src/components/icons`.
 - `src/assets/gallery`: the gallery photos. List a new one in
-  `src/sections/Gallery.tsx` and describe it under `gallery.photo` in both
+  `src/data/gallery.ts` and describe it under `gallery.photo` in both
   language files.
 - `src/data/links.ts`: the booking and social media links, and the address.
 - `src/lib/pearlAnimation.ts`: the WebGL mother-of-pearl animation.
 - `src/i18n/locales`: all texts, in Polish and German.
-- `src/index.css`: colours and fonts. Beige is the main colour, blue the
-  secondary one and brown the text and the logo. Dark brown is only for the
-  contact background and grey for the outlines in the price list.
+- `src/index.css`: the design tokens. `gutter` is the space at the sides of the
+  page, `section` the space above and below a section and `page` the widest the
+  content gets. Text uses Tailwind's sizes, plus `heading` and `label`.
+- Colours: beige is the main one, blue the secondary one and brown the text and
+  the logo. Dark brown is for the contact and photo viewer backgrounds, the
+  gallery heading and the filled button's text. Grey is only for the outlines in
+  the price list.
 
 Visitors who prefer reduced motion see a still frame of the animation, and
 browsers without WebGL see a pearl gradient.
