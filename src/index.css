@@ -4,6 +4,7 @@
   --color-beige: #e5e3da;
   --color-blue: #a9c0cb;
   --color-red: #5a1d22;
+  --color-grey: #d2ccc2;
   --font-serif: 'Playfair Display Variable', serif;
   --font-sans: 'Montserrat Variable', sans-serif;
 }
@@ -29,6 +30,12 @@
       #f2efea 70%,
       #d6cfc4
     );
+  }
+
+  .spaced {
+    font-size: 0.6875rem;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
   }
 
   .glass {
