@@ -1,8 +1,10 @@
 {
   "brand": {
     "name": "Cloudea",
-    "tagline": "Nail Studio"
+    "tagline": "Nail Studio",
+    "short": "Cloudea nail"
   },
+  "book": "Umów wizytę",
   "notFound": {
     "title": "Nie znaleziono strony",
     "back": "Wróć na stronę główną"

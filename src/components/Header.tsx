@@ -1,0 +1,28 @@
+import { useTranslation } from 'react-i18next'
+import { booksyUrl } from '../data/links.ts'
+import { useInView } from '../hooks/useInView.ts'
+import Button from './Button.tsx'
+import ArrowIcon from './icons/ArrowIcon.tsx'
+
+const headerHeight = 80
+
+export default function Header() {
+  const { t } = useTranslation()
+  const overHero = useInView('hero', `-${headerHeight}px 0px 0px`)
+
+  return (
+    <header
+      style={{ height: headerHeight }}
+      className="fixed inset-x-0 top-0 z-30 flex items-center justify-between px-5 md:px-12 lg:px-20"
+    >
+      <div
+        aria-hidden="true"
+        className={`glass absolute inset-0 -z-10 transition-opacity duration-500 ${overHero ? 'opacity-0' : ''}`}
+      />
+      <a href="#top" className="font-serif text-xl md:text-2xl">
+        {t('brand.short')}
+      </a>
+      <Button href={booksyUrl} text={t('book')} icon={<ArrowIcon />} />
+    </header>
+  )
+}

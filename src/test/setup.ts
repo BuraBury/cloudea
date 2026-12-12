@@ -1,9 +1,16 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { afterEach, vi } from 'vitest'
 import '../i18n'
 
-// jsdom has no WebGL.
+// jsdom lacks these browser features.
+vi.stubGlobal(
+  'IntersectionObserver',
+  class {
+    observe() {}
+    disconnect() {}
+  },
+)
 HTMLCanvasElement.prototype.getContext = () => null
 
 afterEach(cleanup)

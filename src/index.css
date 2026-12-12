@@ -30,4 +30,20 @@
       #d6cfc4
     );
   }
+
+  .glass {
+    border-bottom: 1px solid
+      color-mix(in oklab, var(--color-red) 15%, transparent);
+    background: color-mix(in oklab, var(--color-beige) 60%, transparent);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: var(--color-beige);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
 }
