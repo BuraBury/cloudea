@@ -10,7 +10,8 @@ export default function PinnedBookButton() {
 
   return (
     <div
-      className={`fixed right-[max(2.25rem,env(safe-area-inset-right))] bottom-[max(2.25rem,env(safe-area-inset-bottom))] z-20 transition-[opacity,visibility] duration-800 md:right-16 md:bottom-16 ${pastHero && !atContact ? '' : 'invisible opacity-0'}`}
+      // Ends where the price rows do: a centred 64rem column with 1.25rem margins.
+      className={`fixed right-[max(1.25rem,50%-32rem)] bottom-[max(2.25rem,env(safe-area-inset-bottom))] z-20 transition-[opacity,visibility] duration-800 md:bottom-16 ${pastHero && !atContact ? '' : 'invisible opacity-0'}`}
     >
       <BookButton />
     </div>
