@@ -55,7 +55,7 @@ export default function BookButton({ size = 'pinned' }: Props) {
         </svg>
       )}
       <span
-        className={`grid place-items-center rounded-full border border-gold shadow-[0_0_6px_1px_var(--color-gold),0_0_18px_6px_color-mix(in_srgb,var(--color-gold)_55%,transparent)] px-1 text-center leading-relaxed font-normal tracking-[0.3em] uppercase backdrop-blur-sm transition-colors duration-700 group-hover:border-ivory group-focus-visible:border-ivory ${core}`}
+        className={`grid place-items-center rounded-full border border-white/70 shadow-[0_0_6px_1px_var(--color-white),0_0_18px_6px_rgb(255_255_255/0.55)] px-1 text-center leading-relaxed font-normal tracking-[0.3em] uppercase backdrop-blur-sm transition-colors duration-700 group-hover:border-white group-focus-visible:border-white ${core}`}
       >
         {/* Balances the trailing letter spacing so the capitals stay centred. */}
         <span className="pl-[0.3em]">{t('book')}</span>
