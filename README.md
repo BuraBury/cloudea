@@ -1,10 +1,7 @@
 # Cloudea Nail Studio
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
-    <img src="docs/logo-light.png" alt="Cloudea Nail Studio logo" width="480">
-  </picture>
+  <img src="public/favicon.svg" alt="Cloudea Nail Studio logo" width="120">
 </p>
 
 Website for Cloudea Nail Studio: a single page in Polish and German, with
@@ -12,7 +9,8 @@ booking on Booksy.
 
 **Live site:** [cloudea-nails.com](https://cloudea-nails.com)
 
-Built with React, TypeScript, Vite and Tailwind CSS.
+Built with React, TypeScript, Vite and Tailwind CSS. The build prerenders the
+Polish page and the 404 page to HTML.
 
 ## Run it
 
@@ -23,15 +21,33 @@ Needs Node 26.
     npm run check    # format check, lint, tests and build
     npm run format   # reformat the code
 
+## Where things are
+
+- `src/pages/HomePage.tsx`: the order of the sections.
+- `src/sections`: one file per section of the page.
+- `src/components`: parts shared between sections.
+- `src/data`: prices, links and the menu.
+- `src/i18n/locales`: all texts, in Polish and German.
+- `src/index.css`: colours, fonts and animations.
+
+Animations are plain CSS, and the scroll effects use scroll-driven animations.
+Browsers without them, and visitors who prefer reduced motion, see the same
+content without the scroll effects.
+
 ## Common changes
 
 - **Prices:** `src/data/services.ts`. A new service also needs its name under
   `services.item` in both language files.
 - **Address and links:** `src/data/links.ts`.
 - **Texts:** `src/i18n/locales/pl.json` and `de.json`. Both need the same keys.
+- **Section order:** `src/pages/HomePage.tsx`, and the same order in
+  `src/data/sections.ts` for the menu. Contact has to follow About, as it slides
+  over the end of it.
 - **Gallery photos:** add the file to `src/assets/gallery`, list it in
   `src/sections/Gallery.tsx` and describe it under `gallery.photo` in both
   language files.
+- **Logo:** `src/components/Logo.tsx` on the page, `public/favicon.svg` in the
+  browser tab and `public/og-image.png` in link previews.
 - **Colours and fonts:** the `@theme` block in `src/index.css`.
 
 ## Releases
