@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -28,6 +28,20 @@ describe('pages', () => {
     expect(screen.getByRole('link', { name: 'Umów wizytę' })).toHaveAttribute(
       'href',
       booksyUrl,
+    )
+  })
+
+  it('lists the services with their prices', () => {
+    renderAt('/')
+    const services = screen.getByRole('region', { name: 'Usługi' })
+    const row = (name: string) => within(services).getByText(name).closest('li')
+
+    expect(row('Pyłek')).toHaveTextContent(/\d+ zł$/)
+    expect(row('Pozostałe zdobienia')).toHaveTextContent(
+      /od \d+ zł \/ paznokieć$/,
+    )
+    expect(row('Przedłużenie żelowe, odnowa')).toHaveTextContent(
+      /Długość S: \d+ zł, Długość M: \d+ zł, Długość L: \d+ zł$/,
     )
   })
 

@@ -1,5 +1,6 @@
 import Header from '../components/Header.tsx'
 import Hero from '../sections/Hero.tsx'
+import Services from '../sections/Services.tsx'
 
 export default function HomePage() {
   return (
@@ -7,6 +8,7 @@ export default function HomePage() {
       <Header />
       <main>
         <Hero />
+        <Services />
       </main>
     </>
   )
