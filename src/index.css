@@ -38,7 +38,7 @@
   }
 
   .section-heading {
-    @apply font-serif text-[2.75rem] leading-tight text-balance md:text-6xl;
+    @apply font-serif text-[clamp(2.75rem,6.5vw,3.75rem)] leading-tight text-balance;
   }
 
   .spaced {

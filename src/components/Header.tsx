@@ -10,7 +10,7 @@ const headerHeight = 80
 export default function Header() {
   const { t } = useTranslation()
   const overHero = useInView('hero', `-${headerHeight}px 0px 0px`, true)
-  const overContact = useInView('kontakt', '0px 0px -95%', false)
+  const overContact = useInView('kontakt-details', '0px 0px -95%', false)
 
   return (
     <header
@@ -27,7 +27,7 @@ export default function Header() {
       >
         {t('brand.short')}
       </a>
-      <div className="flex shrink-0 items-center gap-4 text-sm max-[22rem]:gap-2 md:gap-14 md:text-base">
+      <div className="flex shrink-0 items-center gap-4 text-sm max-[22rem]:gap-2 sm:text-brown md:gap-14 md:text-base">
         <LanguageSwitcher />
         <Button href={booksyUrl} text={t('book')} icon={<ArrowIcon />} />
       </div>
