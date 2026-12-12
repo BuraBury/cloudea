@@ -1,10 +1,7 @@
 # Cloudea Nail Studio
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
-    <img src="docs/logo-light.png" alt="Cloudea Nail Studio logo" width="480">
-  </picture>
+  <img src="docs/logo.svg" alt="Cloudea Nail Studio logo" width="120">
 </p>
 
 Website for Cloudea Nail Studio: a single page in Polish and German, with
