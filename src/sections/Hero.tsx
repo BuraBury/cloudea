@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import Logo from '../components/Logo.tsx'
-import PearlCanvas from '../components/PearlCanvas.tsx'
+import PearlBackground from '../components/PearlBackground.tsx'
 
 export default function Hero() {
   const { t } = useTranslation()
@@ -8,9 +8,9 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="pearl relative isolate grid h-svh place-items-center overflow-hidden"
+      className="relative isolate grid h-svh place-items-center"
     >
-      <PearlCanvas className="absolute inset-0 -z-10 size-full" />
+      <PearlBackground />
       <h1>
         <Logo className="h-48 w-auto md:h-64 lg:h-72" />
         <span className="sr-only">

@@ -5,6 +5,7 @@ import Button from '../components/Button.tsx'
 import ArrowIcon from '../components/icons/ArrowIcon.tsx'
 import FacebookIcon from '../components/icons/FacebookIcon.tsx'
 import InstagramIcon from '../components/icons/InstagramIcon.tsx'
+import { Section, SectionHeading } from '../components/Section.tsx'
 import { address, booksyUrl, facebookUrl, instagramUrl } from '../data/links.ts'
 
 type SocialLinkProps = { href: string; label: string; icon: ReactNode }
@@ -27,17 +28,16 @@ export default function Contact() {
   const { t } = useTranslation()
 
   return (
-    <section
+    <Section
       id="kontakt"
-      aria-labelledby="kontakt-heading"
       className="grid auto-rows-fr bg-dark-brown text-beige sm:grid-cols-2"
     >
-      <div id="kontakt-details" className="section sm:pr-0">
-        <div className="ml-auto sm:max-w-lg">
-          <h2 id="kontakt-heading" className="section-heading">
+      <div id="kontakt-details" className="px-gutter py-section sm:pr-0">
+        <div className="ml-auto sm:max-w-[calc(var(--container-page)/2)]">
+          <SectionHeading sectionId="kontakt">
             {t('contact.heading')}{' '}
             <em className="block text-blue">{t('contact.headingAccent')}</em>
-          </h2>
+          </SectionHeading>
           <h3 className="spaced mt-10">{t('contact.address')}</h3>
           <address className="mt-4 leading-relaxed not-italic">
             {address.street}
@@ -76,6 +76,6 @@ export default function Contact() {
           className="absolute inset-0 size-full object-cover object-[50%_45%]"
         />
       </div>
-    </section>
+    </Section>
   )
 }
