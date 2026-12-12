@@ -9,12 +9,13 @@ const headerHeight = 80
 
 export default function Header() {
   const { t } = useTranslation()
-  const overHero = useInView('hero', `-${headerHeight}px 0px 0px`)
+  const overHero = useInView('hero', `-${headerHeight}px 0px 0px`, true)
+  const overContact = useInView('kontakt', '0px 0px -95%', false)
 
   return (
     <header
       style={{ height: headerHeight }}
-      className="fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-4 px-4 max-[22rem]:gap-2"
+      className={`fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-4 px-4 transition-colors duration-500 max-[22rem]:gap-2 ${overContact ? 'text-beige' : ''}`}
     >
       <div
         aria-hidden="true"
