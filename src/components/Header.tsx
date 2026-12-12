@@ -14,7 +14,7 @@ export default function Header() {
   return (
     <header
       style={{ height: headerHeight }}
-      className="fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-4 px-5 max-[22rem]:gap-2 md:px-12 lg:px-20"
+      className="fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-4 px-5 max-[22rem]:gap-2 md:px-8"
     >
       <div
         aria-hidden="true"
