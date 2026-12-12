@@ -1,31 +1,8 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-
-type RoundButtonProps = { label: string; path: string; onClick: () => void }
-
-function RoundButton({ label, path, onClick }: RoundButtonProps) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      className="grid size-12 cursor-pointer place-items-center rounded-full border border-current transition-colors duration-300 hover:text-blue"
-    >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="size-6"
-      >
-        <path d={path} />
-      </svg>
-    </button>
-  )
-}
+import IconButton from './IconButton.tsx'
+import ArrowIcon from './icons/ArrowIcon.tsx'
+import CloseIcon from './icons/CloseIcon.tsx'
 
 const swipeDistance = 50
 
@@ -74,9 +51,9 @@ export default function PhotoViewer({
       className="m-0 h-dvh max-h-none w-screen max-w-none flex-col gap-4 overflow-hidden bg-dark-brown p-5 text-beige outline-none! open:flex"
     >
       <div className="flex justify-end">
-        <RoundButton
+        <IconButton
           label={t('gallery.close')}
-          path="M6 6l12 12M18 6L6 18"
+          icon={<CloseIcon />}
           onClick={onClose}
         />
       </div>
@@ -94,21 +71,21 @@ export default function PhotoViewer({
           alt={photo.alt}
           draggable={false}
           style={{ '--from': `${direction * 6}%` } as CSSProperties}
-          className="absolute inset-0 m-auto max-h-full max-w-full rounded-2xl motion-safe:animate-[drift_0.45s_ease-out]"
+          className="absolute inset-0 m-auto max-h-full max-w-full motion-safe:animate-[drift_0.45s_ease-out]"
         />
       </div>
       <div className="flex items-center justify-center gap-6">
-        <RoundButton
+        <IconButton
           label={t('gallery.previous')}
-          path="M15 5l-7 7 7 7"
+          icon={<ArrowIcon direction="left" />}
           onClick={() => move(-1)}
         />
         <p aria-live="polite" className="w-14 text-center">
           {index + 1} / {photos.length}
         </p>
-        <RoundButton
+        <IconButton
           label={t('gallery.next')}
-          path="M9 5l7 7-7 7"
+          icon={<ArrowIcon />}
           onClick={() => move(1)}
         />
       </div>
