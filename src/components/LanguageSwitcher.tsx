@@ -5,7 +5,11 @@ export default function LanguageSwitcher() {
   const { t, i18n } = useTranslation()
 
   return (
-    <div role="group" aria-label={t('language')} className="flex">
+    <div
+      role="group"
+      aria-label={t('language')}
+      className="flex text-xs md:text-sm"
+    >
       {(Object.keys(languages) as Language[]).map((code) => (
         <button
           key={code}
