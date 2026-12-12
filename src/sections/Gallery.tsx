@@ -12,6 +12,7 @@ import pedicure from '../assets/gallery/pedicure.webp'
 import pink from '../assets/gallery/pink.webp'
 import IconButton from '../components/IconButton.tsx'
 import ArrowIcon from '../components/icons/ArrowIcon.tsx'
+import PearlCanvas from '../components/PearlCanvas.tsx'
 import PhotoViewer from '../components/PhotoViewer.tsx'
 
 const photos = [
@@ -51,11 +52,18 @@ export default function Gallery() {
     <section
       id="galeria"
       aria-labelledby="galeria-heading"
-      className="section relative flow-root bg-beige px-0 pt-0 md:pt-0"
+      className="bg-beige pb-14 md:pb-20"
     >
-      <h2 id="galeria-heading" className="sr-only">
-        {t('gallery.heading')}
-      </h2>
+      <div className="pearl gallery-pearl relative isolate grid items-end overflow-hidden px-5 pb-6">
+        {/* As tall as the hero's canvas, as the pattern scales with its height. */}
+        <PearlCanvas className="absolute top-1/2 -z-10 h-svh min-h-full w-full -translate-y-1/2" />
+        <h2
+          id="galeria-heading"
+          className="section-heading mx-auto w-full max-w-5xl text-dark-brown"
+        >
+          {t('gallery.heading')}
+        </h2>
+      </div>
       <ul ref={list} onScroll={updateArrows} className="gallery-photos">
         {photos.map(({ id, src }, index) => (
           <li key={id}>
