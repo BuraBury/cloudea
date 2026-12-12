@@ -4,13 +4,14 @@ import portraitSmall from '../assets/portrait-768.webp'
 import portraitAvif from '../assets/portrait.avif'
 import portrait from '../assets/portrait.webp'
 
-const portraitSizes = '(min-width: 48rem) 36vw, min(26rem, 88vw)'
+const portraitSizes =
+  '(min-width: 64rem) 410px, (min-width: 40rem) 40vw, min(26rem, 100vw - 40px)'
 
 function Portrait() {
   const { t } = useTranslation()
 
   return (
-    <picture>
+    <picture className="mt-10 ml-auto block w-full max-w-[26rem] shrink-0 sm:mt-0 sm:w-2/5">
       <source
         type="image/avif"
         srcSet={`${portraitSmallAvif} 768w, ${portraitAvif} 1122w`}
@@ -24,7 +25,7 @@ function Portrait() {
         width={1122}
         height={1402}
         loading="lazy"
-        className="mt-12 ml-auto block h-auto w-[min(26rem,88vw)] md:absolute md:right-[8vw] md:bottom-0 md:mt-0 md:w-[36vw]"
+        className="block h-auto w-full"
       />
     </picture>
   )
@@ -37,20 +38,19 @@ export default function About() {
     <section
       id="o-mnie"
       aria-labelledby="o-mnie-heading"
-      className="relative bg-blue pt-20 md:flex md:min-h-[53vw] md:items-center md:py-[8vw]"
+      className="section bg-blue pb-0"
     >
-      <div className="px-5 md:max-w-[54vw] md:pr-0 md:pl-[5.5vw]">
-        <h2
-          id="o-mnie-heading"
-          className="font-serif text-[3.25rem] leading-[1.1] text-balance md:text-[7vw]"
-        >
-          {t('about.heading')}
-        </h2>
-        <p className="mt-6 max-w-[30em] leading-relaxed font-medium text-white md:mt-[2.5vw] md:text-[clamp(1rem,1.3vw,1.5rem)]">
-          {t('about.body')}
-        </p>
+      <div className="mx-auto max-w-5xl sm:flex sm:items-end sm:gap-8">
+        <div className="sm:self-center sm:pb-14 md:pb-20">
+          <h2 id="o-mnie-heading" className="section-heading">
+            {t('about.heading')}
+          </h2>
+          <p className="mt-6 max-w-[30em] leading-relaxed font-medium text-beige">
+            {t('about.body')}
+          </p>
+        </div>
+        <Portrait />
       </div>
-      <Portrait />
     </section>
   )
 }
