@@ -47,7 +47,7 @@ content without the scroll effects.
   `src/sections/Gallery.tsx` and describe it under `gallery.photo` in both
   language files.
 - **Logo:** `src/components/Logo.tsx` on the page, `public/favicon.svg` in the
-  browser tab and `public/og-image.png` in link previews.
+  browser tab and `public/og-image.jpg` in link previews.
 - **Colours and fonts:** the `@theme` block in `src/index.css`.
 
 ## Releases
