@@ -45,6 +45,14 @@ describe('pages', () => {
     )
   })
 
+  it('introduces Klaudia with a photo', () => {
+    renderAt('/')
+    const about = screen.getByRole('region', { name: 'Poznajmy się' })
+
+    expect(within(about).getByText(/Mam na imię Klaudia/)).toBeVisible()
+    expect(within(about).getByRole('img')).toHaveAccessibleName(/Stylistka/)
+  })
+
   it('links back home from an unknown address', () => {
     renderAt('/nope')
     expect(screen.getByRole('link')).toHaveAttribute('href', '/')
