@@ -8,11 +8,11 @@ export default function Button({ href, text, icon }: Props) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="group inline-flex items-center gap-4 border-b border-current py-2.5 whitespace-nowrap"
+      className="group inline-flex items-center gap-2 border-b border-current py-2.5 whitespace-nowrap md:gap-4"
     >
       {text}
       {icon && (
-        <span className="transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none">
+        <span className="max-[22rem]:hidden transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none">
           {icon}
         </span>
       )}

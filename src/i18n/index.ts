@@ -10,14 +10,40 @@ export const resources = {
   de: { translation: de },
 } as const
 
-type Language = keyof typeof resources
+export type Language = keyof typeof resources
+
+export const languages: Record<Language, string> = {
+  pl: 'Polski',
+  de: 'Deutsch',
+}
+
+const storageKey = 'language'
 
 const isLanguage = (value: string): value is Language =>
   Object.hasOwn(resources, value)
 
-export const initialLanguage = (preferred: readonly string[]): Language =>
-  preferred.map((tag) => tag.slice(0, 2).toLowerCase()).find(isLanguage) ??
-  defaultLanguage
+export function initialLanguage(preferred: readonly string[]): Language {
+  let saved: string | null = null
+  try {
+    saved = localStorage.getItem(storageKey)
+  } catch {
+    // Storage can be blocked.
+  }
+  const found = [saved, ...preferred]
+    .map((tag) => tag?.slice(0, 2).toLowerCase() ?? '')
+    .find(isLanguage)
+  return found ?? defaultLanguage
+}
+
+export function chooseLanguage(language: Language) {
+  try {
+    localStorage.setItem(storageKey, language)
+  } catch {
+    // Storage can be blocked.
+  }
+  i18n.changeLanguage(language)
+  document.documentElement.lang = language
+}
 
 i18n.use(initReactI18next).init({
   resources,

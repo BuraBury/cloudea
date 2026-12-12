@@ -1,0 +1,28 @@
+import { useTranslation } from 'react-i18next'
+import { chooseLanguage, languages, type Language } from '../i18n'
+
+export default function LanguageSwitcher() {
+  const { t, i18n } = useTranslation()
+
+  return (
+    <div
+      role="group"
+      aria-label={t('language')}
+      className="flex text-xs md:text-sm"
+    >
+      {(Object.keys(languages) as Language[]).map((code) => (
+        <button
+          key={code}
+          type="button"
+          lang={code}
+          title={languages[code]}
+          aria-pressed={i18n.language === code}
+          onClick={() => chooseLanguage(code)}
+          className="min-w-8 cursor-pointer py-2.5 text-red/75 uppercase transition-colors hover:text-red aria-pressed:font-semibold aria-pressed:text-red md:min-w-9"
+        >
+          {code}
+        </button>
+      ))}
+    </div>
+  )
+}
