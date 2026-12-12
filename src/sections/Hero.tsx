@@ -1,18 +1,14 @@
 import { useTranslation } from 'react-i18next'
 import leopard from '../assets/gallery/leopard.webp'
 import Logo from '../components/Logo.tsx'
-import { useReducedMotion } from '../hooks/useReducedMotion.ts'
 
 export default function Hero() {
   const { t } = useTranslation()
-  const reduced = useReducedMotion()
 
   return (
     <section
-      id="start"
-      // --under extends the photo beneath see-through phone toolbars (min 4rem,
-      // as not every browser reports them) and the home-indicator strip (3rem).
-      className={`photo-veil flex h-[calc(100svh+var(--under))] min-h-[calc(36rem+var(--under))] flex-col overflow-hidden px-6 pt-16 pb-[calc(6.5rem+env(safe-area-inset-bottom)+var(--under))] [--under:calc(max(100lvh-100svh,4rem)+3rem)] md:px-12 md:pb-[calc(3.5rem+var(--under))] md:[--under:calc(100lvh-100svh)] lg:px-20 ${reduced ? '' : 'sticky top-0'}`}
+      // --under extends the photo beneath see-through phone toolbars and the home indicator.
+      className="photo-veil top-0 flex h-[calc(100svh+var(--under))] min-h-[calc(36rem+var(--under))] flex-col overflow-hidden px-6 pt-16 pb-[calc(6.5rem+env(safe-area-inset-bottom)+var(--under))] [--under:calc(max(100lvh-100svh,4rem)+3rem)] md:px-12 md:pb-[calc(3.5rem+var(--under))] md:[--under:calc(100lvh-100svh)] lg:px-20 motion-safe:sticky"
     >
       <img
         src={leopard}
