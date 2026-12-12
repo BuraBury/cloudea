@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import leopardNails from '../assets/leopard-nails.webp'
+import leopard from '../assets/gallery/leopard.webp'
 import Button from '../components/Button.tsx'
 import ArrowIcon from '../components/icons/ArrowIcon.tsx'
 import FacebookIcon from '../components/icons/FacebookIcon.tsx'
@@ -68,7 +68,7 @@ export default function Contact() {
       </div>
       <div className="relative">
         <img
-          src={leopardNails}
+          src={leopard}
           alt={t('contact.photoAlt')}
           width={1200}
           height={1600}

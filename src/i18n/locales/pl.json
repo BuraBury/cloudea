@@ -43,6 +43,25 @@
     "body": "Mam na imię Klaudia i jestem absolwentką szkoły stylizacji paznokci. Pracuję z pasją i dbałością o detale, żebyś czuła, że jesteś w dobrych rękach.",
     "photoAlt": "Stylistka Cloudea w kamizelce i krawacie, poprawia okulary przeciwsłoneczne"
   },
+  "gallery": {
+    "heading": "Galeria",
+    "photo": {
+      "leopard": "Czarne migdałowe paznokcie w panterkę",
+      "orange": "Pomarańczowo-różowe długie paznokcie z brokatem i kwiatem",
+      "nude": "Krótkie kwadratowe paznokcie w kolorze nude",
+      "galaxy": "French w odcieniach granatu i różu z drobinkami",
+      "french": "Klasyczny french na kwadratowych paznokciach",
+      "butterfly": "Długi paznokieć ze skrzydłem motyla i kryształkami",
+      "pink": "Różowe paznokcie ze złotym brokatem przy skórkach",
+      "ombre": "Bardzo długie paznokcie w fioletowo-miętowym ombre",
+      "glitter": "Pudrowy róż z delikatnym brokatem",
+      "pedicure": "Czerwony pedicure z pierścionkiem w kształcie węża"
+    },
+    "viewer": "Podgląd zdjęcia",
+    "previous": "Poprzednie zdjęcie",
+    "next": "Następne zdjęcie",
+    "close": "Zamknij"
+  },
   "contact": {
     "heading": "Do zobaczenia",
     "headingAccent": "w studiu",

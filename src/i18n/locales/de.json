@@ -43,6 +43,25 @@
     "body": "Ich heiße Klaudia und habe eine Schule für Nageldesign abgeschlossen. Ich arbeite mit Leidenschaft und Liebe zum Detail, damit du dich in guten Händen fühlst.",
     "photoAlt": "Die Cloudea-Stylistin in Weste und Krawatte rückt ihre Sonnenbrille zurecht"
   },
+  "gallery": {
+    "heading": "Galerie",
+    "photo": {
+      "leopard": "Schwarze Mandelnägel im Leopardenmuster",
+      "orange": "Lange orange-rosa Nägel mit Glitzer und Blume",
+      "nude": "Kurze eckige Nägel in Nude",
+      "galaxy": "French in Dunkelblau und Rosa mit Glitzerpartikeln",
+      "french": "Klassisches French auf eckigen Nägeln",
+      "butterfly": "Langer Nagel mit Schmetterlingsflügel und Kristallen",
+      "pink": "Rosa Nägel mit goldenem Glitzer am Nagelansatz",
+      "ombre": "Sehr lange Nägel im Ombré aus Lila und Mint",
+      "glitter": "Puderrosa mit zartem Glitzer",
+      "pedicure": "Rote Pediküre mit einem Ring in Schlangenform"
+    },
+    "viewer": "Fotoansicht",
+    "previous": "Vorheriges Foto",
+    "next": "Nächstes Foto",
+    "close": "Schließen"
+  },
   "contact": {
     "heading": "Bis bald",
     "headingAccent": "im Studio",
