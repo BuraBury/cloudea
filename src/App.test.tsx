@@ -26,6 +26,20 @@ describe('single page', () => {
     }
   })
 
+  it('lists the menu links in the order of the sections', () => {
+    const { container } = renderAt('/')
+    const menu = screen.getByRole('navigation', { name: 'Główne menu' })
+    const targets = within(menu)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href')!.slice(1))
+    const order = [...container.querySelectorAll('main section[id]')].map(
+      (section) => section.id,
+    )
+
+    expect(targets).toEqual(['uslugi', 'galeria', 'o-mnie', 'kontakt'])
+    expect(order).toEqual(['start', ...targets])
+  })
+
   it('shows the whole price list at once', () => {
     renderAt('/')
     const prices = screen.getByRole('region', { name: 'Usługi' })
