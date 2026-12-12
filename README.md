@@ -27,6 +27,9 @@ Needs Node 26.
 - `src/sections`: one file per section of the page.
 - `src/components`: parts shared between sections. `Button` takes a text and an
   optional icon from `src/components/icons`.
+- `src/assets/gallery`: the gallery photos. List a new one in
+  `src/sections/Gallery.tsx` and describe it under `gallery.photo` in both
+  language files.
 - `src/data/links.ts`: the booking and social media links, and the address.
 - `src/lib/pearlAnimation.ts`: the WebGL mother-of-pearl animation.
 - `src/i18n/locales`: all texts, in Polish and German.
