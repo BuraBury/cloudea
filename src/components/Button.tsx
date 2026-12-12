@@ -28,7 +28,7 @@ export default function Button({
     >
       {text}
       {icon && (
-        <span className="max-[22rem]:hidden transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none">
+        <span className="max-xs:hidden transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none">
           {icon}
         </span>
       )}

@@ -3,6 +3,7 @@ import portraitSmallAvif from '../assets/portrait-768.avif'
 import portraitSmall from '../assets/portrait-768.webp'
 import portraitAvif from '../assets/portrait.avif'
 import portrait from '../assets/portrait.webp'
+import { Section, SectionHeading } from '../components/Section.tsx'
 
 const portraitSizes =
   '(min-width: 64rem) 410px, (min-width: 40rem) 40vw, min(26rem, 100vw - 40px)'
@@ -11,7 +12,7 @@ function Portrait() {
   const { t } = useTranslation()
 
   return (
-    <picture className="mt-10 ml-auto block w-full max-w-[26rem] shrink-0 sm:mt-0 sm:w-2/5">
+    <picture className="mt-10 ml-auto block w-(--portrait-width) shrink-0 sm:mt-0">
       <source
         type="image/avif"
         srcSet={`${portraitSmallAvif} 768w, ${portraitAvif} 1122w`}
@@ -35,22 +36,18 @@ export default function About() {
   const { t } = useTranslation()
 
   return (
-    <section
-      id="o-mnie"
-      aria-labelledby="o-mnie-heading"
-      className="section bg-blue pb-0"
-    >
-      <div className="mx-auto max-w-5xl sm:flex sm:items-end sm:gap-8">
-        <div className="sm:self-center sm:pb-14 md:pb-20">
-          <h2 id="o-mnie-heading" className="section-heading">
+    <Section id="o-mnie" className="bg-blue px-gutter pt-section">
+      <div className="page-width sm:flex sm:items-end sm:gap-8">
+        <div className="sm:self-center sm:pb-section">
+          <SectionHeading sectionId="o-mnie">
             {t('about.heading')}
-          </h2>
-          <p className="mt-6 max-w-[30em] leading-relaxed font-medium text-beige">
+          </SectionHeading>
+          <p className="mt-6 max-w-lg leading-relaxed font-medium text-beige">
             {t('about.body')}
           </p>
         </div>
         <Portrait />
       </div>
-    </section>
+    </Section>
   )
 }
