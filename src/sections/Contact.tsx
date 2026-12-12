@@ -29,7 +29,7 @@ export default function Contact() {
     <section
       id="kontakt"
       aria-labelledby="kontakt-heading"
-      className="flex min-h-svh flex-col items-center justify-center bg-dark-brown px-5 pt-28 pb-20 text-center text-beige"
+      className="section flex flex-col items-center bg-dark-brown text-center text-beige"
     >
       <h2 id="kontakt-heading" className="section-heading">
         {t('contact.heading')}
