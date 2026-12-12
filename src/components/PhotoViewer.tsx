@@ -1,19 +1,12 @@
-import { AnimatePresence, m } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useReducedMotion } from '../hooks/useReducedMotion.ts'
 import Dialog from './Dialog.tsx'
+import Icon from './Icon.tsx'
 
-const drift = {
-  enter: (direction: number) => ({ x: `${direction * 6}%`, opacity: 0 }),
-  center: { x: '0%', opacity: 1 },
-  exit: (direction: number) => ({ x: `${direction * -6}%`, opacity: 0 }),
-}
-
-const arrows = {
-  previous: { step: -1, order: 'order-1', path: 'M15 5l-7 7 7 7' },
-  next: { step: 1, order: 'order-3', path: 'M9 5l7 7-7 7' },
-} as const
+const arrows = [
+  { name: 'previous', step: -1, order: 'order-1', path: 'M15 5l-7 7 7 7' },
+  { name: 'next', step: 1, order: 'order-3', path: 'M9 5l7 7-7 7' },
+] as const
 
 type Props = {
   photos: readonly { src: string; alt: string }[]
@@ -29,9 +22,8 @@ export default function PhotoViewer({
   onClose,
 }: Props) {
   const { t } = useTranslation()
-  const reduced = useReducedMotion()
   const [direction, setDirection] = useState(1)
-  const swipeStart = useRef<number | null>(null)
+  const swipeStart = useRef(0)
   const photo = photos[index]
 
   const move = (step: number) => {
@@ -39,48 +31,32 @@ export default function PhotoViewer({
     onChange((index + step + photos.length) % photos.length)
   }
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowLeft') move(-1)
-      if (event.key === 'ArrowRight') move(1)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
-
   return (
-    <Dialog label={t('gallery.viewer')} onClose={onClose}>
+    <Dialog
+      aria-label={t('gallery.viewer')}
+      onDismiss={onClose}
+      onKeyDown={({ key }) => {
+        if (key === 'ArrowLeft') move(-1)
+        if (key === 'ArrowRight') move(1)
+      }}
+    >
       <figure className="flex h-[calc(100%-2rem)] flex-col items-center gap-4">
         <div
           className="relative min-h-0 w-full flex-1 touch-pan-y"
           onPointerDown={(event) => (swipeStart.current = event.clientX)}
           onPointerUp={(event) => {
-            if (swipeStart.current === null) return
             const distance = event.clientX - swipeStart.current
-            swipeStart.current = null
             if (Math.abs(distance) > 50) move(distance > 0 ? -1 : 1)
           }}
         >
-          <AnimatePresence initial={false} custom={direction}>
-            <m.div
-              key={photo.src}
-              custom={direction}
-              variants={reduced ? undefined : drift}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.45, ease: 'easeOut' }}
-              className="absolute inset-0 flex items-center justify-center"
-            >
-              <img
-                src={photo.src}
-                alt={photo.alt}
-                draggable={false}
-                /* Clip path too: some browsers drop the radius while it moves. */
-                className="max-h-full max-w-full rounded-2xl object-contain [clip-path:inset(0_round_var(--radius-2xl))]"
-              />
-            </m.div>
-          </AnimatePresence>
+          <img
+            key={photo.src}
+            src={photo.src}
+            alt={photo.alt}
+            draggable={false}
+            style={{ '--from': `${direction * 6}%` } as CSSProperties}
+            className="absolute inset-0 m-auto max-h-full max-w-full rounded-2xl motion-safe:animate-[drift_0.45s_ease-out]"
+          />
         </div>
         <div className="relative z-10 flex items-center gap-6">
           <figcaption
@@ -89,26 +65,17 @@ export default function PhotoViewer({
           >
             {index + 1} / {photos.length}
           </figcaption>
-          {Object.entries(arrows).map(([name, arrow]) => (
+          {arrows.map(({ name, step, order, path }) => (
             <button
               key={name}
               type="button"
-              aria-label={t(`gallery.${name as keyof typeof arrows}`)}
-              onClick={() => move(arrow.step)}
-              className={`grid size-12 cursor-pointer place-items-center rounded-full bg-black/30 text-white transition-colors hover:text-muted ${arrow.order}`}
+              aria-label={t(`gallery.${name}`)}
+              onClick={() => move(step)}
+              className={`grid size-12 cursor-pointer place-items-center rounded-full bg-black/30 text-white transition-colors hover:text-muted ${order}`}
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-6"
-              >
-                <path d={arrow.path} />
-              </svg>
+              <Icon>
+                <path d={path} />
+              </Icon>
             </button>
           ))}
         </div>

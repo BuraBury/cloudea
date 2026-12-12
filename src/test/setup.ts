@@ -8,20 +8,14 @@ vi.stubGlobal(
   'IntersectionObserver',
   class {
     observe() {}
-    unobserve() {}
     disconnect() {}
   },
 )
-vi.stubGlobal('matchMedia', (query: string) => ({
-  matches: false,
-  media: query,
-  addEventListener() {},
-  removeEventListener() {},
-  addListener() {},
-  removeListener() {},
-}))
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true
+}
+HTMLDialogElement.prototype.close = function () {
+  this.open = false
 }
 
 afterEach(cleanup)

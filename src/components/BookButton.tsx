@@ -1,15 +1,10 @@
-import { m, useAnimationFrame, useMotionValue } from 'motion/react'
-import { useId, useRef } from 'react'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { booksyUrl } from '../data/links.ts'
-import { useReducedMotion } from '../hooks/useReducedMotion.ts'
 
 const radius = 40
 const circumference = 2 * Math.PI * radius
 const ringPath = `M ${50 - radius},50 a ${radius},${radius} 0 1,1 ${radius * 2},0 a ${radius},${radius} 0 1,1 ${-radius * 2},0`
-
-const turnSeconds = 40
-const hoverSpeed = 2.5
 
 const sizes = {
   pinned: {
@@ -24,45 +19,25 @@ const sizes = {
   },
 }
 
-type Props = { size?: keyof typeof sizes; className?: string }
+type Props = { size?: keyof typeof sizes }
 
-export default function BookButton({ size = 'pinned', className = '' }: Props) {
+export default function BookButton({ size = 'pinned' }: Props) {
   const { t } = useTranslation()
   const pathId = useId()
-  const reduced = useReducedMotion()
   const { ring, box, core } = sizes[size]
-
-  const rotate = useMotionValue(0)
-  const speed = useRef(1)
-  const target = useRef(1)
-  useAnimationFrame((_, delta) => {
-    if (reduced || !ring) return
-    speed.current += (target.current - speed.current) * Math.min(1, delta / 600)
-    rotate.set(
-      (rotate.get() + (delta / 1000) * (360 / turnSeconds) * speed.current) %
-        360,
-    )
-  })
-  const quicken = () => (target.current = hoverSpeed)
-  const slow = () => (target.current = 1)
 
   return (
     <a
       href={booksyUrl}
       target="_blank"
       rel="noreferrer"
-      onPointerEnter={quicken}
-      onPointerLeave={slow}
-      onFocus={quicken}
-      onBlur={slow}
-      className={`group relative grid place-items-center rounded-full text-white ${box} ${className}`}
+      className={`group relative grid place-items-center rounded-full text-white ${box}`}
     >
       {ring && (
-        <m.svg
+        <svg
           aria-hidden="true"
           viewBox="0 0 100 100"
-          style={{ rotate }}
-          className="pointer-events-none absolute inset-0 size-full overflow-visible"
+          className="pointer-events-none absolute inset-0 size-full overflow-visible motion-safe:animate-[spin_40s_linear_infinite]"
         >
           <defs>
             <path id={pathId} d={ringPath} />
@@ -77,10 +52,10 @@ export default function BookButton({ size = 'pinned', className = '' }: Props) {
               {`${t('bookRing')} ·\u00a0`}
             </textPath>
           </text>
-        </m.svg>
+        </svg>
       )}
       <span
-        className={`grid place-items-center rounded-full border border-gold shadow-[0_0_6px_1px_var(--color-gold),0_0_18px_6px_color-mix(in_srgb,var(--color-gold)_55%,transparent)] px-1 text-center leading-relaxed font-normal tracking-[0.3em] uppercase backdrop-blur-sm transition-colors duration-700 group-hover:border-ivory group-focus-visible:border-ivory ${core}`}
+        className={`grid place-items-center rounded-full border border-white/70 shadow-[0_0_6px_1px_var(--color-white),0_0_18px_6px_rgb(255_255_255/0.55)] px-1 text-center leading-relaxed font-normal tracking-[0.3em] uppercase backdrop-blur-sm transition-colors duration-700 group-hover:border-white group-focus-visible:border-white ${core}`}
       >
         {/* Balances the trailing letter spacing so the capitals stay centred. */}
         <span className="pl-[0.3em]">{t('book')}</span>
