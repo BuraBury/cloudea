@@ -42,6 +42,10 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+
   :focus-visible {
     outline: 1px solid var(--color-ivory);
     outline-offset: 4px;
@@ -76,20 +80,6 @@
   .photo-veil > :not(img, picture) {
     position: relative;
     z-index: 1;
-  }
-
-  .sheet {
-    position: relative;
-    z-index: 10;
-    border-top: 1px solid
-      color-mix(in oklab, var(--color-ivory) 30%, transparent);
-    border-radius: 28px 28px 0 0;
-    background: linear-gradient(transparent 98svh, var(--color-deep) 98svh);
-    box-shadow: 0 -50px 40px -10px rgb(0 0 0 / 0.5);
-
-    @media (width >= 48rem) {
-      border-radius: 48px 48px 0 0;
-    }
   }
 
   .glass {
@@ -236,13 +226,26 @@
   }
 }
 
-@keyframes scroll-dim {
+@keyframes drift {
+  from {
+    opacity: 0;
+    translate: var(--from);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dim {
   to {
     opacity: 0.3;
   }
 }
 
-@keyframes scroll-fade-out {
+@keyframes fade-out {
   to {
     opacity: 0;
   }
@@ -251,15 +254,45 @@
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) and (animation-range: 0 1px) {
     .scroll-dim {
-      animation: scroll-dim linear both;
+      animation: dim linear both;
       animation-timeline: scroll(root);
       animation-range: 0 100svh;
     }
 
     .scroll-fade-out {
-      animation: scroll-fade-out linear both;
+      animation: fade-out linear both;
       animation-timeline: scroll(root);
       animation-range: 0 55svh;
+    }
+
+    .reveal {
+      animation: fade-in linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 20%;
+    }
+
+    /* Pinned for the first half of "contain", covered by Contact in the second. */
+    .reasons {
+      view-timeline: --reasons;
+    }
+
+    .reason {
+      animation: fade-in linear both;
+      animation-timeline: --reasons;
+      animation-range: contain calc((var(--i) - 1) * 9%) contain
+        calc(var(--i) * 9%);
+    }
+
+    .reasons-dim {
+      animation: dim linear both;
+      animation-timeline: --reasons;
+      animation-range: contain 50% contain 100%;
+    }
+
+    .reasons-circle {
+      animation: fade-out linear both;
+      animation-timeline: --reasons;
+      animation-range: contain 55% contain 77%;
     }
   }
 }
