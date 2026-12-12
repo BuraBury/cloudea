@@ -73,12 +73,12 @@ function CategoryPrices({ category }: { category: Category }) {
         {category.items.map((item) => (
           <li
             key={item.id}
-            className="flex items-center justify-between gap-4 rounded-[26px] border border-grey px-5 py-3 text-[0.8125rem] leading-snug md:text-sm"
+            className="flex items-center justify-between gap-x-2 rounded-[26px] border border-grey px-4 py-3 leading-snug max-[22rem]:flex-wrap md:gap-x-4 md:px-5"
           >
             <span className="min-w-0 wrap-break-word">
               {t(`services.item.${item.id}`)}
             </span>
-            <span className="shrink-0 text-right font-semibold whitespace-nowrap">
+            <span className="ml-auto shrink-0 text-right font-semibold whitespace-nowrap">
               <Price item={item} />
             </span>
           </li>
@@ -92,9 +92,12 @@ function Notes() {
   const { t } = useTranslation()
 
   return (
-    <ul className="mt-14 grid gap-6 pb-7 text-xs leading-relaxed text-red/80 md:mt-20 md:grid-cols-2 md:gap-16">
+    <ul className="mt-14 grid gap-6 leading-relaxed text-brown/80 md:mt-20 md:grid-cols-2 md:gap-16">
       {notes.map((note) => (
-        <li key={note} className="mx-5.25 border-l border-red pl-5 md:max-w-88">
+        <li
+          key={note}
+          className="mx-5.25 border-l border-brown pl-5 md:max-w-88"
+        >
           {t(`services.note.${note}`)}
         </li>
       ))}
@@ -109,13 +112,10 @@ export default function Services() {
     <section
       id="uslugi"
       aria-labelledby="uslugi-heading"
-      className="bg-beige px-5 pt-14 pb-12 text-red md:pt-20 md:pb-16"
+      className="section bg-beige text-brown"
     >
       <div className="mx-auto max-w-5xl">
-        <h2
-          id="uslugi-heading"
-          className="text-center font-serif text-[2.75rem] leading-tight md:text-6xl"
-        >
+        <h2 id="uslugi-heading" className="section-heading text-center">
           {t('services.heading')}
         </h2>
         <div className="mt-14 gap-16 md:mt-24 md:columns-2">

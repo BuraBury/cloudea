@@ -27,11 +27,12 @@ Needs Node 26.
 - `src/sections`: one file per section of the page.
 - `src/components`: parts shared between sections. `Button` takes a text and an
   optional icon from `src/components/icons`.
-- `src/data/links.ts`: the booking link.
+- `src/data/links.ts`: the booking and social media links, and the address.
 - `src/lib/pearlAnimation.ts`: the WebGL mother-of-pearl animation.
 - `src/i18n/locales`: all texts, in Polish and German.
 - `src/index.css`: colours and fonts. Beige is the main colour, blue the
-  secondary one and deep red the accent.
+  secondary one and brown the text and the logo. Dark brown is only for the
+  contact background and grey for the outlines in the price list.
 
 Visitors who prefer reduced motion see a still frame of the animation, and
 browsers without WebGL see a pearl gradient.
