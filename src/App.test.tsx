@@ -56,7 +56,7 @@ describe('pages', () => {
 
   it('shows gallery photos large and steps through them', async () => {
     renderAt('/')
-    const gallery = screen.getByRole('region', { name: 'Galeria' })
+    const gallery = screen.getByRole('region', { name: 'Wybrane stylizacje' })
     await userEvent.click(
       within(gallery).getByRole('button', { name: /panterkę/ }),
     )

@@ -15,7 +15,7 @@
     --portrait-height: calc(min(100cqw - 2.5rem, 64rem) * 0.4 * 1402 / 1122);
     --gallery-photo: min(80cqw, 26rem);
 
-    /* Leaves room for the arrows, so the gallery is as tall as About. */
+    /* Leaves room for the arrows, so the part under the pearl is as tall as About. */
     @variant sm {
       --gallery-photo: calc(var(--portrait-height) - 4.5rem);
     }
@@ -79,7 +79,7 @@
 }
 
 .gallery-photos {
-  @apply -my-2 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 py-2 motion-safe:scroll-smooth md:gap-8;
+  @apply relative -my-2 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 py-2 motion-safe:scroll-smooth md:gap-8;
   scrollbar-width: none;
 
   > li {
@@ -88,8 +88,8 @@
   }
 }
 
-/* Half the gallery: the photo, the arrows and the section's bottom padding. */
-.pearl-band {
+/* Half as tall as the rest: the photo, the arrows and the section's bottom padding. */
+.gallery-pearl {
   height: calc((var(--gallery-photo) + 4.5rem + 3.5rem) / 2);
 
   @variant md {
