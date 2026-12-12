@@ -25,31 +25,13 @@ Needs Node 26.
 
 - `src/pages/HomePage.tsx`: the order of the sections.
 - `src/sections`: one file per section of the page.
-- `src/components`: parts shared between sections.
-- `src/data`: prices, links and the menu.
+- `src/components`: the logo and the canvas behind the hero.
+- `src/lib/pearlAnimation.ts`: the WebGL mother-of-pearl animation.
 - `src/i18n/locales`: all texts, in Polish and German.
-- `src/index.css`: colours, fonts and animations.
+- `src/index.css`: colours and fonts.
 
-Animations are plain CSS, and the scroll effects use scroll-driven animations.
-Browsers without them, and visitors who prefer reduced motion, see the same
-content without the scroll effects.
-
-## Common changes
-
-- **Prices:** `src/data/services.ts`. A new service also needs its name under
-  `services.item` in both language files.
-- **Address and links:** `src/data/links.ts`.
-- **Texts:** `src/i18n/locales/pl.json` and `de.json`. Both need the same keys.
-- **Section order:** `src/pages/HomePage.tsx`, and the same order in
-  `src/data/sections.ts` for the menu. About has to follow Gallery, as it slides
-  over the pinned gallery, and Contact has to follow About, as it slides over
-  the end of it.
-- **Gallery photos:** add the file to `src/assets/gallery`, list it in
-  `src/sections/Gallery.tsx` and describe it under `gallery.photo` in both
-  language files.
-- **Logo:** `src/components/Logo.tsx` on the page, `public/favicon.svg` in the
-  browser tab and `public/og-image.jpg` in link previews.
-- **Colours and fonts:** the `@theme` block in `src/index.css`.
+Visitors who prefer reduced motion see a still frame of the animation, and
+browsers without WebGL see a pearl gradient.
 
 ## Releases
 
