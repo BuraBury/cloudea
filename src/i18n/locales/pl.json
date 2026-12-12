@@ -6,6 +6,38 @@
   },
   "language": "Język",
   "book": "Umów wizytę",
+  "services": {
+    "heading": "Usługi",
+    "length": "Długość {{size}}",
+    "included": "w cenie",
+    "perNailFrom": "od {{price}} / paznokieć",
+    "category": {
+      "gel": "Stylizacja żelowa",
+      "decorations": "Zdobienia",
+      "manicure": "Manicure",
+      "pedicure": "Pedicure kosmetyczny"
+    },
+    "item": {
+      "refill": "Uzupełnienie, korekta żelowa do 3 tygodni",
+      "extension": "Przedłużenie żelowe, odnowa",
+      "strengthening": "Wzmocnienie naturalnej płytki (hybryda lub żel)",
+      "reconstruction": "Rekonstrukcja paznokci obgryzionych",
+      "french": "French / Baby Boomer",
+      "powder": "Pyłek",
+      "princess": "Princess nails",
+      "aura": "Aura, ombre",
+      "other": "Pozostałe zdobienia",
+      "manicure": "Manicure",
+      "removal": "Zdjęcie stylizacji + manicure",
+      "soles": "Opracowanie podeszwy bez hybrydy",
+      "hybrid": "Hybryda bez opracowania podeszwy",
+      "solesHybrid": "Opracowanie podeszwy + hybryda"
+    },
+    "note": {
+      "renewal": "Stylizacja noszona powyżej 3 tygodni traktowana jest jako odnowa.",
+      "technique": "Technikę dobieram indywidualnie do typu naturalnej płytki paznokcia."
+    }
+  },
   "notFound": {
     "title": "Nie znaleziono strony",
     "back": "Wróć na stronę główną"

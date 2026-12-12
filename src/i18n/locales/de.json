@@ -6,6 +6,38 @@
   },
   "language": "Sprache",
   "book": "Termin buchen",
+  "services": {
+    "heading": "Leistungen",
+    "length": "Länge {{size}}",
+    "included": "inklusive",
+    "perNailFrom": "ab {{price}} / Nagel",
+    "category": {
+      "gel": "Gelmodellage",
+      "decorations": "Verzierungen",
+      "manicure": "Maniküre",
+      "pedicure": "Kosmetische Pediküre"
+    },
+    "item": {
+      "refill": "Auffüllen, Gel-Korrektur innerhalb von 3 Wochen",
+      "extension": "Gel-Verlängerung, Neumodellage",
+      "strengthening": "Verstärkung des Naturnagels (UV-Lack oder Gel)",
+      "reconstruction": "Aufbau abgekauter Nägel",
+      "french": "French / Babyboomer",
+      "powder": "Puder",
+      "princess": "Princess Nails",
+      "aura": "Aura, Ombré",
+      "other": "Weitere Verzierungen",
+      "manicure": "Maniküre",
+      "removal": "Entfernen der Modellage + Maniküre",
+      "soles": "Fußsohlenbehandlung ohne UV-Lack",
+      "hybrid": "UV-Lack ohne Fußsohlenbehandlung",
+      "solesHybrid": "Fußsohlenbehandlung + UV-Lack"
+    },
+    "note": {
+      "renewal": "Eine Modellage, die länger als 3 Wochen getragen wurde, gilt als Neumodellage.",
+      "technique": "Die Technik wähle ich individuell passend zu deinem Naturnagel."
+    }
+  },
   "notFound": {
     "title": "Seite nicht gefunden",
     "back": "Zurück zur Startseite"
