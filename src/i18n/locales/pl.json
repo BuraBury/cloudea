@@ -38,6 +38,11 @@
       "technique": "Technikę dobieram indywidualnie do typu naturalnej płytki paznokcia."
     }
   },
+  "about": {
+    "heading": "Poznajmy się",
+    "body": "Mam na imię Klaudia i jestem absolwentką szkoły stylizacji paznokci. Pracuję z pasją i dbałością o detale, żebyś czuła, że jesteś w dobrych rękach.",
+    "photoAlt": "Stylistka Cloudea w kamizelce i krawacie, poprawia okulary przeciwsłoneczne"
+  },
   "notFound": {
     "title": "Nie znaleziono strony",
     "back": "Wróć na stronę główną"

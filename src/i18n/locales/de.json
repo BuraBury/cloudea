@@ -38,6 +38,11 @@
       "technique": "Die Technik wähle ich individuell passend zu deinem Naturnagel."
     }
   },
+  "about": {
+    "heading": "Lernen wir uns kennen",
+    "body": "Ich heiße Klaudia und habe eine Schule für Nageldesign abgeschlossen. Ich arbeite mit Leidenschaft und Liebe zum Detail, damit du dich in guten Händen fühlst.",
+    "photoAlt": "Die Cloudea-Stylistin in Weste und Krawatte rückt ihre Sonnenbrille zurecht"
+  },
   "notFound": {
     "title": "Seite nicht gefunden",
     "back": "Zurück zur Startseite"
