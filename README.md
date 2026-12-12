@@ -27,7 +27,7 @@ Needs Node 26.
 - `src/sections`: one file per section of the page.
 - `src/components`: parts shared between sections. `Button` takes a text and an
   optional icon from `src/components/icons`.
-- `src/data/links.ts`: the booking link.
+- `src/data/links.ts`: the booking and social media links, and the address.
 - `src/lib/pearlAnimation.ts`: the WebGL mother-of-pearl animation.
 - `src/i18n/locales`: all texts, in Polish and German.
 - `src/index.css`: colours and fonts. Beige is the main colour, blue the

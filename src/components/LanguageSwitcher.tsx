@@ -18,7 +18,7 @@ export default function LanguageSwitcher() {
           title={languages[code]}
           aria-pressed={i18n.language === code}
           onClick={() => chooseLanguage(code)}
-          className="min-w-8 cursor-pointer py-2.5 text-red/75 uppercase transition-colors hover:text-red aria-pressed:font-semibold aria-pressed:text-red md:min-w-9"
+          className="min-w-8 cursor-pointer py-2.5 uppercase opacity-75 transition-opacity hover:opacity-100 aria-pressed:font-semibold aria-pressed:opacity-100 md:min-w-9"
         >
           {code}
         </button>

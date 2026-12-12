@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-export function useInView(id: string, rootMargin: string) {
-  const [inView, setInView] = useState(true)
+export function useInView(id: string, rootMargin: string, initial: boolean) {
+  const [inView, setInView] = useState(initial)
 
   useEffect(() => {
     const observer = new IntersectionObserver(

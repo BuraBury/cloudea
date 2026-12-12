@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from './App.tsx'
-import { booksyUrl } from './data/links.ts'
+import { booksyUrl, facebookUrl, instagramUrl } from './data/links.ts'
 import i18n, { initialLanguage } from './i18n'
 import de from './i18n/locales/de.json'
 import pl from './i18n/locales/pl.json'
@@ -25,10 +25,11 @@ describe('pages', () => {
 
   it('links the navbar button to Booksy', () => {
     renderAt('/')
-    expect(screen.getByRole('link', { name: 'Umów wizytę' })).toHaveAttribute(
-      'href',
-      booksyUrl,
-    )
+    expect(
+      within(screen.getByRole('banner')).getByRole('link', {
+        name: 'Umów wizytę',
+      }),
+    ).toHaveAttribute('href', booksyUrl)
   })
 
   it('lists the services with their prices', () => {
@@ -51,6 +52,21 @@ describe('pages', () => {
 
     expect(within(about).getByText(/Mam na imię Klaudia/)).toBeVisible()
     expect(within(about).getByRole('img')).toHaveAccessibleName(/Stylistka/)
+  })
+
+  it('shows the address with booking and social links', () => {
+    renderAt('/')
+    const contact = within(
+      screen.getByRole('region', { name: 'Do zobaczenia' }),
+    )
+    const link = (name: RegExp) => contact.getByRole('link', { name })
+
+    expect(contact.getByRole('group')).toHaveTextContent(
+      'Armii Krajowej 9659-900 Zgorzelec',
+    )
+    expect(link(/Umów wizytę/)).toHaveAttribute('href', booksyUrl)
+    expect(link(/Instagram/)).toHaveAttribute('href', instagramUrl)
+    expect(link(/Facebook/)).toHaveAttribute('href', facebookUrl)
   })
 
   it('links back home from an unknown address', () => {
@@ -80,7 +96,11 @@ describe('languages', () => {
     renderAt('/')
     await userEvent.click(screen.getByRole('button', { name: 'de' }))
 
-    expect(screen.getByRole('link', { name: 'Termin buchen' })).toBeVisible()
+    expect(
+      within(screen.getByRole('banner')).getByRole('link', {
+        name: 'Termin buchen',
+      }),
+    ).toBeVisible()
     expect(document.documentElement.lang).toBe('de')
     expect(initialLanguage(['pl-PL'])).toBe('de')
   })
