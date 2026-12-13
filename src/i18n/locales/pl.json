@@ -73,6 +73,10 @@
     "instagram": "Instagram: cloudea_nails",
     "facebook": "Facebook: Cloudea nail studio"
   },
+  "policy": {
+    "link": "Regulamin",
+    "contents": "Spis treści"
+  },
   "notFound": {
     "title": "Nie znaleziono strony",
     "back": "Wróć na stronę główną"
