@@ -9,6 +9,7 @@ export default defineConfig({
     'import.meta.env.VITE_VERSION': JSON.stringify(pkg.version),
   },
   test: {
+    dir: './src',
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
   },
