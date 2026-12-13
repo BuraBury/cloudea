@@ -37,7 +37,7 @@ export default function Contact() {
         <HeaderLookArea look="dark" className="sm:hidden" />
         <HeaderLookArea look="half-dark" className="max-sm:hidden" />
         <div className="ml-auto sm:max-w-[calc(var(--container-page)/2)]">
-          <SectionHeading sectionId="kontakt">
+          <SectionHeading>
             {t('contact.heading')}{' '}
             <em className="block text-blue">{t('contact.headingAccent')}</em>
           </SectionHeading>
