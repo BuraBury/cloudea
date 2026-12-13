@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import Emblem from '../components/Emblem.tsx'
 import HeaderLookArea from '../components/HeaderLookArea.tsx'
 import PearlBackground from '../components/PearlBackground.tsx'
+import ScrollHint from '../components/ScrollHint.tsx'
 
 export default function Hero() {
   const { t } = useTranslation()
@@ -17,6 +18,7 @@ export default function Hero() {
             {t('brand.name')} {t('brand.tagline')}
           </span>
         </h1>
+        <ScrollHint />
       </div>
     </section>
   )
