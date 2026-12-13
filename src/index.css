@@ -18,6 +18,11 @@
   --breakpoint-xs: 22rem;
 }
 
+@counter-style letter-bracket {
+  system: extends lower-alpha;
+  suffix: ') ';
+}
+
 @layer base {
   :root {
     --portrait-width: min(100%, 26rem);
