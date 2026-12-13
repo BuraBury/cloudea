@@ -1,26 +1,25 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import leopard from '../assets/gallery/leopard.webp'
-import Button from '../components/Button.tsx'
-import ArrowIcon from '../components/icons/ArrowIcon.tsx'
+import BookingLink from '../components/BookingLink.tsx'
+import ExternalLink from '../components/ExternalLink.tsx'
+import HeaderLookArea from '../components/HeaderLookArea.tsx'
 import FacebookIcon from '../components/icons/FacebookIcon.tsx'
 import InstagramIcon from '../components/icons/InstagramIcon.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
-import { address, booksyUrl, facebookUrl, instagramUrl } from '../data/links.ts'
+import { address, facebookUrl, instagramUrl } from '../data/links.ts'
 
 type SocialLinkProps = { href: string; label: string; icon: ReactNode }
 
 function SocialLink({ href, label, icon }: SocialLinkProps) {
   return (
-    <a
+    <ExternalLink
       href={href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={label}
       className="grid size-14 place-items-center rounded-full border border-current transition-colors duration-300 hover:text-blue"
     >
+      <span className="sr-only">{label}</span>
       {icon}
-    </a>
+    </ExternalLink>
   )
 }
 
@@ -32,9 +31,11 @@ export default function Contact() {
       id="kontakt"
       className="grid auto-rows-fr bg-dark-brown text-beige sm:grid-cols-2"
     >
-      <div id="kontakt-details" className="px-gutter py-section sm:pr-0">
+      <div className="relative px-gutter py-section sm:pr-0">
+        <HeaderLookArea look="dark" className="sm:hidden" />
+        <HeaderLookArea look="half-dark" className="max-sm:hidden" />
         <div className="ml-auto sm:max-w-[calc(var(--container-page)/2)]">
-          <SectionHeading sectionId="kontakt">
+          <SectionHeading>
             {t('contact.heading')}{' '}
             <em className="block text-blue">{t('contact.headingAccent')}</em>
           </SectionHeading>
@@ -45,12 +46,7 @@ export default function Contact() {
             {address.city}
           </address>
           <div className="mt-10">
-            <Button
-              href={booksyUrl}
-              text={t('book')}
-              icon={<ArrowIcon />}
-              variant="filled"
-            />
+            <BookingLink variant="filled" />
           </div>
           <div className="mt-10 flex gap-4">
             <SocialLink

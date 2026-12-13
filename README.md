@@ -26,8 +26,9 @@ Needs Node 26.
 - `src/pages/HomePage.tsx`: the order of the sections.
 - `src/sections`: one file per section of the page, built from `Section` and
   `SectionHeading`.
-- `src/components`: the building blocks of the page. `Button` takes a text and an
-  optional icon from `src/components/icons`.
+- `src/components`: the building blocks of the page. `BookingLink` is the
+  link to Booksy, underlined or filled. Links that leave the site use
+  `ExternalLink`, which opens a new tab and tells screen readers so.
 - `src/assets/gallery`: the gallery photos. List a new one in
   `src/data/gallery.ts` and describe it under `gallery.photo` in both
   language files.

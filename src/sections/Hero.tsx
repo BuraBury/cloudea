@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import HeaderLookArea from '../components/HeaderLookArea.tsx'
 import Logo from '../components/Logo.tsx'
 import PearlBackground from '../components/PearlBackground.tsx'
 
@@ -10,6 +11,7 @@ export default function Hero() {
       id="hero"
       className="relative isolate grid h-svh place-items-center"
     >
+      <HeaderLookArea look="clear" />
       <PearlBackground />
       <h1>
         <Logo className="h-48 w-auto md:h-64 lg:h-72" />
