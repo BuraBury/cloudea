@@ -65,8 +65,8 @@ export default function Price({
   switch (price.kind) {
     case 'single':
       return currency.format(price.amount)
-    case 'perNailFrom':
-      return t('services.perNailFrom', { price: currency.format(price.amount) })
+    case 'perNail':
+      return t('services.perNail', { price: currency.format(price.amount) })
     case 'perLength':
       return <LengthPrices amounts={price.amounts} />
     case 'included':
