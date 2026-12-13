@@ -1,26 +1,24 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import leopard from '../assets/gallery/leopard.webp'
-import Button from '../components/Button.tsx'
-import ArrowIcon from '../components/icons/ArrowIcon.tsx'
+import BookingLink from '../components/BookingLink.tsx'
+import ExternalLink from '../components/ExternalLink.tsx'
 import FacebookIcon from '../components/icons/FacebookIcon.tsx'
 import InstagramIcon from '../components/icons/InstagramIcon.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
-import { address, booksyUrl, facebookUrl, instagramUrl } from '../data/links.ts'
+import { address, facebookUrl, instagramUrl } from '../data/links.ts'
 
 type SocialLinkProps = { href: string; label: string; icon: ReactNode }
 
 function SocialLink({ href, label, icon }: SocialLinkProps) {
   return (
-    <a
+    <ExternalLink
       href={href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={label}
       className="grid size-14 place-items-center rounded-full border border-current transition-colors duration-300 hover:text-blue"
     >
+      <span className="sr-only">{label}</span>
       {icon}
-    </a>
+    </ExternalLink>
   )
 }
 
@@ -45,12 +43,7 @@ export default function Contact() {
             {address.city}
           </address>
           <div className="mt-10">
-            <Button
-              href={booksyUrl}
-              text={t('book')}
-              icon={<ArrowIcon />}
-              variant="filled"
-            />
+            <BookingLink variant="filled" />
           </div>
           <div className="mt-10 flex gap-4">
             <SocialLink
