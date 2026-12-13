@@ -30,8 +30,6 @@ npm install
 npm run dev
 ```
 
-Dependencies use exact versions. Add one with plain `npm install <package>`, and `.npmrc` makes sure the exact version is saved.
-
 Run `npm run check` before you push: it checks the formatting, lints, tests and builds.
 
 ## Where to change things
@@ -43,6 +41,8 @@ Run `npm run check` before you push: it checks the formatting, lints, tests and 
 | Prices, links and policy  | `src/data`                                                                                |
 | Page sections             | `src/sections`                                                                            |
 | Colours, spacing and type | `src/index.css`                                                                           |
+
+Dependencies use exact versions. Add one with plain `npm install <package>`, and `.npmrc` makes sure the exact version is saved.
 
 ## Releasing
 
