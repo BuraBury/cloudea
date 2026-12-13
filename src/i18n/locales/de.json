@@ -1,40 +1,12 @@
 {
   "brand": {
     "name": "Cloudea",
-    "tagline": "Nail Studio"
+    "tagline": "Nail Studio",
+    "short": "Cloudea studio"
   },
-  "nav": {
-    "label": "Hauptmenü",
-    "language": "Sprache",
-    "about": "Über mich",
-    "services": "Leistungen",
-    "gallery": "Galerie",
-    "contact": "Kontakt",
-    "menu": "Menü",
-    "close": "Schließen",
-    "top": "Cloudea Nail Studio – zum Seitenanfang"
-  },
+  "language": "Sprache",
   "book": "Termin buchen",
-  "bookRing": "Das Leben ist nicht perfekt. Deine Nägel schon.",
-  "hero": {
-    "photoAlt": "Die Cloudea-Stylistin in Weste und Krawatte rückt ihre Sonnenbrille zurecht"
-  },
-  "about": {
-    "heading": "Lernen wir uns kennen!",
-    "greeting": "Schön, dass du auf meiner Seite vorbeischaust!",
-    "body": "Ich heiße Klaudia und habe eine Schule für Nageldesign abgeschlossen. Ich arbeite mit Leidenschaft und Liebe zum Detail – mir ist wichtig, dass du dich in guten Händen fühlst.",
-    "reasons": {
-      "heading": "Gründe für einen Termin",
-      "item": {
-        "easyCare": "Pflegeleichte Nägel",
-        "confidence": "Mehr Selbstvertrauen",
-        "time": "Zeitersparnis",
-        "safe": "Sicher ausgeführte Modellage",
-        "personal": "Individueller Ansatz",
-        "lasting": "Lang anhaltendes Ergebnis"
-      }
-    }
-  },
+  "opensInNewTab": "(öffnet in neuem Tab)",
   "services": {
     "heading": "Leistungen",
     "length": "Länge {{size}}",
@@ -47,7 +19,7 @@
       "pedicure": "Kosmetische Pediküre"
     },
     "item": {
-      "refill": "Auffüllen, Gel-Korrektur innerhalb von 3 Wochen",
+      "refill": "Auffüllen, Gel-Korrektur",
       "extension": "Gel-Verlängerung, Neumodellage",
       "strengthening": "Verstärkung des Naturnagels (UV-Lack oder Gel)",
       "reconstruction": "Aufbau abgekauter Nägel",
@@ -65,30 +37,39 @@
     "note": {
       "renewal": "Eine Modellage, die länger als 3 Wochen getragen wurde, gilt als Neumodellage.",
       "technique": "Die Technik wähle ich individuell passend zu deinem Naturnagel."
-    },
-    "notesHeading": "Gut zu wissen"
+    }
+  },
+  "about": {
+    "heading": "Lernen wir uns kennen",
+    "body": "Ich heiße Klaudia und habe eine Schule für Nageldesign abgeschlossen. Ich arbeite mit Leidenschaft und Liebe zum Detail, damit du dich in guten Händen fühlst.",
+    "photoAlt": "Die Cloudea-Stylistin in Weste und Krawatte rückt ihre Sonnenbrille zurecht"
   },
   "gallery": {
-    "heading": "Galerie",
+    "heading": "Ausgewählte Designs",
     "photo": {
-      "leopard": "Schwarze Mandelnägel mit Leopardenmuster",
+      "leopard": "Schwarze Mandelnägel im Leopardenmuster",
       "orange": "Lange orange-rosa Nägel mit Glitzer und Blume",
       "nude": "Kurze eckige Nägel in Nude",
-      "blue": "French in Dunkelblau und Rosa mit Glitzerpartikeln",
+      "galaxy": "French in Dunkelblau und Rosa mit Glitzerpartikeln",
+      "french": "Klassisches French auf eckigen Nägeln",
       "butterfly": "Langer Nagel mit Schmetterlingsflügel und Kristallen",
-      "french": "Dezentes French auf kurzen Nägeln"
+      "pink": "Rosa Nägel mit goldenem Glitzer am Nagelansatz",
+      "ombre": "Sehr lange Nägel im Ombré aus Lila und Mint",
+      "glitter": "Puderrosa mit zartem Glitzer",
+      "pedicure": "Rote Pediküre mit einem Ring in Schlangenform"
     },
     "viewer": "Fotoansicht",
     "previous": "Vorheriges Foto",
-    "next": "Nächstes Foto"
+    "next": "Nächstes Foto",
+    "close": "Schließen"
   },
   "contact": {
-    "instagram": "Instagram: cloudea_nails (öffnet in neuem Tab)",
-    "heading": "Kontakt",
-    "facebook": "Facebook: Cloudea nail studio (öffnet in neuem Tab)"
-  },
-  "footer": {
-    "rights": "Alle Rechte vorbehalten"
+    "heading": "Bis bald",
+    "headingAccent": "im Studio",
+    "address": "Adresse",
+    "photoAlt": "Hand mit schwarzen Nägeln im Leopardenmuster und goldenen Ringen",
+    "instagram": "Instagram: cloudea_nails",
+    "facebook": "Facebook: Cloudea nail studio"
   },
   "notFound": {
     "title": "Seite nicht gefunden",

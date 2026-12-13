@@ -1,52 +1,50 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-night: #5d605e;
-  --color-deep: #4f504e;
-  --color-shade: #161514;
-  --color-ivory: #f2ede6;
-  --color-muted: #e2ddd6;
-  --color-gold: #d4b47a;
-  --font-serif: 'Playfair Display Variable', serif;
-  --font-sans: 'Montserrat Variable', sans-serif;
-}
-
-/* Leaves out landscape phones, too short for the gallery below the header. */
-@custom-variant pinnable {
-  @media (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
-    @slot;
-  }
+  --color-beige: #e5e3da;
+  --color-blue: #879ead;
+  --color-brown: #352820;
+  --color-dark-brown: #29211c;
+  --color-grey: #d2ccc2;
+  --font-sans: 'Jost Variable', sans-serif;
+  /* Pinyon Script stands in on devices without Snell Roundhand. */
+  --font-script: 'Snell Roundhand', 'Pinyon Script', cursive;
+  --text-label: 0.6875rem;
+  --text-heading: clamp(2.75rem, 6.5vw, 3.75rem);
+  --text-heading--line-height: 1.25;
+  --spacing-gutter: 1.25rem;
+  --spacing-section: 3.5rem;
+  --container-page: 64rem;
+  --breakpoint-xs: 22rem;
 }
 
 @layer base {
-  html {
-    scroll-padding-top: 4rem;
-  }
+  :root {
+    --portrait-width: min(100%, 26rem);
+    --gallery-photo: min(80cqw, 26rem);
+    --gallery-arrows: 4.5rem;
+    /* Half as tall as the rest of the gallery. */
+    --gallery-pearl: calc(
+      (var(--gallery-photo) + var(--gallery-arrows) + var(--spacing-section)) /
+        2
+    );
 
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
+    @variant sm {
+      --portrait-width: calc(
+        min(100cqw - 2 * var(--spacing-gutter), var(--container-page)) * 0.4
+      );
+      --portrait-height: calc(var(--portrait-width) * 1402 / 1122);
+      /* With the arrows as tall as the portrait, which makes the gallery match About. */
+      --gallery-photo: calc(var(--portrait-height) - var(--gallery-arrows));
+    }
+
+    @variant md {
+      --spacing-section: 5rem;
     }
   }
 
-  :root {
-    color-scheme: dark;
-  }
-
   body {
-    @apply bg-night font-sans font-light text-white antialiased;
-  }
-
-  /* Starts below the header: Safari tints its top bar from the topmost fixed layer, and grain there reads as page content. */
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 4rem 0 0;
-    z-index: 50;
-    pointer-events: none;
-    opacity: 0.07;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    @apply bg-beige font-sans text-brown antialiased;
   }
 
   body:has(dialog[open]) {
@@ -54,182 +52,49 @@
   }
 
   :focus-visible {
-    outline: 1px solid var(--color-ivory);
+    outline: 1px solid currentColor;
     outline-offset: 4px;
   }
 }
 
 @layer components {
-  .spaced {
-    font-size: 0.6875rem;
-    font-weight: 400;
-    letter-spacing: 0.42em;
-    text-transform: uppercase;
-  }
-
-  .photo-veil {
-    position: relative;
-    isolation: isolate;
-  }
-
-  .photo-veil::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
+  /* Shows until the canvas draws, and stays where WebGL is unavailable. */
+  .pearl {
     background: linear-gradient(
-      color-mix(in srgb, var(--color-shade) 68%, transparent),
-      color-mix(in srgb, var(--color-shade) 95%, transparent)
+      160deg,
+      #ece8e1,
+      #d9d3c9 45%,
+      #f2efea 70%,
+      #d6cfc4
     );
   }
 
-  .photo-veil > :not(img, picture) {
-    position: relative;
-    z-index: 1;
+  .page-width {
+    @apply mx-auto w-full max-w-page;
+  }
+
+  .spaced {
+    @apply text-label font-medium tracking-[0.42em] uppercase;
   }
 
   .glass {
-    --glass: var(--color-night);
-    --tint: 82%;
-    --edge: 30%;
-    --rise: calc(var(--tint) - var(--edge));
-    position: absolute;
-    z-index: -1;
-    pointer-events: none;
-    border-radius: inherit;
-    /* Eases into the tint: a straight ramp leaves a visible edge where it stops. */
-    background: linear-gradient(
-      color-mix(in oklab, var(--glass) var(--edge), transparent),
-      color-mix(
-          in oklab,
-          var(--glass) calc(var(--edge) + var(--rise) * 0.488),
-          transparent
-        )
-        1.4rem,
-      color-mix(
-          in oklab,
-          var(--glass) calc(var(--edge) + var(--rise) * 0.784),
-          transparent
-        )
-        2.8rem,
-      color-mix(
-          in oklab,
-          var(--glass) calc(var(--edge) + var(--rise) * 0.936),
-          transparent
-        )
-        4.2rem,
-      color-mix(
-          in oklab,
-          var(--glass) calc(var(--edge) + var(--rise) * 0.992),
-          transparent
-        )
-        5.6rem,
-      color-mix(in oklab, var(--glass) var(--tint), transparent) 7rem 60%,
-      var(--glass) 96%
+    border-bottom: 1px solid
+      color-mix(in oklab, var(--color-brown) 15%, transparent);
+    background: color-mix(
+      in oklab,
+      var(--glass-color, var(--color-beige)) var(--glass-tint, 75%),
+      transparent
     );
-    box-shadow:
-      inset 0 1px 0 color-mix(in oklab, var(--color-ivory) 35%, transparent),
-      inset 0 3rem 3rem -3rem
-        color-mix(in oklab, var(--color-ivory) 30%, transparent);
-    -webkit-backdrop-filter: blur(10px) saturate(1.6) brightness(1.4);
-    backdrop-filter: blur(10px) saturate(1.6) brightness(1.4);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
   }
 
   @media (prefers-reduced-transparency: reduce) {
     .glass {
-      background: var(--glass);
+      background: var(--color-beige);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
-  }
-
-  .nav-line {
-    position: relative;
-  }
-
-  .nav-line::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    bottom: -0.25rem;
-    left: 0;
-    height: 1px;
-    background: var(--color-ivory);
-    scale: 0 1;
-    transform-origin: left;
-  }
-
-  .nav-line:hover::after,
-  .nav-line:focus-visible::after {
-    scale: 1 1;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .nav-line::after {
-      transition: scale 0.6s ease-out;
-    }
-  }
-}
-
-/* The track holds two identical runs, so shifting by half loops seamlessly. */
-.ribbon-track {
-  animation: ribbon 40s linear infinite;
-}
-@media (hover: hover) {
-  .ribbon:hover .ribbon-track {
-    animation-play-state: paused;
-  }
-}
-@keyframes ribbon {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-.phrase {
-  padding-inline: 1.25rem;
-  text-align: center;
-}
-.phrase-copy {
-  display: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .phrase {
-    width: max-content;
-    padding-inline: 0;
-    white-space: nowrap;
-    animation: ribbon 90s linear infinite reverse;
-  }
-  .phrase-copy {
-    display: inline;
-  }
-}
-@media (hover: hover) {
-  .phrase:hover {
-    animation-play-state: paused;
-  }
-}
-.ribbon:has(:focus-visible) {
-  overflow-x: auto;
-}
-.ribbon:has(:focus-visible) .ribbon-track {
-  animation: none;
-}
-.ribbon:has(:focus-visible) .ribbon-copy {
-  display: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ribbon {
-    overflow-x: auto;
-  }
-  .ribbon-track {
-    animation: none;
-  }
-  .ribbon-copy {
-    display: none;
   }
 }
 
@@ -237,82 +102,5 @@
   from {
     opacity: 0;
     translate: var(--from);
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes dim {
-  to {
-    opacity: var(--dim, 0.3);
-  }
-}
-
-@keyframes fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) and (animation-range: 0 1px) {
-    .scroll-dim {
-      animation: dim linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100svh;
-    }
-
-    .scroll-fade-out {
-      animation: fade-out linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 55svh;
-    }
-
-    .reveal {
-      animation: fade-in linear both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 20%;
-    }
-
-    .gallery {
-      view-timeline: --gallery;
-    }
-
-    .gallery-dim {
-      @variant pinnable {
-        --dim: 0.5;
-        animation: dim linear both;
-        animation-timeline: --gallery;
-        animation-range: contain;
-      }
-    }
-
-    /* Pinned for the first half of "contain", covered by Contact in the second. */
-    .reasons {
-      view-timeline: --reasons;
-    }
-
-    .reason {
-      animation: fade-in linear both;
-      animation-timeline: --reasons;
-      animation-range: contain calc((var(--i) - 1) * 9%) contain
-        calc(var(--i) * 9%);
-    }
-
-    .reasons-dim {
-      animation: dim linear both;
-      animation-timeline: --reasons;
-      animation-range: contain 50% contain 100%;
-    }
-
-    .reasons-circle {
-      animation: fade-out linear both;
-      animation-timeline: --reasons;
-      animation-range: contain 55% contain 77%;
-    }
   }
 }
