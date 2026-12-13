@@ -4,13 +4,13 @@
   <img src="public/favicon.svg" alt="Cloudea Nail Studio logo" width="120">
 </p>
 
-Website for Cloudea Nail Studio: a single page in Polish and German, with
-booking on Booksy.
+Website for Cloudea Nail Studio: a home page in Polish and German with booking
+on Booksy, and the salon's policy in Polish at `/regulamin`.
 
 **Live site:** [cloudea-nails.com](https://cloudea-nails.com)
 
 Built with React, TypeScript, Vite and Tailwind CSS. The build prerenders the
-Polish page and the 404 page to HTML.
+Polish home page, the policy and the 404 page to HTML.
 
 ## Run it
 
@@ -33,6 +33,8 @@ Needs Node 26.
   `src/data/gallery.ts` and describe it under `gallery.photo` in both
   language files.
 - `src/data/links.ts`: the booking and social media links, and the address.
+- `src/data/policy.ts`: the salon's policy, word for word as in the salon's
+  document. Addresses in it become plain links that open in the same tab.
 - `src/lib/pearlAnimation.ts`: the WebGL mother-of-pearl animation.
 - `src/i18n/locales`: all texts, in Polish and German.
 - `src/index.css`: the design tokens. `gutter` is the space at the sides of the

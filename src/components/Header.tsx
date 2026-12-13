@@ -33,7 +33,7 @@ export default function Header() {
         className={`glass absolute inset-0 -z-10 transition-[opacity,background-color] duration-500 ${look.glass}`}
       />
       <a
-        href="#top"
+        href="/#top"
         aria-label={t('brand.short')}
         className={`shrink-0 transition-[color,opacity,visibility] duration-500 ${look.logo}`}
       >
