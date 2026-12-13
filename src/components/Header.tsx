@@ -1,20 +1,22 @@
 import { useTranslation } from 'react-i18next'
 import { headerHeight, useHeaderLook } from '../hooks/useHeaderLook.ts'
 import BookingLink from './BookingLink.tsx'
+import Emblem from './Emblem.tsx'
 import LanguageSwitcher from './LanguageSwitcher.tsx'
+import Logo from './Logo.tsx'
 
 const onDark =
   'text-beige [@media(prefers-reduced-transparency:reduce)]:text-brown'
 
 const looks = {
-  glass: { glass: '', name: '', actions: '' },
-  clear: { glass: 'opacity-0', name: '', actions: '' },
+  glass: { glass: '', logo: '', actions: '' },
+  clear: { glass: 'opacity-0', logo: 'invisible opacity-0', actions: '' },
   dark: {
     glass: '[--glass-color:var(--color-dark-brown)]',
-    name: onDark,
+    logo: onDark,
     actions: onDark,
   },
-  'half-dark': { glass: '[--glass-tint:30%]', name: onDark, actions: '' },
+  'half-dark': { glass: '[--glass-tint:30%]', logo: onDark, actions: '' },
 }
 
 export default function Header() {
@@ -24,7 +26,7 @@ export default function Header() {
   return (
     <header
       style={{ height: headerHeight }}
-      className="fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-4 px-gutter max-xs:gap-2"
+      className="fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-gutter sm:gap-4"
     >
       <div
         aria-hidden="true"
@@ -32,12 +34,14 @@ export default function Header() {
       />
       <a
         href="#top"
-        className={`font-serif text-lg leading-tight text-balance transition-colors duration-500 md:text-2xl ${look.name}`}
+        aria-label={t('brand.short')}
+        className={`shrink-0 transition-[color,opacity,visibility] duration-500 ${look.logo}`}
       >
-        {t('brand.short')}
+        <Logo className="h-auto w-45 max-[24.375rem]:hidden" />
+        <Emblem className="h-13 w-auto min-[24.375rem]:hidden" />
       </a>
       <div
-        className={`flex shrink-0 items-center gap-4 text-sm transition-colors duration-500 max-xs:gap-2 md:gap-14 md:text-base ${look.actions}`}
+        className={`flex shrink-0 items-center gap-2 text-sm transition-colors duration-500 sm:gap-4 md:gap-14 md:text-base ${look.actions}`}
       >
         <LanguageSwitcher />
         <BookingLink variant="underlined" />
