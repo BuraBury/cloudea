@@ -23,7 +23,9 @@ Built with React, TypeScript, Vite and Tailwind CSS. Hosted on Cloudflare.
 
 ## Getting started
 
-Run `nvm use` first: it picks the exact Node version from `.nvmrc`, and npm refuses to run on any other version.
+Run `nvm install` first: it installs the exact Node version from `.nvmrc` if needed and switches to it. npm refuses to run on any other version.
+
+When upgrading Node, change `.nvmrc`, `devEngines` and `packageManager` together, or the Cloudflare deploy can fail.
 
 Install scripts of dependencies are blocked by default. If npm warns about a new one, review it with `npm install-scripts ls` and decide with `npm install-scripts approve <package>` or `npm install-scripts deny <package>`.
 
