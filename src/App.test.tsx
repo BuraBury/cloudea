@@ -1,53 +1,18 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
 import i18n, { initialLanguage } from './i18n'
 import de from './i18n/locales/de.json'
 import pl from './i18n/locales/pl.json'
 
-const renderPage = () =>
+const renderAt = (path: string) =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <App />
     </MemoryRouter>,
   )
-
-describe('single page', () => {
-  it('lists the menu links in the order of the sections', () => {
-    const { container } = renderPage()
-    const menu = screen.getByRole('navigation', { name: 'Główne menu' })
-    const targets = within(menu)
-      .getAllByRole('link')
-      .map((link) => link.getAttribute('href')!.slice(1))
-    const order = [...container.querySelectorAll('main section[id]')].map(
-      (section) => section.id,
-    )
-
-    expect(order).toEqual(targets)
-  })
-
-  it('shows gallery photos large and steps through them', async () => {
-    renderPage()
-    await userEvent.click(screen.getByRole('button', { name: /panterką/ }))
-    const viewer = screen.getByRole('dialog', { name: 'Podgląd zdjęcia' })
-    expect(within(viewer).getByText('1 / 6')).toBeInTheDocument()
-
-    await userEvent.click(
-      within(viewer).getByRole('button', { name: 'Poprzednie zdjęcie' }),
-    )
-    expect(within(viewer).getByText('6 / 6')).toBeInTheDocument()
-
-    await userEvent.keyboard('{ArrowRight}')
-    expect(within(viewer).getByText('1 / 6')).toBeInTheDocument()
-
-    await userEvent.click(
-      within(viewer).getByRole('button', { name: 'Zamknij' }),
-    )
-    expect(screen.queryByRole('dialog')).toBeNull()
-  })
-})
 
 const keys = (node: object, prefix = ''): string[] =>
   Object.entries(node).flatMap(([key, value]) =>
@@ -56,8 +21,14 @@ const keys = (node: object, prefix = ''): string[] =>
       : keys(value, `${prefix}${key}.`),
   )
 
+it('links back home from an unknown address', () => {
+  renderAt('/nope')
+  expect(screen.getByRole('link')).toHaveAttribute('href', '/')
+})
+
 describe('languages', () => {
   afterEach(async () => {
+    vi.restoreAllMocks()
     localStorage.clear()
     await i18n.changeLanguage('pl')
   })
@@ -67,10 +38,10 @@ describe('languages', () => {
   })
 
   it('switches the page to German and remembers it', async () => {
-    renderPage()
+    renderAt('/')
     await userEvent.click(screen.getByRole('button', { name: 'de' }))
 
-    expect(screen.getByRole('navigation', { name: 'Hauptmenü' })).toBeVisible()
+    expect(screen.getByRole('region', { name: 'Leistungen' })).toBeVisible()
     expect(document.documentElement.lang).toBe('de')
     expect(initialLanguage(['pl-PL'])).toBe('de')
   })
@@ -78,5 +49,12 @@ describe('languages', () => {
   it('starts in the browser language, falling back to Polish', () => {
     expect(initialLanguage(['en-US', 'de-DE'])).toBe('de')
     expect(initialLanguage(['en-US'])).toBe('pl')
+  })
+
+  it('uses the browser language when storage is blocked', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError')
+    })
+    expect(initialLanguage(['de-DE'])).toBe('de')
   })
 })

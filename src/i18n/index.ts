@@ -12,9 +12,9 @@ export const resources = {
 
 export type Language = keyof typeof resources
 
-export const languages: Record<Language, { name: string; locale: string }> = {
-  pl: { name: 'Polski', locale: 'pl-PL' },
-  de: { name: 'Deutsch', locale: 'de-DE' },
+export const languages: Record<Language, string> = {
+  pl: 'Polski',
+  de: 'Deutsch',
 }
 
 const storageKey = 'language'

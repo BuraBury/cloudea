@@ -1,29 +1,25 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import BookButton from '../components/BookButton.tsx'
-import Icon from '../components/Icon.tsx'
-import Sheet from '../components/Sheet.tsx'
+import leopard from '../assets/gallery/leopard.webp'
+import BookingLink from '../components/BookingLink.tsx'
+import ExternalLink from '../components/ExternalLink.tsx'
+import HeaderLookArea from '../components/HeaderLookArea.tsx'
+import FacebookIcon from '../components/icons/FacebookIcon.tsx'
+import InstagramIcon from '../components/icons/InstagramIcon.tsx'
+import { Section, SectionHeading } from '../components/Section.tsx'
 import { address, facebookUrl, instagramUrl } from '../data/links.ts'
 
-type SocialLinkProps = {
-  href: string
-  label: string
-  name: string
-  children: ReactNode
-}
+type SocialLinkProps = { href: string; label: string; icon: ReactNode }
 
-function SocialLink({ href, label, name, children }: SocialLinkProps) {
+function SocialLink({ href, label, icon }: SocialLinkProps) {
   return (
-    <a
+    <ExternalLink
       href={href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={label}
-      className="flex items-center gap-2 text-lg underline-offset-4 hover:underline"
+      className="grid size-14 place-items-center rounded-full border border-current transition-colors duration-300 hover:text-blue"
     >
-      <Icon>{children}</Icon>
-      {name}
-    </a>
+      <span className="sr-only">{label}</span>
+      {icon}
+    </ExternalLink>
   )
 }
 
@@ -31,45 +27,53 @@ export default function Contact() {
   const { t } = useTranslation()
 
   return (
-    <Sheet
+    <Section
       id="kontakt"
-      // Pulled up one screen to slide over the pinned reasons circle.
-      className="flex min-h-svh flex-col items-center justify-center gap-8 px-5 py-24 text-center motion-safe:-mt-[100svh]"
+      className="grid auto-rows-fr bg-dark-brown text-beige sm:grid-cols-2"
     >
-      <h2 className="font-serif text-white text-6xl md:text-8xl">
-        {t('contact.heading')}
-      </h2>
-      <address className="text-lg not-italic">
-        {address.street}
-        <br />
-        {address.city}
-      </address>
-      <div className="flex flex-col items-center gap-4">
-        <SocialLink
-          href={instagramUrl}
-          label={t('contact.instagram')}
-          name="@cloudea_nails"
-        >
-          <rect x="3" y="3" width="18" height="18" rx="5" />
-          <circle cx="12" cy="12" r="4" />
-          <circle
-            cx="17.2"
-            cy="6.8"
-            r="1.2"
-            fill="currentColor"
-            stroke="none"
-          />
-        </SocialLink>
-        <SocialLink
-          href={facebookUrl}
-          label={t('contact.facebook')}
-          name="Cloudea nail studio"
-        >
-          <circle cx="12" cy="12" r="9" />
-          <path d="M15.5 7.5H14a2 2 0 0 0-2 2V21M9.5 13h5" />
-        </SocialLink>
+      <div className="relative px-gutter py-section sm:pr-0">
+        <HeaderLookArea look="dark" className="sm:hidden" />
+        <HeaderLookArea look="half-dark" className="max-sm:hidden" />
+        <div className="ml-auto sm:max-w-[calc(var(--container-page)/2)]">
+          <SectionHeading>
+            {t('contact.heading')}{' '}
+            <em className="block font-script text-[1.25em] leading-tight font-normal text-blue not-italic">
+              {t('contact.headingAccent')}
+            </em>
+          </SectionHeading>
+          <h3 className="spaced mt-10">{t('contact.address')}</h3>
+          <address className="mt-4 leading-relaxed not-italic">
+            {address.street}
+            <br />
+            {address.city}
+          </address>
+          <div className="mt-10">
+            <BookingLink variant="filled" />
+          </div>
+          <div className="mt-10 flex gap-4">
+            <SocialLink
+              href={instagramUrl}
+              label={t('contact.instagram')}
+              icon={<InstagramIcon />}
+            />
+            <SocialLink
+              href={facebookUrl}
+              label={t('contact.facebook')}
+              icon={<FacebookIcon />}
+            />
+          </div>
+        </div>
       </div>
-      <BookButton size="large" />
-    </Sheet>
+      <div className="relative">
+        <img
+          src={leopard}
+          alt={t('contact.photoAlt')}
+          width={1200}
+          height={1600}
+          loading="lazy"
+          className="absolute inset-0 size-full object-cover object-[50%_45%]"
+        />
+      </div>
+    </Section>
   )
 }

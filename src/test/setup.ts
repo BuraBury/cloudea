@@ -11,6 +11,7 @@ vi.stubGlobal(
     disconnect() {}
   },
 )
+HTMLCanvasElement.prototype.getContext = () => null
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true
 }

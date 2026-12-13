@@ -4,10 +4,10 @@ import { render } from '../dist-ssr/entry-server.js'
 const pages = { '/': 'index.html', '/404': '404.html' }
 const root = '<div id="root"></div>'
 
-const html = await readFile('dist/index.html', 'utf8')
-if (!html.includes(root)) throw new Error(`dist/index.html has no ${root}`)
+const builtPage = await readFile('dist/index.html', 'utf8')
+if (!builtPage.includes(root)) throw new Error(`dist/index.html has no ${root}`)
 
-const template = await inlineStylesheet(html)
+const template = await inlineStylesheet(builtPage)
 
 for (const [url, file] of Object.entries(pages)) {
   const app = await render(url)
