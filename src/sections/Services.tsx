@@ -1,66 +1,11 @@
-import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
+import Price from '../components/Price.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
 import { serviceCategories } from '../data/services.ts'
-import { currencySign, formatPrice } from '../lib/format.ts'
 
 type Category = (typeof serviceCategories)[number]
-type Item = Category['items'][number]
-type Sizes = Extract<Item, { sizes: object }>['sizes']
 
 const notes = serviceCategories.flatMap((category) => category.notes)
-
-function SizePrices({ sizes }: { sizes: Sizes }) {
-  const { t, i18n } = useTranslation()
-  const prices = Object.entries(sizes)
-  const label = 'text-label font-normal'
-  const dot = 'px-[0.3em]'
-
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        className="inline-grid grid-flow-col grid-rows-[auto_auto] justify-items-center"
-      >
-        {prices.map(([size, price], i) => (
-          <Fragment key={size}>
-            {i > 0 && (
-              <>
-                <span className={`${label} ${dot}`}>·</span>
-                <span className={dot}>·</span>
-              </>
-            )}
-            <span className={label}>{size}</span>
-            <span>{price}</span>
-          </Fragment>
-        ))}
-        <span className="row-start-2 pl-[0.3em]">
-          {currencySign(i18n.language)}
-        </span>
-      </span>
-      <span className="sr-only">
-        {prices
-          .map(
-            ([size, price]) =>
-              `${t('services.length', { size })}: ${formatPrice(price, i18n.language)}`,
-          )
-          .join(', ')}
-      </span>
-    </>
-  )
-}
-
-function Price({ item }: { item: Item }) {
-  const { t, i18n } = useTranslation()
-
-  if ('sizes' in item) return <SizePrices sizes={item.sizes} />
-
-  const amount: number = item.price
-  if (amount === 0) return t('services.included')
-
-  const price = formatPrice(amount, i18n.language)
-  return 'perNailFrom' in item ? t('services.perNailFrom', { price }) : price
-}
 
 function CategoryPrices({ category }: { category: Category }) {
   const { t } = useTranslation()
@@ -80,7 +25,7 @@ function CategoryPrices({ category }: { category: Category }) {
               {t(`services.item.${item.id}`)}
             </span>
             <span className="ml-auto shrink-0 text-right font-semibold whitespace-nowrap">
-              <Price item={item} />
+              <Price price={item.price} />
             </span>
           </li>
         ))}
