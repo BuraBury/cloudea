@@ -26,7 +26,7 @@ export function SectionHeading({
   return (
     <h2
       id={headingId(sectionId)}
-      className={`font-serif text-heading text-balance ${className}`}
+      className={`text-heading font-medium text-balance ${className}`}
     >
       {children}
     </h2>

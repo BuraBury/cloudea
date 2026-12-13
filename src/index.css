@@ -6,8 +6,9 @@
   --color-brown: #352820;
   --color-dark-brown: #29211c;
   --color-grey: #d2ccc2;
-  --font-serif: 'Playfair Display Variable', serif;
-  --font-sans: 'Montserrat Variable', sans-serif;
+  --font-sans: 'Jost Variable', sans-serif;
+  /* Pinyon Script stands in on devices without Snell Roundhand. */
+  --font-script: 'Snell Roundhand', 'Pinyon Script', cursive;
   --text-label: 0.6875rem;
   --text-heading: clamp(2.75rem, 6.5vw, 3.75rem);
   --text-heading--line-height: 1.25;
@@ -74,7 +75,7 @@
   }
 
   .spaced {
-    @apply text-label tracking-[0.42em] uppercase;
+    @apply text-label font-medium tracking-[0.42em] uppercase;
   }
 
   .glass {
