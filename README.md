@@ -24,32 +24,27 @@ Needs Node 26.
 ## Where things are
 
 - `src/pages/HomePage.tsx`: the order of the sections.
-- `src/sections`: one file per section of the page.
-- `src/components`: parts shared between sections.
-- `src/data`: prices, links and the menu.
-- `src/i18n/locales`: all texts, in Polish and German.
-- `src/index.css`: colours, fonts and animations.
-
-Animations are plain CSS, and the scroll effects use scroll-driven animations.
-Browsers without them, and visitors who prefer reduced motion, see the same
-content without the scroll effects.
-
-## Common changes
-
-- **Prices:** `src/data/services.ts`. A new service also needs its name under
-  `services.item` in both language files.
-- **Address and links:** `src/data/links.ts`.
-- **Texts:** `src/i18n/locales/pl.json` and `de.json`. Both need the same keys.
-- **Section order:** `src/pages/HomePage.tsx`, and the same order in
-  `src/data/sections.ts` for the menu. About has to follow Gallery, as it slides
-  over the pinned gallery, and Contact has to follow About, as it slides over
-  the end of it.
-- **Gallery photos:** add the file to `src/assets/gallery`, list it in
-  `src/sections/Gallery.tsx` and describe it under `gallery.photo` in both
+- `src/sections`: one file per section of the page, built from `Section` and
+  `SectionHeading`.
+- `src/components`: the building blocks of the page. `BookingLink` is the
+  link to Booksy, underlined or filled. Links that leave the site use
+  `ExternalLink`, which opens a new tab and tells screen readers so.
+- `src/assets/gallery`: the gallery photos. List a new one in
+  `src/data/gallery.ts` and describe it under `gallery.photo` in both
   language files.
-- **Logo:** `src/components/Logo.tsx` on the page, `public/favicon.svg` in the
-  browser tab and `public/og-image.jpg` in link previews.
-- **Colours and fonts:** the `@theme` block in `src/index.css`.
+- `src/data/links.ts`: the booking and social media links, and the address.
+- `src/lib/pearlAnimation.ts`: the WebGL mother-of-pearl animation.
+- `src/i18n/locales`: all texts, in Polish and German.
+- `src/index.css`: the design tokens. `gutter` is the space at the sides of the
+  page, `section` the space above and below a section and `page` the widest the
+  content gets. Text uses Tailwind's sizes, plus `heading` and `label`.
+- Colours: beige is the main one, blue the secondary one and brown the text and
+  the logo. Dark brown is for the contact and photo viewer backgrounds, the
+  gallery heading and the filled button's text. Grey is only for the outlines in
+  the price list.
+
+Visitors who prefer reduced motion see a still frame of the animation, and
+browsers without WebGL see a pearl gradient.
 
 ## Releases
 
@@ -66,3 +61,21 @@ Every push to `main` goes live: Cloudflare builds it and runs
 `npx wrangler deploy` with the settings in `wrangler.jsonc`.
 
 The live version is in the page source, in `<meta name="version">`.
+
+### The next major version
+
+The next major version is built on `next`, alongside the official one. Every push
+to `next` goes live on [beta.cloudea-nails.com](https://beta.cloudea-nails.com)
+as its own Worker, `cloudea-beta`, deployed with
+`npx wrangler deploy --env beta`. `public/_headers` keeps the beta out of search
+engines.
+
+- Work on the next version branches from `next` and merges back into it.
+- Fixes for the official site still go through `dev`. After each release, merge
+  `dev` into `next`.
+- Versions on `next` look like `4.0.0-beta.1`. Their GitHub releases are marked
+  as pre-releases.
+
+When it is ready, set the final version on `next`, merge it into `dev` and
+release as above. Then delete `next`, the `cloudea-beta` Worker and the beta
+settings.
