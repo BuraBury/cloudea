@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import Price from '../components/Price.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
+import { policyPath } from '../data/links.ts'
 import { serviceCategories } from '../data/services.ts'
 
 type Category = (typeof serviceCategories)[number]
@@ -34,6 +35,19 @@ function CategoryPrices({ category }: { category: Category }) {
   )
 }
 
+function PolicyLink() {
+  const { t } = useTranslation()
+
+  return (
+    <a
+      href={policyPath}
+      className="underline underline-offset-4 transition-colors duration-300 hover:text-brown"
+    >
+      {t('policy.link')}
+    </a>
+  )
+}
+
 function Notes() {
   const { t } = useTranslation()
 
@@ -41,7 +55,7 @@ function Notes() {
     <ul className="mt-section grid gap-6 leading-relaxed text-brown/80 md:grid-cols-2 md:gap-16">
       {notes.map((note) => (
         <li key={note} className="mx-5 border-l border-brown pl-5 md:max-w-sm">
-          {t(`services.note.${note}`)}
+          {t(`services.note.${note}`)} {note === notes.at(-1) && <PolicyLink />}
         </li>
       ))}
     </ul>
