@@ -30,6 +30,8 @@ npm install
 npm run dev
 ```
 
+Dependencies use exact versions. Add one with plain `npm install <package>`, and `.npmrc` makes sure the exact version is saved.
+
 Run `npm run check` before you push: it checks the formatting, lints, tests and builds.
 
 ## Where to change things
