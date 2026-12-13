@@ -8,7 +8,7 @@ type Props = {
 }
 
 const variants = {
-  underlined: 'border-b border-current py-2.5',
+  underlined: 'border-b border-current py-2.5 max-sm:*:hidden',
   filled:
     'h-14 rounded-xs bg-beige px-7 text-dark-brown transition-colors duration-300 hover:bg-blue outline-beige',
 }
