@@ -25,6 +25,7 @@
 
 @layer base {
   :root {
+    --hero-height: 100lvh;
     --portrait-width: min(100%, 26rem);
     --gallery-photo: min(80cqw, 26rem);
     --gallery-arrows: 4.5rem;
@@ -33,6 +34,11 @@
       (var(--gallery-photo) + var(--gallery-arrows) + var(--spacing-section)) /
         2
     );
+
+    /* iOS Safari shows the page below 100lvh, behind its floating toolbar. */
+    @supports (-webkit-touch-callout: none) {
+      --hero-height: calc(100lvh + 4rem);
+    }
 
     @variant sm {
       --portrait-width: calc(
