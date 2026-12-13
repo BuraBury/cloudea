@@ -2,7 +2,7 @@ export type LengthAmounts = Record<'S' | 'M' | 'L', number>
 
 export type ServicePrice =
   | { kind: 'single'; amount: number }
-  | { kind: 'perNailFrom'; amount: number }
+  | { kind: 'perNail'; amount: number }
   | { kind: 'perLength'; amounts: LengthAmounts }
   | { kind: 'included' }
 
@@ -14,7 +14,7 @@ type ServiceCategory = {
 
 export const serviceCategories = [
   {
-    id: 'gel',
+    id: 'styling',
     items: [
       {
         id: 'refill',
@@ -30,20 +30,27 @@ export const serviceCategories = [
     notes: ['renewal', 'technique'],
   },
   {
-    id: 'decorations',
+    id: 'effects',
     items: [
       { id: 'french', price: { kind: 'included' } },
-      { id: 'powder', price: { kind: 'single', amount: 10 } },
       { id: 'princess', price: { kind: 'single', amount: 20 } },
       { id: 'aura', price: { kind: 'single', amount: 20 } },
-      { id: 'other', price: { kind: 'perNailFrom', amount: 5 } },
     ],
     notes: [],
   },
   {
-    id: 'manicure',
+    id: 'decorations',
     items: [
-      { id: 'manicure', price: { kind: 'single', amount: 40 } },
+      { id: 'simple', price: { kind: 'perNail', amount: 2.5 } },
+      { id: 'intermediate', price: { kind: 'perNail', amount: 5 } },
+      { id: 'advanced', price: { kind: 'perNail', amount: 10 } },
+    ],
+    notes: [],
+  },
+  {
+    id: 'services',
+    items: [
+      { id: 'repair', price: { kind: 'single', amount: 20 } },
       { id: 'removal', price: { kind: 'single', amount: 50 } },
     ],
     notes: [],
