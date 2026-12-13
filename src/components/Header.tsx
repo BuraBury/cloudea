@@ -19,7 +19,7 @@ export default function Header() {
     >
       <div
         aria-hidden="true"
-        className={`glass absolute inset-0 -z-10 transition-opacity duration-500 ${overHero ? 'opacity-0' : ''}`}
+        className={`glass absolute inset-0 -z-10 transition-[opacity,background-color] duration-500 ${overHero ? 'opacity-0' : ''} ${overContact ? 'max-sm:[--glass-color:var(--color-dark-brown)] sm:[--glass-tint:30%]' : ''}`}
       />
       <a
         href="#top"
