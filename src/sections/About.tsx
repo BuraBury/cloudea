@@ -8,11 +8,26 @@ import { Section, SectionHeading } from '../components/Section.tsx'
 const portraitSizes =
   '(min-width: 64rem) 410px, (min-width: 40rem) 40vw, min(26rem, 100vw - 40px)'
 
+function Name() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="9 0 315 72"
+      fill="currentColor"
+      className="relative -z-10 -mx-4 -mb-[5%] w-[calc(100%+2rem)] overflow-visible font-script text-beige opacity-35 sm:absolute sm:bottom-0 sm:left-0 sm:m-0 sm:w-[70%]"
+    >
+      <text y="72" fontSize="100">
+        Klaudia
+      </text>
+    </svg>
+  )
+}
+
 function Portrait() {
   const { t } = useTranslation()
 
   return (
-    <picture className="mt-10 ml-auto block w-(--portrait-width) shrink-0 sm:mt-0">
+    <picture className="ml-auto block w-(--portrait-width)">
       <source
         type="image/avif"
         srcSet={`${portraitSmallAvif} 768w, ${portraitAvif} 1122w`}
@@ -36,9 +51,9 @@ export default function About() {
   const { t } = useTranslation()
 
   return (
-    <Section id="o-mnie" className="bg-blue px-gutter pt-section">
-      <div className="page-width sm:flex sm:items-end sm:gap-8">
-        <div className="sm:self-center sm:pb-section">
+    <Section id="o-mnie" className="isolate bg-blue px-gutter pt-section">
+      <div className="page-width sm:relative sm:flex sm:items-end sm:gap-8">
+        <div className="sm:self-center sm:pb-[20%]">
           <SectionHeading sectionId="o-mnie">
             {t('about.heading')}
           </SectionHeading>
@@ -46,7 +61,10 @@ export default function About() {
             {t('about.body')}
           </p>
         </div>
-        <Portrait />
+        <div className="mt-10 shrink-0 sm:mt-0 sm:ml-auto">
+          <Name />
+          <Portrait />
+        </div>
       </div>
     </Section>
   )
