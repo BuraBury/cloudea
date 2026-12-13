@@ -20,10 +20,7 @@ export default function Gallery() {
     <Section id="galeria" className="pb-section">
       <div className="relative isolate grid h-(--gallery-pearl) items-end px-gutter pb-6">
         <PearlBackground />
-        <SectionHeading
-          sectionId="galeria"
-          className="page-width text-dark-brown"
-        >
+        <SectionHeading className="page-width text-dark-brown">
           {t('gallery.heading')}
         </SectionHeading>
       </div>
