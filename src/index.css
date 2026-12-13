@@ -115,3 +115,9 @@
     translate: var(--from);
   }
 }
+
+@keyframes stretch {
+  to {
+    scale: 1.3 1;
+  }
+}
