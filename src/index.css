@@ -33,10 +33,9 @@
       --portrait-width: calc(
         min(100cqw - 2 * var(--spacing-gutter), var(--container-page)) * 0.4
       );
+      --portrait-height: calc(var(--portrait-width) * 1402 / 1122);
       /* With the arrows as tall as the portrait, which makes the gallery match About. */
-      --gallery-photo: calc(
-        var(--portrait-width) * 1402 / 1122 - var(--gallery-arrows)
-      );
+      --gallery-photo: calc(var(--portrait-height) - var(--gallery-arrows));
     }
 
     @variant md {

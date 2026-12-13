@@ -54,9 +54,7 @@ export default function About() {
     <Section id="o-mnie" className="isolate bg-blue px-gutter pt-section">
       <div className="page-width sm:relative sm:flex sm:items-end sm:gap-8">
         <div className="sm:self-center sm:pb-[20%]">
-          <SectionHeading sectionId="o-mnie">
-            {t('about.heading')}
-          </SectionHeading>
+          <SectionHeading>{t('about.heading')}</SectionHeading>
           <p className="mt-6 max-w-lg leading-relaxed font-medium text-beige">
             {t('about.body')}
           </p>
