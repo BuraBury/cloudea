@@ -6,6 +6,7 @@
   },
   "language": "Sprache",
   "book": "Termin buchen",
+  "opensInNewTab": "(öffnet in neuem Tab)",
   "services": {
     "heading": "Leistungen",
     "length": "Länge {{size}}",
@@ -67,8 +68,8 @@
     "headingAccent": "im Studio",
     "address": "Adresse",
     "photoAlt": "Hand mit schwarzen Nägeln im Leopardenmuster und goldenen Ringen",
-    "instagram": "Instagram: cloudea_nails (öffnet in neuem Tab)",
-    "facebook": "Facebook: Cloudea nail studio (öffnet in neuem Tab)"
+    "instagram": "Instagram: cloudea_nails",
+    "facebook": "Facebook: Cloudea nail studio"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
