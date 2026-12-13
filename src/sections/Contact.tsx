@@ -37,7 +37,9 @@ export default function Contact() {
         <div className="ml-auto sm:max-w-[calc(var(--container-page)/2)]">
           <SectionHeading>
             {t('contact.heading')}{' '}
-            <em className="block text-blue">{t('contact.headingAccent')}</em>
+            <em className="block font-script text-[1.25em] leading-tight font-normal text-blue not-italic">
+              {t('contact.headingAccent')}
+            </em>
           </SectionHeading>
           <h3 className="spaced mt-10">{t('contact.address')}</h3>
           <address className="mt-4 leading-relaxed not-italic">

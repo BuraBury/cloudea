@@ -6,7 +6,7 @@ export default function NotFoundPage() {
 
   return (
     <main className="grid min-h-svh place-content-center gap-6 p-gutter text-center">
-      <h1 className="font-serif text-heading">{t('notFound.title')}</h1>
+      <h1 className="text-heading font-medium">{t('notFound.title')}</h1>
       <Link to="/" className="underline">
         {t('notFound.back')}
       </Link>

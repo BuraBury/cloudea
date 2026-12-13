@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
+import Emblem from '../components/Emblem.tsx'
 import HeaderLookArea from '../components/HeaderLookArea.tsx'
-import Logo from '../components/Logo.tsx'
 import PearlBackground from '../components/PearlBackground.tsx'
 
 export default function Hero() {
@@ -14,7 +14,7 @@ export default function Hero() {
       <HeaderLookArea look="clear" />
       <PearlBackground />
       <h1>
-        <Logo className="h-48 w-auto md:h-64 lg:h-72" />
+        <Emblem className="h-48 w-auto md:h-64 lg:h-72" />
         <span className="sr-only">
           {t('brand.name')} {t('brand.tagline')}
         </span>

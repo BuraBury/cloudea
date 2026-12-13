@@ -37,17 +37,28 @@ const scrollTo = (section: Element | null) => {
 }
 
 const header = () => {
-  const name = screen.getByRole('link', { name: 'Cloudea nail studio' })
+  const logo = screen.getByRole('link', { name: 'Cloudea studio' })
   const actions = screen.getByRole('group', { name: 'Język' }).parentElement!
   return {
-    glass: !name.previousElementSibling!.classList.contains('opacity-0'),
-    lightName: name.classList.contains('text-beige'),
+    glass: !logo.previousElementSibling!.classList.contains('opacity-0'),
+    logo: !logo.classList.contains('invisible'),
+    lightLogo: logo.classList.contains('text-beige'),
     lightActions: actions.classList.contains('text-beige'),
   }
 }
 
-const clear = { glass: false, lightName: false, lightActions: false }
-const plainGlass = { glass: true, lightName: false, lightActions: false }
+const clear = {
+  glass: false,
+  logo: false,
+  lightLogo: false,
+  lightActions: false,
+}
+const plainGlass = {
+  glass: true,
+  logo: true,
+  lightLogo: false,
+  lightActions: false,
+}
 
 it('follows the section under it', () => {
   render(
@@ -68,15 +79,18 @@ it('follows the section under it', () => {
   expect(header()).toEqual(plainGlass)
 
   scrollTo(contact)
-  expect(header()).toMatchObject({ glass: true, lightName: true })
+  expect(header()).toMatchObject({ glass: true, lightLogo: true })
 
   scrollTo(hero)
   expect(header()).toEqual(clear)
 })
 
 it.each([
-  ['dark', { glass: true, lightName: true, lightActions: true }],
-  ['half-dark', { glass: true, lightName: true, lightActions: false }],
+  ['dark', { glass: true, logo: true, lightLogo: true, lightActions: true }],
+  [
+    'half-dark',
+    { glass: true, logo: true, lightLogo: true, lightActions: false },
+  ],
 ] as const)('suits a %s section', (look, expected) => {
   render(
     <>
