@@ -79,7 +79,7 @@ function CategoryPrices({ category }: { category: Category }) {
             <span className="min-w-0 wrap-break-word">
               {t(`services.item.${item.id}`)}
             </span>
-            <span className="ml-auto shrink-0 text-right font-semibold whitespace-nowrap">
+            <span className="ml-auto shrink-0 text-right font-medium whitespace-nowrap">
               <Price item={item} />
             </span>
           </li>
