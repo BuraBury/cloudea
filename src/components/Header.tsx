@@ -1,9 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { booksyUrl } from '../data/links.ts'
 import { useInView } from '../hooks/useInView.ts'
-import Button from './Button.tsx'
+import BookingLink from './BookingLink.tsx'
 import LanguageSwitcher from './LanguageSwitcher.tsx'
-import ArrowIcon from './icons/ArrowIcon.tsx'
 
 const headerHeight = 80
 
@@ -29,7 +27,7 @@ export default function Header() {
       </a>
       <div className="flex shrink-0 items-center gap-4 text-sm max-xs:gap-2 sm:text-brown md:gap-14 md:text-base">
         <LanguageSwitcher />
-        <Button href={booksyUrl} text={t('book')} icon={<ArrowIcon />} />
+        <BookingLink variant="underlined" />
       </div>
     </header>
   )
