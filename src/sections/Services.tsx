@@ -54,7 +54,7 @@ export default function Services() {
   return (
     <Section id="uslugi" className="px-gutter py-section">
       <div className="page-width">
-        <SectionHeading sectionId="uslugi" className="text-center">
+        <SectionHeading className="text-center">
           {t('services.heading')}
         </SectionHeading>
         <div className="mt-section gap-16 md:columns-2">

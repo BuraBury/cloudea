@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import leopard from '../assets/gallery/leopard.webp'
 import BookingLink from '../components/BookingLink.tsx'
 import ExternalLink from '../components/ExternalLink.tsx'
+import HeaderLookArea from '../components/HeaderLookArea.tsx'
 import FacebookIcon from '../components/icons/FacebookIcon.tsx'
 import InstagramIcon from '../components/icons/InstagramIcon.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
@@ -30,9 +31,11 @@ export default function Contact() {
       id="kontakt"
       className="grid auto-rows-fr bg-dark-brown text-beige sm:grid-cols-2"
     >
-      <div id="kontakt-details" className="px-gutter py-section sm:pr-0">
+      <div className="relative px-gutter py-section sm:pr-0">
+        <HeaderLookArea look="dark" className="sm:hidden" />
+        <HeaderLookArea look="half-dark" className="max-sm:hidden" />
         <div className="ml-auto sm:max-w-[calc(var(--container-page)/2)]">
-          <SectionHeading sectionId="kontakt">
+          <SectionHeading>
             {t('contact.heading')}{' '}
             <em className="block text-blue">{t('contact.headingAccent')}</em>
           </SectionHeading>
