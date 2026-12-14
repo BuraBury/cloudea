@@ -36,7 +36,7 @@ export default function LengthGuide() {
           // The content covers the whole dialog, so only the backdrop hits it directly.
           if (event.target === event.currentTarget) close()
         }}
-        className="fading-dialog m-auto max-h-[calc(100dvh-2*var(--spacing-gutter))] w-[calc(100%-2*var(--spacing-gutter))] max-w-md overflow-y-auto overscroll-contain rounded-xs bg-beige text-brown outline-none! backdrop:bg-dark-brown/70"
+        className="fading-overlay m-auto max-h-[calc(100dvh-2*var(--spacing-gutter))] w-[calc(100%-2*var(--spacing-gutter))] max-w-md overflow-y-auto overscroll-contain rounded-xs bg-beige text-brown outline-none! backdrop:bg-dark-brown/70"
       >
         <div className="grid gap-5 p-gutter">
           <div className="flex items-center justify-between gap-4">
