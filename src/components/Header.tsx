@@ -44,7 +44,7 @@ export default function Header() {
         className={`flex shrink-0 items-center gap-2 text-sm transition-colors duration-500 sm:gap-4 md:gap-14 md:text-base ${look.actions}`}
       >
         <LanguageSwitcher />
-        <BookingLink variant="underlined" />
+        <BookingLink />
       </div>
     </header>
   )
