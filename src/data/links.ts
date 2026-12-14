@@ -4,6 +4,7 @@ export const facebookUrl =
   'https://www.facebook.com/people/Cloudea-nail-studio/61595852429050/'
 
 export const policyPath = '/regulamin'
+export const carePath = '/pielegnacja'
 
 export const address = {
   street: 'Armii Krajowej 96',
