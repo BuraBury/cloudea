@@ -1,4 +1,19 @@
 {
+  "meta": {
+    "home": {
+      "title": "Cloudea Nail Studio",
+      "description": "Nageldesign in Zgorzelec: Gel-Modellage, Verzierungen, Maniküre und Pediküre. Sieh dir Preise und Galerie an und buche deinen Termin über Booksy."
+    },
+    "care": {
+      "title": "Nail Care | Cloudea Nail Studio",
+      "description": "So pflegst du deine Nägel nach der Maniküre: tägliche Gewohnheiten, was du vermeiden solltest und wann der nächste Termin ansteht."
+    },
+    "policy": {
+      "title": "AGB | Cloudea Nail Studio",
+      "description": "Die AGB des Nagelstudios Cloudea in Zgorzelec, in polnischer Sprache."
+    },
+    "imageAlt": "Weißes Cloudea-Logo auf einem Foto schwarzer Nägel im Leopardenmuster"
+  },
   "brand": {
     "name": "Cloudea",
     "tagline": "Nail Studio",
