@@ -11,11 +11,11 @@ const renderAt = (path: string) =>
     </MemoryRouter>,
   )
 
-it('is linked from the gallery section of the home page', () => {
+it('is linked from its own section of the home page', () => {
   renderAt('/')
-  const gallery = screen.getByRole('region', { name: 'Wybrane stylizacje' })
+  const section = screen.getByRole('region', { name: 'Nail care' })
   expect(
-    within(gallery).getByRole('link', {
+    within(section).getByRole('link', {
       name: 'Nail care',
     }),
   ).toHaveAttribute('href', carePath)
