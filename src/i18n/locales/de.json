@@ -5,7 +5,14 @@
     "short": "Cloudea studio"
   },
   "language": "Sprache",
-  "book": "Termin buchen",
+  "booking": {
+    "heading": "Termin buchen",
+    "booksy": "Bei Booksy buchen",
+    "booksyHint": "Freien Termin online wählen",
+    "whatsapp": "Per WhatsApp schreiben",
+    "whatsappHint": "Fragen und Termin klären",
+    "whatsappMessage": "Guten Tag, ich möchte einen Termin buchen."
+  },
   "opensInNewTab": "(öffnet in neuem Tab)",
   "close": "Schließen",
   "services": {
@@ -81,10 +88,7 @@
     "address": "Adresse",
     "photoAlt": "Hand mit schwarzen Nägeln im Leopardenmuster und goldenen Ringen",
     "instagram": "Instagram: cloudea_nails",
-    "facebook": "Facebook: Cloudea nail studio",
-    "booksy": "Bei Booksy buchen",
-    "whatsapp": "Per WhatsApp schreiben",
-    "whatsappMessage": "Guten Tag, ich möchte einen Termin buchen."
+    "facebook": "Facebook: Cloudea nail studio"
   },
   "care": {
     "heading": "Nail Care",
