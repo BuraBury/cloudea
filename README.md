@@ -42,6 +42,8 @@ Run `npm run check` before you push: it checks the formatting, lint and types, r
 | Page sections             | `src/sections`                                                                            |
 | Colours, spacing and type | `src/index.css`                                                                           |
 
+Dependencies use exact versions. Add one with plain `npm install <package>`, and `.npmrc` makes sure the exact version is saved.
+
 ## Releasing
 
 Work lands on `dev`. Every push to `main` goes live.
