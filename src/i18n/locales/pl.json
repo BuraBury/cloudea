@@ -7,9 +7,20 @@
   "language": "Język",
   "book": "Umów wizytę",
   "opensInNewTab": "(otwiera się w nowej karcie)",
+  "close": "Zamknij",
   "services": {
     "heading": "Usługi",
     "length": "Długość {{size}}",
+    "lengthGuide": {
+      "open": "Co oznaczają S, M i L?",
+      "heading": "Długości S, M i L",
+      "description": "Długość określa numer na szablonie, do którego sięga paznokieć.",
+      "range": {
+        "S": "1",
+        "M": "1–3",
+        "L": "3+"
+      }
+    },
     "included": "w cenie",
     "perNail": "{{price}} / paznokieć",
     "category": {
@@ -62,8 +73,7 @@
     },
     "viewer": "Podgląd zdjęcia",
     "previous": "Poprzednie zdjęcie",
-    "next": "Następne zdjęcie",
-    "close": "Zamknij"
+    "next": "Następne zdjęcie"
   },
   "contact": {
     "heading": "Do zobaczenia",

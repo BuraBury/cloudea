@@ -88,6 +88,61 @@
     @apply text-label font-medium tracking-[0.42em] uppercase;
   }
 
+  .text-link {
+    @apply text-brown/80 underline underline-offset-4 transition-colors duration-300 hover:text-brown;
+  }
+
+  .fading-dialog,
+  .fading-dialog::backdrop {
+    opacity: 0;
+    transition: 0.45s ease-out;
+    transition-property: opacity, translate;
+  }
+
+  .fading-dialog[open],
+  .fading-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .fading-dialog[open],
+    .fading-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* Without overlay, a closing dialog would jump out of place before it fades. */
+  @supports (overlay: auto) {
+    .fading-dialog,
+    .fading-dialog::backdrop {
+      transition-property: opacity, translate, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fading-dialog {
+      translate: 0 1rem;
+    }
+
+    .fading-dialog[open] {
+      translate: 0;
+    }
+
+    @starting-style {
+      .fading-dialog[open] {
+        translate: 0 1rem;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fading-dialog,
+    .fading-dialog::backdrop {
+      transition-duration: 0.1s;
+    }
+  }
+
   .glass {
     border-bottom: 1px solid
       color-mix(in oklab, var(--color-brown) 15%, transparent);
