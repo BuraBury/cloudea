@@ -51,11 +51,7 @@ export default function PhotoViewer({
       className="m-0 h-dvh max-h-none w-screen max-w-none flex-col gap-4 overflow-hidden bg-dark-brown p-gutter text-beige outline-none! open:flex"
     >
       <div className="flex justify-end">
-        <IconButton
-          label={t('gallery.close')}
-          icon={<CloseIcon />}
-          onClick={onClose}
-        />
+        <IconButton label={t('close')} icon={<CloseIcon />} onClick={onClose} />
       </div>
       <div
         className="relative min-h-0 flex-1 touch-pan-y"
