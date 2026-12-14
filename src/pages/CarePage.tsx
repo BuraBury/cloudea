@@ -27,11 +27,16 @@ function Intro() {
   const { t } = useTranslation()
 
   return (
-    <div className="shrink-0 px-gutter pt-44 pb-10 text-dark-brown md:pt-[clamp(7rem,30svh-5.5rem,14rem)]">
+    <div className="shrink-0 overflow-x-clip px-gutter pt-44 pb-10 text-dark-brown md:pt-[clamp(7rem,30svh-5.5rem,14rem)]">
       <div className="page-width">
         <h1 className="text-[clamp(3.5rem,8.5vw,6.5rem)] leading-none font-medium md:ml-[50%]">
-          <span lang="en">{t('care.heading')}</span>{' '}
-          <em className="block font-script text-[0.75em] leading-tight font-normal not-italic">
+          <span
+            lang="en"
+            className="block [--from:-2rem] motion-safe:animate-[drift_0.8s_ease-out_0.2s_backwards]"
+          >
+            {t('care.heading')}
+          </span>{' '}
+          <em className="block font-script text-[0.75em] leading-tight font-normal not-italic [--from:2rem] motion-safe:animate-[drift_0.8s_ease-out_0.2s_backwards]">
             {t('care.headingAccent')}
           </em>
         </h1>
