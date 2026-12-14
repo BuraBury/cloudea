@@ -71,6 +71,7 @@ it('follows the section under it', () => {
       <Services />
       <Contact />
     </>,
+    { wrapper: MemoryRouter },
   )
   const hero = screen.getByRole('heading', { level: 1 }).closest('section')
   const services = screen.getByRole('region', { name: 'Usługi' })
@@ -102,6 +103,7 @@ it.each([
         <HeaderLookArea look={look} />
       </section>
     </>,
+    { wrapper: MemoryRouter },
   )
 
   scrollTo(screen.getByTestId('section'))
@@ -127,6 +129,7 @@ it('is plain glass on a page where no section declares a look', () => {
       <Header initialLook="clear" />
       <Services />
     </>,
+    { wrapper: MemoryRouter },
   )
   expect(header()).toEqual(plainGlass)
 })

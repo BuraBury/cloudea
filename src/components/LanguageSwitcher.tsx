@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { chooseLanguage, languages, type Language } from '../i18n'
+import { useLocation } from 'react-router'
+import { languages, type Language } from '../i18n'
+import { languageOf, pathIn } from '../i18n/paths.ts'
 
 export default function LanguageSwitcher() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const { pathname } = useLocation()
 
   return (
     <div
@@ -11,17 +14,17 @@ export default function LanguageSwitcher() {
       className="flex text-xs md:text-sm"
     >
       {(Object.keys(languages) as Language[]).map((code) => (
-        <button
+        <a
           key={code}
-          type="button"
+          href={pathIn(code, pathname)}
           lang={code}
+          hrefLang={code}
           title={languages[code]}
-          aria-pressed={i18n.language === code}
-          onClick={() => chooseLanguage(code)}
-          className="min-w-7 sm:min-w-8 cursor-pointer py-2.5 uppercase opacity-75 transition-opacity hover:opacity-100 aria-pressed:font-medium aria-pressed:opacity-100 md:min-w-9"
+          aria-current={languageOf(pathname) === code ? 'page' : undefined}
+          className="min-w-7 py-2.5 text-center uppercase opacity-75 transition-opacity hover:opacity-100 aria-[current=page]:font-medium aria-[current=page]:opacity-100 sm:min-w-8 md:min-w-9"
         >
           {code}
-        </button>
+        </a>
       ))}
     </div>
   )
