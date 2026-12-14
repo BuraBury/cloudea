@@ -83,6 +83,67 @@
     "instagram": "Instagram: cloudea_nails",
     "facebook": "Facebook: Cloudea nail studio"
   },
+  "care": {
+    "heading": "Nail care",
+    "headingAccent": "między wizytami",
+    "backToTop": "Wróć na górę",
+    "habits": {
+      "oil": {
+        "title": "Oliwka i krem",
+        "text": "Regularnie stosuj oliwkę do skórek i krem nawilżający do dłoni."
+      },
+      "gloves": {
+        "title": "Rękawiczki",
+        "text": "Zakładaj je do prac domowych oraz kontaktu z detergentami i chemią."
+      },
+      "water": {
+        "title": "Mniej wody i gorąca",
+        "text": "Unikaj długiego moczenia dłoni i wysokich temperatur."
+      }
+    },
+    "donts": {
+      "heading": "Lepiej tego nie rób",
+      "not": "Nie",
+      "peel": {
+        "title": "zrywaj",
+        "text": "Nie odrywaj, nie podważaj i nie usuwaj samodzielnie żelu ani hybrydy."
+      },
+      "glue": {
+        "title": "doklejaj",
+        "text": "Gdy stylizacja się odspoi, nie przyklejaj jej samodzielnie."
+      },
+      "pry": {
+        "title": "podważaj",
+        "text": "Paznokcie to nie narzędzia. Chroń je też przed uderzeniami i naciskiem."
+      },
+      "cut": {
+        "title": "wycinaj",
+        "text": "Nie wycinaj samodzielnie skórek, żeby nie uszkodzić skóry."
+      }
+    },
+    "visit": {
+      "heading": "Widzimy się co",
+      "headingAccent": "3–4 tygodnie",
+      "text": "Zazwyczaj tyle mija do uzupełnienia, odnowy lub profesjonalnego zdjęcia stylizacji. Termin zależy od tempa wzrostu i kondycji paznokci.",
+      "weeks": "Tygodnie od wizyty",
+      "damage": "Stylizacja się zapowietrzyła, pękła lub odspoiła? Ustalimy, co dalej.",
+      "contact": "Skontaktuj się ze mną",
+      "break": "Gdy kondycja naturalnej płytki się pogorszy, rozważ przerwę w stylizacjach."
+    },
+    "warning": {
+      "heading": "Kiedy do lekarza?",
+      "text": "Skonsultuj się z lekarzem i poinformuj mnie, jeśli pojawi się:",
+      "symptom": {
+        "redness": "utrzymujące się lub nasilające zaczerwienienie",
+        "itching": "świąd lub pieczenie",
+        "swelling": "obrzęk lub pęcherze",
+        "pain": "ból",
+        "pus": "zmiany ropne",
+        "other": "inny niepokojący objaw"
+      },
+      "disclaimer": "Te zalecenia mają charakter profilaktyczny i pielęgnacyjny. Nie zastępują konsultacji medycznej."
+    }
+  },
   "policy": {
     "link": "Regulamin",
     "contents": "Spis treści"

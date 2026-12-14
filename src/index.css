@@ -29,15 +29,21 @@
     --portrait-width: min(100%, 26rem);
     --gallery-photo: min(80cqw, 26rem);
     --gallery-arrows: 4.5rem;
-    /* Half as tall as the rest of the gallery. */
-    --gallery-pearl: calc(
+    --care-band: 12.125rem;
+    --gallery-header-extra: 8.0625rem;
+    /* Half as tall as the rest of the gallery, plus extra room for the band. */
+    --gallery-header: calc(
       (var(--gallery-photo) + var(--gallery-arrows) + var(--spacing-section)) /
-        2
+        2 + var(--gallery-header-extra)
     );
 
     /* iOS Safari shows the page below 100lvh, behind its floating toolbar. */
     @supports (-webkit-touch-callout: none) {
       --hero-height: calc(100lvh + 4rem);
+    }
+
+    @media (width >= 26rem) {
+      --gallery-header-extra: 6.0625rem;
     }
 
     @variant sm {
@@ -51,11 +57,19 @@
 
     @variant md {
       --spacing-section: 5rem;
+      --care-band: 14.625rem;
+      --gallery-header-extra: 7.3125rem;
     }
   }
 
   body {
     @apply bg-beige font-sans text-brown antialiased;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:has([href='#top']) {
+      scroll-behavior: smooth;
+    }
   }
 
   body:has(dialog[open]) {
@@ -161,6 +175,23 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .rise {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 3rem;
   }
 }
 
