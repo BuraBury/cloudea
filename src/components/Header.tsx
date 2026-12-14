@@ -1,5 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { headerHeight, useHeaderLook } from '../hooks/useHeaderLook.ts'
+import {
+  headerHeight,
+  useHeaderLook,
+  type InitialLook,
+} from '../hooks/useHeaderLook.ts'
+import { useLocalizedPath } from '../hooks/useLocalizedPath.ts'
 import BookingMenu from './BookingMenu.tsx'
 import Emblem from './Emblem.tsx'
 import LanguageSwitcher from './LanguageSwitcher.tsx'
@@ -19,9 +24,12 @@ const looks = {
   'half-dark': { glass: '[--glass-tint:30%]', logo: onDark, actions: '' },
 }
 
-export default function Header() {
+type Props = { initialLook?: InitialLook }
+
+export default function Header({ initialLook = 'glass' }: Props) {
   const { t } = useTranslation()
-  const look = looks[useHeaderLook()]
+  const homePath = useLocalizedPath('/')
+  const look = looks[useHeaderLook(initialLook)]
 
   return (
     <header
@@ -33,7 +41,7 @@ export default function Header() {
         className={`glass absolute inset-0 -z-10 transition-[opacity,background-color] duration-500 ${look.glass}`}
       />
       <a
-        href="/#top"
+        href={`${homePath}#top`}
         aria-label={t('brand.short')}
         className={`shrink-0 transition-[color,opacity,visibility] duration-500 ${look.logo}`}
       >

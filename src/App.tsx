@@ -8,9 +8,9 @@ import PolicyPage from './pages/PolicyPage.tsx'
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path={carePath} element={<CarePage />} />
-      <Route path={policyPath} element={<PolicyPage />} />
+      <Route path="/de?" element={<HomePage />} />
+      <Route path={`/de?${carePath}`} element={<CarePage />} />
+      <Route path={`/de?${policyPath}`} element={<PolicyPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
