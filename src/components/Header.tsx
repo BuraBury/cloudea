@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { headerHeight, useHeaderLook } from '../hooks/useHeaderLook.ts'
-import BookingLink from './BookingLink.tsx'
+import BookingMenu from './BookingMenu.tsx'
 import Emblem from './Emblem.tsx'
 import LanguageSwitcher from './LanguageSwitcher.tsx'
 import Logo from './Logo.tsx'
@@ -44,7 +44,7 @@ export default function Header() {
         className={`flex shrink-0 items-center gap-2 text-sm transition-colors duration-500 sm:gap-4 md:gap-14 md:text-base ${look.actions}`}
       >
         <LanguageSwitcher />
-        <BookingLink />
+        <BookingMenu />
       </div>
     </header>
   )

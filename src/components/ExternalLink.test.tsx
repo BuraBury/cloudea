@@ -10,7 +10,6 @@ import {
 } from '../data/links.ts'
 import i18n from '../i18n'
 
-const booking = { pl: 'Umów wizytę', de: 'Termin buchen' }
 const booksy = { pl: 'Zarezerwuj na Booksy', de: 'Bei Booksy buchen' }
 const whatsapp = {
   pl: {
@@ -33,7 +32,6 @@ afterEach(async () => {
 
 describe.each(['pl', 'de'] as const)('links leaving the site in %s', (lng) => {
   it.each([
-    ['booking in the header', booking[lng], [booksyUrl]],
     ['booking in the contact section', booksy[lng], [booksyUrl]],
     ['Instagram', 'Instagram: cloudea_nails', [instagramUrl]],
     ['Facebook', 'Facebook: Cloudea nail studio', [facebookUrl]],
