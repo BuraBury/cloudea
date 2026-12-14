@@ -17,7 +17,7 @@
 
 - **Mother-of-pearl background** animated in WebGL, still for visitors who prefer reduced motion
 - **Prerendered pages** that show up before any JavaScript runs
-- **Prices, gallery and salon policy** on the site, booking on Booksy
+- **Prices, gallery and salon policy** on the site, booking on Booksy or WhatsApp
 
 Built with React, TypeScript, Vite and Tailwind CSS. Hosted on Cloudflare.
 
