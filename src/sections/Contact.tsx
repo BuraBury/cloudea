@@ -29,7 +29,7 @@ export default function Contact() {
   return (
     <Section
       id="kontakt"
-      className="grid auto-rows-fr bg-dark-brown text-beige sm:grid-cols-2"
+      className="grid scroll-mt-6 auto-rows-fr bg-dark-brown text-beige sm:grid-cols-2 md:scroll-mt-0"
     >
       <div className="relative px-gutter py-section sm:pr-0">
         <HeaderLookArea look="dark" className="sm:hidden" />

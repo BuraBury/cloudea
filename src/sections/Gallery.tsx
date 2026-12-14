@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import CareLink from '../components/CareLink.tsx'
 import PearlBackground from '../components/PearlBackground.tsx'
 import PhotoRow from '../components/PhotoRow.tsx'
 import PhotoViewer from '../components/PhotoViewer.tsx'
@@ -16,11 +17,14 @@ export default function Gallery() {
 
   return (
     <Section id="galeria" className="pb-section">
-      <div className="relative isolate grid h-(--gallery-pearl) items-end px-gutter pb-6">
+      <div className="relative isolate flex h-(--gallery-header) flex-col justify-between">
         <PearlBackground />
-        <SectionHeading className="page-width text-dark-brown">
-          {t('gallery.heading')}
-        </SectionHeading>
+        <CareLink />
+        <div className="shrink-0 px-gutter pb-6 max-sm:pt-4">
+          <SectionHeading className="page-width text-dark-brown">
+            {t('gallery.heading')}
+          </SectionHeading>
+        </div>
       </div>
       <PhotoRow photos={photos} onOpen={setOpenIndex} />
       {openIndex !== null && (
