@@ -27,7 +27,7 @@ function Intro() {
   const { t } = useTranslation()
 
   return (
-    <div className="px-gutter pt-44 pb-10 text-dark-brown md:pt-56">
+    <div className="shrink-0 px-gutter pt-44 pb-10 text-dark-brown md:pt-[clamp(7rem,30svh-5.5rem,14rem)]">
       <div className="page-width">
         <h1 className="text-[clamp(3.5rem,8.5vw,6.5rem)] leading-none font-medium md:ml-[50%]">
           <span lang="en">{t('care.heading')}</span>{' '}
@@ -44,7 +44,7 @@ function Habits() {
   const { t } = useTranslation()
 
   return (
-    <ul className="grid grid-cols-1 md:aspect-3/1 md:grid-cols-3 md:grid-rows-[1fr_auto]">
+    <ul className="grid grid-cols-1 md:basis-[calc(100vw/3)] md:grid-cols-3 md:grid-rows-[1fr_auto]">
       {habits.map(({ id, colors, pearl }) => (
         <li
           key={id}
@@ -175,8 +175,10 @@ export default function CarePage() {
     <>
       <Header />
       <main className="relative">
-        <Intro />
-        <Habits />
+        <div className="md:flex md:max-h-[max(100svh,41rem)] md:flex-col">
+          <Intro />
+          <Habits />
+        </div>
         <Visit />
         <Donts />
         <Warning />
