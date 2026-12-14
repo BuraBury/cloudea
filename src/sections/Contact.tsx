@@ -1,13 +1,21 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import leopard from '../assets/gallery/leopard.webp'
-import BookingLink from '../components/BookingLink.tsx'
+import ButtonLink from '../components/ButtonLink.tsx'
 import ExternalLink from '../components/ExternalLink.tsx'
 import HeaderLookArea from '../components/HeaderLookArea.tsx'
 import FacebookIcon from '../components/icons/FacebookIcon.tsx'
 import InstagramIcon from '../components/icons/InstagramIcon.tsx'
+import WhatsAppIcon from '../components/icons/WhatsAppIcon.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
-import { address, facebookUrl, instagramUrl } from '../data/links.ts'
+import SlidingArrow from '../components/SlidingArrow.tsx'
+import {
+  address,
+  booksyUrl,
+  facebookUrl,
+  instagramUrl,
+  whatsappUrl,
+} from '../data/links.ts'
 
 type SocialLinkProps = { href: string; label: string; icon: ReactNode }
 
@@ -47,8 +55,18 @@ export default function Contact() {
             <br />
             {address.city}
           </address>
-          <div className="mt-10">
-            <BookingLink variant="filled" />
+          <div className="mt-10 grid w-fit gap-4">
+            <ButtonLink href={booksyUrl} variant="filled">
+              {t('contact.booksy')}
+              <SlidingArrow className="max-xs:hidden" />
+            </ButtonLink>
+            <ButtonLink
+              href={`${whatsappUrl}?text=${encodeURIComponent(t('contact.whatsappMessage'))}`}
+              variant="outlined"
+            >
+              <WhatsAppIcon />
+              {t('contact.whatsapp')}
+            </ButtonLink>
           </div>
           <div className="mt-10 flex gap-4">
             <SocialLink
