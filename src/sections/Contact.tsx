@@ -14,7 +14,7 @@ import {
   booksyUrl,
   facebookUrl,
   instagramUrl,
-  whatsappUrl,
+  whatsappLink,
 } from '../data/links.ts'
 
 type SocialLinkProps = { href: string; label: string; icon: ReactNode }
@@ -57,15 +57,15 @@ export default function Contact() {
           </address>
           <div className="mt-10 grid w-fit gap-4">
             <ButtonLink href={booksyUrl} variant="filled">
-              {t('contact.booksy')}
+              {t('booking.booksy')}
               <SlidingArrow className="max-xs:hidden" />
             </ButtonLink>
             <ButtonLink
-              href={`${whatsappUrl}?text=${encodeURIComponent(t('contact.whatsappMessage'))}`}
+              href={whatsappLink(t('booking.whatsappMessage'))}
               variant="outlined"
             >
               <WhatsAppIcon />
-              {t('contact.whatsapp')}
+              {t('booking.whatsapp')}
             </ButtonLink>
           </div>
           <div className="mt-10 flex gap-4">
