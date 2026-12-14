@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { booksyUrl } from '../data/links.ts'
 import ExternalLink from './ExternalLink.tsx'
-import ArrowIcon from './icons/ArrowIcon.tsx'
+import SlidingArrow from './SlidingArrow.tsx'
 
 type Props = { variant: keyof typeof variants }
 
@@ -26,11 +26,7 @@ export default function BookingLink({ variant }: Props) {
       className={`group inline-flex items-center gap-2 whitespace-nowrap md:gap-4 ${link}`}
     >
       {t('book')}
-      <span
-        className={`transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none ${arrow}`}
-      >
-        <ArrowIcon />
-      </span>
+      <SlidingArrow className={arrow} />
     </ExternalLink>
   )
 }
