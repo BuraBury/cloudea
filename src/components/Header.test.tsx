@@ -1,5 +1,8 @@
 import { act, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, it, vi } from 'vitest'
+import App from '../App.tsx'
+import { carePath, policyPath } from '../data/links.ts'
 import Contact from '../sections/Contact.tsx'
 import Hero from '../sections/Hero.tsx'
 import Services from '../sections/Services.tsx'
@@ -63,7 +66,7 @@ const plainGlass = {
 it('follows the section under it', () => {
   render(
     <>
-      <Header />
+      <Header initialLook="clear" />
       <Hero />
       <Services />
       <Contact />
@@ -105,10 +108,23 @@ it.each([
   expect(header()).toEqual(expected)
 })
 
+it.each([
+  ['/', clear],
+  [carePath, plainGlass],
+  [policyPath, plainGlass],
+])('starts on %s in the look of its first section', (path, expected) => {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  )
+  expect(header()).toEqual(expected)
+})
+
 it('is plain glass on a page where no section declares a look', () => {
   render(
     <>
-      <Header />
+      <Header initialLook="clear" />
       <Services />
     </>,
   )

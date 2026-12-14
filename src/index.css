@@ -178,6 +178,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(root) {
+    animation-duration: 0.45s;
+    animation-timing-function: ease-out;
+  }
+
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     .rise {
       animation: rise linear backwards;
