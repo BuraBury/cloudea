@@ -1,38 +1,42 @@
 import { useEffect, useState } from 'react'
+import { readStorage, writeStorage } from '../lib/storage.ts'
 
-export const idleDelay = 5000
-export const scrollThreshold = 50
-
+const idleDelay = 5000
+const scrollThreshold = 50
+const storageKey = 'hasScrolled'
 const activityEvents = ['pointermove', 'pointerdown', 'keydown', 'scroll']
-
-const isNearTop = () => scrollY <= scrollThreshold
 
 export function useScrollHint() {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    const startTimer = () =>
-      setTimeout(() => setVisible(isNearTop()), idleDelay)
-    let timer = startTimer()
+    if (readStorage(storageKey)) return
+
+    const listeners = new AbortController()
+    const options = { passive: true, signal: listeners.signal }
+    let timer: ReturnType<typeof setTimeout> | undefined
 
     const restartTimer = () => {
       clearTimeout(timer)
-      timer = startTimer()
+      timer = setTimeout(() => setVisible(true), idleDelay)
     }
-    const hideOnceScrolled = () => {
-      if (!isNearTop()) setVisible(false)
-    }
-
-    for (const event of activityEvents)
-      addEventListener(event, restartTimer, { passive: true })
-    addEventListener('scroll', hideOnceScrolled, { passive: true })
-
-    return () => {
+    const stop = () => {
       clearTimeout(timer)
-      for (const event of activityEvents)
-        removeEventListener(event, restartTimer)
-      removeEventListener('scroll', hideOnceScrolled)
+      listeners.abort()
     }
+    const finishOnceScrolled = () => {
+      if (scrollY <= scrollThreshold) return
+      setVisible(false)
+      writeStorage(storageKey, 'true')
+      stop()
+    }
+
+    restartTimer()
+    for (const event of activityEvents)
+      addEventListener(event, restartTimer, options)
+    addEventListener('scroll', finishOnceScrolled, options)
+
+    return stop
   }, [])
 
   return visible

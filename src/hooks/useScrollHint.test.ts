@@ -1,6 +1,6 @@
 import { act, fireEvent, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { idleDelay, scrollThreshold, useScrollHint } from './useScrollHint.ts'
+import { useScrollHint } from './useScrollHint.ts'
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -9,6 +9,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  localStorage.clear()
 })
 
 const wait = (milliseconds: number) =>
@@ -20,13 +21,13 @@ const scrollTo = (position: number) => {
 }
 
 it.each(['pointerMove', 'pointerDown', 'keyDown', 'scroll'] as const)(
-  'waits for the whole delay again after %s',
+  'shows after 5 seconds without activity, counted again from %s',
   (event) => {
     const { result } = renderHook(useScrollHint)
 
-    wait(idleDelay - 1)
+    wait(4999)
     fireEvent[event](window)
-    wait(idleDelay - 1)
+    wait(4999)
     expect(result.current).toBe(false)
     wait(1)
     expect(result.current).toBe(true)
@@ -36,22 +37,40 @@ it.each(['pointerMove', 'pointerDown', 'keyDown', 'scroll'] as const)(
 it('stays visible while the mouse moves', () => {
   const { result } = renderHook(useScrollHint)
 
-  wait(idleDelay)
+  wait(5000)
   fireEvent.pointerMove(window)
   expect(result.current).toBe(true)
 })
 
-it('hides once scrolled down a bit and returns only near the top', () => {
+it('hides for good once scrolled down more than 50 pixels', () => {
   const { result } = renderHook(useScrollHint)
 
-  wait(idleDelay)
-  scrollTo(scrollThreshold)
+  wait(5000)
+  scrollTo(50)
   expect(result.current).toBe(true)
-  scrollTo(scrollThreshold + 1)
-  expect(result.current).toBe(false)
-  wait(idleDelay)
+  scrollTo(51)
   expect(result.current).toBe(false)
   scrollTo(0)
-  wait(idleDelay)
+  wait(5000)
+  expect(result.current).toBe(false)
+})
+
+it('never shows to a visitor who scrolled on an earlier visit', () => {
+  const earlierVisit = renderHook(useScrollHint)
+  scrollTo(51)
+  earlierVisit.unmount()
+
+  const { result } = renderHook(useScrollHint)
+  wait(5000)
+  expect(result.current).toBe(false)
+})
+
+it('ignores scrolling after leaving the page', () => {
+  const earlierVisit = renderHook(useScrollHint)
+  earlierVisit.unmount()
+  scrollTo(51)
+
+  const { result } = renderHook(useScrollHint)
+  wait(5000)
   expect(result.current).toBe(true)
 })
