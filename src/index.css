@@ -88,6 +88,10 @@
     @apply text-label font-medium tracking-[0.42em] uppercase;
   }
 
+  .text-link {
+    @apply text-brown/80 underline underline-offset-4 transition-colors duration-300 hover:text-brown;
+  }
+
   .glass {
     border-bottom: 1px solid
       color-mix(in oklab, var(--color-brown) 15%, transparent);
