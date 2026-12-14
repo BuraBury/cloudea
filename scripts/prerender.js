@@ -5,6 +5,15 @@ const pages = [
   { url: '/', file: 'index.html' },
   { url: '/404', file: '404.html' },
   {
+    url: '/pielegnacja',
+    file: 'pielegnacja.html',
+    head: {
+      title: 'Nail care | Cloudea Nail Studio',
+      description:
+        'Jak dbać o paznokcie po manicure: codzienne nawyki, czego unikać i kiedy umówić kolejną wizytę.',
+    },
+  },
+  {
     url: '/regulamin',
     file: 'regulamin.html',
     head: {
