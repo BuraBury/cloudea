@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import PearlBackground from '../components/PearlBackground.tsx'
 import PhotoRow from '../components/PhotoRow.tsx'
 import PhotoViewer from '../components/PhotoViewer.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
@@ -15,10 +14,9 @@ export default function Gallery() {
   }))
 
   return (
-    <Section id="galeria" className="pb-section">
-      <div className="relative isolate grid h-(--gallery-pearl) items-end px-gutter pb-6">
-        <PearlBackground />
-        <SectionHeading className="page-width text-dark-brown">
+    <Section id="galeria" className="py-section">
+      <div className="px-gutter pb-6">
+        <SectionHeading className="page-width">
           {t('gallery.heading')}
         </SectionHeading>
       </div>
