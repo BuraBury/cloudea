@@ -7,9 +7,20 @@
   "language": "Sprache",
   "book": "Termin buchen",
   "opensInNewTab": "(öffnet in neuem Tab)",
+  "close": "Schließen",
   "services": {
     "heading": "Leistungen",
     "length": "Länge {{size}}",
+    "lengthGuide": {
+      "open": "Was bedeuten S, M und L?",
+      "heading": "Längen S, M und L",
+      "description": "Die Länge richtet sich nach der Zahl auf der Schablone, bis zu der der Nagel reicht.",
+      "range": {
+        "S": "1",
+        "M": "1–3",
+        "L": "3+"
+      }
+    },
     "included": "inklusive",
     "perNail": "{{price}} / Nagel",
     "category": {
@@ -62,8 +73,7 @@
     },
     "viewer": "Fotoansicht",
     "previous": "Vorheriges Foto",
-    "next": "Nächstes Foto",
-    "close": "Schließen"
+    "next": "Nächstes Foto"
   },
   "contact": {
     "heading": "Bis bald",

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import LengthGuide from '../components/LengthGuide.tsx'
 import Price from '../components/Price.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
 import { policyPath } from '../data/links.ts'
@@ -10,6 +11,9 @@ const notes = serviceCategories.flatMap((category) => category.notes)
 
 function CategoryPrices({ category }: { category: Category }) {
   const { t } = useTranslation()
+  const hasLengths = category.items.some(
+    ({ price }) => price.kind === 'perLength',
+  )
 
   return (
     <div className="mb-section break-inside-avoid last:mb-0">
@@ -31,6 +35,11 @@ function CategoryPrices({ category }: { category: Category }) {
           </li>
         ))}
       </ul>
+      {hasLengths && (
+        <div className="mt-2 flex justify-end px-4 md:px-5">
+          <LengthGuide />
+        </div>
+      )}
     </div>
   )
 }
@@ -39,10 +48,7 @@ function PolicyLink() {
   const { t } = useTranslation()
 
   return (
-    <a
-      href={policyPath}
-      className="underline underline-offset-4 transition-colors duration-300 hover:text-brown"
-    >
+    <a href={policyPath} className="text-link">
       {t('policy.link')}
     </a>
   )
