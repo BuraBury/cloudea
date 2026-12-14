@@ -5,7 +5,14 @@
     "short": "Cloudea studio"
   },
   "language": "Język",
-  "book": "Umów wizytę",
+  "booking": {
+    "heading": "Umów wizytę",
+    "booksy": "Zarezerwuj na Booksy",
+    "booksyHint": "Wybierz wolny termin online",
+    "whatsapp": "Napisz na WhatsApp",
+    "whatsappHint": "Zapytaj i ustal termin",
+    "whatsappMessage": "Dzień dobry, chcę umówić wizytę."
+  },
   "opensInNewTab": "(otwiera się w nowej karcie)",
   "close": "Zamknij",
   "services": {
@@ -81,10 +88,7 @@
     "address": "Adres",
     "photoAlt": "Dłoń z czarnymi paznokciami w panterkę i złotymi pierścionkami",
     "instagram": "Instagram: cloudea_nails",
-    "facebook": "Facebook: Cloudea nail studio",
-    "booksy": "Zarezerwuj na Booksy",
-    "whatsapp": "Napisz na WhatsApp",
-    "whatsappMessage": "Dzień dobry, chcę umówić wizytę."
+    "facebook": "Facebook: Cloudea nail studio"
   },
   "care": {
     "heading": "Nail care",

@@ -63,6 +63,18 @@
     overflow: hidden;
   }
 
+  @variant max-sm {
+    /* Browsers let taps through a popover's backdrop to the page behind it. */
+    body:has(:popover-open) {
+      overflow: hidden;
+      pointer-events: none;
+
+      :popover-open {
+        pointer-events: auto;
+      }
+    }
+  }
+
   :focus-visible {
     outline: 1px solid currentColor;
     outline-offset: 4px;
@@ -93,53 +105,53 @@
     @apply text-brown/80 underline underline-offset-4 transition-colors duration-300 hover:text-brown;
   }
 
-  .fading-dialog,
-  .fading-dialog::backdrop {
+  .fading-overlay,
+  .fading-overlay::backdrop {
     opacity: 0;
     transition: 0.45s ease-out;
     transition-property: opacity, translate;
   }
 
-  .fading-dialog[open],
-  .fading-dialog[open]::backdrop {
+  .fading-overlay:is([open], :popover-open),
+  .fading-overlay:is([open], :popover-open)::backdrop {
     opacity: 1;
   }
 
   @starting-style {
-    .fading-dialog[open],
-    .fading-dialog[open]::backdrop {
+    .fading-overlay:is([open], :popover-open),
+    .fading-overlay:is([open], :popover-open)::backdrop {
       opacity: 0;
     }
   }
 
-  /* Without overlay, a closing dialog would jump out of place before it fades. */
+  /* Without overlay, a closing dialog or popover would jump before it fades. */
   @supports (overlay: auto) {
-    .fading-dialog,
-    .fading-dialog::backdrop {
+    .fading-overlay,
+    .fading-overlay::backdrop {
       transition-property: opacity, translate, display, overlay;
       transition-behavior: allow-discrete;
     }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .fading-dialog {
-      translate: 0 1rem;
+    .fading-overlay {
+      translate: 0 var(--slide-from, 1rem);
     }
 
-    .fading-dialog[open] {
+    .fading-overlay:is([open], :popover-open) {
       translate: 0;
     }
 
     @starting-style {
-      .fading-dialog[open] {
-        translate: 0 1rem;
+      .fading-overlay:is([open], :popover-open) {
+        translate: 0 var(--slide-from, 1rem);
       }
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .fading-dialog,
-    .fading-dialog::backdrop {
+    .fading-overlay,
+    .fading-overlay::backdrop {
       transition-duration: 0.1s;
     }
   }
