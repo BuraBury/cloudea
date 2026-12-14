@@ -89,7 +89,7 @@ function Visit() {
           </li>
           <li className="border-l border-brown pl-5">
             {t('care.visit.damage')}{' '}
-            <a href="#kontakt" className="underline underline-offset-4">
+            <a href="#kontakt" className="text-link">
               {t('care.visit.contact')}
             </a>
           </li>
