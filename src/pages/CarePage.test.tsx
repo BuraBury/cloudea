@@ -24,9 +24,10 @@ it('is linked from its own section of the home page', () => {
 it('leads from a damaged styling to the contact section', () => {
   renderAt(carePath)
   const contact = screen.getByRole('region', { name: 'Do zobaczenia w studiu' })
-  expect(
-    screen.getByRole('link', { name: 'Skontaktuj się ze mną' }),
-  ).toHaveAttribute('href', `#${contact.id}`)
+  expect(screen.getByRole('link', { name: 'Kontakt' })).toHaveAttribute(
+    'href',
+    `#${contact.id}`,
+  )
 })
 
 it('offers a way back to the top of the page', () => {
