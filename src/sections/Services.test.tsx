@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
 import Services from './Services.tsx'
 
@@ -14,4 +15,27 @@ it.each([
 ])('shows %s', (_, service, price) => {
   render(<Services />)
   expect(screen.getByText(service).closest('li')).toHaveTextContent(price)
+})
+
+it('explains the lengths in a dialog', async () => {
+  render(<Services />)
+  const openGuide = () =>
+    userEvent.click(
+      screen.getByRole('button', { name: 'Co oznaczają S, M i L?' }),
+    )
+  expect(screen.queryByRole('dialog')).toBeNull()
+
+  await openGuide()
+  const guide = screen.getByRole('dialog', { name: 'Długości S, M i L' })
+  expect(guide).toHaveTextContent(/S1M1–3L3\+$/)
+
+  await userEvent.click(within(guide).getByRole('heading'))
+  expect(guide).toBeVisible()
+
+  await userEvent.click(within(guide).getByRole('button', { name: 'Zamknij' }))
+  expect(guide).not.toBeVisible()
+
+  await openGuide()
+  await userEvent.click(guide)
+  expect(guide).not.toBeVisible()
 })
