@@ -30,7 +30,7 @@ npm install
 npm run dev
 ```
 
-Run `npm run check` before you push: it checks the formatting, lints, tests and builds.
+Run `npm run check` before you push: it checks the formatting, lint and types, runs the tests and builds. The same checks run on every pull request.
 
 ## Where to change things
 
@@ -47,5 +47,5 @@ Run `npm run check` before you push: it checks the formatting, lints, tests and 
 Work lands on `dev`. Every push to `main` goes live.
 
 1. On a branch from `dev`, run `npm version <number> --no-git-tag-version` and merge it back.
-2. Merge `dev` into `main` with a pull request.
+2. Open a pull request from `dev` into `main` and merge it once its check has passed.
 3. Publish a GitHub release from `main`, tagged `vX.Y.Z`.
