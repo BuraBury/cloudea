@@ -9,7 +9,7 @@ import Services from '../sections/Services.tsx'
 export default function HomePage() {
   return (
     <>
-      <Header />
+      <Header initialLook="clear" />
       <main className="@container">
         <Hero />
         <Services />

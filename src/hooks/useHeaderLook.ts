@@ -12,11 +12,12 @@ const zones = {
 }
 
 export type HeaderLook = keyof typeof zones
+export type InitialLook = 'clear' | 'glass'
 
 const lookOf = (area: HTMLElement) => area.dataset.headerLook as HeaderLook
 
-export function useHeaderLook() {
-  const [look, setLook] = useState<HeaderLook | 'glass'>('clear')
+export function useHeaderLook(initialLook: InitialLook) {
+  const [look, setLook] = useState<HeaderLook | 'glass'>(initialLook)
 
   useEffect(() => {
     const areas = document.querySelectorAll<HTMLElement>('[data-header-look]')

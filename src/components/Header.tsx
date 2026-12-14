@@ -1,5 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { headerHeight, useHeaderLook } from '../hooks/useHeaderLook.ts'
+import {
+  headerHeight,
+  useHeaderLook,
+  type InitialLook,
+} from '../hooks/useHeaderLook.ts'
 import BookingMenu from './BookingMenu.tsx'
 import Emblem from './Emblem.tsx'
 import LanguageSwitcher from './LanguageSwitcher.tsx'
@@ -19,9 +23,11 @@ const looks = {
   'half-dark': { glass: '[--glass-tint:30%]', logo: onDark, actions: '' },
 }
 
-export default function Header() {
+type Props = { initialLook?: InitialLook }
+
+export default function Header({ initialLook = 'glass' }: Props) {
   const { t } = useTranslation()
-  const look = looks[useHeaderLook()]
+  const look = looks[useHeaderLook(initialLook)]
 
   return (
     <header
