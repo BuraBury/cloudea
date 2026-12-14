@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import ArrowIcon from '../components/icons/ArrowIcon.tsx'
 import PearlBackground from '../components/PearlBackground.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
+import SlidingArrow from '../components/SlidingArrow.tsx'
 import { carePath } from '../data/links.ts'
 
 export default function Care() {
@@ -18,9 +18,7 @@ export default function Care() {
           <SectionHeading className="max-md:text-2xl md:text-3xl">
             <span lang="en">{t('care.heading')}</span>
           </SectionHeading>
-          <span className="shrink-0 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none">
-            <ArrowIcon />
-          </span>
+          <SlidingArrow className="shrink-0" />
         </div>
       </a>
     </Section>
