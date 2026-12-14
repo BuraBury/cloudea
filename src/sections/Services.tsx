@@ -39,10 +39,7 @@ function PolicyLink() {
   const { t } = useTranslation()
 
   return (
-    <a
-      href={policyPath}
-      className="underline underline-offset-4 transition-colors duration-300 hover:text-brown"
-    >
+    <a href={policyPath} className="text-link">
       {t('policy.link')}
     </a>
   )
