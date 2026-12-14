@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { startPearlAnimation } from '../lib/pearlAnimation.ts'
 
-export default function PearlBackground() {
+type Props = { fit?: 'screen' | 'parent' }
+
+export default function PearlBackground({ fit = 'screen' }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => startPearlAnimation(canvas.current!), [])
@@ -11,10 +13,10 @@ export default function PearlBackground() {
       aria-hidden="true"
       className="pearl absolute inset-0 -z-10 overflow-hidden"
     >
-      {/* As tall as the screen everywhere, as the pattern scales with its height. */}
+      {/* The pattern scales with the canvas height, so small areas look zoomed in at screen height. */}
       <canvas
         ref={canvas}
-        className="absolute top-1/2 h-svh min-h-full w-full -translate-y-1/2"
+        className={`absolute top-1/2 min-h-full w-full -translate-y-1/2 ${fit === 'screen' ? 'h-svh' : 'h-full'}`}
       />
     </div>
   )

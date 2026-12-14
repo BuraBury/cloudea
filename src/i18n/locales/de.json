@@ -83,6 +83,67 @@
     "instagram": "Instagram: cloudea_nails",
     "facebook": "Facebook: Cloudea nail studio"
   },
+  "care": {
+    "heading": "Nail Care",
+    "headingAccent": "zwischen den Terminen",
+    "backToTop": "Zurück nach oben",
+    "habits": {
+      "oil": {
+        "title": "Öl und Creme",
+        "text": "Verwende regelmäßig Nagelhautöl und eine feuchtigkeitsspendende Handcreme."
+      },
+      "gloves": {
+        "title": "Handschuhe",
+        "text": "Trage sie bei der Hausarbeit und beim Kontakt mit Reinigungsmitteln und Chemikalien."
+      },
+      "water": {
+        "title": "Weniger Wasser und Hitze",
+        "text": "Vermeide langes Einweichen der Hände und hohe Temperaturen."
+      }
+    },
+    "donts": {
+      "heading": "Das lässt du besser",
+      "not": "Nicht",
+      "peel": {
+        "title": "abreißen",
+        "text": "Gel oder UV-Lack nicht selbst abziehen, abhebeln oder entfernen."
+      },
+      "glue": {
+        "title": "ankleben",
+        "text": "Wenn sich die Modellage löst, klebe sie nicht selbst wieder an."
+      },
+      "pry": {
+        "title": "hebeln",
+        "text": "Nägel sind kein Werkzeug. Schütze sie auch vor Stößen und Druck."
+      },
+      "cut": {
+        "title": "schneiden",
+        "text": "Schneide die Nagelhaut nicht selbst, um die Haut nicht zu verletzen."
+      }
+    },
+    "visit": {
+      "heading": "Wir sehen uns alle",
+      "headingAccent": "3–4 Wochen",
+      "text": "So lange dauert es meist bis zum Auffüllen, zur Neumodellage oder zum professionellen Entfernen. Der Termin hängt davon ab, wie schnell deine Nägel wachsen und in welchem Zustand sie sind.",
+      "weeks": "Wochen seit dem Termin",
+      "damage": "Die Modellage hat Luft gezogen, ist gerissen oder hat sich gelöst? Wir klären, wie es weitergeht.",
+      "contact": "Melde dich bei mir",
+      "break": "Wenn sich der Zustand deines Naturnagels verschlechtert, denk über eine Pause von Modellagen nach."
+    },
+    "warning": {
+      "heading": "Wann zum Arzt?",
+      "text": "Lass dich ärztlich beraten und sag mir Bescheid, wenn Folgendes auftritt:",
+      "symptom": {
+        "redness": "anhaltende oder zunehmende Rötung",
+        "itching": "Juckreiz oder Brennen",
+        "swelling": "Schwellung oder Bläschen",
+        "pain": "Schmerzen",
+        "pus": "eitrige Stellen",
+        "other": "ein anderes beunruhigendes Symptom"
+      },
+      "disclaimer": "Diese Empfehlungen dienen der Vorbeugung und Pflege. Sie ersetzen keine ärztliche Beratung."
+    }
+  },
   "policy": {
     "link": "AGB (auf Polnisch)",
     "contents": "Inhaltsverzeichnis"
