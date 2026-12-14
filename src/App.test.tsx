@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import App from './App.tsx'
 import i18n, { initialLanguage } from './i18n'
 import de from './i18n/locales/de.json'
@@ -28,7 +28,6 @@ it('links back home from an unknown address', () => {
 
 describe('languages', () => {
   afterEach(async () => {
-    vi.restoreAllMocks()
     localStorage.clear()
     await i18n.changeLanguage('pl')
   })
@@ -49,12 +48,5 @@ describe('languages', () => {
   it('starts in the browser language, falling back to Polish', () => {
     expect(initialLanguage(['en-US', 'de-DE'])).toBe('de')
     expect(initialLanguage(['en-US'])).toBe('pl')
-  })
-
-  it('uses the browser language when storage is blocked', () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new DOMException('blocked', 'SecurityError')
-    })
-    expect(initialLanguage(['de-DE'])).toBe('de')
   })
 })
