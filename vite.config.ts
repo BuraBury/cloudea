@@ -10,58 +10,58 @@ import { languageCodes } from './src/i18n/languages.ts'
 import { pathIn } from './src/i18n/paths.ts'
 
 const routes = rootRoute('__root.tsx', [
-  route('/{-$language}', 'language.tsx', [
-    index('home.tsx'),
-    route(carePath, 'nail-care.tsx'),
-    route(policyPath, 'policy.tsx'),
-  ]),
-  route('/api/hello', 'api/hello.ts'),
+    route('/{-$language}', 'language.tsx', [
+        index('home.tsx'),
+        route(carePath, 'nail-care.tsx'),
+        route(policyPath, 'policy.tsx'),
+    ]),
+    route('/api/hello', 'api/hello.ts'),
 ])
 
 const prerenderedPaths = ['/', carePath, policyPath].flatMap((path) =>
-  languageCodes.map((language) => pathIn(language, path)),
+    languageCodes.map((language) => pathIn(language, path)),
 )
 
 export default defineConfig(({ mode }) => ({
-  plugins: [
-    mode !== 'test' && cloudflare({ viteEnvironment: { name: 'ssr' } }),
-    tanstackStart({
-      router: { virtualRouteConfig: routes },
-      server: { build: { inlineCss: true } },
-      prerender: {
-        enabled: true,
-        autoSubfolderIndex: false,
-        autoStaticPathsDiscovery: false,
-        crawlLinks: false,
-      },
-      pages: prerenderedPaths.map((path) => ({ path })),
-    }),
-    react(),
-    tailwindcss(),
-  ],
-  define: {
-    'import.meta.env.VITE_VERSION': JSON.stringify(pkg.version),
-  },
-  test: {
-    dir: './src',
-    projects: [
-      {
-        extends: true,
-        test: {
-          name: 'browser',
-          environment: 'jsdom',
-          setupFiles: './src/test/setup.ts',
-          exclude: ['**/server.test.ts'],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'server',
-          environment: 'node',
-          include: ['**/server.test.ts'],
-        },
-      },
+    plugins: [
+        mode !== 'test' && cloudflare({ viteEnvironment: { name: 'ssr' } }),
+        tanstackStart({
+            router: { virtualRouteConfig: routes },
+            server: { build: { inlineCss: true } },
+            prerender: {
+                enabled: true,
+                autoSubfolderIndex: false,
+                autoStaticPathsDiscovery: false,
+                crawlLinks: false,
+            },
+            pages: prerenderedPaths.map((path) => ({ path })),
+        }),
+        react(),
+        tailwindcss(),
     ],
-  },
+    define: {
+        'import.meta.env.VITE_VERSION': JSON.stringify(pkg.version),
+    },
+    test: {
+        dir: './src',
+        projects: [
+            {
+                extends: true,
+                test: {
+                    name: 'browser',
+                    environment: 'jsdom',
+                    setupFiles: './src/test/setup.ts',
+                    exclude: ['**/server.test.ts'],
+                },
+            },
+            {
+                extends: true,
+                test: {
+                    name: 'server',
+                    environment: 'node',
+                    include: ['**/server.test.ts'],
+                },
+            },
+        ],
+    },
 }))

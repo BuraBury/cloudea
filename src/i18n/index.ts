@@ -5,19 +5,19 @@ import de from './locales/de.json'
 import pl from './locales/pl.json'
 
 export const resources = {
-  pl: { translation: pl },
-  de: { translation: de },
+    pl: { translation: pl },
+    de: { translation: de },
 } as const satisfies Record<Language, object>
 
 i18n.use(initReactI18next).init({
-  resources,
-  lng: defaultLanguage,
-  fallbackLng: defaultLanguage,
-  initAsync: false,
-  interpolation: { escapeValue: false },
+    resources,
+    lng: defaultLanguage,
+    fallbackLng: defaultLanguage,
+    initAsync: false,
+    interpolation: { escapeValue: false },
 })
 
 export const i18nFor: Record<Language, I18n> = {
-  pl: i18n,
-  de: i18n.cloneInstance({ lng: 'de' }),
+    pl: i18n,
+    de: i18n.cloneInstance({ lng: 'de' }),
 }

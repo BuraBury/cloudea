@@ -5,21 +5,21 @@ import '../i18n'
 
 // jsdom lacks these browser features.
 vi.stubGlobal(
-  'IntersectionObserver',
-  class {
-    observe() {}
-    disconnect() {}
-  },
+    'IntersectionObserver',
+    class {
+        observe() {}
+        disconnect() {}
+    },
 )
 HTMLCanvasElement.prototype.getContext = () => null
 HTMLDialogElement.prototype.showModal = function () {
-  this.open = true
+    this.open = true
 }
 HTMLDialogElement.prototype.close = function () {
-  this.open = false
+    this.open = false
 }
 
 afterEach(() => {
-  cleanup()
-  localStorage.clear()
+    cleanup()
+    localStorage.clear()
 })
