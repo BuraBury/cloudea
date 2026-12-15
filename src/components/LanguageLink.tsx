@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { defaultLanguage, type Language } from '../i18n/languages.ts'
+import { chooseLanguage } from '../i18n/chosenLanguage.ts'
+import type { Language } from '../i18n/languages.ts'
+import { languageSwitch } from '../i18n/languageSwitch.ts'
 
 type Props = {
     language: Language
@@ -11,15 +13,16 @@ type Props = {
     children: ReactNode
 }
 
-export default function LanguageLink({ language, ...props }: Props) {
+export default function LanguageLink({ language, onClick, ...props }: Props) {
     return (
         <Link
-            to="."
-            params={{ language: language === defaultLanguage ? undefined : language }}
-            replace
-            resetScroll={false}
+            {...languageSwitch(language)}
             activeOptions={{ exact: true, includeSearch: false }}
             hrefLang={language}
+            onClick={() => {
+                chooseLanguage(language)
+                onClick?.()
+            }}
             {...props}
         />
     )

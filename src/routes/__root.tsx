@@ -1,12 +1,13 @@
 import '@fontsource-variable/jost'
 import '@fontsource/pinyon-script'
-import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router'
+import { createRootRoute, HeadContent, ScriptOnce, Scripts } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import { siteName, siteUrl } from '../data/links.ts'
 import { useLanguage } from '../hooks/useLanguage.ts'
 import { i18nFor } from '../i18n'
 import '../index.css'
+import { keepScrollPosition } from '../lib/keepScrollPosition.ts'
 import { notFoundTitle } from '../lib/pageHead.ts'
 import NotFoundPage from '../pages/NotFoundPage.tsx'
 
@@ -42,6 +43,7 @@ function Shell({ children }: { children: ReactNode }) {
         <I18nextProvider i18n={i18nFor[language]}>
             <html lang={language}>
                 <head>
+                    <ScriptOnce>{`(${keepScrollPosition})()`}</ScriptOnce>
                     <HeadContent />
                 </head>
                 <body>

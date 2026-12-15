@@ -22,6 +22,15 @@ const prerenderedPaths = ['/', carePath, policyPath].flatMap((path) =>
     languageCodes.map((language) => pathIn(language, path)),
 )
 
+const hideTextUntilFontLoads = {
+    name: 'font-display-block',
+    enforce: 'pre' as const,
+    transform: (code: string, id: string) =>
+        id.includes('@fontsource')
+            ? code.replaceAll('font-display: swap', 'font-display: block')
+            : null,
+}
+
 export default defineConfig(({ mode }) => ({
     plugins: [
         mode !== 'test' && cloudflare({ viteEnvironment: { name: 'ssr' } }),
@@ -38,6 +47,7 @@ export default defineConfig(({ mode }) => ({
         }),
         react(),
         tailwindcss(),
+        hideTextUntilFontLoads,
     ],
     define: {
         'import.meta.env.VITE_VERSION': JSON.stringify(pkg.version),
