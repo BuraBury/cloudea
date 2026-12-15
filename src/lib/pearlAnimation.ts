@@ -123,17 +123,17 @@ void main() {
     if (!pearl) return
 
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-    const seed = Math.random() * 100
+    const longestStep = 50
+    let seconds = Math.random() * 100
+    let lastFrame = performance.now()
     let visible = true
-
-    const draw = (milliseconds: number) => pearl.draw(seed + milliseconds / 1000)
 
     const resizeObserver = new ResizeObserver(() => {
         const quality = Math.min(devicePixelRatio, maxPixelRatio) * resolutionScale
         canvas.width = Math.max(2, Math.trunc(canvas.clientWidth * quality))
         canvas.height = Math.max(2, Math.trunc(canvas.clientHeight * quality))
         pearl.resize(canvas.width, canvas.height)
-        draw(performance.now())
+        pearl.draw(seconds)
     })
     resizeObserver.observe(canvas)
 
@@ -150,7 +150,11 @@ void main() {
 
     const animate = (milliseconds: number) => {
         if (!canvas.isConnected) return stop()
-        if (visible && !reducedMotion.matches && !pageIsChanging()) draw(milliseconds)
+        if (visible && !reducedMotion.matches && !pageIsChanging()) {
+            seconds += Math.min(milliseconds - lastFrame, longestStep) / 1000
+            pearl.draw(seconds)
+        }
+        lastFrame = milliseconds
         requestAnimationFrame(animate)
     }
     requestAnimationFrame(animate)
