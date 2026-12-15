@@ -1,15 +1,29 @@
 import '@fontsource-variable/jost'
+import jostLatinExt from '@fontsource-variable/jost/files/jost-latin-ext-wght-normal.woff2?url'
+import jostLatin from '@fontsource-variable/jost/files/jost-latin-wght-normal.woff2?url'
 import '@fontsource/pinyon-script'
 import { createRootRoute, HeadContent, ScriptOnce, Scripts } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { I18nextProvider } from 'react-i18next'
-import { siteName, siteUrl } from '../data/links.ts'
+import { policyPath, siteName, siteUrl } from '../data/links.ts'
 import { useLanguage } from '../hooks/useLanguage.ts'
 import { i18nFor } from '../i18n'
+import { languageOf, pathIn } from '../i18n/paths.ts'
 import '../index.css'
 import { keepScrollPosition } from '../lib/keepScrollPosition.ts'
 import { notFoundTitle } from '../lib/pageHead.ts'
 import NotFoundPage from '../pages/NotFoundPage.tsx'
+
+const preloadFont = (href: string) => ({
+    rel: 'preload',
+    as: 'font',
+    type: 'font/woff2',
+    href,
+    crossOrigin: 'anonymous' as const,
+})
+
+const hasPolishText = (path: string) =>
+    languageOf(path) === 'pl' || pathIn('pl', path) === policyPath
 
 export const Route = createRootRoute({
     head: ({ matches }) => ({
@@ -31,6 +45,8 @@ export const Route = createRootRoute({
             { title: notFoundTitle(matches.at(-1)!.pathname) },
         ],
         links: [
+            preloadFont(jostLatin),
+            ...(hasPolishText(matches.at(-1)!.pathname) ? [preloadFont(jostLatinExt)] : []),
             { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icon.png' },
             { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
             { rel: 'apple-touch-icon', href: '/icon.png' },
