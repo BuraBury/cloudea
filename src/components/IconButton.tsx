@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 
 type Props = { label: string; icon: ReactNode; className?: string } & (
-  { href: string } | { onClick: () => void; disabled?: boolean }
+  | { href: string }
+  | { onClick: () => void; disabled?: boolean }
 )
 
 export default function IconButton({

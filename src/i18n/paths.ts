@@ -1,4 +1,4 @@
-import { defaultLanguage, type Language } from './index.ts'
+import { defaultLanguage, type Language } from './languages.ts'
 
 const germanPrefix = /^\/de(?=\/|$)/
 

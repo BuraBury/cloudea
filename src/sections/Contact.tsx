@@ -9,13 +9,8 @@ import InstagramIcon from '../components/icons/InstagramIcon.tsx'
 import WhatsAppIcon from '../components/icons/WhatsAppIcon.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
 import SlidingArrow from '../components/SlidingArrow.tsx'
-import {
-  address,
-  booksyUrl,
-  facebookUrl,
-  instagramUrl,
-  whatsappLink,
-} from '../data/links.ts'
+import { address, facebookUrl, instagramUrl } from '../data/links.ts'
+import { useBookingLinks } from '../hooks/useBookingLinks.ts'
 
 type SocialLinkProps = { href: string; label: string; icon: ReactNode }
 
@@ -33,6 +28,7 @@ function SocialLink({ href, label, icon }: SocialLinkProps) {
 
 export default function Contact() {
   const { t } = useTranslation()
+  const bookingLinks = useBookingLinks()
 
   return (
     <Section
@@ -56,14 +52,11 @@ export default function Contact() {
             {address.city}
           </address>
           <div className="mt-10 grid w-fit gap-4">
-            <ButtonLink href={booksyUrl} variant="filled">
+            <ButtonLink href={bookingLinks.booksy} variant="filled">
               {t('booking.booksy')}
               <SlidingArrow className="max-xs:hidden" />
             </ButtonLink>
-            <ButtonLink
-              href={whatsappLink(t('booking.whatsappMessage'))}
-              variant="outlined"
-            >
+            <ButtonLink href={bookingLinks.whatsapp} variant="outlined">
               <WhatsAppIcon />
               {t('booking.whatsapp')}
             </ButtonLink>

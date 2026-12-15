@@ -1,6 +1,6 @@
 import { useId, useRef, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { booksyUrl, whatsappLink } from '../data/links.ts'
+import { useBookingLinks } from '../hooks/useBookingLinks.ts'
 import { headerHeight } from '../hooks/useHeaderLook.ts'
 import ExternalLink from './ExternalLink.tsx'
 import IconButton from './IconButton.tsx'
@@ -37,6 +37,7 @@ function BookingOption({ href, icon, label, hint, onClick }: OptionProps) {
 
 export default function BookingMenu() {
   const { t } = useTranslation()
+  const bookingLinks = useBookingLinks()
   const menu = useRef<HTMLDivElement>(null)
   const menuId = useId()
   const close = () => menu.current!.hidePopover()
@@ -66,14 +67,14 @@ export default function BookingMenu() {
         </div>
         <div className="divide-y divide-grey max-sm:border-t max-sm:border-grey max-sm:pb-4">
           <BookingOption
-            href={booksyUrl}
+            href={bookingLinks.booksy}
             icon={<CalendarIcon />}
             label={t('booking.booksy')}
             hint={t('booking.booksyHint')}
             onClick={close}
           />
           <BookingOption
-            href={whatsappLink(t('booking.whatsappMessage'))}
+            href={bookingLinks.whatsapp}
             icon={<WhatsAppIcon />}
             label={t('booking.whatsapp')}
             hint={t('booking.whatsappHint')}
