@@ -37,7 +37,7 @@ export const Route = createRootRoute({
             { name: 'theme-color', content: '#e5e3da' },
             { property: 'og:type', content: 'website' },
             { property: 'og:site_name', content: siteName },
-            { property: 'og:image', content: `${siteUrl}/og-image.jpg` },
+            { property: 'og:image', content: `${siteUrl}/link-preview.jpg` },
             { property: 'og:image:type', content: 'image/jpeg' },
             { property: 'og:image:width', content: '1200' },
             { property: 'og:image:height', content: '630' },
