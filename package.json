@@ -23,7 +23,7 @@
     },
     "scripts": {
         "prepare": "git config core.hooksPath .githooks || exit 0",
-        "dev": "vite dev",
+        "dev": "vite dev --host",
         "build": "vite build",
         "deploy": "npm run build && wrangler deploy",
         "cf-typegen": "wrangler types",
