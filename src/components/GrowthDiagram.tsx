@@ -35,7 +35,7 @@ export default function GrowthDiagram() {
     const { t } = useTranslation()
 
     return (
-        <figure>
+        <figure className="rise">
             <ol className="grid grid-cols-4 gap-2 lg:gap-4">
                 {weeks.map(({ week, highlight }) => (
                     <li
