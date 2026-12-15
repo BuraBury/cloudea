@@ -8,13 +8,13 @@ import {
 } from '../i18n'
 
 const subscribeToNothing = () => () => {}
-const browserLanguage = () => preferredLanguage(navigator.languages)
+const savedOrBrowserLanguage = () => preferredLanguage(navigator.languages)
 const prerenderedLanguage = (): Language => defaultLanguage
 
 export function useVisitorLanguage() {
   const preferred = useSyncExternalStore(
     subscribeToNothing,
-    browserLanguage,
+    savedOrBrowserLanguage,
     prerenderedLanguage,
   )
   const [chosen, setChosen] = useState<Language>()

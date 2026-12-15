@@ -5,6 +5,7 @@ import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, expect, it, vi } from 'vitest'
 import { renderAt, routerAt } from '../test/renderAt.tsx'
+import { setBrowserLanguages } from '../test/setBrowserLanguages.ts'
 import { rememberLanguage } from './index.ts'
 import de from './locales/de.json'
 import pl from './locales/pl.json'
@@ -15,9 +16,6 @@ const keys = (node: object, prefix = ''): string[] =>
       ? [prefix + key]
       : keys(value, `${prefix}${key}.`),
   )
-
-const setBrowserLanguages = (...languages: string[]) =>
-  vi.spyOn(navigator, 'languages', 'get').mockReturnValue(languages)
 
 const openPrerendered = (html: string) => {
   const page = new DOMParser().parseFromString(html, 'text/html')

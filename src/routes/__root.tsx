@@ -7,7 +7,7 @@ import { siteUrl } from '../data/links.ts'
 import { notFoundTitle } from '../data/meta.ts'
 import { useVisitorLanguage } from '../hooks/useVisitorLanguage.ts'
 import { i18nFor } from '../i18n'
-import { ChooseLanguage } from '../i18n/chooseLanguage.ts'
+import { ChooseLanguage } from '../hooks/useChooseLanguage.ts'
 import '../index.css'
 import NotFoundPage from '../pages/NotFoundPage.tsx'
 
