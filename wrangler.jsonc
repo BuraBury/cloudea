@@ -1,12 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cloudea",
+  "main": "@tanstack/react-start/server-entry",
   "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
-  "assets": {
-    "directory": "./dist",
-    "not_found_handling": "404-page",
-  },
   "workers_dev": true,
   "preview_urls": true,
 }
