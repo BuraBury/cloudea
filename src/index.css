@@ -197,7 +197,7 @@
     }
 
     ::view-transition-new(care-page) {
-        animation: 0.2s ease-out both fade;
+        animation: 0.15s ease-out both fade;
     }
 
     ::view-transition-old(care-page) {
@@ -219,10 +219,29 @@
 
     :root:has(.care-page) {
         view-transition-name: care-page;
+
+        /* Safari waits for these two to end even though neither is on screen. */
+        &::view-transition-old(care-page),
+        &::view-transition-new(root) {
+            animation: none;
+        }
+
+        &::view-transition-group(.header) {
+            animation-duration: 0.15s;
+        }
+    }
+
+    /* Safari jumps back to the first frame of a running animation when a page transition ends. */
+    :root:active-view-transition .entrance {
+        animation-play-state: paused;
     }
 
     .pearl canvas {
         animation: fade 0.8s ease-out;
+    }
+
+    .entrance .pearl canvas {
+        animation: none;
     }
 
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
