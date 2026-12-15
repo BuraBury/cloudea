@@ -8,18 +8,18 @@ import Hero from '../sections/Hero.tsx'
 import Services from '../sections/Services.tsx'
 
 export default function HomePage() {
-  return (
-    <>
-      <Header initialLook="clear" />
-      <GermanHint />
-      <main className="@container">
-        <Hero />
-        <Services />
-        <Care />
-        <About />
-        <Gallery />
-        <Contact />
-      </main>
-    </>
-  )
+    return (
+        <>
+            <Header initialLook="clear" />
+            <GermanHint />
+            <main className="@container">
+                <Hero />
+                <Services />
+                <Care />
+                <About />
+                <Gallery />
+                <Contact />
+            </main>
+        </>
+    )
 }
