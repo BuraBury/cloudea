@@ -16,7 +16,7 @@
 ## Highlights
 
 - **Mother-of-pearl background** animated in WebGL, still for visitors who prefer reduced motion
-- **Prerendered pages** that show up before any JavaScript runs
+- **Prerendered pages** that show up before any JavaScript runs, in Polish and in German under `/de`
 - **Prices, gallery and salon policy** on the site, booking on Booksy or WhatsApp
 
 Built with React, TypeScript, [TanStack Start](https://tanstack.com/start) and Tailwind CSS. Runs on Cloudflare Workers.
@@ -47,18 +47,17 @@ Run `npm run check` before you push: it checks the formatting, lint and types, r
 
 ## Where to change things
 
-| What                         | Where                                                                                     |
-| ---------------------------- | ----------------------------------------------------------------------------------------- |
-| Texts                        | `src/i18n/locales`                                                                        |
-| Photos                       | `src/assets/gallery`, listed in `src/data/gallery.ts` and described in `src/i18n/locales` |
-| Prices, links and policy     | `src/data`                                                                                |
-| Page titles and descriptions | `src/data/meta.ts`                                                                        |
-| Page sections                | `src/sections`                                                                            |
-| Colours, spacing and type    | `src/index.css`                                                                           |
-| Routes                       | `src/routes`, matched to their addresses in `vite.config.ts`                              |
-| Server code                  | `src/routes/api`, starting with `GET /api/hello`                                          |
+| What                      | Where                                                                                     |
+| ------------------------- | ----------------------------------------------------------------------------------------- |
+| Texts and page titles     | `src/i18n/locales`                                                                        |
+| Photos                    | `src/assets/gallery`, listed in `src/data/gallery.ts` and described in `src/i18n/locales` |
+| Prices, links and policy  | `src/data`                                                                                |
+| Page sections             | `src/sections`                                                                            |
+| Colours, spacing and type | `src/index.css`                                                                           |
+| Routes                    | `src/routes`, matched to their addresses in `vite.config.ts`                              |
+| Server code               | `src/routes/api`, starting with `GET /api/hello`                                          |
 
-A new page needs its address in both `routes` and `prerenderedPaths` in `vite.config.ts`. API routes are never prerendered. `src/routeTree.gen.ts` is generated, so don't edit it.
+A new page needs its address, without `/de`, in both `routes` and `prerenderedPaths` in `vite.config.ts`. API routes are never prerendered. `src/routeTree.gen.ts` is generated, so don't edit it.
 
 Dependencies use exact versions. Add one with plain `npm install <package>`, and `.npmrc` makes sure the exact version is saved.
 

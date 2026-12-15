@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
+import { renderPart } from '../test/renderAt.tsx'
 import Services from './Services.tsx'
 
 it.each([
@@ -13,12 +14,12 @@ it.each([
   ],
   ['a service without a charge', 'French / Baby Boomer / Pyłek', /w cenie$/],
 ])('shows %s', (_, service, price) => {
-  render(<Services />)
+  renderPart(<Services />)
   expect(screen.getByText(service).closest('li')).toHaveTextContent(price)
 })
 
 it('explains the lengths in a dialog', async () => {
-  render(<Services />)
+  renderPart(<Services />)
   const openGuide = () =>
     userEvent.click(
       screen.getByRole('button', { name: 'Co oznaczają S, M i L?' }),
