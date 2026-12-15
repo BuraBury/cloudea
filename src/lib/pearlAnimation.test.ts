@@ -3,14 +3,15 @@ import { startPearlAnimation } from './pearlAnimation.ts'
 
 const drawArrays = vi.fn()
 const deleteProgram = vi.fn()
+const uniform1f = vi.fn()
 let resize: () => void
 let showOnScreen: (isIntersecting: boolean) => void
-let nextFrame: () => void
+let nextFrame: (milliseconds?: number) => void
 
 const start = ({ reducedMotion }: { reducedMotion: boolean }) => {
     vi.stubGlobal('matchMedia', () => ({ matches: reducedMotion }))
     const gl = new Proxy(
-        { drawArrays, deleteProgram },
+        { drawArrays, deleteProgram, uniform1f },
         { get: (target, key) => Reflect.get(target, key) ?? (() => ({})) },
     )
     const canvas = document.createElement('canvas')
@@ -23,7 +24,7 @@ const start = ({ reducedMotion }: { reducedMotion: boolean }) => {
 
 beforeEach(() => {
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-        nextFrame = () => callback(0)
+        nextFrame = (milliseconds = 0) => callback(milliseconds)
         return 1
     })
     vi.stubGlobal(
@@ -90,4 +91,14 @@ it('stops once the pearl has left the page', () => {
 
     expect(drawArrays).toHaveBeenCalledOnce()
     expect(deleteProgram).toHaveBeenCalledOnce()
+})
+
+it('carries on where it stopped after a break', () => {
+    const drawnSecond = () => uniform1f.mock.lastCall![1]
+    start({ reducedMotion: false })
+    nextFrame(1000)
+    const beforeBreak = drawnSecond()
+    nextFrame(61_000)
+
+    expect(drawnSecond() - beforeBreak).toBeCloseTo(0.05)
 })
