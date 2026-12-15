@@ -10,7 +10,7 @@ import Services from '../sections/Services.tsx'
 export default function HomePage() {
     return (
         <>
-            <Header initialLook="clear" />
+            <Header initialLook="clear-over-hero" />
             <GermanHint />
             <main className="@container">
                 <Hero />

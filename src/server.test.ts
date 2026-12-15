@@ -61,6 +61,19 @@ it.each([
 )
 
 it.each([
+    ['/', pl.services.heading],
+    ['/de', de.services.heading],
+    [carePath, pl.care.habits.water.title],
+    [`/de${carePath}`, de.care.habits.water.title],
+])('shows %s only once "%s" has arrived', async (path, text) => {
+    const { document, href } = await openPage(path)
+    const awaited = document.querySelector(href('[rel=expect][blocking=render]')!)!
+    const [arrivedBefore] = document.body.textContent.split(awaited.textContent)
+
+    expect(arrivedBefore).toContain(text)
+})
+
+it.each([
     ['/', 'pl_PL', 'de_DE', '/', '/de'],
     ['/de', 'de_DE', 'pl_PL', '/', '/de'],
     [carePath, 'pl_PL', 'de_DE', carePath, `/de${carePath}`],
