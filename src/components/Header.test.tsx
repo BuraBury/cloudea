@@ -1,11 +1,10 @@
 import { act, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, it, vi } from 'vitest'
-import App from '../App.tsx'
 import { carePath, policyPath } from '../data/links.ts'
 import Contact from '../sections/Contact.tsx'
 import Hero from '../sections/Hero.tsx'
 import Services from '../sections/Services.tsx'
+import { renderAt } from '../test/renderAt.tsx'
 import Header from './Header.tsx'
 import HeaderLookArea from './HeaderLookArea.tsx'
 
@@ -71,7 +70,6 @@ it('follows the section under it', () => {
       <Services />
       <Contact />
     </>,
-    { wrapper: MemoryRouter },
   )
   const hero = screen.getByRole('heading', { level: 1 }).closest('section')
   const services = screen.getByRole('region', { name: 'Usługi' })
@@ -103,7 +101,6 @@ it.each([
         <HeaderLookArea look={look} />
       </section>
     </>,
-    { wrapper: MemoryRouter },
   )
 
   scrollTo(screen.getByTestId('section'))
@@ -114,12 +111,8 @@ it.each([
   ['/', clear],
   [carePath, plainGlass],
   [policyPath, plainGlass],
-])('starts on %s in the look of its first section', (path, expected) => {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  )
+])('starts on %s in the look of its first section', async (path, expected) => {
+  await renderAt(path)
   expect(header()).toEqual(expected)
 })
 
@@ -129,7 +122,6 @@ it('is plain glass on a page where no section declares a look', () => {
       <Header initialLook="clear" />
       <Services />
     </>,
-    { wrapper: MemoryRouter },
   )
   expect(header()).toEqual(plainGlass)
 })

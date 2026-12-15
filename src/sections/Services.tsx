@@ -4,7 +4,6 @@ import Price from '../components/Price.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
 import { policyPath } from '../data/links.ts'
 import { serviceCategories } from '../data/services.ts'
-import { useLocalizedPath } from '../hooks/useLocalizedPath.ts'
 
 type Category = (typeof serviceCategories)[number]
 
@@ -47,10 +46,9 @@ function CategoryPrices({ category }: { category: Category }) {
 
 function PolicyLink() {
   const { t } = useTranslation()
-  const href = useLocalizedPath(policyPath)
 
   return (
-    <a href={href} className="text-link">
+    <a href={policyPath} className="text-link">
       {t('policy.link')}
     </a>
   )

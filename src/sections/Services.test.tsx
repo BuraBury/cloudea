@@ -1,6 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
 import { expect, it } from 'vitest'
 import Services from './Services.tsx'
 
@@ -14,12 +13,12 @@ it.each([
   ],
   ['a service without a charge', 'French / Baby Boomer / Pyłek', /w cenie$/],
 ])('shows %s', (_, service, price) => {
-  render(<Services />, { wrapper: MemoryRouter })
+  render(<Services />)
   expect(screen.getByText(service).closest('li')).toHaveTextContent(price)
 })
 
 it('explains the lengths in a dialog', async () => {
-  render(<Services />, { wrapper: MemoryRouter })
+  render(<Services />)
   const openGuide = () =>
     userEvent.click(
       screen.getByRole('button', { name: 'Co oznaczają S, M i L?' }),
