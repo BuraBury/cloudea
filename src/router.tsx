@@ -8,7 +8,7 @@ export function getRouter(routerHistory?: RouterHistory) {
     caseSensitive: true,
     scrollRestoration: () => false,
   })
-  // Every link loads a new document, so the browser restores the scroll position, not the router.
+  // Every link to another page loads a new document, so the browser restores the scroll position, not the router.
   if (!router.isServer) history.scrollRestoration = 'auto'
   return router
 }

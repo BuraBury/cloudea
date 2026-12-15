@@ -9,24 +9,15 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as languageRouteImport } from './routes/language'
+import { Route as apiHelloRouteImport } from './routes/api/hello'
 import { Route as homeRouteImport } from './routes/home'
 import { Route as nailCareRouteImport } from './routes/nail-care'
 import { Route as policyRouteImport } from './routes/policy'
-import { Route as apiHelloRouteImport } from './routes/api/hello'
 
-const homeRoute = homeRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const nailCareRoute = nailCareRouteImport.update({
-  id: '/pielegnacja',
-  path: '/pielegnacja',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const policyRoute = policyRouteImport.update({
-  id: '/regulamin',
-  path: '/regulamin',
+const languageRoute = languageRouteImport.update({
+  id: '/{-$language}',
+  path: '/{-$language}',
   getParentRoute: () => rootRouteImport,
 } as any)
 const apiHelloRoute = apiHelloRouteImport.update({
@@ -34,62 +25,78 @@ const apiHelloRoute = apiHelloRouteImport.update({
   path: '/api/hello',
   getParentRoute: () => rootRouteImport,
 } as any)
+const homeRoute = homeRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => languageRoute,
+} as any)
+const nailCareRoute = nailCareRouteImport.update({
+  id: '/pielegnacja',
+  path: '/pielegnacja',
+  getParentRoute: () => languageRoute,
+} as any)
+const policyRoute = policyRouteImport.update({
+  id: '/regulamin',
+  path: '/regulamin',
+  getParentRoute: () => languageRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof homeRoute
-  '/pielegnacja': typeof nailCareRoute
-  '/regulamin': typeof policyRoute
+  '/{-$language}': typeof languageRouteWithChildren
+  '/{-$language}/': typeof homeRoute
   '/api/hello': typeof apiHelloRoute
+  '/{-$language}/pielegnacja': typeof nailCareRoute
+  '/{-$language}/regulamin': typeof policyRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof homeRoute
-  '/pielegnacja': typeof nailCareRoute
-  '/regulamin': typeof policyRoute
+  '/{-$language}': typeof homeRoute
   '/api/hello': typeof apiHelloRoute
+  '/{-$language}/pielegnacja': typeof nailCareRoute
+  '/{-$language}/regulamin': typeof policyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof homeRoute
-  '/pielegnacja': typeof nailCareRoute
-  '/regulamin': typeof policyRoute
+  '/{-$language}': typeof languageRouteWithChildren
+  '/{-$language}/': typeof homeRoute
   '/api/hello': typeof apiHelloRoute
+  '/{-$language}/pielegnacja': typeof nailCareRoute
+  '/{-$language}/regulamin': typeof policyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/pielegnacja' | '/regulamin' | '/api/hello'
+  fullPaths:
+    | '/{-$language}'
+    | '/{-$language}/'
+    | '/api/hello'
+    | '/{-$language}/pielegnacja'
+    | '/{-$language}/regulamin'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/pielegnacja' | '/regulamin' | '/api/hello'
-  id: '__root__' | '/' | '/pielegnacja' | '/regulamin' | '/api/hello'
+  to:
+    | '/{-$language}'
+    | '/api/hello'
+    | '/{-$language}/pielegnacja'
+    | '/{-$language}/regulamin'
+  id:
+    | '__root__'
+    | '/{-$language}'
+    | '/{-$language}/'
+    | '/api/hello'
+    | '/{-$language}/pielegnacja'
+    | '/{-$language}/regulamin'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  homeRoute: typeof homeRoute
-  nailCareRoute: typeof nailCareRoute
-  policyRoute: typeof policyRoute
+  languageRoute: typeof languageRouteWithChildren
   apiHelloRoute: typeof apiHelloRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof homeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pielegnacja': {
-      id: '/pielegnacja'
-      path: '/pielegnacja'
-      fullPath: '/pielegnacja'
-      preLoaderRoute: typeof nailCareRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/regulamin': {
-      id: '/regulamin'
-      path: '/regulamin'
-      fullPath: '/regulamin'
-      preLoaderRoute: typeof policyRouteImport
+    '/{-$language}': {
+      id: '/{-$language}'
+      path: '/{-$language}'
+      fullPath: '/{-$language}'
+      preLoaderRoute: typeof languageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/hello': {
@@ -99,13 +106,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof apiHelloRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/{-$language}/': {
+      id: '/{-$language}/'
+      path: '/'
+      fullPath: '/{-$language}/'
+      preLoaderRoute: typeof homeRouteImport
+      parentRoute: typeof languageRoute
+    }
+    '/{-$language}/pielegnacja': {
+      id: '/{-$language}/pielegnacja'
+      path: '/pielegnacja'
+      fullPath: '/{-$language}/pielegnacja'
+      preLoaderRoute: typeof nailCareRouteImport
+      parentRoute: typeof languageRoute
+    }
+    '/{-$language}/regulamin': {
+      id: '/{-$language}/regulamin'
+      path: '/regulamin'
+      fullPath: '/{-$language}/regulamin'
+      preLoaderRoute: typeof policyRouteImport
+      parentRoute: typeof languageRoute
+    }
   }
 }
 
-const rootRouteChildren: RootRouteChildren = {
+interface languageRouteChildren {
+  homeRoute: typeof homeRoute
+  nailCareRoute: typeof nailCareRoute
+  policyRoute: typeof policyRoute
+}
+
+const languageRouteChildren: languageRouteChildren = {
   homeRoute: homeRoute,
   nailCareRoute: nailCareRoute,
   policyRoute: policyRoute,
+}
+
+const languageRouteWithChildren = languageRoute._addFileChildren(
+  languageRouteChildren,
+)
+
+const rootRouteChildren: RootRouteChildren = {
+  languageRoute: languageRouteWithChildren,
   apiHelloRoute: apiHelloRoute,
 }
 export const routeTree = rootRouteImport

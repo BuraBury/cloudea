@@ -1,12 +1,10 @@
 import { RouterProvider } from '@tanstack/react-router'
-import { act, cleanup, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { act, screen } from '@testing-library/react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, expect, it, vi } from 'vitest'
 import { renderAt, routerAt } from '../test/renderAt.tsx'
 import { setBrowserLanguages } from '../test/setBrowserLanguages.ts'
-import { rememberLanguage } from './index.ts'
 import de from './locales/de.json'
 import pl from './locales/pl.json'
 
@@ -33,72 +31,36 @@ it('has every text in both Polish and German', () => {
 })
 
 it.each([
-  [['en-US', 'de-DE'], 'de', 'Leistungen'],
-  [['pl-PL', 'de'], 'pl', 'Usługi'],
-  [['en-US'], 'pl', 'Usługi'],
+  ['/', 'de-DE', 'pl', 'Usługi'],
+  ['/de', 'pl-PL', 'de', 'Leistungen'],
 ])(
-  'opens for a browser set to %j in the language %s',
-  async (browserLanguages, language, services) => {
-    setBrowserLanguages(...browserLanguages)
-    await renderAt('/')
+  'keeps %s in the language of its address in a browser set to %s',
+  async (path, browserLanguage, language, services) => {
+    setBrowserLanguages(browserLanguage)
+    openPrerendered(
+      renderToString(<RouterProvider router={await routerAt(path)} />),
+    )
+    const onRecoverableError = vi.fn()
+    const router = await routerAt(path)
+    const root = await act(async () =>
+      hydrateRoot(document, <RouterProvider router={router} />, {
+        onRecoverableError,
+      }),
+    )
 
-    expect(await screen.findByRole('region', { name: services })).toBeVisible()
     expect(document.documentElement).toHaveAttribute('lang', language)
+    expect(screen.getByRole('region', { name: services })).toBeVisible()
+    expect(onRecoverableError).not.toHaveBeenCalled()
+
+    act(() => root.unmount())
   },
 )
 
-it('switches the page to German and opens in German next time', async () => {
-  setBrowserLanguages('pl-PL')
-  await renderAt('/')
-  await userEvent.click(screen.getByRole('button', { name: 'de' }))
+it('leaves German only through the language switcher', async () => {
+  await renderAt('/de')
+  const polishLinks = screen
+    .getAllByRole('link')
+    .filter((link) => /^\/(?!de\b)/.test(link.getAttribute('href')!))
 
-  expect(screen.getByRole('region', { name: 'Leistungen' })).toBeVisible()
-  expect(document.documentElement).toHaveAttribute('lang', 'de')
-
-  cleanup()
-  await renderAt('/')
-  expect(
-    await screen.findByRole('region', { name: 'Leistungen' }),
-  ).toBeVisible()
-})
-
-it('follows a language chosen on another page when the visitor comes back', async () => {
-  setBrowserLanguages('de-DE')
-  await renderAt('/')
-  await userEvent.click(screen.getByRole('button', { name: 'pl' }))
-  expect(screen.getByRole('region', { name: 'Usługi' })).toBeVisible()
-
-  rememberLanguage('de')
-  act(() => {
-    window.dispatchEvent(
-      new PageTransitionEvent('pageshow', { persisted: true }),
-    )
-  })
-
-  expect(screen.getByRole('region', { name: 'Leistungen' })).toBeVisible()
-  expect(document.documentElement).toHaveAttribute('lang', 'de')
-})
-
-it('shows a German visitor the prerendered Polish page, then switches it to German', async () => {
-  setBrowserLanguages('de-DE')
-  openPrerendered(
-    renderToString(<RouterProvider router={await routerAt('/')} />),
-  )
-  expect(screen.getByRole('region', { name: 'Usługi' })).toBeVisible()
-
-  const onRecoverableError = vi.fn()
-  const router = await routerAt('/')
-  const root = await act(async () =>
-    hydrateRoot(document, <RouterProvider router={router} />, {
-      onRecoverableError,
-    }),
-  )
-
-  expect(
-    await screen.findByRole('region', { name: 'Leistungen' }),
-  ).toBeVisible()
-  expect(document.documentElement).toHaveAttribute('lang', 'de')
-  expect(onRecoverableError).not.toHaveBeenCalled()
-
-  act(() => root.unmount())
+  expect(polishLinks).toEqual([screen.getByRole('link', { name: 'pl' })])
 })

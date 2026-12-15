@@ -1,16 +1,7 @@
-import { screen, within } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { policyPath } from '../data/links.ts'
 import { renderAt } from '../test/renderAt.tsx'
-
-it('is linked from the services section of the home page', async () => {
-  await renderAt('/')
-  expect(
-    within(screen.getByRole('region', { name: 'Usługi' })).getByRole('link', {
-      name: 'Regulamin',
-    }),
-  ).toHaveAttribute('href', policyPath)
-})
 
 it('links every entry in the contents to its section', async () => {
   await renderAt(policyPath)
