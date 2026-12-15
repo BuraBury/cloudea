@@ -6,15 +6,21 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import pkg from './package.json' with { type: 'json' }
 import { carePath, policyPath } from './src/data/links.ts'
+import { languageCodes } from './src/i18n/languages.ts'
+import { pathIn } from './src/i18n/paths.ts'
 
 const routes = rootRoute('__root.tsx', [
-  index('home.tsx'),
-  route(carePath, 'nail-care.tsx'),
-  route(policyPath, 'policy.tsx'),
+  route('/{-$language}', 'language.tsx', [
+    index('home.tsx'),
+    route(carePath, 'nail-care.tsx'),
+    route(policyPath, 'policy.tsx'),
+  ]),
   route('/api/hello', 'api/hello.ts'),
 ])
 
-const prerenderedPaths = ['/', carePath, policyPath]
+const prerenderedPaths = ['/', carePath, policyPath].flatMap((path) =>
+  languageCodes.map((language) => pathIn(language, path)),
+)
 
 export default defineConfig(({ mode }) => ({
   plugins: [

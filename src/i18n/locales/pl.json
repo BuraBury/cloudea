@@ -1,4 +1,19 @@
 {
+  "meta": {
+    "home": {
+      "title": "Cloudea Nail Studio",
+      "description": "Stylizacja paznokci: stylizacja żelowa, zdobienia, manicure i pedicure. Zobacz cennik i galerię, umów wizytę przez Booksy."
+    },
+    "care": {
+      "title": "Nail care | Cloudea Nail Studio",
+      "description": "Jak dbać o paznokcie po manicure: codzienne nawyki, czego unikać i kiedy umówić kolejną wizytę."
+    },
+    "policy": {
+      "title": "Regulamin | Cloudea Nail Studio",
+      "description": "Regulamin świadczenia usług salonu Cloudea w Zgorzelcu."
+    },
+    "imageAlt": "Białe logo Cloudea na zdjęciu czarnych paznokci z panterką"
+  },
   "brand": {
     "name": "Cloudea",
     "tagline": "Nail Studio",
