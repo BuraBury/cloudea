@@ -12,107 +12,106 @@ const texts = { pl, de }
 let server: ViteDevServer
 
 beforeAll(async () => {
-  server = await createServer({
-    logLevel: 'error',
-    server: { port: 0, ws: false, watch: null },
-  })
-  await server.listen()
+    server = await createServer({
+        logLevel: 'error',
+        server: { port: 0, ws: false, watch: null },
+    })
+    await server.listen()
 }, 60_000)
 
 afterAll(() => server.close())
 
-const get = (path: string) =>
-  fetch(new URL(path, server.resolvedUrls!.local[0]))
+const get = (path: string) => fetch(new URL(path, server.resolvedUrls!.local[0]))
 
 const openPage = async (path: string) => {
-  const response = await get(path)
-  const { document } = new JSDOM(await response.text()).window
-  const attribute = (name: string) => (selector: string) =>
-    document.querySelector(selector)?.getAttribute(name)
-  return {
-    status: response.status,
-    document,
-    content: attribute('content'),
-    href: attribute('href'),
-  }
+    const response = await get(path)
+    const { document } = new JSDOM(await response.text()).window
+    const attribute = (name: string) => (selector: string) =>
+        document.querySelector(selector)?.getAttribute(name)
+    return {
+        status: response.status,
+        document,
+        content: attribute('content'),
+        href: attribute('href'),
+    }
 }
 
 it.each([
-  ['/', 'pl', 'home', pl.services.heading],
-  [carePath, 'pl', 'care', pl.care.headingAccent],
-  [policyPath, 'pl', 'policy', policyTitle.name],
-  ['/de', 'de', 'home', de.services.heading],
-  [`/de${carePath}`, 'de', 'care', de.care.headingAccent],
-  [`/de${policyPath}`, 'de', 'policy', de.booking.heading],
+    ['/', 'pl', 'home', pl.services.heading],
+    [carePath, 'pl', 'care', pl.care.headingAccent],
+    [policyPath, 'pl', 'policy', policyTitle.name],
+    ['/de', 'de', 'home', de.services.heading],
+    [`/de${carePath}`, 'de', 'care', de.care.headingAccent],
+    [`/de${policyPath}`, 'de', 'policy', de.booking.heading],
 ] as const)(
-  'serves %s as a complete page in the language %s',
-  async (path, language, page, text) => {
-    const { status, document, content } = await openPage(path)
-    const { [page]: meta, imageAlt } = texts[language].meta
+    'serves %s as a complete page in the language %s',
+    async (path, language, page, text) => {
+        const { status, document, content } = await openPage(path)
+        const { [page]: meta, imageAlt } = texts[language].meta
 
-    expect(status).toBe(200)
-    expect(document.documentElement.lang).toBe(language)
-    expect(document.body.textContent).toContain(text)
-    expect(document.title).toBe(meta.title)
-    expect(content('[property="og:title"]')).toBe(meta.title)
-    expect(content('[name=description]')).toBe(meta.description)
-    expect(content('[property="og:description"]')).toBe(meta.description)
-    expect(content('[property="og:image:alt"]')).toBe(imageAlt)
-  },
+        expect(status).toBe(200)
+        expect(document.documentElement.lang).toBe(language)
+        expect(document.body.textContent).toContain(text)
+        expect(document.title).toBe(meta.title)
+        expect(content('[property="og:title"]')).toBe(meta.title)
+        expect(content('[name=description]')).toBe(meta.description)
+        expect(content('[property="og:description"]')).toBe(meta.description)
+        expect(content('[property="og:image:alt"]')).toBe(imageAlt)
+    },
 )
 
 it.each([
-  ['/', 'pl_PL', 'de_DE', '/', '/de'],
-  ['/de', 'de_DE', 'pl_PL', '/', '/de'],
-  [carePath, 'pl_PL', 'de_DE', carePath, `/de${carePath}`],
-  [`/de${carePath}`, 'de_DE', 'pl_PL', carePath, `/de${carePath}`],
+    ['/', 'pl_PL', 'de_DE', '/', '/de'],
+    ['/de', 'de_DE', 'pl_PL', '/', '/de'],
+    [carePath, 'pl_PL', 'de_DE', carePath, `/de${carePath}`],
+    [`/de${carePath}`, 'de_DE', 'pl_PL', carePath, `/de${carePath}`],
 ])(
-  'tells search engines where %s and its translation are',
-  async (path, locale, otherLocale, polish, german) => {
-    const { content, href } = await openPage(path)
+    'tells search engines where %s and its translation are',
+    async (path, locale, otherLocale, polish, german) => {
+        const { content, href } = await openPage(path)
 
-    expect(href('[rel=canonical]')).toBe(siteUrl + path)
-    expect(content('[property="og:url"]')).toBe(siteUrl + path)
-    expect(content('[property="og:locale"]')).toBe(locale)
-    expect(content('[property="og:locale:alternate"]')).toBe(otherLocale)
-    expect(href('[hreflang=pl]')).toBe(siteUrl + polish)
-    expect(href('[hreflang=de]')).toBe(siteUrl + german)
-    expect(href('[hreflang=x-default]')).toBe(siteUrl + polish)
-  },
+        expect(href('[rel=canonical]')).toBe(siteUrl + path)
+        expect(content('[property="og:url"]')).toBe(siteUrl + path)
+        expect(content('[property="og:locale"]')).toBe(locale)
+        expect(content('[property="og:locale:alternate"]')).toBe(otherLocale)
+        expect(href('[hreflang=pl]')).toBe(siteUrl + polish)
+        expect(href('[hreflang=de]')).toBe(siteUrl + german)
+        expect(href('[hreflang=x-default]')).toBe(siteUrl + polish)
+    },
 )
 
 it('says which release is live', async () => {
-  const { content } = await openPage('/')
-  expect(content('[name=version]')).toBe(pkg.version)
+    const { content } = await openPage('/')
+    expect(content('[name=version]')).toBe(pkg.version)
 })
 
 it.each([
-  ['an unknown address', '/nope', 'pl', '/'],
-  ['a known address in the wrong case', carePath.toUpperCase(), 'pl', '/'],
-  ['a page in an unknown language', `/en${carePath}`, 'pl', '/'],
-  ['an unknown German address', '/de/nope', 'de', '/de'],
-  ['an address below a German page', `/de${carePath}/nope`, 'de', '/de'],
+    ['an unknown address', '/nope', 'pl', '/'],
+    ['a known address in the wrong case', carePath.toUpperCase(), 'pl', '/'],
+    ['a page in an unknown language', `/en${carePath}`, 'pl', '/'],
+    ['an unknown German address', '/de/nope', 'de', '/de'],
+    ['an address below a German page', `/de${carePath}/nope`, 'de', '/de'],
 ] as const)(
-  'answers %s (%s) with the 404 page in the language %s',
-  async (_, path, language, home) => {
-    const { status, document, href } = await openPage(path)
-    const { title } = texts[language].notFound
+    'answers %s (%s) with the 404 page in the language %s',
+    async (_, path, language, home) => {
+        const { status, document, href } = await openPage(path)
+        const { title } = texts[language].notFound
 
-    expect(status).toBe(404)
-    expect(document.documentElement.lang).toBe(language)
-    expect(document.title).toBe(`${title} | ${siteName}`)
-    expect(document.querySelector('h1')?.textContent).toBe(title)
-    expect(href('a')).toBe(home)
-  },
+        expect(status).toBe(404)
+        expect(document.documentElement.lang).toBe(language)
+        expect(document.title).toBe(`${title} | ${siteName}`)
+        expect(document.querySelector('h1')?.textContent).toBe(title)
+        expect(href('a')).toBe(home)
+    },
 )
 
 it('runs server code at /api/hello', async () => {
-  const response = await get('/api/hello')
+    const response = await get('/api/hello')
 
-  expect(response.status).toBe(200)
-  expect(response.headers.get('content-type')).toContain('application/json')
-  expect(await response.json()).toEqual({
-    message: 'Hello from the Worker',
-    version: pkg.version,
-  })
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toContain('application/json')
+    expect(await response.json()).toEqual({
+        message: 'Hello from the Worker',
+        version: pkg.version,
+    })
 })

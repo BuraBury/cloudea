@@ -10,14 +10,14 @@ import pedicure from '../assets/gallery/pedicure.webp'
 import pink from '../assets/gallery/pink.webp'
 
 export const galleryPhotos = [
-  { id: 'leopard', src: leopard },
-  { id: 'orange', src: orange },
-  { id: 'nude', src: nude },
-  { id: 'galaxy', src: galaxy },
-  { id: 'french', src: french },
-  { id: 'butterfly', src: butterfly },
-  { id: 'pink', src: pink },
-  { id: 'ombre', src: ombre },
-  { id: 'glitter', src: glitter },
-  { id: 'pedicure', src: pedicure },
+    { id: 'leopard', src: leopard },
+    { id: 'orange', src: orange },
+    { id: 'nude', src: nude },
+    { id: 'galaxy', src: galaxy },
+    { id: 'french', src: french },
+    { id: 'butterfly', src: butterfly },
+    { id: 'pink', src: pink },
+    { id: 'ombre', src: ombre },
+    { id: 'glitter', src: glitter },
+    { id: 'pedicure', src: pedicure },
 ] as const
