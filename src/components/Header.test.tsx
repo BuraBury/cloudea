@@ -1,11 +1,10 @@
-import { act, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { act, screen } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
-import App from '../App.tsx'
 import { carePath, policyPath } from '../data/links.ts'
 import Contact from '../sections/Contact.tsx'
 import Hero from '../sections/Hero.tsx'
 import Services from '../sections/Services.tsx'
+import { renderAt, renderPart } from '../test/renderAt.tsx'
 import Header from './Header.tsx'
 import HeaderLookArea from './HeaderLookArea.tsx'
 
@@ -64,14 +63,13 @@ const plainGlass = {
 }
 
 it('follows the section under it', () => {
-  render(
+  renderPart(
     <>
       <Header initialLook="clear" />
       <Hero />
       <Services />
       <Contact />
     </>,
-    { wrapper: MemoryRouter },
   )
   const hero = screen.getByRole('heading', { level: 1 }).closest('section')
   const services = screen.getByRole('region', { name: 'Usługi' })
@@ -96,14 +94,13 @@ it.each([
     { glass: true, logo: true, lightLogo: true, lightActions: false },
   ],
 ] as const)('suits a %s section', (look, expected) => {
-  render(
+  renderPart(
     <>
       <Header />
       <section data-testid="section">
         <HeaderLookArea look={look} />
       </section>
     </>,
-    { wrapper: MemoryRouter },
   )
 
   scrollTo(screen.getByTestId('section'))
@@ -114,22 +111,17 @@ it.each([
   ['/', clear],
   [carePath, plainGlass],
   [policyPath, plainGlass],
-])('starts on %s in the look of its first section', (path, expected) => {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  )
+])('starts on %s in the look of its first section', async (path, expected) => {
+  await renderAt(path)
   expect(header()).toEqual(expected)
 })
 
 it('is plain glass on a page where no section declares a look', () => {
-  render(
+  renderPart(
     <>
       <Header initialLook="clear" />
       <Services />
     </>,
-    { wrapper: MemoryRouter },
   )
   expect(header()).toEqual(plainGlass)
 })
