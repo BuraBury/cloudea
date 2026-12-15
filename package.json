@@ -22,11 +22,12 @@
         "workerd": false
     },
     "scripts": {
+        "prepare": "git config core.hooksPath .githooks || exit 0",
         "dev": "vite dev",
         "build": "vite build",
         "deploy": "npm run build && wrangler deploy",
         "cf-typegen": "wrangler types",
-        "lint": "oxlint",
+        "lint": "oxlint --deny-warnings",
         "typecheck": "tsc -b",
         "preview": "vite preview",
         "test": "vitest run",
