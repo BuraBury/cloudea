@@ -67,8 +67,11 @@ it('says which release is live', async () => {
   expect(content('[name=version]')).toBe(pkg.version)
 })
 
-it('answers an unknown address with the 404 page', async () => {
-  const { status, document } = await openPage('/nope')
+it.each([
+  ['an unknown address', '/nope'],
+  ['a known address in the wrong case', carePath.toUpperCase()],
+])('answers %s with the 404 page', async (_, path) => {
+  const { status, document } = await openPage(path)
 
   expect(status).toBe(404)
   expect(document.title).toBe('Nie znaleziono strony | Cloudea Nail Studio')
