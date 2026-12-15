@@ -1,7 +1,7 @@
 {
     "name": "cloudea",
     "private": true,
-    "version": "4.12.2",
+    "version": "4.12.3",
     "type": "module",
     "packageManager": "npm@11.21.3",
     "devEngines": {
