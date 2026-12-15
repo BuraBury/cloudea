@@ -16,7 +16,7 @@
 ## Highlights
 
 - **Mother-of-pearl background** animated in WebGL, still for visitors who prefer reduced motion
-- **Prerendered pages** that show up before any JavaScript runs, in Polish and in German under `/de`
+- **Prerendered pages** that show up before any JavaScript runs
 - **Prices, gallery and salon policy** on the site, booking on Booksy or WhatsApp
 
 Built with React, TypeScript, Vite and Tailwind CSS. Hosted on Cloudflare.
@@ -40,7 +40,7 @@ Run `npm run check` before you push: it checks the formatting, lint and types, r
 
 | What                      | Where                                                                                     |
 | ------------------------- | ----------------------------------------------------------------------------------------- |
-| Texts and page titles     | `src/i18n/locales`                                                                        |
+| Texts                     | `src/i18n/locales`                                                                        |
 | Photos                    | `src/assets/gallery`, listed in `src/data/gallery.ts` and described in `src/i18n/locales` |
 | Prices, links and policy  | `src/data`                                                                                |
 | Page sections             | `src/sections`                                                                            |

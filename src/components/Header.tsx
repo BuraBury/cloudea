@@ -4,7 +4,6 @@ import {
   useHeaderLook,
   type InitialLook,
 } from '../hooks/useHeaderLook.ts'
-import { useLocalizedPath } from '../hooks/useLocalizedPath.ts'
 import BookingMenu from './BookingMenu.tsx'
 import Emblem from './Emblem.tsx'
 import LanguageSwitcher from './LanguageSwitcher.tsx'
@@ -28,7 +27,6 @@ type Props = { initialLook?: InitialLook }
 
 export default function Header({ initialLook = 'glass' }: Props) {
   const { t } = useTranslation()
-  const homePath = useLocalizedPath('/')
   const look = looks[useHeaderLook(initialLook)]
 
   return (
@@ -41,7 +39,7 @@ export default function Header({ initialLook = 'glass' }: Props) {
         className={`glass absolute inset-0 -z-10 transition-[opacity,background-color] duration-500 ${look.glass}`}
       />
       <a
-        href={`${homePath}#top`}
+        href="/#top"
         aria-label={t('brand.short')}
         className={`shrink-0 transition-[color,opacity,visibility] duration-500 ${look.logo}`}
       >

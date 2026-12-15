@@ -4,8 +4,7 @@ import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import App from './App.tsx'
-import i18n from './i18n'
-import { languageOf } from './i18n/paths.ts'
+import i18n, { defaultLanguage } from './i18n'
 import './index.css'
 
 const root = document.getElementById('root')!
@@ -17,11 +16,10 @@ const app = (
   </StrictMode>
 )
 
-const language = languageOf(location.pathname)
-document.documentElement.lang = language
-i18n.changeLanguage(language)
+document.documentElement.lang = i18n.language
 
-if (root.hasChildNodes()) {
+// The build prerenders the page in the default language only.
+if (root.hasChildNodes() && i18n.language === defaultLanguage) {
   hydrateRoot(root, app)
 } else {
   createRoot(root).render(app)

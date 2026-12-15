@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import App from './App.tsx'
-import { carePath, policyPath } from './data/links.ts'
+import i18n, { initialLanguage } from './i18n'
 import de from './i18n/locales/de.json'
 import pl from './i18n/locales/pl.json'
 
@@ -25,40 +26,27 @@ it('links back home from an unknown address', () => {
   expect(screen.getByRole('link')).toHaveAttribute('href', '/')
 })
 
-it('has every text in both Polish and German', () => {
-  expect(keys(de).sort()).toEqual(keys(pl).sort())
-})
+describe('languages', () => {
+  afterEach(async () => {
+    localStorage.clear()
+    await i18n.changeLanguage('pl')
+  })
 
-it.each([
-  ['/', '/', '/de'],
-  ['/de', '/', '/de'],
-  [carePath, carePath, `/de${carePath}`],
-  [`/de${policyPath}`, policyPath, `/de${policyPath}`],
-])('links %s to the same page in both languages', (path, polish, german) => {
-  renderAt(path)
-  const links = within(screen.getByRole('group', { name: 'Język' }))
+  it('has every text in both Polish and German', () => {
+    expect(keys(de).sort()).toEqual(keys(pl).sort())
+  })
 
-  expect(links.getByRole('link', { name: 'pl' })).toHaveAttribute(
-    'href',
-    polish,
-  )
-  expect(links.getByRole('link', { name: 'de' })).toHaveAttribute(
-    'href',
-    german,
-  )
-  expect(links.getByRole('link', { current: 'page' })).toHaveAttribute(
-    'href',
-    path,
-  )
-})
+  it('switches the page to German and remembers it', async () => {
+    renderAt('/')
+    await userEvent.click(screen.getByRole('button', { name: 'de' }))
 
-it('keeps the links on a German page in German', () => {
-  renderAt('/de')
-  const hrefs = screen
-    .getAllByRole('link')
-    .map((link) => link.getAttribute('href'))
+    expect(screen.getByRole('region', { name: 'Leistungen' })).toBeVisible()
+    expect(document.documentElement.lang).toBe('de')
+    expect(initialLanguage(['pl-PL'])).toBe('de')
+  })
 
-  expect(hrefs).toEqual(
-    expect.arrayContaining(['/de#top', `/de${carePath}`, `/de${policyPath}`]),
-  )
+  it('starts in the browser language, falling back to Polish', () => {
+    expect(initialLanguage(['en-US', 'de-DE'])).toBe('de')
+    expect(initialLanguage(['en-US'])).toBe('pl')
+  })
 })
