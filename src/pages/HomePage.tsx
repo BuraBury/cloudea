@@ -1,4 +1,3 @@
-import GermanHint from '../components/GermanHint.tsx'
 import Header from '../components/Header.tsx'
 import About from '../sections/About.tsx'
 import Care from '../sections/Care.tsx'
@@ -11,7 +10,6 @@ export default function HomePage() {
   return (
     <>
       <Header initialLook="clear" />
-      <GermanHint />
       <main className="@container">
         <Hero />
         <Services />

@@ -1,14 +1,13 @@
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, it } from 'vitest'
-import App from '../App.tsx'
+import { screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   booksyUrl,
   facebookUrl,
   instagramUrl,
   whatsappUrl,
 } from '../data/links.ts'
-import i18n from '../i18n'
+import { renderAt } from '../test/renderAt.tsx'
+import { setBrowserLanguages } from '../test/setBrowserLanguages.ts'
 
 const booksy = { pl: 'Zarezerwuj na Booksy', de: 'Bei Booksy buchen' }
 const whatsapp = {
@@ -26,8 +25,8 @@ const notice = {
   de: '(öffnet in neuem Tab)',
 }
 
-afterEach(async () => {
-  await i18n.changeLanguage('pl')
+afterEach(() => {
+  vi.restoreAllMocks()
 })
 
 describe.each(['pl', 'de'] as const)('links leaving the site in %s', (lng) => {
@@ -41,14 +40,10 @@ describe.each(['pl', 'de'] as const)('links leaving the site in %s', (lng) => {
       [`${whatsappUrl}?text=${encodeURIComponent(whatsapp[lng].message)}`],
     ],
   ])('announces the new tab for %s', async (_, label, destinations) => {
-    await i18n.changeLanguage(lng)
-    render(
-      <MemoryRouter>
-        <App />
-      </MemoryRouter>,
-    )
+    setBrowserLanguages(lng)
+    await renderAt('/')
 
-    const links = screen.getAllByRole('link', {
+    const links = await screen.findAllByRole('link', {
       name: `${label} ${notice[lng]}`,
     })
 

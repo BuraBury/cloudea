@@ -16,10 +16,10 @@
 ## Highlights
 
 - **Mother-of-pearl background** animated in WebGL, still for visitors who prefer reduced motion
-- **Prerendered pages** that show up before any JavaScript runs, in Polish and in German under `/de`
+- **Prerendered pages** that show up before any JavaScript runs
 - **Prices, gallery and salon policy** on the site, booking on Booksy or WhatsApp
 
-Built with React, TypeScript, Vite and Tailwind CSS. Hosted on Cloudflare.
+Built with React, TypeScript, [TanStack Start](https://tanstack.com/start) and Tailwind CSS. Runs on Cloudflare Workers.
 
 ## Getting started
 
@@ -36,21 +36,35 @@ npm run dev
 
 Run `npm run check` before you push: it checks the formatting, lint and types, runs the tests and builds. The same checks run on every pull request.
 
+| Script               | What it does                                                              |
+| -------------------- | ------------------------------------------------------------------------- |
+| `npm run dev`        | Runs the site and its server code locally, in Cloudflare's Worker runtime |
+| `npm run build`      | Builds the Worker and prerenders the pages into `dist`                    |
+| `npm run preview`    | Serves the finished build locally                                         |
+| `npm run format`     | Formats everything with oxfmt                                             |
+| `npm run cf-typegen` | Updates `worker-configuration.d.ts` after a change in `wrangler.jsonc`    |
+| `npm run deploy`     | Builds and deploys straight to the live site                              |
+
 ## Where to change things
 
-| What                      | Where                                                                                     |
-| ------------------------- | ----------------------------------------------------------------------------------------- |
-| Texts and page titles     | `src/i18n/locales`                                                                        |
-| Photos                    | `src/assets/gallery`, listed in `src/data/gallery.ts` and described in `src/i18n/locales` |
-| Prices, links and policy  | `src/data`                                                                                |
-| Page sections             | `src/sections`                                                                            |
-| Colours, spacing and type | `src/index.css`                                                                           |
+| What                         | Where                                                                                     |
+| ---------------------------- | ----------------------------------------------------------------------------------------- |
+| Texts                        | `src/i18n/locales`                                                                        |
+| Photos                       | `src/assets/gallery`, listed in `src/data/gallery.ts` and described in `src/i18n/locales` |
+| Prices, links and policy     | `src/data`                                                                                |
+| Page titles and descriptions | `src/data/meta.ts`                                                                        |
+| Page sections                | `src/sections`                                                                            |
+| Colours, spacing and type    | `src/index.css`                                                                           |
+| Routes                       | `src/routes`, matched to their addresses in `vite.config.ts`                              |
+| Server code                  | `src/routes/api`, starting with `GET /api/hello`                                          |
+
+A new page needs its address in both `routes` and `prerenderedPaths` in `vite.config.ts`. API routes are never prerendered. `src/routeTree.gen.ts` is generated, so don't edit it.
 
 Dependencies use exact versions. Add one with plain `npm install <package>`, and `.npmrc` makes sure the exact version is saved.
 
 ## Releasing
 
-Work lands on `dev`. Every push to `main` goes live.
+Work lands on `dev`. Every push to `main` goes live: Cloudflare builds it and runs `npx wrangler deploy`, which uploads the Worker together with the prerendered pages.
 
 1. On a branch from `dev`, run `npm version <number> --no-git-tag-version` and merge it back.
 2. Open a pull request from `dev` into `main` and merge it once its check has passed.
