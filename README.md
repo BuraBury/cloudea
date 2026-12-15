@@ -36,6 +36,10 @@ npm run dev
 
 Run `npm run check` before you push: it checks the formatting, lint and types, runs the tests and builds. The same checks run on every pull request.
 
+`npm install` also switches on a pre-commit hook that stops a commit when the formatting, lint or types fail. Fix the formatting with `npm run format`. In an emergency, skip the hook with `git commit --no-verify`: the pull request still runs every check.
+
+Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once, so `git blame` skips the commits that only change the formatting.
+
 | Script               | What it does                                                              |
 | -------------------- | ------------------------------------------------------------------------- |
 | `npm run dev`        | Runs the site and its server code locally, in Cloudflare's Worker runtime |

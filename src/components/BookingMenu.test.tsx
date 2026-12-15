@@ -12,41 +12,41 @@ const hidden = true
 const hidePopover = vi.fn()
 
 beforeEach(() => {
-  hidePopover.mockClear()
-  HTMLElement.prototype.hidePopover = hidePopover
+    hidePopover.mockClear()
+    HTMLElement.prototype.hidePopover = hidePopover
 })
 
 it('opens from the booking button', () => {
-  renderPart(<BookingMenu />)
+    renderPart(<BookingMenu />)
 
-  const button = screen.getByRole('button', { name: 'Umów wizytę' })
-  const menu = document.querySelector('[popover="auto"]')!
+    const button = screen.getByRole('button', { name: 'Umów wizytę' })
+    const menu = document.querySelector('[popover="auto"]')!
 
-  expect(button).toHaveAttribute('popovertarget', menu.id)
+    expect(button).toHaveAttribute('popovertarget', menu.id)
 })
 
 it.each([
-  ['/', booksyUrls.pl, pl.booking.whatsappMessage],
-  ['/de', booksyUrls.de, de.booking.whatsappMessage],
+    ['/', booksyUrls.pl, pl.booking.whatsappMessage],
+    ['/de', booksyUrls.de, de.booking.whatsappMessage],
 ])('books in the language of %s', (path, booksyUrl, message) => {
-  renderPart(<BookingMenu />, path)
+    renderPart(<BookingMenu />, path)
 
-  const [booksy, whatsapp] = screen.getAllByRole<HTMLAnchorElement>('link', {
-    hidden,
-  })
+    const [booksy, whatsapp] = screen.getAllByRole<HTMLAnchorElement>('link', {
+        hidden,
+    })
 
-  expect(booksy).toHaveAttribute('href', booksyUrl)
-  expect(new URL(whatsapp.href).searchParams.get('text')).toBe(message)
+    expect(booksy).toHaveAttribute('href', booksyUrl)
+    expect(new URL(whatsapp.href).searchParams.get('text')).toBe(message)
 })
 
 it.each([
-  ['Booksy is chosen', 'link', /Booksy/],
-  ['WhatsApp is chosen', 'link', /WhatsApp/],
-  ['the close button is pressed', 'button', 'Zamknij'],
+    ['Booksy is chosen', 'link', /Booksy/],
+    ['WhatsApp is chosen', 'link', /WhatsApp/],
+    ['the close button is pressed', 'button', 'Zamknij'],
 ])('closes when %s', async (_, role, name) => {
-  renderPart(<BookingMenu />)
+    renderPart(<BookingMenu />)
 
-  await userEvent.click(screen.getByRole(role, { name, hidden }))
+    await userEvent.click(screen.getByRole(role, { name, hidden }))
 
-  expect(hidePopover).toHaveBeenCalledOnce()
+    expect(hidePopover).toHaveBeenCalledOnce()
 })
