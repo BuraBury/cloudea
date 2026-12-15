@@ -71,6 +71,7 @@ it('answers an unknown address with the 404 page', async () => {
   const { status, document } = await openPage('/nope')
 
   expect(status).toBe(404)
+  expect(document.title).toBe('Nie znaleziono strony | Cloudea Nail Studio')
   expect(document.querySelector('h1')?.textContent).toBe(
     'Nie znaleziono strony',
   )

@@ -23,14 +23,16 @@ const storageKey = 'language'
 const isLanguage = (value: string): value is Language =>
   Object.hasOwn(resources, value)
 
-export function preferredLanguage(
+const firstLanguage = (tags: readonly string[]) =>
+  tags.map((tag) => tag.slice(0, 2).toLowerCase()).find(isLanguage)
+
+export const savedLanguage = () =>
+  firstLanguage([readStorage(storageKey) ?? ''])
+
+export const preferredLanguage = (
   browserLanguages: readonly string[],
-): Language {
-  const found = [readStorage(storageKey), ...browserLanguages]
-    .map((tag) => tag?.slice(0, 2).toLowerCase() ?? '')
-    .find(isLanguage)
-  return found ?? defaultLanguage
-}
+): Language =>
+  savedLanguage() ?? firstLanguage(browserLanguages) ?? defaultLanguage
 
 export const rememberLanguage = (language: Language) =>
   writeStorage(storageKey, language)

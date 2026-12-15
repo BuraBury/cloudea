@@ -4,6 +4,7 @@ import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import { siteUrl } from '../data/links.ts'
+import { notFoundTitle } from '../data/meta.ts'
 import { useVisitorLanguage } from '../hooks/useVisitorLanguage.ts'
 import { i18nFor } from '../i18n'
 import { ChooseLanguage } from '../i18n/chooseLanguage.ts'
@@ -32,7 +33,7 @@ export const Route = createRootRoute({
         content: 'Białe logo Cloudea na zdjęciu czarnych paznokci z panterką',
       },
       { name: 'twitter:card', content: 'summary_large_image' },
-      { title: 'Cloudea Nail Studio' },
+      { title: notFoundTitle },
     ],
     links: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
   }),
