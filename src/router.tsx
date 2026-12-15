@@ -5,6 +5,7 @@ export function getRouter(routerHistory?: RouterHistory) {
   const router = createRouter({
     routeTree,
     history: routerHistory,
+    caseSensitive: true,
     scrollRestoration: () => false,
   })
   // Every link loads a new document, so the browser restores the scroll position, not the router.
