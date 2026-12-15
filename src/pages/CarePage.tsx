@@ -30,11 +30,11 @@ function Intro() {
                 <h1 className="text-[clamp(3.5rem,8.5vw,6.5rem)] leading-none font-medium md:ml-[50%]">
                     <span
                         lang="en"
-                        className="block [--from:-2rem] motion-safe:animate-[drift_0.8s_ease-out_0.2s_backwards]"
+                        className="entrance block [--from:-2rem] motion-safe:animate-[drift_0.8s_ease-out_backwards]"
                     >
                         {t('care.heading')}
                     </span>{' '}
-                    <em className="block font-script text-[0.75em] leading-tight font-normal not-italic [--from:2rem] motion-safe:animate-[drift_0.8s_ease-out_0.2s_backwards]">
+                    <em className="entrance block font-script text-[0.75em] leading-tight font-normal not-italic [--from:2rem] motion-safe:animate-[drift_0.8s_ease-out_backwards]">
                         {t('care.headingAccent')}
                     </em>
                 </h1>
@@ -51,7 +51,7 @@ function Habits() {
             {habits.map(({ id, colors, delay, pearl }) => (
                 <li
                     key={id}
-                    className={`relative isolate [--from:0_100vh] motion-safe:animate-[slide-in_0.6s_var(--ease-settle)_backwards] grid aspect-13/6 grid-rows-[1fr_auto] p-gutter md:row-span-2 md:aspect-auto md:grid-rows-subgrid lg:p-8 ${colors} ${delay}`}
+                    className={`entrance relative isolate [--from:0_100vh] motion-safe:animate-[slide-in_0.6s_var(--ease-settle)_backwards] grid aspect-13/6 grid-rows-[1fr_auto] p-gutter md:row-span-2 md:aspect-auto md:grid-rows-subgrid lg:p-8 ${colors} ${delay}`}
                 >
                     {pearl && <PearlBackground fit="parent" />}
                     <h2 className="max-w-xs self-end text-2xl leading-tight font-medium text-balance lg:text-3xl">
