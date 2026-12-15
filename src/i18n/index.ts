@@ -1,4 +1,4 @@
-import i18n from 'i18next'
+import i18n, { type i18n as I18n } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { readStorage, writeStorage } from '../lib/storage.ts'
 import de from './locales/de.json'
@@ -23,24 +23,29 @@ const storageKey = 'language'
 const isLanguage = (value: string): value is Language =>
   Object.hasOwn(resources, value)
 
-export function initialLanguage(preferred: readonly string[]): Language {
-  const found = [readStorage(storageKey), ...preferred]
+export function preferredLanguage(
+  browserLanguages: readonly string[],
+): Language {
+  const found = [readStorage(storageKey), ...browserLanguages]
     .map((tag) => tag?.slice(0, 2).toLowerCase() ?? '')
     .find(isLanguage)
   return found ?? defaultLanguage
 }
 
-export function chooseLanguage(language: Language) {
+export const rememberLanguage = (language: Language) =>
   writeStorage(storageKey, language)
-  i18n.changeLanguage(language)
-  document.documentElement.lang = language
-}
 
 i18n.use(initReactI18next).init({
   resources,
-  lng: initialLanguage(navigator.languages),
+  lng: defaultLanguage,
   fallbackLng: defaultLanguage,
+  initAsync: false,
   interpolation: { escapeValue: false },
 })
+
+export const i18nFor: Record<Language, I18n> = {
+  pl: i18n,
+  de: i18n.cloneInstance({ lng: 'de' }),
+}
 
 export default i18n

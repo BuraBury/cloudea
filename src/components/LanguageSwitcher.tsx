@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { chooseLanguage, languages, type Language } from '../i18n'
+import { languages, type Language } from '../i18n'
+import { useChooseLanguage } from '../i18n/chooseLanguage.ts'
 
 export default function LanguageSwitcher() {
   const { t, i18n } = useTranslation()
+  const chooseLanguage = useChooseLanguage()
 
   return (
     <div

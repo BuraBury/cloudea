@@ -1,18 +1,10 @@
-import { render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
-import App from '../App.tsx'
 import { policyPath } from '../data/links.ts'
+import { renderAt } from '../test/renderAt.tsx'
 
-const renderAt = (path: string) =>
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  )
-
-it('is linked from the services section of the home page', () => {
-  renderAt('/')
+it('is linked from the services section of the home page', async () => {
+  await renderAt('/')
   expect(
     within(screen.getByRole('region', { name: 'Usługi' })).getByRole('link', {
       name: 'Regulamin',
@@ -20,8 +12,8 @@ it('is linked from the services section of the home page', () => {
   ).toHaveAttribute('href', policyPath)
 })
 
-it('links every entry in the contents to its section', () => {
-  renderAt(policyPath)
+it('links every entry in the contents to its section', async () => {
+  await renderAt(policyPath)
   const contents = screen.getByRole('navigation', { name: 'Spis treści' })
   const links = [...contents.querySelectorAll('a')]
 
@@ -32,14 +24,14 @@ it('links every entry in the contents to its section', () => {
   }
 })
 
-it('continues the numbering after an unnumbered paragraph', () => {
-  renderAt(policyPath)
+it('continues the numbering after an unnumbered paragraph', async () => {
+  await renderAt(policyPath)
   const cancelling = screen.getByText(/^Klient może odwołać/)
   expect(cancelling.closest('ol')).toHaveAttribute('start', '5')
 })
 
-it('leaves the full stop after an address out of the link', () => {
-  renderAt(policyPath)
+it('leaves the full stop after an address out of the link', async () => {
+  await renderAt(policyPath)
   expect(screen.getByRole('link', { name: /uokik/ })).toHaveAttribute(
     'href',
     'https://uokik.gov.pl/pozasadowe_rozwiazywanie_sporow_konsumenckich.php',
