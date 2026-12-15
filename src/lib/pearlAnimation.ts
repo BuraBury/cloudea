@@ -1,6 +1,11 @@
-const vertexSource = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
+// The server writes this function's source into the page, so it can only use what is declared inside it.
+export function startPearlAnimation(canvas: HTMLCanvasElement) {
+    if (canvas.dataset.animated) return
+    canvas.dataset.animated = 'true'
 
-const fragmentSource = `
+    const vertexSource = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
+
+    const fragmentSource = `
 precision highp float;
 uniform vec2 resolution;
 uniform float seconds;
@@ -51,84 +56,77 @@ void main() {
   gl_FragColor = vec4(c * vec3(1., .99, .975), 1.);
 }`
 
-const maxPixelRatio = 1.5
-const resolutionScale = 0.6
+    const maxPixelRatio = 1.5
+    const resolutionScale = 0.6
 
-function createProgram(gl: WebGLRenderingContext) {
-    const program = gl.createProgram()
-    const sources = [
-        [gl.VERTEX_SHADER, vertexSource],
-        [gl.FRAGMENT_SHADER, fragmentSource],
-    ] as const
+    function createProgram(gl: WebGLRenderingContext) {
+        const program = gl.createProgram()
+        const sources = [
+            [gl.VERTEX_SHADER, vertexSource],
+            [gl.FRAGMENT_SHADER, fragmentSource],
+        ] as const
 
-    for (const [type, source] of sources) {
-        const shader = gl.createShader(type)
-        if (!shader) return null
-        gl.shaderSource(shader, source)
-        gl.compileShader(shader)
-        gl.attachShader(program, shader)
-        gl.deleteShader(shader)
+        for (const [type, source] of sources) {
+            const shader = gl.createShader(type)
+            if (!shader) return null
+            gl.shaderSource(shader, source)
+            gl.compileShader(shader)
+            gl.attachShader(program, shader)
+            gl.deleteShader(shader)
+        }
+
+        gl.linkProgram(program)
+        return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null
     }
 
-    gl.linkProgram(program)
-    return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null
-}
+    function createPearl(gl: WebGLRenderingContext) {
+        const program = createProgram(gl)
+        if (!program) return null
 
-function createPearl(gl: WebGLRenderingContext) {
-    const program = createProgram(gl)
-    if (!program) return null
+        gl.useProgram(program)
 
-    gl.useProgram(program)
+        const buffer = gl.createBuffer()
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+        const position = gl.getAttribLocation(program, 'p')
+        gl.enableVertexAttribArray(position)
+        gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
 
-    const buffer = gl.createBuffer()
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-    const position = gl.getAttribLocation(program, 'p')
-    gl.enableVertexAttribArray(position)
-    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
+        const resolution = gl.getUniformLocation(program, 'resolution')
+        const seconds = gl.getUniformLocation(program, 'seconds')
 
-    const resolution = gl.getUniformLocation(program, 'resolution')
-    const seconds = gl.getUniformLocation(program, 'seconds')
-
-    return {
-        resize(width: number, height: number) {
-            gl.viewport(0, 0, width, height)
-            gl.uniform2f(resolution, width, height)
-        },
-        draw(time: number) {
-            gl.uniform1f(seconds, time)
-            gl.drawArrays(gl.TRIANGLES, 0, 3)
-        },
-        dispose() {
-            gl.deleteBuffer(buffer)
-            gl.deleteProgram(program)
-        },
+        return {
+            resize(width: number, height: number) {
+                gl.viewport(0, 0, width, height)
+                gl.uniform2f(resolution, width, height)
+            },
+            draw(time: number) {
+                gl.uniform1f(seconds, time)
+                gl.drawArrays(gl.TRIANGLES, 0, 3)
+            },
+            dispose() {
+                gl.deleteBuffer(buffer)
+                gl.deleteProgram(program)
+            },
+        }
     }
-}
 
-const pageIsChanging = () =>
-    CSS.supports('selector(:active-view-transition)') &&
-    document.documentElement.matches(':active-view-transition')
+    const pageIsChanging = () =>
+        CSS.supports('selector(:active-view-transition)') &&
+        document.documentElement.matches(':active-view-transition')
 
-export function startPearlAnimation(canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl', {
         antialias: false,
         premultipliedAlpha: false,
     })
     const pearl = gl && createPearl(gl)
-    if (!pearl) return () => {}
+    if (!pearl) return
 
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
     const seed = Math.random() * 100
     let visible = true
 
     const draw = (milliseconds: number) => pearl.draw(seed + milliseconds / 1000)
-
-    const animate = (milliseconds: number) => {
-        if (visible && !reducedMotion.matches && !pageIsChanging()) draw(milliseconds)
-        frame = requestAnimationFrame(animate)
-    }
-    let frame = requestAnimationFrame(animate)
 
     const resizeObserver = new ResizeObserver(() => {
         const quality = Math.min(devicePixelRatio, maxPixelRatio) * resolutionScale
@@ -144,10 +142,16 @@ export function startPearlAnimation(canvas: HTMLCanvasElement) {
     })
     intersectionObserver.observe(canvas)
 
-    return () => {
-        cancelAnimationFrame(frame)
+    const stop = () => {
         resizeObserver.disconnect()
         intersectionObserver.disconnect()
         pearl.dispose()
     }
+
+    const animate = (milliseconds: number) => {
+        if (!canvas.isConnected) return stop()
+        if (visible && !reducedMotion.matches && !pageIsChanging()) draw(milliseconds)
+        requestAnimationFrame(animate)
+    }
+    requestAnimationFrame(animate)
 }
