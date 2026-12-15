@@ -127,6 +127,30 @@ it.each([
     },
 )
 
+const latin = 'jost-latin-wght-normal'
+const latinExt = 'jost-latin-ext-wght-normal'
+
+it.each([
+    ['/', [latin, latinExt]],
+    [carePath, [latin, latinExt]],
+    [policyPath, [latin, latinExt]],
+    ['/de', [latin]],
+    [`/de${carePath}`, [latin]],
+    [`/de${policyPath}`, [latin, latinExt]],
+])(
+    'starts loading the fonts of the text on %s before anything else needs them',
+    async (path, needed) => {
+        const { document } = await openPage(path)
+        const preloaded = [...document.querySelectorAll('[rel=preload][as=font][crossorigin]')]
+        const fonts = await Promise.all(preloaded.map((link) => get(link.getAttribute('href')!)))
+
+        expect(fonts.map(({ url }) => url)).toEqual(
+            needed.map((font) => expect.stringContaining(font)),
+        )
+        for (const font of fonts) expect(font.headers.get('content-type')).toBe('font/woff2')
+    },
+)
+
 it.each([
     ['browsers that show SVG icons', '[rel=icon][type="image/svg+xml"]', 'image/svg+xml'],
     ['browsers that only show PNG icons', '[rel=icon][type="image/png"]', 'image/png'],
