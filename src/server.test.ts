@@ -127,6 +127,18 @@ it.each([
     },
 )
 
+it.each([
+    ['browsers that show SVG icons', '[rel=icon][type="image/svg+xml"]', 'image/svg+xml'],
+    ['browsers that only show PNG icons', '[rel=icon][type="image/png"]', 'image/png'],
+    ['the iPhone home screen', '[rel=apple-touch-icon]', 'image/png'],
+])('has an icon for %s', async (_, selector, type) => {
+    const { href } = await openPage('/')
+    const icon = await get(href(selector)!)
+
+    expect(icon.status).toBe(200)
+    expect(icon.headers.get('content-type')).toBe(type)
+})
+
 it('says which release is live', async () => {
     const { content } = await openPage('/')
     expect(content('[name=version]')).toBe(pkg.version)
