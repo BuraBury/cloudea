@@ -7,6 +7,7 @@ import {
   whatsappUrl,
 } from '../data/links.ts'
 import { renderAt } from '../test/renderAt.tsx'
+import { setBrowserLanguages } from '../test/setBrowserLanguages.ts'
 
 const booksy = { pl: 'Zarezerwuj na Booksy', de: 'Bei Booksy buchen' }
 const whatsapp = {
@@ -39,7 +40,7 @@ describe.each(['pl', 'de'] as const)('links leaving the site in %s', (lng) => {
       [`${whatsappUrl}?text=${encodeURIComponent(whatsapp[lng].message)}`],
     ],
   ])('announces the new tab for %s', async (_, label, destinations) => {
-    vi.spyOn(navigator, 'languages', 'get').mockReturnValue([lng])
+    setBrowserLanguages(lng)
     await renderAt('/')
 
     const links = await screen.findAllByRole('link', {
