@@ -3,16 +3,16 @@
   "private": true,
   "version": "4.10.0",
   "type": "module",
-  "packageManager": "npm@11.20.0",
+  "packageManager": "npm@11.21.3",
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "26.13.1",
+      "version": "26.15.0",
       "onFail": "error"
     },
     "packageManager": {
       "name": "npm",
-      "version": "11.20.0",
+      "version": "11.21.3",
       "onFail": "error"
     }
   },
