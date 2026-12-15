@@ -29,8 +29,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
@@ -53,8 +53,8 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "jsdom": "31.0.1",
+    "oxfmt": "0.83.0",
     "oxlint": "1.95.0",
-    "prettier": "3.10.1",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vite": "8.4.0",
