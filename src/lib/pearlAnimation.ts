@@ -106,6 +106,10 @@ function createPearl(gl: WebGLRenderingContext) {
     }
 }
 
+const pageIsChanging = () =>
+    CSS.supports('selector(:active-view-transition)') &&
+    document.documentElement.matches(':active-view-transition')
+
 export function startPearlAnimation(canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl', {
         antialias: false,
@@ -121,7 +125,7 @@ export function startPearlAnimation(canvas: HTMLCanvasElement) {
     const draw = (milliseconds: number) => pearl.draw(seed + milliseconds / 1000)
 
     const animate = (milliseconds: number) => {
-        if (visible && !reducedMotion.matches) draw(milliseconds)
+        if (visible && !reducedMotion.matches && !pageIsChanging()) draw(milliseconds)
         frame = requestAnimationFrame(animate)
     }
     let frame = requestAnimationFrame(animate)
