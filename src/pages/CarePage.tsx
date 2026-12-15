@@ -9,9 +9,14 @@ import { Section, SectionHeading } from '../components/Section.tsx'
 import Contact from '../sections/Contact.tsx'
 
 const habits = [
-    { id: 'oil', colors: 'bg-blue text-dark-brown', pearl: false },
-    { id: 'gloves', colors: 'bg-dark-brown text-beige', pearl: false },
-    { id: 'water', colors: 'text-dark-brown', pearl: true },
+    { id: 'oil', colors: 'bg-blue text-dark-brown', delay: '', pearl: false },
+    {
+        id: 'gloves',
+        colors: 'bg-dark-brown text-beige',
+        delay: '[animation-delay:0.05s]',
+        pearl: false,
+    },
+    { id: 'water', colors: 'text-dark-brown', delay: '[animation-delay:0.1s]', pearl: true },
 ] as const
 const donts = ['peel', 'glue', 'pry', 'cut'] as const
 const symptoms = ['redness', 'itching', 'swelling', 'pain', 'pus', 'other'] as const
@@ -43,10 +48,10 @@ function Habits() {
 
     return (
         <ul className="grid grid-cols-1 md:basis-[calc(100vw/3)] md:grid-cols-3 md:grid-rows-[1fr_auto]">
-            {habits.map(({ id, colors, pearl }) => (
+            {habits.map(({ id, colors, delay, pearl }) => (
                 <li
                     key={id}
-                    className={`relative isolate grid aspect-13/6 grid-rows-[1fr_auto] p-gutter md:row-span-2 md:aspect-auto md:grid-rows-subgrid lg:p-8 ${colors}`}
+                    className={`relative isolate [--from:0_100vh] motion-safe:animate-[slide-in_0.6s_var(--ease-settle)_backwards] grid aspect-13/6 grid-rows-[1fr_auto] p-gutter md:row-span-2 md:aspect-auto md:grid-rows-subgrid lg:p-8 ${colors} ${delay}`}
                 >
                     {pearl && <PearlBackground fit="parent" />}
                     <h2 className="max-w-xs self-end text-2xl leading-tight font-medium text-balance lg:text-3xl">
@@ -67,25 +72,27 @@ function Visit() {
             <div className="page-width">
                 <div className="grid items-center gap-10 md:grid-cols-[3fr_2fr] md:gap-8 lg:gap-16">
                     <div>
-                        <SectionHeading className="max-xs:text-4xl">
+                        <SectionHeading className="rise max-xs:text-4xl">
                             {t('care.visit.heading')}{' '}
                             <em className="block font-script text-[1.5em] leading-tight font-normal text-blue not-italic">
                                 {t('care.visit.headingAccent')}
                             </em>
                         </SectionHeading>
-                        <p className="mt-6 max-w-lg leading-relaxed">{t('care.visit.text')}</p>
+                        <p className="rise mt-6 max-w-lg leading-relaxed">{t('care.visit.text')}</p>
                     </div>
                     <GrowthDiagram />
                 </div>
                 <ul className="mt-section grid gap-6 leading-relaxed md:grid-cols-3 md:gap-8">
-                    <li className="border-l border-brown pl-5">{t('services.note.renewal')}</li>
-                    <li className="border-l border-brown pl-5">
+                    <li className="rise border-l border-brown pl-5">
+                        {t('services.note.renewal')}
+                    </li>
+                    <li className="rise border-l border-brown pl-5">
                         {t('care.visit.damage')}{' '}
                         <a href="#kontakt" className="text-link">
                             {t('care.visit.contact')}
                         </a>
                     </li>
-                    <li className="border-l border-brown pl-5">{t('care.visit.break')}</li>
+                    <li className="rise border-l border-brown pl-5">{t('care.visit.break')}</li>
                 </ul>
             </div>
         </Section>
@@ -112,7 +119,7 @@ function Donts() {
                 />
             </div>
             <div className="relative flex flex-col justify-between gap-10 px-gutter py-10 lg:p-16">
-                <SectionHeading>
+                <SectionHeading className="rise">
                     <span className="sr-only">{t('care.donts.heading')}</span>
                     <span
                         aria-hidden="true"
@@ -143,15 +150,17 @@ function Warning() {
     return (
         <Section id="kiedy-do-lekarza" className="px-gutter py-section">
             <div className="page-width grid gap-6 leading-relaxed md:grid-cols-2 md:gap-16">
-                <SectionHeading>{t('care.warning.heading')}</SectionHeading>
+                <SectionHeading className="rise">{t('care.warning.heading')}</SectionHeading>
                 <div>
-                    <p>{t('care.warning.text')}</p>
+                    <p className="rise">{t('care.warning.text')}</p>
                     <ul className="mt-4 grid list-disc gap-2 pl-5">
                         {symptoms.map((symptom) => (
-                            <li key={symptom}>{t(`care.warning.symptom.${symptom}`)}</li>
+                            <li key={symptom} className="rise">
+                                {t(`care.warning.symptom.${symptom}`)}
+                            </li>
                         ))}
                     </ul>
-                    <p className="mt-6 text-brown/80">{t('care.warning.disclaimer')}</p>
+                    <p className="rise mt-6 text-brown/80">{t('care.warning.disclaimer')}</p>
                 </div>
             </div>
         </Section>
@@ -162,7 +171,7 @@ export default function CarePage() {
     return (
         <>
             <Header />
-            <main className="relative">
+            <main className="care-page relative">
                 <div className="md:flex md:max-h-[max(100svh,41rem)] md:flex-col">
                     <Intro />
                     <Habits />

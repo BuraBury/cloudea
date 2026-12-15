@@ -16,6 +16,7 @@
     --spacing-section: 3.5rem;
     --container-page: 64rem;
     --breakpoint-xs: 22rem;
+    --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @counter-style letter-bracket {
@@ -150,6 +151,14 @@
         }
     }
 
+    @supports (animation-timeline: scroll()) {
+        .solid-below-hero {
+            animation: solid linear both;
+            animation-timeline: scroll(root);
+            animation-range: calc(var(--hero-height) - 81px) calc(var(--hero-height) - 80px);
+        }
+    }
+
     .glass {
         border-bottom: 1px solid color-mix(in oklab, var(--color-brown) 15%, transparent);
         background: color-mix(
@@ -175,17 +184,65 @@
         navigation: auto;
     }
 
-    ::view-transition-group(root) {
-        animation-duration: 0.45s;
-        animation-timing-function: ease-out;
+    ::view-transition {
+        background: var(--color-beige);
+    }
+
+    ::view-transition-old(root) {
+        animation: 0.2s ease-out both fade reverse;
+    }
+
+    ::view-transition-new(root) {
+        animation: 0.3s ease-out 0.1s both fade;
+    }
+
+    ::view-transition-new(care-page) {
+        animation: 0.2s ease-out both fade;
+    }
+
+    ::view-transition-old(care-page) {
+        animation: 0.4s cubic-bezier(0.4, 0, 0.9, 0.6) both slide-down;
+    }
+
+    ::view-transition-old(root):only-child,
+    ::view-transition-new(root):only-child {
+        animation: none;
+    }
+
+    ::view-transition-group(care-page) {
+        z-index: 1;
+    }
+
+    ::view-transition-group(.header) {
+        z-index: 2;
+    }
+
+    :root:has(.care-page) {
+        view-transition-name: care-page;
+    }
+
+    .pearl canvas {
+        animation: fade 0.8s ease-out;
     }
 
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
         .rise {
             animation: rise linear backwards;
             animation-timeline: view();
-            animation-range: entry;
+            animation-range: entry 0% entry max(100%, 10rem);
         }
+    }
+}
+
+@keyframes solid {
+    from {
+        visibility: hidden;
+        opacity: 0;
+    }
+
+    to {
+        visibility: visible;
+        opacity: 1;
     }
 }
 
@@ -193,6 +250,24 @@
     from {
         opacity: 0;
         translate: 0 3rem;
+    }
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes slide-in {
+    from {
+        translate: var(--from);
+    }
+}
+
+@keyframes slide-down {
+    to {
+        translate: 0 100vh;
     }
 }
 

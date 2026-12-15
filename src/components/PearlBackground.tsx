@@ -1,3 +1,4 @@
+import { ScriptOnce } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 import { startPearlAnimation } from '../lib/pearlAnimation.ts'
 
@@ -13,8 +14,12 @@ export default function PearlBackground({ fit = 'screen' }: Props) {
             {/* The pattern scales with the canvas height, so small areas look zoomed in at screen height. */}
             <canvas
                 ref={canvas}
+                suppressHydrationWarning
                 className={`absolute top-1/2 min-h-full w-full -translate-y-1/2 ${fit === 'screen' ? 'h-svh' : 'h-full'}`}
             />
+            <ScriptOnce>
+                {`(${startPearlAnimation})(document.currentScript.previousElementSibling)`}
+            </ScriptOnce>
         </div>
     )
 }

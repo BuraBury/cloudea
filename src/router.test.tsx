@@ -13,3 +13,11 @@ it('leaves the scroll position to the browser when a page loads', async () => {
     expect(scrollTo).not.toHaveBeenCalled()
     expect(history.scrollRestoration).not.toBe('manual')
 })
+
+it('leaves the scroll position to the browser when the back button restores a page', async () => {
+    await renderAt(carePath)
+    dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))
+    dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+
+    expect(history.scrollRestoration).toBe('auto')
+})

@@ -63,7 +63,7 @@ const plainGlass = {
 it('follows the section under it', () => {
     renderPart(
         <>
-            <Header initialLook="clear" />
+            <Header initialLook="clear-over-hero" />
             <Hero />
             <Services />
             <Contact />
@@ -114,7 +114,7 @@ it.each([
 it('is plain glass on a page where no section declares a look', () => {
     renderPart(
         <>
-            <Header initialLook="clear" />
+            <Header initialLook="clear-over-hero" />
             <Services />
         </>,
     )

@@ -61,6 +61,53 @@ it.each([
 )
 
 it.each([
+    ['/', pl.services.heading],
+    ['/de', de.services.heading],
+    [carePath, pl.care.habits.water.title],
+    [`/de${carePath}`, de.care.habits.water.title],
+])('shows %s only once "%s" has arrived', async (path, text) => {
+    const { document, href } = await openPage(path)
+    const awaited = document.querySelector(href('[rel=expect][blocking=render]')!)!
+    const [arrivedBefore] = document.body.textContent.split(awaited.textContent)
+
+    expect(arrivedBefore).toContain(text)
+})
+
+it.each([
+    ['/', 2],
+    [carePath, 1],
+])('draws the pearls on %s without waiting for the app to load', async (path, pearls) => {
+    const drawn = new Set<HTMLCanvasElement>()
+    const html = await (await get(path)).text()
+    new JSDOM(html, {
+        runScripts: 'dangerously',
+        beforeParse(window) {
+            window.HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement) {
+                const drawArrays = () => drawn.add(this)
+                return new Proxy(
+                    {},
+                    { get: (_, key) => (key === 'drawArrays' ? drawArrays : () => ({})) },
+                )
+            } as never
+            class Observer {
+                observe: () => void
+                constructor(report: (entries: object[]) => void) {
+                    this.observe = () => report([{ isIntersecting: true }])
+                }
+            }
+            Object.assign(window, {
+                matchMedia: () => ({ matches: false }),
+                requestAnimationFrame: () => 0,
+                ResizeObserver: Observer,
+                IntersectionObserver: Observer,
+            })
+        },
+    })
+
+    expect(drawn.size).toBe(pearls)
+})
+
+it.each([
     ['/', 'pl_PL', 'de_DE', '/', '/de'],
     ['/de', 'de_DE', 'pl_PL', '/', '/de'],
     [carePath, 'pl_PL', 'de_DE', carePath, `/de${carePath}`],
