@@ -1,8 +1,9 @@
-import { useCallback, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import {
   defaultLanguage,
   preferredLanguage,
   rememberLanguage,
+  savedLanguage,
   type Language,
 } from '../i18n'
 
@@ -17,6 +18,13 @@ export function useVisitorLanguage() {
     prerenderedLanguage,
   )
   const [chosen, setChosen] = useState<Language>()
+
+  useEffect(() => {
+    const followSavedChoice = () =>
+      setChosen((current) => savedLanguage() ?? current)
+    window.addEventListener('pageshow', followSavedChoice)
+    return () => window.removeEventListener('pageshow', followSavedChoice)
+  }, [])
 
   const chooseLanguage = useCallback((language: Language) => {
     rememberLanguage(language)

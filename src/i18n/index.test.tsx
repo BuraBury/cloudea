@@ -5,6 +5,7 @@ import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, expect, it, vi } from 'vitest'
 import { renderAt, routerAt } from '../test/renderAt.tsx'
+import { rememberLanguage } from './index.ts'
 import de from './locales/de.json'
 import pl from './locales/pl.json'
 
@@ -61,6 +62,23 @@ it('switches the page to German and opens in German next time', async () => {
   expect(
     await screen.findByRole('region', { name: 'Leistungen' }),
   ).toBeVisible()
+})
+
+it('follows a language chosen on another page when the visitor comes back', async () => {
+  setBrowserLanguages('de-DE')
+  await renderAt('/')
+  await userEvent.click(screen.getByRole('button', { name: 'pl' }))
+  expect(screen.getByRole('region', { name: 'Usługi' })).toBeVisible()
+
+  rememberLanguage('de')
+  act(() => {
+    window.dispatchEvent(
+      new PageTransitionEvent('pageshow', { persisted: true }),
+    )
+  })
+
+  expect(screen.getByRole('region', { name: 'Leistungen' })).toBeVisible()
+  expect(document.documentElement).toHaveAttribute('lang', 'de')
 })
 
 it('shows a German visitor the prerendered Polish page, then switches it to German', async () => {

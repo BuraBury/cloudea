@@ -2,6 +2,8 @@ import { carePath, policyPath } from './links.ts'
 
 export type PageMeta = { path: string; title: string; description: string }
 
+export const notFoundTitle = 'Nie znaleziono strony | Cloudea Nail Studio'
+
 export const homeMeta: PageMeta = {
   path: '/',
   title: 'Cloudea Nail Studio',
