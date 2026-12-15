@@ -30,7 +30,11 @@ export const Route = createRootRoute({
             { name: 'twitter:card', content: 'summary_large_image' },
             { title: notFoundTitle(matches.at(-1)!.pathname) },
         ],
-        links: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+        links: [
+            { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icon.png' },
+            { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+            { rel: 'apple-touch-icon', href: '/icon.png' },
+        ],
     }),
     shellComponent: Shell,
     notFoundComponent: NotFoundPage,
