@@ -21,6 +21,7 @@ export default defineConfig(({ mode }) => ({
     mode !== 'test' && cloudflare({ viteEnvironment: { name: 'ssr' } }),
     tanstackStart({
       router: { virtualRouteConfig: routes },
+      server: { build: { inlineCss: true } },
       prerender: {
         enabled: true,
         autoSubfolderIndex: false,
