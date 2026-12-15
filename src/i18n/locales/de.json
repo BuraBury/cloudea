@@ -1,177 +1,177 @@
 {
-  "meta": {
-    "home": {
-      "title": "Cloudea Nail Studio",
-      "description": "Nageldesign in Zgorzelec: Gel-Modellage, Verzierungen, Maniküre und Pediküre. Sieh dir Preise und Galerie an und buche deinen Termin über Booksy."
+    "meta": {
+        "home": {
+            "title": "Cloudea Nail Studio",
+            "description": "Nageldesign in Zgorzelec: Gel-Modellage, Verzierungen, Maniküre und Pediküre. Sieh dir Preise und Galerie an und buche deinen Termin über Booksy."
+        },
+        "care": {
+            "title": "Nail Care | Cloudea Nail Studio",
+            "description": "So pflegst du deine Nägel nach der Maniküre: tägliche Gewohnheiten, was du vermeiden solltest und wann der nächste Termin ansteht."
+        },
+        "policy": {
+            "title": "AGB | Cloudea Nail Studio",
+            "description": "Die AGB des Nagelstudios Cloudea in Zgorzelec, in polnischer Sprache."
+        },
+        "imageAlt": "Weißes Cloudea-Logo auf einem Foto schwarzer Nägel im Leopardenmuster"
+    },
+    "brand": {
+        "name": "Cloudea",
+        "tagline": "Nail Studio",
+        "short": "Cloudea studio"
+    },
+    "language": "Sprache",
+    "booking": {
+        "heading": "Termin buchen",
+        "booksy": "Bei Booksy buchen",
+        "booksyHint": "Freien Termin online wählen",
+        "whatsapp": "Per WhatsApp schreiben",
+        "whatsappHint": "Fragen und Termin klären",
+        "whatsappMessage": "Guten Tag, ich möchte einen Termin buchen."
+    },
+    "opensInNewTab": "(öffnet in neuem Tab)",
+    "close": "Schließen",
+    "services": {
+        "heading": "Leistungen",
+        "length": "Länge {{size}}",
+        "lengthGuide": {
+            "open": "Was bedeuten S, M und L?",
+            "heading": "Längen S, M und L",
+            "description": "Die Länge richtet sich nach der Zahl auf der Schablone, bis zu der der Nagel reicht.",
+            "range": {
+                "S": "1",
+                "M": "1–3",
+                "L": "3+"
+            }
+        },
+        "included": "inklusive",
+        "perNail": "{{price}} / Nagel",
+        "category": {
+            "styling": "Modellage",
+            "effects": "Effekte",
+            "decorations": "Verzierungen",
+            "services": "Leistungen",
+            "pedicure": "Pediküre"
+        },
+        "item": {
+            "refill": "Auffüllen, Gel-Korrektur",
+            "extension": "Gel-Verlängerung, Neumodellage",
+            "strengthening": "Verstärkung des Naturnagels (UV-Lack oder Gel)",
+            "reconstruction": "Aufbau abgekauter Nägel",
+            "french": "French / Babyboomer / Puder",
+            "princess": "Princess Nails",
+            "aura": "Aura, Ombré",
+            "simple": "Einfach",
+            "intermediate": "Mittelschwer",
+            "advanced": "Aufwendig / 3D",
+            "repair": "Reparatur eines einzelnen Nagels",
+            "removal": "Entfernen der Modellage + Nagelhautpflege",
+            "soles": "Fußsohlenbehandlung ohne UV-Lack",
+            "hybrid": "UV-Lack ohne Fußsohlenbehandlung",
+            "solesHybrid": "Fußsohlenbehandlung + UV-Lack"
+        },
+        "note": {
+            "renewal": "Eine Modellage, die länger als 3 Wochen getragen wurde, gilt als Neumodellage.",
+            "technique": "Die Technik wähle ich individuell passend zu deinem Naturnagel."
+        }
+    },
+    "about": {
+        "heading": "Lernen wir uns kennen",
+        "body": "Ich heiße Klaudia und habe eine Schule für Nageldesign abgeschlossen. Ich arbeite mit Leidenschaft und Liebe zum Detail, damit du dich in guten Händen fühlst.",
+        "photoAlt": "Die Cloudea-Stylistin in Weste und Krawatte rückt ihre Sonnenbrille zurecht"
+    },
+    "gallery": {
+        "heading": "Ausgewählte Designs",
+        "photo": {
+            "leopard": "Schwarze Mandelnägel im Leopardenmuster",
+            "orange": "Lange orange-rosa Nägel mit Glitzer und Blume",
+            "nude": "Kurze eckige Nägel in Nude",
+            "galaxy": "French in Dunkelblau und Rosa mit Glitzerpartikeln",
+            "french": "Klassisches French auf eckigen Nägeln",
+            "butterfly": "Langer Nagel mit Schmetterlingsflügel und Kristallen",
+            "pink": "Rosa Nägel mit goldenem Glitzer am Nagelansatz",
+            "ombre": "Sehr lange Nägel im Ombré aus Lila und Mint",
+            "glitter": "Puderrosa mit zartem Glitzer",
+            "pedicure": "Rote Pediküre mit einem Ring in Schlangenform"
+        },
+        "viewer": "Fotoansicht",
+        "previous": "Vorheriges Foto",
+        "next": "Nächstes Foto"
+    },
+    "contact": {
+        "heading": "Bis bald",
+        "headingAccent": "im Studio",
+        "address": "Adresse",
+        "photoAlt": "Hand mit schwarzen Nägeln im Leopardenmuster und goldenen Ringen",
+        "instagram": "Instagram: cloudea_nails",
+        "facebook": "Facebook: Cloudea nail studio"
     },
     "care": {
-      "title": "Nail Care | Cloudea Nail Studio",
-      "description": "So pflegst du deine Nägel nach der Maniküre: tägliche Gewohnheiten, was du vermeiden solltest und wann der nächste Termin ansteht."
+        "heading": "Nail Care",
+        "headingAccent": "zwischen den Terminen",
+        "backToTop": "Zurück nach oben",
+        "habits": {
+            "oil": {
+                "title": "Öl und Creme",
+                "text": "Verwende regelmäßig Nagelhautöl und eine feuchtigkeitsspendende Handcreme."
+            },
+            "gloves": {
+                "title": "Handschuhe",
+                "text": "Trage sie bei der Hausarbeit und beim Kontakt mit Reinigungsmitteln und Chemikalien."
+            },
+            "water": {
+                "title": "Weniger Wasser und Hitze",
+                "text": "Vermeide langes Einweichen der Hände und hohe Temperaturen."
+            }
+        },
+        "donts": {
+            "heading": "Das lässt du besser",
+            "not": "Nicht",
+            "peel": {
+                "title": "abreißen",
+                "text": "Gel oder UV-Lack nicht selbst abziehen, abhebeln oder entfernen."
+            },
+            "glue": {
+                "title": "ankleben",
+                "text": "Wenn sich die Modellage löst, klebe sie nicht selbst wieder an."
+            },
+            "pry": {
+                "title": "hebeln",
+                "text": "Nägel sind kein Werkzeug. Schütze sie auch vor Stößen und Druck."
+            },
+            "cut": {
+                "title": "schneiden",
+                "text": "Schneide die Nagelhaut nicht selbst, um die Haut nicht zu verletzen."
+            }
+        },
+        "visit": {
+            "heading": "Wir sehen uns alle",
+            "headingAccent": "3–4 Wochen",
+            "text": "So lange dauert es meist bis zum Auffüllen, zur Neumodellage oder zum professionellen Entfernen. Der Termin hängt davon ab, wie schnell deine Nägel wachsen und in welchem Zustand sie sind.",
+            "weeks": "Wochen seit dem Termin",
+            "damage": "Die Modellage hat Luft gezogen, ist gerissen oder hat sich gelöst? Wir klären, wie es weitergeht.",
+            "contact": "Kontakt",
+            "break": "Wenn sich der Zustand deines Naturnagels verschlechtert, denk über eine Pause von Modellagen nach."
+        },
+        "warning": {
+            "heading": "Wann zum Arzt?",
+            "text": "Lass dich ärztlich beraten und sag mir Bescheid, wenn Folgendes auftritt:",
+            "symptom": {
+                "redness": "anhaltende oder zunehmende Rötung",
+                "itching": "Juckreiz oder Brennen",
+                "swelling": "Schwellung oder Bläschen",
+                "pain": "Schmerzen",
+                "pus": "eitrige Stellen",
+                "other": "ein anderes beunruhigendes Symptom"
+            },
+            "disclaimer": "Diese Empfehlungen dienen der Vorbeugung und Pflege. Sie ersetzen keine ärztliche Beratung."
+        }
     },
     "policy": {
-      "title": "AGB | Cloudea Nail Studio",
-      "description": "Die AGB des Nagelstudios Cloudea in Zgorzelec, in polnischer Sprache."
+        "link": "AGB (auf Polnisch)",
+        "contents": "Inhaltsverzeichnis"
     },
-    "imageAlt": "Weißes Cloudea-Logo auf einem Foto schwarzer Nägel im Leopardenmuster"
-  },
-  "brand": {
-    "name": "Cloudea",
-    "tagline": "Nail Studio",
-    "short": "Cloudea studio"
-  },
-  "language": "Sprache",
-  "booking": {
-    "heading": "Termin buchen",
-    "booksy": "Bei Booksy buchen",
-    "booksyHint": "Freien Termin online wählen",
-    "whatsapp": "Per WhatsApp schreiben",
-    "whatsappHint": "Fragen und Termin klären",
-    "whatsappMessage": "Guten Tag, ich möchte einen Termin buchen."
-  },
-  "opensInNewTab": "(öffnet in neuem Tab)",
-  "close": "Schließen",
-  "services": {
-    "heading": "Leistungen",
-    "length": "Länge {{size}}",
-    "lengthGuide": {
-      "open": "Was bedeuten S, M und L?",
-      "heading": "Längen S, M und L",
-      "description": "Die Länge richtet sich nach der Zahl auf der Schablone, bis zu der der Nagel reicht.",
-      "range": {
-        "S": "1",
-        "M": "1–3",
-        "L": "3+"
-      }
-    },
-    "included": "inklusive",
-    "perNail": "{{price}} / Nagel",
-    "category": {
-      "styling": "Modellage",
-      "effects": "Effekte",
-      "decorations": "Verzierungen",
-      "services": "Leistungen",
-      "pedicure": "Pediküre"
-    },
-    "item": {
-      "refill": "Auffüllen, Gel-Korrektur",
-      "extension": "Gel-Verlängerung, Neumodellage",
-      "strengthening": "Verstärkung des Naturnagels (UV-Lack oder Gel)",
-      "reconstruction": "Aufbau abgekauter Nägel",
-      "french": "French / Babyboomer / Puder",
-      "princess": "Princess Nails",
-      "aura": "Aura, Ombré",
-      "simple": "Einfach",
-      "intermediate": "Mittelschwer",
-      "advanced": "Aufwendig / 3D",
-      "repair": "Reparatur eines einzelnen Nagels",
-      "removal": "Entfernen der Modellage + Nagelhautpflege",
-      "soles": "Fußsohlenbehandlung ohne UV-Lack",
-      "hybrid": "UV-Lack ohne Fußsohlenbehandlung",
-      "solesHybrid": "Fußsohlenbehandlung + UV-Lack"
-    },
-    "note": {
-      "renewal": "Eine Modellage, die länger als 3 Wochen getragen wurde, gilt als Neumodellage.",
-      "technique": "Die Technik wähle ich individuell passend zu deinem Naturnagel."
+    "notFound": {
+        "title": "Seite nicht gefunden",
+        "back": "Zurück zur Startseite"
     }
-  },
-  "about": {
-    "heading": "Lernen wir uns kennen",
-    "body": "Ich heiße Klaudia und habe eine Schule für Nageldesign abgeschlossen. Ich arbeite mit Leidenschaft und Liebe zum Detail, damit du dich in guten Händen fühlst.",
-    "photoAlt": "Die Cloudea-Stylistin in Weste und Krawatte rückt ihre Sonnenbrille zurecht"
-  },
-  "gallery": {
-    "heading": "Ausgewählte Designs",
-    "photo": {
-      "leopard": "Schwarze Mandelnägel im Leopardenmuster",
-      "orange": "Lange orange-rosa Nägel mit Glitzer und Blume",
-      "nude": "Kurze eckige Nägel in Nude",
-      "galaxy": "French in Dunkelblau und Rosa mit Glitzerpartikeln",
-      "french": "Klassisches French auf eckigen Nägeln",
-      "butterfly": "Langer Nagel mit Schmetterlingsflügel und Kristallen",
-      "pink": "Rosa Nägel mit goldenem Glitzer am Nagelansatz",
-      "ombre": "Sehr lange Nägel im Ombré aus Lila und Mint",
-      "glitter": "Puderrosa mit zartem Glitzer",
-      "pedicure": "Rote Pediküre mit einem Ring in Schlangenform"
-    },
-    "viewer": "Fotoansicht",
-    "previous": "Vorheriges Foto",
-    "next": "Nächstes Foto"
-  },
-  "contact": {
-    "heading": "Bis bald",
-    "headingAccent": "im Studio",
-    "address": "Adresse",
-    "photoAlt": "Hand mit schwarzen Nägeln im Leopardenmuster und goldenen Ringen",
-    "instagram": "Instagram: cloudea_nails",
-    "facebook": "Facebook: Cloudea nail studio"
-  },
-  "care": {
-    "heading": "Nail Care",
-    "headingAccent": "zwischen den Terminen",
-    "backToTop": "Zurück nach oben",
-    "habits": {
-      "oil": {
-        "title": "Öl und Creme",
-        "text": "Verwende regelmäßig Nagelhautöl und eine feuchtigkeitsspendende Handcreme."
-      },
-      "gloves": {
-        "title": "Handschuhe",
-        "text": "Trage sie bei der Hausarbeit und beim Kontakt mit Reinigungsmitteln und Chemikalien."
-      },
-      "water": {
-        "title": "Weniger Wasser und Hitze",
-        "text": "Vermeide langes Einweichen der Hände und hohe Temperaturen."
-      }
-    },
-    "donts": {
-      "heading": "Das lässt du besser",
-      "not": "Nicht",
-      "peel": {
-        "title": "abreißen",
-        "text": "Gel oder UV-Lack nicht selbst abziehen, abhebeln oder entfernen."
-      },
-      "glue": {
-        "title": "ankleben",
-        "text": "Wenn sich die Modellage löst, klebe sie nicht selbst wieder an."
-      },
-      "pry": {
-        "title": "hebeln",
-        "text": "Nägel sind kein Werkzeug. Schütze sie auch vor Stößen und Druck."
-      },
-      "cut": {
-        "title": "schneiden",
-        "text": "Schneide die Nagelhaut nicht selbst, um die Haut nicht zu verletzen."
-      }
-    },
-    "visit": {
-      "heading": "Wir sehen uns alle",
-      "headingAccent": "3–4 Wochen",
-      "text": "So lange dauert es meist bis zum Auffüllen, zur Neumodellage oder zum professionellen Entfernen. Der Termin hängt davon ab, wie schnell deine Nägel wachsen und in welchem Zustand sie sind.",
-      "weeks": "Wochen seit dem Termin",
-      "damage": "Die Modellage hat Luft gezogen, ist gerissen oder hat sich gelöst? Wir klären, wie es weitergeht.",
-      "contact": "Kontakt",
-      "break": "Wenn sich der Zustand deines Naturnagels verschlechtert, denk über eine Pause von Modellagen nach."
-    },
-    "warning": {
-      "heading": "Wann zum Arzt?",
-      "text": "Lass dich ärztlich beraten und sag mir Bescheid, wenn Folgendes auftritt:",
-      "symptom": {
-        "redness": "anhaltende oder zunehmende Rötung",
-        "itching": "Juckreiz oder Brennen",
-        "swelling": "Schwellung oder Bläschen",
-        "pain": "Schmerzen",
-        "pus": "eitrige Stellen",
-        "other": "ein anderes beunruhigendes Symptom"
-      },
-      "disclaimer": "Diese Empfehlungen dienen der Vorbeugung und Pflege. Sie ersetzen keine ärztliche Beratung."
-    }
-  },
-  "policy": {
-    "link": "AGB (auf Polnisch)",
-    "contents": "Inhaltsverzeichnis"
-  },
-  "notFound": {
-    "title": "Seite nicht gefunden",
-    "back": "Zurück zur Startseite"
-  }
 }

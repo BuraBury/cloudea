@@ -55,99 +55,95 @@ const maxPixelRatio = 1.5
 const resolutionScale = 0.6
 
 function createProgram(gl: WebGLRenderingContext) {
-  const program = gl.createProgram()
-  const sources = [
-    [gl.VERTEX_SHADER, vertexSource],
-    [gl.FRAGMENT_SHADER, fragmentSource],
-  ] as const
+    const program = gl.createProgram()
+    const sources = [
+        [gl.VERTEX_SHADER, vertexSource],
+        [gl.FRAGMENT_SHADER, fragmentSource],
+    ] as const
 
-  for (const [type, source] of sources) {
-    const shader = gl.createShader(type)
-    if (!shader) return null
-    gl.shaderSource(shader, source)
-    gl.compileShader(shader)
-    gl.attachShader(program, shader)
-    gl.deleteShader(shader)
-  }
+    for (const [type, source] of sources) {
+        const shader = gl.createShader(type)
+        if (!shader) return null
+        gl.shaderSource(shader, source)
+        gl.compileShader(shader)
+        gl.attachShader(program, shader)
+        gl.deleteShader(shader)
+    }
 
-  gl.linkProgram(program)
-  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null
+    gl.linkProgram(program)
+    return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null
 }
 
 function createPearl(gl: WebGLRenderingContext) {
-  const program = createProgram(gl)
-  if (!program) return null
+    const program = createProgram(gl)
+    if (!program) return null
 
-  gl.useProgram(program)
+    gl.useProgram(program)
 
-  const buffer = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
-  gl.bufferData(
-    gl.ARRAY_BUFFER,
-    new Float32Array([-1, -1, 3, -1, -1, 3]),
-    gl.STATIC_DRAW,
-  )
-  const position = gl.getAttribLocation(program, 'p')
-  gl.enableVertexAttribArray(position)
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
+    const buffer = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+    const position = gl.getAttribLocation(program, 'p')
+    gl.enableVertexAttribArray(position)
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
 
-  const resolution = gl.getUniformLocation(program, 'resolution')
-  const seconds = gl.getUniformLocation(program, 'seconds')
+    const resolution = gl.getUniformLocation(program, 'resolution')
+    const seconds = gl.getUniformLocation(program, 'seconds')
 
-  return {
-    resize(width: number, height: number) {
-      gl.viewport(0, 0, width, height)
-      gl.uniform2f(resolution, width, height)
-    },
-    draw(time: number) {
-      gl.uniform1f(seconds, time)
-      gl.drawArrays(gl.TRIANGLES, 0, 3)
-    },
-    dispose() {
-      gl.deleteBuffer(buffer)
-      gl.deleteProgram(program)
-    },
-  }
+    return {
+        resize(width: number, height: number) {
+            gl.viewport(0, 0, width, height)
+            gl.uniform2f(resolution, width, height)
+        },
+        draw(time: number) {
+            gl.uniform1f(seconds, time)
+            gl.drawArrays(gl.TRIANGLES, 0, 3)
+        },
+        dispose() {
+            gl.deleteBuffer(buffer)
+            gl.deleteProgram(program)
+        },
+    }
 }
 
 export function startPearlAnimation(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext('webgl', {
-    antialias: false,
-    premultipliedAlpha: false,
-  })
-  const pearl = gl && createPearl(gl)
-  if (!pearl) return () => {}
+    const gl = canvas.getContext('webgl', {
+        antialias: false,
+        premultipliedAlpha: false,
+    })
+    const pearl = gl && createPearl(gl)
+    if (!pearl) return () => {}
 
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-  const seed = Math.random() * 100
-  let visible = true
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+    const seed = Math.random() * 100
+    let visible = true
 
-  const draw = (milliseconds: number) => pearl.draw(seed + milliseconds / 1000)
+    const draw = (milliseconds: number) => pearl.draw(seed + milliseconds / 1000)
 
-  const animate = (milliseconds: number) => {
-    if (visible && !reducedMotion.matches) draw(milliseconds)
-    frame = requestAnimationFrame(animate)
-  }
-  let frame = requestAnimationFrame(animate)
+    const animate = (milliseconds: number) => {
+        if (visible && !reducedMotion.matches) draw(milliseconds)
+        frame = requestAnimationFrame(animate)
+    }
+    let frame = requestAnimationFrame(animate)
 
-  const resizeObserver = new ResizeObserver(() => {
-    const quality = Math.min(devicePixelRatio, maxPixelRatio) * resolutionScale
-    canvas.width = Math.max(2, Math.trunc(canvas.clientWidth * quality))
-    canvas.height = Math.max(2, Math.trunc(canvas.clientHeight * quality))
-    pearl.resize(canvas.width, canvas.height)
-    draw(performance.now())
-  })
-  resizeObserver.observe(canvas)
+    const resizeObserver = new ResizeObserver(() => {
+        const quality = Math.min(devicePixelRatio, maxPixelRatio) * resolutionScale
+        canvas.width = Math.max(2, Math.trunc(canvas.clientWidth * quality))
+        canvas.height = Math.max(2, Math.trunc(canvas.clientHeight * quality))
+        pearl.resize(canvas.width, canvas.height)
+        draw(performance.now())
+    })
+    resizeObserver.observe(canvas)
 
-  const intersectionObserver = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-  })
-  intersectionObserver.observe(canvas)
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting
+    })
+    intersectionObserver.observe(canvas)
 
-  return () => {
-    cancelAnimationFrame(frame)
-    resizeObserver.disconnect()
-    intersectionObserver.disconnect()
-    pearl.dispose()
-  }
+    return () => {
+        cancelAnimationFrame(frame)
+        resizeObserver.disconnect()
+        intersectionObserver.disconnect()
+        pearl.dispose()
+    }
 }
