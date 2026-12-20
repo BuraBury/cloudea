@@ -7,4 +7,5 @@
     "observability": { "enabled": true },
     "workers_dev": true,
     "preview_urls": true,
+    "previews": { "observability": { "enabled": true } },
 }

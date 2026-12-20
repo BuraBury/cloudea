@@ -188,13 +188,13 @@ it.each([
     },
 )
 
-it('runs server code at /api/hello', async () => {
-    const response = await get('/api/hello')
+it('reaches the database from the Worker at /api/status', async () => {
+    const response = await get('/api/status')
 
-    expect(response.status).toBe(200)
     expect(response.headers.get('content-type')).toContain('application/json')
-    expect(await response.json()).toEqual({
-        message: 'Hello from the Worker',
+    expect(await response.json(), 'Start the local database with "npm run db:start"').toEqual({
         version: pkg.version,
+        database: 'available',
     })
+    expect(response.status).toBe(200)
 })
