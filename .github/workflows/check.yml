@@ -32,6 +32,8 @@ jobs:
               run: npm run lint
             - name: Types
               run: npm run typecheck
+            - name: Database
+              run: npm run db:start
             - name: Tests
               run: npm test
             - name: Build

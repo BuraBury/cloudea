@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import { index, rootRoute, route } from '@tanstack/virtual-file-routes'
 import react from '@vitejs/plugin-react'
+import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 import pkg from './package.json' with { type: 'json' }
 import { carePath, policyPath } from './src/data/links.ts'
@@ -15,12 +16,14 @@ const routes = rootRoute('__root.tsx', [
         route(carePath, 'nail-care.tsx'),
         route(policyPath, 'policy.tsx'),
     ]),
-    route('/api/hello', 'api/hello.ts'),
+    route('/api/status', 'api/status.ts'),
 ])
 
 const prerenderedPaths = ['/', carePath, policyPath].flatMap((path) =>
     languageCodes.map((language) => pathIn(language, path)),
 )
+
+const serverTests = ['**/server.test.ts', '**/routes/api/*.test.ts']
 
 const hideTextUntilFontLoads = {
     name: 'font-display-block',
@@ -61,7 +64,7 @@ export default defineConfig(({ mode }) => ({
                     name: 'browser',
                     environment: 'jsdom',
                     setupFiles: './src/test/setup.ts',
-                    exclude: ['**/server.test.ts'],
+                    exclude: serverTests,
                 },
             },
             {
@@ -69,7 +72,8 @@ export default defineConfig(({ mode }) => ({
                 test: {
                     name: 'server',
                     environment: 'node',
-                    include: ['**/server.test.ts'],
+                    include: serverTests,
+                    env: loadEnv(mode, process.cwd(), 'SUPABASE_'),
                 },
             },
         ],
