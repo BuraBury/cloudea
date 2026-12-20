@@ -16,11 +16,21 @@ const databaseAnswers = async () => {
     }
 }
 
+const answerKeptMs = 30_000
+let lastAnswer: { at: number; available: boolean } | undefined
+
+const recentDatabaseAnswer = async () => {
+    if (lastAnswer && Date.now() - lastAnswer.at < answerKeptMs) return lastAnswer.available
+    const available = await databaseAnswers()
+    lastAnswer = { at: Date.now(), available }
+    return available
+}
+
 export const Route = createFileRoute('/api/status')({
     server: {
         handlers: {
             GET: async () => {
-                const available = await databaseAnswers()
+                const available = await recentDatabaseAnswer()
                 return Response.json(
                     {
                         version: import.meta.env.VITE_VERSION,
