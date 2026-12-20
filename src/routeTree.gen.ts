@@ -10,7 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as languageRouteImport } from './routes/language'
-import { Route as apiHelloRouteImport } from './routes/api/hello'
+import { Route as apiStatusRouteImport } from './routes/api/status'
 import { Route as homeRouteImport } from './routes/home'
 import { Route as nailCareRouteImport } from './routes/nail-care'
 import { Route as policyRouteImport } from './routes/policy'
@@ -20,9 +20,9 @@ const languageRoute = languageRouteImport.update({
   path: '/{-$language}',
   getParentRoute: () => rootRouteImport,
 } as any)
-const apiHelloRoute = apiHelloRouteImport.update({
-  id: '/api/hello',
-  path: '/api/hello',
+const apiStatusRoute = apiStatusRouteImport.update({
+  id: '/api/status',
+  path: '/api/status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const homeRoute = homeRouteImport.update({
@@ -44,13 +44,13 @@ const policyRoute = policyRouteImport.update({
 export interface FileRoutesByFullPath {
   '/{-$language}': typeof languageRouteWithChildren
   '/{-$language}/': typeof homeRoute
-  '/api/hello': typeof apiHelloRoute
+  '/api/status': typeof apiStatusRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/regulamin': typeof policyRoute
 }
 export interface FileRoutesByTo {
   '/{-$language}': typeof homeRoute
-  '/api/hello': typeof apiHelloRoute
+  '/api/status': typeof apiStatusRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/regulamin': typeof policyRoute
 }
@@ -58,7 +58,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/{-$language}': typeof languageRouteWithChildren
   '/{-$language}/': typeof homeRoute
-  '/api/hello': typeof apiHelloRoute
+  '/api/status': typeof apiStatusRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/regulamin': typeof policyRoute
 }
@@ -67,27 +67,27 @@ export interface FileRouteTypes {
   fullPaths:
     | '/{-$language}'
     | '/{-$language}/'
-    | '/api/hello'
+    | '/api/status'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/regulamin'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/{-$language}'
-    | '/api/hello'
+    | '/api/status'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/regulamin'
   id:
     | '__root__'
     | '/{-$language}'
     | '/{-$language}/'
-    | '/api/hello'
+    | '/api/status'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/regulamin'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   languageRoute: typeof languageRouteWithChildren
-  apiHelloRoute: typeof apiHelloRoute
+  apiStatusRoute: typeof apiStatusRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,11 +99,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof languageRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/hello': {
-      id: '/api/hello'
-      path: '/api/hello'
-      fullPath: '/api/hello'
-      preLoaderRoute: typeof apiHelloRouteImport
+    '/api/status': {
+      id: '/api/status'
+      path: '/api/status'
+      fullPath: '/api/status'
+      preLoaderRoute: typeof apiStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/{-$language}/': {
@@ -148,7 +148,7 @@ const languageRouteWithChildren = languageRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   languageRoute: languageRouteWithChildren,
-  apiHelloRoute: apiHelloRoute,
+  apiStatusRoute: apiStatusRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
