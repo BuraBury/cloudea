@@ -76,7 +76,7 @@ Running it locally needs [OrbStack](https://orbstack.dev) (`brew install --cask 
 1. Run `npm run db:start`. The first time takes a few minutes. Restart `npm run dev` if it is already running. The script rewrites `.env.local` every time, so keep other local values in `.env`.
 2. Run `npx supabase stop` when you're done. The data stays until the next start.
 
-Change the structure only with migrations: `npx supabase migration new <name>` creates one, and `npx supabase db reset` rebuilds the local database from all of them. Every new table in the `public` schema gets row level security, and nothing can reach a new table or function through Supabase's API until it is granted. Grant `service_role` what the server code needs in the same migration.
+Change the structure only with migrations: `npx supabase migration new <name>` creates one, and `npx supabase db reset` rebuilds the local database from all of them. Every table created in or moved to the `public` schema gets row level security, which can't be turned off there, and nothing can reach a new table or function through Supabase's API until it is granted. Grant `service_role` what the server code needs in the same migration.
 
 Tests of the API routes sit next to them and can set the clock with `vi.setSystemTime()`. That doesn't change `now()` in the database, so pass the time from the server code when it matters.
 
