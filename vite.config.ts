@@ -23,7 +23,7 @@ const prerenderedPaths = ['/', carePath, policyPath].flatMap((path) =>
     languageCodes.map((language) => pathIn(language, path)),
 )
 
-const serverTests = ['**/server.test.ts', '**/routes/api/*.test.ts']
+const serverTests = ['**/server.test.ts', '**/*.server.test.ts', '**/routes/api/*.test.ts']
 
 const hideTextUntilFontLoads = {
     name: 'font-display-block',
@@ -74,6 +74,9 @@ export default defineConfig(({ mode }) => ({
                     environment: 'node',
                     include: serverTests,
                     env: loadEnv(mode, process.cwd(), 'SUPABASE_'),
+                    // worker-mailer's CommonJS build would load cloudflare:sockets past vi.mock
+                    server: { deps: { inline: ['worker-mailer'] } },
+                    alias: { 'worker-mailer': 'worker-mailer/dist/index.mjs' },
                 },
             },
         ],
