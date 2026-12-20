@@ -62,6 +62,7 @@ Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once, so `git blame
 | Routes                    | `src/routes`, matched to their addresses in `vite.config.ts`                              |
 | Database structure        | `supabase/migrations`                                                                     |
 | Server code               | `src/routes/api`, starting with `GET /api/status`                                         |
+| Sending email             | `src/lib/email.server.ts`                                                                 |
 
 A new page needs its address, without `/de`, in both `routes` and `prerenderedPaths` in `vite.config.ts`. API routes are never prerendered. `src/routeTree.gen.ts` is generated, so don't edit it.
 
@@ -87,7 +88,7 @@ A preview runs a branch on Cloudflare with the test project's database. Once set
 Set up once, after `npx wrangler login` and `npx supabase login`:
 
 1. Copy the project URL and a secret key (`sb_secret_...`) of the **test** project from **Settings > API Keys** in Supabase.
-2. Run `npx wrangler preview base-config secret put SUPABASE_URL` and `npx wrangler preview base-config secret put SUPABASE_SECRET_KEY`, and paste each value when asked. Only previews created afterwards get them.
+2. Copy the URL and run `pbpaste | npx wrangler preview base-config secret put SUPABASE_URL`, then copy the key and run `pbpaste | npx wrangler preview base-config secret put SUPABASE_SECRET_KEY`. Don't copy anything else in between. Only previews created afterwards get them.
 3. Run `npx supabase link` and choose the test project.
 4. In the Cloudflare dashboard, open the Worker and go to **Settings > Build > Branch control**. If it offers to set up Worker Previews, accept it or clear **Enable Preview Builds**. Until then, every pushed branch can get a preview with the live site's secrets. The switch to Worker Previews can't be undone.
 
@@ -96,6 +97,26 @@ For each preview:
 1. Run `npx supabase db push --remote` if the branch has new migrations.
 2. Run `npm run build` and `npx wrangler preview`, and open `/api/status` at the address it prints.
 3. To see the CPU time of a request, open the Worker in the Cloudflare dashboard, then **Previews**, the preview and **Observability**, and look for `$workers.cpuTimeMs` in the log of the request. The free plan allows 10 ms per request.
+
+## Email
+
+`sendEmail` in `src/lib/email.server.ts` sends from a Gmail account through Gmail's SMTP server with [worker-mailer](https://github.com/zou-yu/worker-mailer), which uses the Workers [TCP sockets](https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/). The address and an app password of that account are secrets, so changing the account needs no code change. Replies go to the same address. A failed email is logged with the reason and never with the password. The tests replace the sockets with a connection to a mail server of their own and never reach Gmail.
+
+Set up the Gmail account that sends the emails, signed in to it:
+
+1. Turn on [2-Step Verification](https://support.google.com/accounts/answer/185839): open [myaccount.google.com/signinoptions/two-step-verification](https://myaccount.google.com/signinoptions/two-step-verification) and follow the steps.
+2. Create an [app password](https://support.google.com/accounts/answer/185833): open [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), enter a name such as `Cloudea website`, select **Create** and copy the password it shows. Work and school accounts and accounts with Advanced Protection can't create one.
+
+Add the secrets for previews, one at a time:
+
+1. Copy the Gmail address and run `pbpaste | npx wrangler preview base-config secret put GMAIL_ADDRESS`.
+2. Copy the app password and run `pbpaste | tr -d ' ' | npx wrangler preview base-config secret put GMAIL_APP_PASSWORD`. Google shows it in groups of four, and `tr` removes the spaces.
+
+Don't copy anything else in between. Only previews created afterwards get them. With `GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD` in `.env`, `npm run dev` sends real emails from your computer, so leave them out unless you mean to.
+
+Switching to another account, such as the salon's, means replacing both secrets: for previews as above, and later for the live site. The app password stops working when that account's Google password changes, and a new one is needed.
+
+Nothing calls `sendEmail` on the live site yet. To try it on a preview, add a `POST` route that calls it without committing the route, run `npm run build` and `npx wrangler preview --name email-test`, and send `curl -X POST` to the route at the address it prints. Read its CPU time as in step 3 under [Previews](#previews). Then remove the route and run `npx wrangler preview delete --name email-test`, because preview addresses are public.
 
 ## Releasing
 
