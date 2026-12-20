@@ -34,20 +34,21 @@ npm install
 npm run dev
 ```
 
-Run `npm run check` before you push: it checks the formatting, lint and types, runs the tests and builds. The same checks run on every pull request.
+Run `npm run check` before you push: it checks the formatting, lint and types, runs the tests and builds. The same checks run on every pull request. The tests need the [local database](#database).
 
 `npm install` also switches on a pre-commit hook that stops a commit when the formatting, lint or types fail. Fix the formatting with `npm run format`. In an emergency, skip the hook with `git commit --no-verify`: the pull request still runs every check.
 
 Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once, so `git blame` skips the commits that only change the formatting.
 
-| Script               | What it does                                                              |
-| -------------------- | ------------------------------------------------------------------------- |
-| `npm run dev`        | Runs the site and its server code locally, in Cloudflare's Worker runtime |
-| `npm run build`      | Builds the Worker and prerenders the pages into `dist`                    |
-| `npm run preview`    | Serves the finished build locally                                         |
-| `npm run format`     | Formats everything with oxfmt                                             |
-| `npm run cf-typegen` | Updates `worker-configuration.d.ts` after a change in `wrangler.jsonc`    |
-| `npm run deploy`     | Builds and deploys straight to the live site                              |
+| Script               | What it does                                                                             |
+| -------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run dev`        | Runs the site and its server code locally, in Cloudflare's Worker runtime                |
+| `npm run build`      | Builds the Worker and prerenders the pages into `dist`                                   |
+| `npm run preview`    | Serves the finished build locally                                                        |
+| `npm run format`     | Formats everything with oxfmt                                                            |
+| `npm run cf-typegen` | Updates `worker-configuration.d.ts` after a change in `wrangler.jsonc` or `.env.example` |
+| `npm run db:start`   | Starts the local database and replaces `.env.local` with its address and keys            |
+| `npm run deploy`     | Builds and deploys straight to the live site                                             |
 
 ## Where to change things
 
@@ -59,11 +60,42 @@ Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once, so `git blame
 | Page sections             | `src/sections`                                                                            |
 | Colours, spacing and type | `src/index.css`                                                                           |
 | Routes                    | `src/routes`, matched to their addresses in `vite.config.ts`                              |
-| Server code               | `src/routes/api`, starting with `GET /api/hello`                                          |
+| Database structure        | `supabase/migrations`                                                                     |
+| Server code               | `src/routes/api`, starting with `GET /api/status`                                         |
 
 A new page needs its address, without `/de`, in both `routes` and `prerenderedPaths` in `vite.config.ts`. API routes are never prerendered. `src/routeTree.gen.ts` is generated, so don't edit it.
 
 Dependencies use exact versions. Add one with plain `npm install <package>`, and `.npmrc` makes sure the exact version is saved.
+
+## Database
+
+The server code reads from [Supabase](https://supabase.com/docs). Only `src/lib/supabase.server.ts` uses the secret key, and the build fails if code for the browser imports that file. `GET /api/status` says whether the database answers: 200 when it does, 503 when it doesn't.
+
+Running it locally needs [OrbStack](https://orbstack.dev) (`brew install --cask orbstack`, then open it once) or another tool that works like Docker.
+
+1. Run `npm run db:start`. The first time takes a few minutes. Restart `npm run dev` if it is already running. The script rewrites `.env.local` every time, so keep other local values in `.env`.
+2. Run `npx supabase stop` when you're done. The data stays until the next start.
+
+Change the structure only with migrations: `npx supabase migration new <name>` creates one, and `npx supabase db reset` rebuilds the local database from all of them. Every new table in the `public` schema gets row level security, and nothing can reach a new table or function through Supabase's API until it is granted. Grant `service_role` what the server code needs in the same migration.
+
+Tests of the API routes sit next to them and can set the clock with `vi.setSystemTime()`. That doesn't change `now()` in the database, so pass the time from the server code when it matters.
+
+### Previews
+
+A preview runs a branch on Cloudflare with the test project's database. Once set up as below, it never gets the secrets of the live site. Don't use `wrangler versions upload` for this: its links run with the live site's secrets.
+
+Set up once, after `npx wrangler login` and `npx supabase login`:
+
+1. Copy the project URL and a secret key (`sb_secret_...`) of the **test** project from **Settings > API Keys** in Supabase.
+2. Run `npx wrangler preview base-config secret put SUPABASE_URL` and `npx wrangler preview base-config secret put SUPABASE_SECRET_KEY`, and paste each value when asked. Only previews created afterwards get them.
+3. Run `npx supabase link` and choose the test project.
+4. In the Cloudflare dashboard, open the Worker and go to **Settings > Build > Branch control**. If it offers to set up Worker Previews, accept it or clear **Enable Preview Builds**. Until then, every pushed branch can get a preview with the live site's secrets. The switch to Worker Previews can't be undone.
+
+For each preview:
+
+1. Run `npx supabase db push --remote` if the branch has new migrations.
+2. Run `npm run build` and `npx wrangler preview`, and open `/api/status` at the address it prints.
+3. To see the CPU time of a request, open the Worker in the Cloudflare dashboard, then **Previews**, the preview and **Observability**, and look for `$workers.cpuTimeMs` in the log of the request. The free plan allows 10 ms per request.
 
 ## Releasing
 
