@@ -61,8 +61,12 @@
     }
 
     /* Keeps the focused control clear of the fixed header and the sticky summary. */
+    :root:has(main form) {
+        scroll-padding-top: 6rem;
+    }
+
     :root:has(.booking-summary) {
-        scroll-padding-block: 6rem 10rem;
+        scroll-padding-bottom: 13rem;
     }
 
     body:has(dialog[open]) {

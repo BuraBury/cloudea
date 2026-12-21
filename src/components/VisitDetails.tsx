@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { policyPath, privacyPath } from '../data/links.ts'
 import { useLanguage } from '../hooks/useLanguage.ts'
 import { useLocalizedPath } from '../hooks/useLocalizedPath.ts'
-import { findProblem, type Selection } from '../lib/bookingRules.ts'
+import type { Selection } from '../lib/bookingRules.ts'
 import { sendVisitRequest } from '../lib/visitRequest.ts'
 import {
     findInvalidFields,
     longest,
+    onlyPhoneCharacters,
     requestsNeedConfirmation,
     tidyDetails,
     type ClientDetails,
@@ -15,8 +16,9 @@ import {
     type SavedVisit,
     type VisitProblem,
 } from '../lib/visitRules.ts'
-import { mainButton } from './buttonLooks.ts'
+import { largeButton } from './buttonLooks.ts'
 import ExternalLink from './ExternalLink.tsx'
+import SlidingArrow from './SlidingArrow.tsx'
 import TextField, { TextArea } from './TextField.tsx'
 
 const kind = requestsNeedConfirmation ? 'requested' : 'confirmed'
@@ -29,36 +31,41 @@ function DocumentLinks() {
     ]
 
     return (
-        <div className="leading-snug">
-            <p>{t('visitDetails.documents')}</p>
-            <ul>
-                {links.map(({ href, label }) => (
-                    <li key={href}>
-                        <ExternalLink
-                            href={href}
-                            className="inline-block py-2 underline underline-offset-4 hover:decoration-2"
-                        >
-                            {label}
-                        </ExternalLink>
-                    </li>
-                ))}
-            </ul>
-        </div>
+        <ul className="leading-snug">
+            {links.map(({ href, label }) => (
+                <li key={href}>
+                    <ExternalLink
+                        href={href}
+                        className="inline-block py-2 underline underline-offset-4 hover:decoration-2"
+                    >
+                        {label}
+                    </ExternalLink>
+                </li>
+            ))}
+        </ul>
     )
 }
 
-type ShownProblem =
-    | Extract<VisitProblem, 'notOpen' | 'invalidRequest' | 'limitReached' | 'unavailable'>
-    | 'servicesMissing'
+function dropOtherCharacters(input: HTMLInputElement) {
+    const allowed = onlyPhoneCharacters(input.value)
+    if (allowed === input.value) return
+    const beforeCaret = input.value.slice(0, input.selectionStart ?? undefined)
+    const caret = onlyPhoneCharacters(beforeCaret).length
+    input.value = allowed
+    input.setSelectionRange(caret, caret)
+}
+
+type ShownProblem = Extract<
+    VisitProblem,
+    'notOpen' | 'invalidRequest' | 'limitReached' | 'unavailable'
+>
 
 type Props = {
     requestKey: string
     selection: Selection
-    start?: number
+    start: number
     details: ClientDetails
     onDetailsChange: (details: ClientDetails) => void
-    onServicesMissing: () => void
-    onTimeMissing: () => void
     onTimeTaken: () => void
     onSessionEnded: () => void
     onSent: (visit: SavedVisit) => void
@@ -70,8 +77,6 @@ export default function VisitDetails({
     start,
     details,
     onDetailsChange,
-    onServicesMissing,
-    onTimeMissing,
     onTimeTaken,
     onSessionEnded,
     onSent,
@@ -82,18 +87,17 @@ export default function VisitDetails({
     const [invalidFields, setInvalidFields] = useState<DetailField[]>([])
     const [problem, setProblem] = useState<ShownProblem>()
     const [isSending, setIsSending] = useState(false)
-    const servicesProblem = findProblem(selection)
 
     const refuseFields = (fields: DetailField[]) => {
         setInvalidFields(fields)
         form.current?.querySelector<HTMLElement>(`[name="${fields[0]}"]`)?.focus()
     }
-    const send = async (visitStart: number) => {
+    const send = async () => {
         setIsSending(true)
         const { visit, ...refusal } = await sendVisitRequest({
             key: requestKey,
             selection,
-            start: new Date(visitStart).toISOString(),
+            start: new Date(start).toISOString(),
             details: tidyDetails(details),
             language,
         })
@@ -116,12 +120,10 @@ export default function VisitDetails({
         if (isSending) return
         const fields = findInvalidFields(tidyDetails(details))
         setInvalidFields(fields)
-        setProblem(servicesProblem && 'servicesMissing')
+        setProblem(undefined)
 
-        if (servicesProblem) onServicesMissing()
-        else if (start === undefined) onTimeMissing()
-        else if (fields.length > 0) refuseFields(fields)
-        else void send(start)
+        if (fields.length > 0) refuseFields(fields)
+        else void send()
     }
 
     const fieldProps = (field: DetailField) => ({
@@ -137,38 +139,43 @@ export default function VisitDetails({
             : undefined,
         isInvalid: invalidFields.includes(field),
     })
-    const problemText = () => {
-        if (problem !== 'servicesMissing') return problem && t(`visitDetails.problem.${problem}`)
-        return servicesProblem && t(`bookingForm.problem.${servicesProblem}`)
-    }
+
+    const phone = fieldProps('phone')
 
     return (
-        <form ref={form} noValidate onSubmit={submit} className="mt-6 grid gap-5">
-            <p className="leading-snug">{t(`visitDetails.${kind}.intro`)}</p>
+        <form ref={form} noValidate onSubmit={submit} className="grid gap-5">
             <TextField
                 {...fieldProps('name')}
                 type="text"
-                autoComplete="name"
+                autoComplete="given-name"
                 maxLength={longest.name}
                 required
             />
             <TextField
-                {...fieldProps('phone')}
+                {...phone}
+                onChange={(event) => {
+                    dropOtherCharacters(event.target)
+                    phone.onChange(event)
+                }}
                 type="tel"
                 autoComplete="tel"
                 maxLength={longest.phone}
                 required
             />
             <TextArea {...fieldProps('message')} rows={4} />
-            <DocumentLinks />
             <div>
-                <button type="submit" className={mainButton}>
+                <button
+                    type="submit"
+                    className={`${largeButton} w-full cursor-pointer gap-2 bg-brown text-beige outline-brown hover:bg-beige hover:text-brown md:gap-4`}
+                >
                     {t(isSending ? 'visitDetails.sending' : `visitDetails.${kind}.send`)}
+                    <SlidingArrow className="max-xs:hidden" />
                 </button>
                 <p aria-live="polite" className="leading-snug not-empty:mt-3">
-                    {problemText()}
+                    {problem && t(`visitDetails.problem.${problem}`)}
                 </p>
             </div>
+            <DocumentLinks />
         </form>
     )
 }

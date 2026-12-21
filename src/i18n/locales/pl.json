@@ -50,6 +50,9 @@
         "price": "Orientacyjna cena",
         "time": "Orientacyjny czas",
         "reset": "Reset",
+        "chosen": "Wybrane usługi",
+        "confirm": "Potwierdź wybór",
+        "change": "Zmień wybór",
         "problem": {
             "nothingChosen": "Wybierz stylizację, pedicure, zdjęcie stylizacji lub naprawę paznokcia.",
             "lengthMissing": "Wybierz długość: S, M lub L.",
@@ -73,8 +76,7 @@
         "moreHours": "Więcej godzin",
         "fewer": "Mniej",
         "fewerHours": "Mniej godzin",
-        "taken": "Ten termin nie jest już wolny. Wybierz inny.",
-        "missing": "Wybierz jeszcze dzień i godzinę wizyty."
+        "taken": "Ten termin nie jest już wolny. Wybierz inny."
     },
     "signIn": {
         "heading": "Twoje dane",
@@ -105,17 +107,14 @@
         "expired": "Twoje logowanie wygasło, ale wpisane dane zostały."
     },
     "visitDetails": {
-        "name": "Imię lub imię i nazwisko",
+        "name": "Imię",
         "phone": "Numer telefonu",
         "message": "Wiadomość (opcjonalnie, do {{longest}} znaków)",
-        "documents": "Zanim wyślesz, przeczytaj:",
         "sending": "Wysyłam…",
         "requested": {
-            "intro": "Wizyta będzie umówiona dopiero wtedy, gdy ją potwierdzę.",
             "send": "Wyślij prośbę o wizytę"
         },
         "confirmed": {
-            "intro": "Termin będzie od razu Twój.",
             "send": "Umów wizytę"
         },
         "invalid": {

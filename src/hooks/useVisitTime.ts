@@ -6,7 +6,7 @@ import { visitDays, type VisitDay } from '../lib/calendarRules.ts'
 
 const answerTimeoutMs = 10_000
 
-type Notice = 'lost' | 'taken' | 'missing'
+type Notice = 'lost' | 'taken'
 type Status = 'servicesFirst' | 'loading' | 'failed' | 'none' | 'ready' | Notice
 type Choice = { day?: number; start?: number }
 type Answer = { question: string; days?: VisitDay[] }
@@ -76,7 +76,6 @@ export function useVisitTime(selection: Selection) {
         pickDay: (day: number) => choose({ day }),
         pickStart: (start: number) => choose({ ...choice, start }),
         retry,
-        askForStart: () => setNotice('missing'),
         refuseStart: () => {
             setNotice('taken')
             retry()

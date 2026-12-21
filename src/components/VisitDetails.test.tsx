@@ -48,20 +48,25 @@ const button = (name: string) => screen.getByRole('button', { name })
 const press = (name: string) => userEvent.click(button(name))
 const pickHour = async (name: string) => userEvent.click(await screen.findByRole('radio', { name }))
 
+async function confirmTime(hour: string) {
+    await pickHour(hour)
+    await press('Potwierdź wybór')
+}
+
 async function fillIn(name = 'Ania Testowa', phone = '512 345 678') {
-    await userEvent.type(await field('Imię lub imię i nazwisko'), name)
+    await userEvent.type(await field('Imię'), name)
     await userEvent.type(await field('Numer telefonu'), phone)
 }
 
 async function fillInAndSend() {
     await renderAt(refill)
-    await pickHour('8:00')
+    await confirmTime('8:00')
     await fillIn()
     await press('Wyślij prośbę o wizytę')
 }
 
 async function expectFilledIn() {
-    expect(await field('Imię lub imię i nazwisko')).toHaveValue('Ania Testowa')
+    expect(await field('Imię')).toHaveValue('Ania Testowa')
     expect(await field('Numer telefonu')).toHaveValue('512 345 678')
 }
 
@@ -88,8 +93,8 @@ afterEach(() => {
 
 it('sends the request with the keyboard and says that it still has to be confirmed', async () => {
     await renderAt(refill)
-    await pickHour('8:00')
-    expect(await field('Imię lub imię i nazwisko')).toHaveAttribute('autocomplete', 'name')
+    await confirmTime('8:00')
+    expect(await field('Imię')).toHaveAttribute('autocomplete', 'given-name')
     expect(await field('Numer telefonu')).toHaveAttribute('autocomplete', 'tel')
     expect(await field('Numer telefonu')).toHaveAttribute('type', 'tel')
 
@@ -132,7 +137,7 @@ it('says so when the visit was confirmed at once', async () => {
 
 it('links to the privacy page and the salon policy without leaving the form', async () => {
     await renderAt(refill)
-    await field('Numer telefonu')
+    await confirmTime('8:00')
     for (const [name, path] of [
         [/^Polityka prywatności/, privacyPath],
         [/^Regulamin/, policyPath],
@@ -145,11 +150,11 @@ it('links to the privacy page and the salon policy without leaving the form', as
 
 it('explains wrong details at their fields and goes to the first one', async () => {
     await renderAt(refill)
-    await pickHour('8:00')
+    await confirmTime('8:00')
     await userEvent.type(await field('Numer telefonu'), '12345')
     await press('Wyślij prośbę o wizytę')
 
-    const name = await field('Imię lub imię i nazwisko')
+    const name = await field('Imię')
     const phone = await field('Numer telefonu')
     expect(name).toHaveFocus()
     expect(name).toHaveAttribute('aria-invalid', 'true')
@@ -162,6 +167,23 @@ it('explains wrong details at their fields and goes to the first one', async () 
     expect(sentRequests()).toEqual([])
 })
 
+it('lets only the characters of a phone number into its field', async () => {
+    await renderAt(refill)
+    await confirmTime('8:00')
+    const phone = await field('Numer telefonu')
+    await userEvent.type(phone, 'rwdf')
+    expect(phone).toHaveValue('')
+    await userEvent.type(phone, '+48 (512) 345-678')
+    expect(phone).toHaveValue('+48 (512) 345-678')
+
+    await userEvent.type(phone, 'x9', { initialSelectionStart: 3, initialSelectionEnd: 3 })
+    expect(phone).toHaveValue('+489 (512) 345-678')
+
+    await userEvent.clear(phone)
+    await userEvent.paste('tel: 512 345 678')
+    expect(phone).toHaveValue(' 512 345 678')
+})
+
 it('shows what only the server found wrong at its field', async () => {
     send.mockImplementation(refused(400, 'invalidDetails', { invalidFields: ['phone'] }))
     await fillInAndSend()
@@ -170,39 +192,72 @@ it('shows what only the server found wrong at its field', async () => {
     expect(phone).toHaveAccessibleDescription(/^Wpisz pełny numer telefonu/)
 })
 
-describe('when something is missing', () => {
-    it('goes to the services', async () => {
+describe('the step after the choice', () => {
+    const section = () => screen.queryByRole('region', { name: 'Twoje dane' })
+    const confirmButton = () => screen.queryByRole('button', { name: 'Potwierdź wybór' })
+
+    it('opens with a button once the services, the day and the time are chosen', async () => {
         await renderAt(bookingPath)
-        await fillIn()
-        await press('Wyślij prośbę o wizytę')
-        expect(screen.getByRole('radio', { name: 'Bez stylizacji' })).toHaveFocus()
-        const section = within(screen.getByRole('region', { name: 'Twoje dane' }))
-        expect(section.getByText(/^Wybierz stylizację, pedicure/)).toBeVisible()
-
-        await userEvent.click(screen.getByRole('radio', { name: /^Wzmocnienie/ }))
-        expect(section.queryByText(/^Wybierz stylizację/)).toBeNull()
-        await expectFilledIn()
-    })
-
-    it('goes to the length', async () => {
-        await renderAt(`${bookingPath}?styling=refill`)
-        await fillIn()
-        await press('Wyślij prośbę o wizytę')
-        expect(screen.getByRole('radio', { name: /^S 130/ })).toHaveFocus()
-    })
-
-    it('goes to the time and says what to choose', async () => {
-        await renderAt(refill)
+        await userEvent.click(screen.getByRole('radio', { name: /^Uzupełnienie/ }))
+        expect(confirmButton()).toBeNull()
+        await userEvent.click(screen.getByRole('radio', { name: /^M / }))
         await screen.findByRole('radio', { name: '8:00' })
-        await fillIn()
-        await press('Wyślij prośbę o wizytę')
+        expect(confirmButton()).toBeNull()
 
-        expect(screen.getByRole('group', { name: 'Termin' })).toHaveFocus()
-        const message = screen.getByText('Wybierz jeszcze dzień i godzinę wizyty.')
-        expect(message).toHaveAttribute('aria-live', 'polite')
         await pickHour('8:00')
-        expect(message).toBeEmptyDOMElement()
-        expect(sentRequests()).toEqual([])
+        expect(section()).toBeNull()
+        await press('Potwierdź wybór')
+        expect(section()).toBeVisible()
+        expect(screen.getByRole('heading', { level: 1, name: 'Umów wizytę' })).toHaveFocus()
+        expect(screen.queryByRole('radio')).toBeNull()
+        expect(confirmButton()).toBeNull()
+        expect(screen.queryByRole('button', { name: 'Reset' })).toBeNull()
+        expect(screen.queryByRole('status')).toBeNull()
+    })
+
+    it('shows the whole choice above the form when it is opened', async () => {
+        await renderAt(refill)
+        await confirmTime('8:00')
+        const styling = screen.getByText('Uzupełnienie, korekta żelowa, M')
+        expect(styling).not.toBeVisible()
+        await userEvent.click(screen.getByText('Wybrane usługi'))
+        expect(styling).toBeVisible()
+        expect(screen.getAllByRole('definition').map((entry) => entry.textContent)).toEqual([
+            'piątek, 29 stycznia 8:00',
+            'Uzupełnienie, korekta żelowa, M',
+            'Proste × 3',
+            '147,50\u00a0zł',
+            '2 godz. 30 min',
+        ])
+
+        await press('Zmień wybór')
+        await screen.findByRole('group', { name: 'Termin' })
+        expect(screen.queryByRole('definition')).toBeNull()
+    })
+
+    it('goes back to the choice and keeps both', async () => {
+        await renderAt(refill)
+        await confirmTime('8:00')
+        await fillIn()
+
+        await userEvent.click(screen.getByText('Wybrane usługi'))
+        await press('Zmień wybór')
+        const time = await screen.findByRole('group', { name: 'Termin' })
+        await vi.waitFor(() => expect(time).toHaveFocus())
+        expect(section()).toBeNull()
+        expect(screen.getByRole('radio', { name: '8:00' })).toBeChecked()
+
+        await confirmTime('12:00')
+        await expectFilledIn()
+        expect(screen.getByText(/29 stycznia.*12:00$/)).toBeInTheDocument()
+    })
+
+    it('stays open when the language changes', async () => {
+        await renderAt(refill)
+        await confirmTime('8:00')
+        await fillIn()
+        await userEvent.click(screen.getByRole('link', { name: 'de' }))
+        expect(await field('Telefonnummer')).toHaveValue('512 345 678')
     })
 })
 
@@ -214,12 +269,12 @@ it('asks for another time when somebody was faster and keeps everything else', a
     await fillInAndSend()
 
     expect(await screen.findByText('Ten termin nie jest już wolny. Wybierz inny.')).toBeVisible()
-    expect(screen.getByRole('group', { name: 'Termin' })).toHaveFocus()
+    await vi.waitFor(() => expect(screen.getByRole('group', { name: 'Termin' })).toHaveFocus())
     expect(screen.queryByRole('radio', { name: '8:00' })).toBeNull()
     expect(screen.getByRole('status')).toHaveTextContent(/cena: 147,50 zł/)
-    await expectFilledIn()
 
-    await pickHour('12:00')
+    await confirmTime('12:00')
+    await expectFilledIn()
     await press('Wyślij prośbę o wizytę')
     expect(await screen.findByRole('heading', { name: 'Dziękuję za zaufanie' })).toBeVisible()
     expect(sentRequests().map(({ start }) => start)).toEqual([eight, noon])
@@ -250,7 +305,7 @@ it('asks for the email again when the session has ended and keeps everything', a
     await field('Numer telefonu')
     await expectFilledIn()
     expect(screen.queryByText(/^Twoje logowanie wygasło/)).toBeNull()
-    expect(screen.getByRole('radio', { name: '8:00' })).toBeChecked()
+    expect(screen.getByText(/29 stycznia.*8:00$/)).toBeInTheDocument()
     await press('Wyślij prośbę o wizytę')
     expect(await screen.findByRole('heading', { name: 'Dziękuję za zaufanie' })).toBeVisible()
 })
@@ -270,7 +325,7 @@ it('sends once on a double click', async () => {
     let answer!: (response: Response) => void
     send.mockReturnValue(new Promise((resolve) => (answer = resolve)))
     await renderAt(refill)
-    await pickHour('8:00')
+    await confirmTime('8:00')
     await fillIn()
     await userEvent.dblClick(button('Wyślij prośbę o wizytę'))
 
@@ -284,7 +339,8 @@ describe('in German', () => {
     const fillInGerman = async (phone: string) => {
         await renderAt(`/de${refill}`)
         await pickHour('8:00')
-        await userEvent.type(await field('Vorname oder Vor- und Nachname'), 'Anna Beispiel')
+        await press('Auswahl bestätigen')
+        await userEvent.type(await field('Vorname'), 'Anna Beispiel')
         await userEvent.type(await field('Telefonnummer'), `${phone}{Enter}`)
     }
 
@@ -319,6 +375,7 @@ describe('in German', () => {
         expect(await screen.findByText(/^Dieser Termin ist nicht mehr frei/)).toBeVisible()
 
         await pickHour('12:00')
+        await press('Auswahl bestätigen')
         send.mockImplementationOnce(refused(401, 'signedOut'))
         await press('Terminanfrage senden')
         expect(await screen.findByText(/^Deine Anmeldung ist abgelaufen/)).toBeVisible()
@@ -328,12 +385,12 @@ describe('in German', () => {
 it('shows the nail photo after the form in every step', async () => {
     session = { email: null }
     await renderAt(refill)
+    await confirmTime('8:00')
     const address = await field('Adres e-mail')
     const photo = () => screen.getByRole('img', { name: /^French w odcieniach granatu/ })
     expect(address.compareDocumentPosition(photo())).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     expect(photo()).toHaveAttribute('loading', 'lazy')
 
-    await pickHour('8:00')
     await userEvent.type(address, `${email}{Enter}`)
     await userEvent.type(await field('Kod potwierdzający'), '12345678{Enter}')
     await field('Numer telefonu')
