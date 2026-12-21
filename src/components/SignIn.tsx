@@ -231,7 +231,12 @@ export default function SignIn({ session, texts, children }: Props) {
             className="max-w-md min-w-0 outline-hidden"
         >
             <h2 className="spaced mb-4">{texts.heading}</h2>
-            <p aria-live="polite" className="leading-snug wrap-anywhere">
+            <p
+                aria-live="polite"
+                className={
+                    status === 'signedIn' && children ? 'sr-only' : 'leading-snug wrap-anywhere'
+                }
+            >
                 {status === 'signedIn' && `${texts.confirmed} ${email}`}
                 {(status === 'loading' || status === 'failed') && t(`signIn.${status}`)}
                 {hasExpired && t('signIn.expired')}
@@ -241,7 +246,7 @@ export default function SignIn({ session, texts, children }: Props) {
                     {t('signIn.retry')}
                 </button>
             )}
-            {status === 'signedIn' && (
+            {status === 'signedIn' && !children && (
                 <button type="button" onClick={end} className={textButton}>
                     {t('signIn.signOut')}
                 </button>

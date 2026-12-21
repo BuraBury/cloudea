@@ -133,12 +133,11 @@ export default function VisitDetails({
     })
 
     return (
-        <form ref={form} noValidate onSubmit={submit} className="mt-6 grid gap-5">
-            <p className="leading-snug">{t(`visitDetails.${kind}.intro`)}</p>
+        <form ref={form} noValidate onSubmit={submit} className="grid gap-5">
             <TextField
                 {...fieldProps('name')}
                 type="text"
-                autoComplete="name"
+                autoComplete="given-name"
                 maxLength={longest.name}
                 required
             />
