@@ -9,6 +9,7 @@ import {
     sessionPath,
     signInCodePath,
     signInPath,
+    signOutPath,
     visitRequestPath,
 } from '../data/links.ts'
 import { renderAt } from '../test/renderAt.tsx'
@@ -42,6 +43,8 @@ const sentRequests = () =>
     server.mock.calls
         .filter(([path]) => path === visitRequestPath)
         .map(([, init]) => JSON.parse(String(init!.body)))
+
+const signOuts = () => server.mock.calls.filter(([path]) => path === signOutPath)
 
 const field = (name: string | RegExp) => screen.findByRole('textbox', { name })
 const button = (name: string) => screen.getByRole('button', { name })
@@ -80,6 +83,7 @@ beforeEach(() => {
         if (path === sessionPath) return Response.json(session)
         if (path === signInCodePath) return new Response(null, { status: 204 })
         if (path === signInPath) return Response.json({ email })
+        if (path === signOutPath) return new Response(null, { status: 204 })
         return send()
     })
     vi.setSystemTime('2027-01-25T12:00Z')
@@ -126,6 +130,17 @@ it('sends the request with the keyboard and says that it still has to be confirm
         expect.stringMatching(/^2\sgodz\. 30\smin$/),
     ])
     expect(screen.queryByRole('textbox')).toBeNull()
+})
+
+it('signs the client out once the request is sent, not before', async () => {
+    send.mockRejectedValueOnce(new TypeError())
+    await fillInAndSend()
+    expect(await screen.findByText(/^Coś poszło nie tak/)).toBeVisible()
+    expect(signOuts()).toEqual([])
+
+    await press('Wyślij prośbę o wizytę')
+    expect(await screen.findByRole('heading', { name: 'Dziękuję za zaufanie' })).toBeVisible()
+    expect(signOuts()).toHaveLength(1)
 })
 
 it('says so when the visit was confirmed at once', async () => {
