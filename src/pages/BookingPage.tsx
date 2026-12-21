@@ -13,7 +13,7 @@ export default function BookingPage() {
         <>
             <Header />
             <main className="px-gutter pt-32 pb-section">
-                <div className="page-width max-w-2xl">
+                <div className="page-width max-lg:max-w-2xl">
                     <h1 className="text-heading font-medium text-balance">
                         {t('bookingForm.heading')}
                     </h1>

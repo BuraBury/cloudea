@@ -8,7 +8,7 @@ function useDuration(minutes: number) {
         new Intl.NumberFormat(i18n.language, {
             style: 'unit',
             unit,
-            unitDisplay: 'long',
+            unitDisplay: 'short',
         }).format(value)
 
     const hours = Math.floor(minutes / 60)
@@ -38,18 +38,29 @@ function Totals({ price, minutes }: Estimate) {
     )
 }
 
-export default function BookingSummary({ selection }: { selection: Selection }) {
+type Props = { selection: Selection; onReset: () => void }
+
+export default function BookingSummary({ selection, onReset }: Props) {
     const { t } = useTranslation()
     const problem = findProblem(selection)
     const totals = estimate(selection)
+    const hasChoice = Object.values(selection).some(Boolean)
 
     return (
-        <div
-            role="status"
-            className="booking-summary mt-section border-t border-brown bg-beige py-4 leading-snug [@media(min-height:30rem)]:sticky [@media(min-height:30rem)]:bottom-0"
-        >
-            {problem && <p>{t(`bookingForm.problem.${problem}`)}</p>}
-            {totals && <Totals {...totals} />}
+        <div className="booking-summary mt-section flex items-center gap-x-3 border-t border-brown bg-beige py-4 leading-snug sm:gap-x-10 [@media(min-height:30rem)]:sticky [@media(min-height:30rem)]:bottom-0">
+            <div role="status" className="min-w-0 flex-1">
+                {problem && <p>{t(`bookingForm.problem.${problem}`)}</p>}
+                {totals && <Totals {...totals} />}
+            </div>
+            {hasChoice && (
+                <button
+                    type="button"
+                    onClick={onReset}
+                    className="text-link -my-2 min-h-11 shrink-0 cursor-pointer text-right max-sm:w-min"
+                >
+                    {t('bookingForm.reset')}
+                </button>
+            )}
         </div>
     )
 }

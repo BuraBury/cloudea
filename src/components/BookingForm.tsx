@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { lengths, serviceCategories, type ServicePrice } from '../data/services.ts'
 import { canHaveExtras, withoutImpossible, type Selection } from '../lib/bookingRules.ts'
@@ -221,22 +221,35 @@ function CategoryChoices({ category, ...form }: FormProps & { category: Category
     )
 }
 
+const columns = [serviceCategories.slice(0, 2), serviceCategories.slice(2)]
+
 export default function BookingForm({ preset }: { preset: Selection }) {
     const [selection, setSelection] = useState(preset)
+    const form = useRef<HTMLFormElement>(null)
     const change = (changes: Selection) =>
         setSelection(withoutImpossible({ ...selection, ...changes }))
+    const reset = () => {
+        setSelection({})
+        form.current?.querySelector('input')?.focus()
+    }
 
     return (
-        <form onSubmit={(event) => event.preventDefault()}>
-            {serviceCategories.map((category) => (
-                <CategoryChoices
-                    key={category.id}
-                    category={category}
-                    selection={selection}
-                    onChange={change}
-                />
-            ))}
-            <BookingSummary selection={selection} />
+        <form ref={form} onSubmit={(event) => event.preventDefault()}>
+            <div className="grid gap-x-16 lg:grid-cols-2">
+                {columns.map((categories, index) => (
+                    <div key={index} className="min-w-0">
+                        {categories.map((category) => (
+                            <CategoryChoices
+                                key={category.id}
+                                category={category}
+                                selection={selection}
+                                onChange={change}
+                            />
+                        ))}
+                    </div>
+                ))}
+            </div>
+            <BookingSummary selection={selection} onReset={reset} />
         </form>
     )
 }
