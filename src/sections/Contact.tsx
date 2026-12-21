@@ -7,9 +7,10 @@ import HeaderLookArea from '../components/HeaderLookArea.tsx'
 import FacebookIcon from '../components/icons/FacebookIcon.tsx'
 import InstagramIcon from '../components/icons/InstagramIcon.tsx'
 import WhatsAppIcon from '../components/icons/WhatsAppIcon.tsx'
+import PrivacyLink from '../components/PrivacyLink.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
 import SlidingArrow from '../components/SlidingArrow.tsx'
-import { address, facebookUrl, instagramUrl } from '../data/links.ts'
+import { address, bookingIsPublic, facebookUrl, instagramUrl } from '../data/links.ts'
 import { useBookingLinks } from '../hooks/useBookingLinks.ts'
 
 type SocialLinkProps = { href: string; label: string; icon: ReactNode }
@@ -73,6 +74,9 @@ export default function Contact() {
                             icon={<FacebookIcon />}
                         />
                     </div>
+                    {bookingIsPublic && (
+                        <PrivacyLink className="mt-6 inline-block py-2.5 underline underline-offset-4 transition-colors duration-300 hover:text-blue" />
+                    )}
                 </div>
             </div>
             <div className="relative">

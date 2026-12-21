@@ -56,7 +56,7 @@ Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once, so `git blame
 | ------------------------- | ------------------------------------------------------------------------------------------- |
 | Texts and page titles     | `src/i18n/locales`                                                                          |
 | Photos                    | `src/assets/gallery`, listed in `src/data/gallery.ts` and described in `src/i18n/locales`   |
-| Prices, links and policy  | `src/data`                                                                                  |
+| Prices, links, policies   | `src/data`                                                                                  |
 | Booking rules             | `src/lib/bookingRules.ts`, opened to visitors with `bookingIsPublic` in `src/data/links.ts` |
 | Page sections             | `src/sections`                                                                              |
 | Colours, spacing and type | `src/index.css`                                                                             |
