@@ -26,6 +26,16 @@ const extras = serviceCategories
 export const needsLength = (styling: Selection['styling']) =>
     services.some(({ id, price }) => id === styling && price.kind === 'perLength')
 
+export const canHaveExtras = ({ styling, pedicure }: Selection) => Boolean(styling || pedicure)
+
+const noExtras = Object.fromEntries(extras.map(({ id }) => [id, undefined]))
+
+export const withoutImpossible = (selection: Selection): Selection => ({
+    ...selection,
+    ...(!needsLength(selection.styling) && { length: undefined }),
+    ...(!canHaveExtras(selection) && noExtras),
+})
+
 const isOneOf = (options: readonly string[], value: unknown) =>
     typeof value === 'string' && options.includes(value)
 
@@ -60,7 +70,7 @@ const countOf = (service: Service, selection: Selection) =>
 export function findProblem(selection: Selection): SelectionProblem | undefined {
     const isChosen = (service: Service) => countOf(service, selection) > 0
 
-    if (!selection.styling && !selection.pedicure && extras.some(isChosen)) return 'extrasNeedBase'
+    if (!canHaveExtras(selection) && extras.some(isChosen)) return 'extrasNeedBase'
     if (!services.some(isChosen)) return 'nothingChosen'
     if (needsLength(selection.styling) && !selection.length) return 'lengthMissing'
 }

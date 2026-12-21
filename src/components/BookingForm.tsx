@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { lengths, serviceCategories, type ServicePrice } from '../data/services.ts'
-import { maxCount, needsLength, type Selection } from '../lib/bookingRules.ts'
+import { canHaveExtras, maxCount, withoutImpossible, type Selection } from '../lib/bookingRules.ts'
 import BookingSummary from './BookingSummary.tsx'
 import LengthGuide from './LengthGuide.tsx'
 import Price from './Price.tsx'
@@ -19,12 +19,26 @@ type FormProps = {
 
 const counts = Array.from({ length: maxCount + 1 }, (_, count) => count)
 
-const row = 'flex items-center gap-x-3 rounded-3xl border px-4 py-3 leading-snug md:px-5'
+const row =
+    'flex items-center gap-x-3 rounded-3xl border px-4 py-3 leading-snug has-disabled:opacity-50 md:px-5'
 
-function Group({ legend, children }: { legend: string; children: ReactNode }) {
+type GroupProps = { legend: string; lockedReason?: string; children: ReactNode }
+
+function Group({ legend, lockedReason, children }: GroupProps) {
+    const reasonId = useId()
+
     return (
-        <fieldset className="mt-section min-w-0">
+        <fieldset
+            disabled={Boolean(lockedReason)}
+            aria-describedby={lockedReason && reasonId}
+            className="mt-section min-w-0"
+        >
             <legend className="spaced mb-5">{legend}</legend>
+            {lockedReason && (
+                <p id={reasonId} className="mb-5 leading-snug">
+                    {lockedReason}
+                </p>
+            )}
             <div className="grid gap-2.5">{children}</div>
         </fieldset>
     )
@@ -57,12 +71,12 @@ type ToggleRowProps = {
 function ToggleRow({ label, price, onChange, ...input }: ToggleRowProps) {
     return (
         <label
-            className={`${row} cursor-pointer border-grey transition-colors duration-300 hover:border-brown has-checked:border-brown`}
+            className={`${row} border-grey transition-colors duration-300 not-has-disabled:cursor-pointer not-has-disabled:hover:border-brown has-checked:border-brown`}
         >
             <input
                 {...input}
                 onChange={(event) => onChange(event.target.checked)}
-                className="size-5 shrink-0 cursor-pointer accent-brown"
+                className="size-5 shrink-0 accent-brown enabled:cursor-pointer"
             />
             <RowText label={label} price={price} />
         </label>
@@ -88,7 +102,7 @@ function CountRow({ service, selection, onChange }: FormProps & { service: Count
                 onChange={(event) =>
                     onChange({ [service.id]: Number(event.target.value) || undefined })
                 }
-                className="min-h-11 cursor-pointer rounded-xs border border-brown/60 bg-beige px-2"
+                className="min-h-11 rounded-xs enabled:cursor-pointer border border-brown/60 bg-beige px-2"
             >
                 {counts.map((option) => (
                     <option key={option} value={option}>
@@ -187,8 +201,13 @@ function CategoryChoices({ category, ...form }: FormProps & { category: Category
         )
     }
 
+    const isLocked = category.id !== 'services' && !canHaveExtras(form.selection)
+
     return (
-        <Group legend={t(`services.category.${category.id}`)}>
+        <Group
+            legend={t(`services.category.${category.id}`)}
+            lockedReason={isLocked ? t('bookingForm.problem.extrasNeedBase') : undefined}
+        >
             {category.items.map((service) => (
                 <OptionalRow key={service.id} service={service} {...form} />
             ))}
@@ -198,10 +217,8 @@ function CategoryChoices({ category, ...form }: FormProps & { category: Category
 
 export default function BookingForm({ preset }: { preset: Selection }) {
     const [selection, setSelection] = useState(preset)
-    const change = (changes: Selection) => {
-        const next = { ...selection, ...changes }
-        setSelection(needsLength(next.styling) ? next : { ...next, length: undefined })
-    }
+    const change = (changes: Selection) =>
+        setSelection(withoutImpossible({ ...selection, ...changes }))
 
     return (
         <form onSubmit={(event) => event.preventDefault()}>

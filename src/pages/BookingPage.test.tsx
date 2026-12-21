@@ -33,14 +33,38 @@ it('says what to change until the choice is possible', async () => {
     await renderAt(bookingPath)
     expect(summary()).toHaveTextContent(/^Wybierz stylizację, pedicure/)
 
-    await choose('checkbox', /^Aura/)
-    expect(summary()).toHaveTextContent(/^Efekty i zdobienia wykonuję tylko do stylizacji/)
-
     await choose('radio', /^Uzupełnienie/)
     expect(summary()).toHaveTextContent('Wybierz długość: S, M lub L.')
 
     await choose('radio', /^S 130/)
-    expect(summary()).toHaveTextContent(/cena: 150 zł.*czas: 2 godziny 30 minut$/)
+    expect(summary()).toHaveTextContent(/cena: 130 zł.*czas: 2 godziny 30 minut$/)
+})
+
+it('locks effects and decorations until there is a styling or pedicure', async () => {
+    await renderAt(bookingPath)
+    const aura = screen.getByRole('checkbox', { name: /^Aura/ })
+    const simple = screen.getByRole('combobox', { name: /^Proste/ })
+    expect(aura).toBeDisabled()
+    expect(simple).toBeDisabled()
+    expect(screen.getByRole('group', { name: 'Efekty' })).toHaveAccessibleDescription(
+        /^Najpierw wybierz stylizację lub pedicure/,
+    )
+    expect(screen.getByRole('checkbox', { name: /^Zdjęcie stylizacji/ })).toBeEnabled()
+
+    await choose('radio', /^Hybryda/)
+    expect(aura).toBeEnabled()
+    expect(simple).toBeEnabled()
+})
+
+it('takes effects and decorations away with the last styling or pedicure', async () => {
+    await renderAt(`${bookingPath}?styling=strengthening&pedicure=soles&aura=true&simple=4`)
+    await choose('radio', /^Bez stylizacji/)
+    expect(screen.getByRole('checkbox', { name: /^Aura/ })).toBeChecked()
+
+    await choose('radio', /^Bez pedicure/)
+    expect(screen.getByRole('checkbox', { name: /^Aura/ })).not.toBeChecked()
+    expect(screen.getByRole('combobox', { name: /^Proste/ })).toHaveDisplayValue('0 paznokci')
+    expect(summary()).toHaveTextContent(/^Wybierz stylizację/)
 })
 
 it('asks for a length only where the price depends on it', async () => {
