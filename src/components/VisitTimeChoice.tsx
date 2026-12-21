@@ -38,7 +38,7 @@ function Hours({ visitDay, chosen, legendRef, onPick }: HoursProps) {
     }
 
     return (
-        <fieldset className="max-w-sm min-w-0">
+        <fieldset className="min-w-0">
             <legend ref={legendRef} className="mb-4 font-medium">
                 <span className="sr-only">{t('visitTime.hour')},</span> {formatDay(visitDay.day)}
             </legend>
@@ -106,9 +106,12 @@ export default function VisitTimeChoice({ visitTime }: { visitTime: VisitTime })
                 </button>
             )}
             {chosenDay && (
-                <fieldset disabled={isLocked} className="grid min-w-0 gap-y-4">
+                <fieldset
+                    disabled={isLocked}
+                    className="grid min-w-0 gap-x-16 gap-y-4 max-lg:max-w-lg lg:grid-cols-2"
+                >
                     <MonthCalendar days={days} chosen={chosenDay.day} onPick={pickDay} />
-                    <div className="min-w-0 border-t border-grey pt-6">
+                    <div className="min-w-0 border-grey max-lg:border-t max-lg:pt-6 lg:max-w-sm lg:pt-3">
                         <Hours
                             key={chosenDay.day}
                             visitDay={chosenDay}
