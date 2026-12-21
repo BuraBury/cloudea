@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
     bookingPath,
+    carePath,
     freeTimesPath,
     policyPath,
     privacyPath,
@@ -142,6 +143,20 @@ it('signs the client out once the request is sent, not before', async () => {
     expect(await screen.findByRole('heading', { name: 'Dziękuję za zaufanie' })).toBeVisible()
     expect(signOuts()).toHaveLength(1)
 })
+
+it.each([
+    ['', 'Wróć na stronę główną', '/', 'Przeczytaj o pielęgnacji paznokci', carePath],
+    ['/de', 'Zurück zur Startseite', '/de', 'Mehr über Nagelpflege lesen', `/de${carePath}`],
+])(
+    'leads on to the website and the nail care page at "%s"',
+    async (prefix, back, home, care, path) => {
+        await fillInAndSend()
+        await screen.findByRole('heading', { name: 'Dziękuję za zaufanie' })
+        if (prefix) await userEvent.click(screen.getByRole('link', { name: 'de' }))
+        expect(await screen.findByRole('link', { name: back })).toHaveAttribute('href', home)
+        expect(screen.getByRole('link', { name: care })).toHaveAttribute('href', path)
+    },
+)
 
 it('says so when the visit was confirmed at once', async () => {
     send.mockImplementation(async () => Response.json({ visit: { ...requested, expiresAt: null } }))

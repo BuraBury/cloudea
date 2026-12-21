@@ -137,7 +137,8 @@
         "confirmed": {
             "heading": "Dein Termin ist gebucht",
             "explanation": "Der Termin ist bestätigt. Du musst nichts weiter tun."
-        }
+        },
+        "care": "Mehr über Nagelpflege lesen"
     },
     "opensInNewTab": "(öffnet in neuem Tab)",
     "close": "Schließen",
