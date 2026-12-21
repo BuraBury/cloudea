@@ -150,7 +150,7 @@ export default function VisitDetails({
             <div>
                 <button
                     type="submit"
-                    className={`${largeButton} w-full cursor-pointer gap-2 bg-beige text-dark-brown outline-brown hover:bg-brown hover:text-beige md:gap-4`}
+                    className={`${largeButton} w-full cursor-pointer gap-2 bg-brown text-beige outline-brown hover:bg-beige hover:text-brown md:gap-4`}
                 >
                     {t(isSending ? 'visitDetails.sending' : `visitDetails.${kind}.send`)}
                     <SlidingArrow className="max-xs:hidden" />
