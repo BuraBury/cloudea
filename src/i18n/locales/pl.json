@@ -40,6 +40,9 @@
             "pedicure": "Bez pedicure"
         },
         "length": "Długość",
+        "from": "od",
+        "fewer": "Mniej: {{service}}",
+        "more": "Więcej: {{service}}",
         "price": "Orientacyjna cena",
         "time": "Orientacyjny czas",
         "problem": {

@@ -9,8 +9,8 @@ const summary = () => screen.getByRole('status')
 const group = (name: string) => within(screen.getByRole('group', { name }))
 const choose = (role: 'radio' | 'checkbox', name: RegExp) =>
     userEvent.click(screen.getByRole(role, { name }))
-const setCount = (name: RegExp, count: string) =>
-    userEvent.selectOptions(screen.getByRole('combobox', { name }), count)
+const count = (name: RegExp) => screen.getByRole('spinbutton', { name })
+const setCount = (name: RegExp, value: string) => userEvent.type(count(name), value)
 
 afterEach(() => {
     vi.restoreAllMocks()
@@ -43,7 +43,7 @@ it('says what to change until the choice is possible', async () => {
 it('locks effects and decorations until there is a styling or pedicure', async () => {
     await renderAt(bookingPath)
     const aura = screen.getByRole('checkbox', { name: /^Aura/ })
-    const simple = screen.getByRole('combobox', { name: /^Proste/ })
+    const simple = count(/^Proste/)
     expect(aura).toBeDisabled()
     expect(simple).toBeDisabled()
     expect(screen.getByRole('group', { name: 'Efekty' })).toHaveAccessibleDescription(
@@ -63,7 +63,7 @@ it('takes effects and decorations away with the last styling or pedicure', async
 
     await choose('radio', /^Bez pedicure/)
     expect(screen.getByRole('checkbox', { name: /^Aura/ })).not.toBeChecked()
-    expect(screen.getByRole('combobox', { name: /^Proste/ })).toHaveDisplayValue('0')
+    expect(count(/^Proste/)).toHaveValue(0)
     expect(summary()).toHaveTextContent(/^Wybierz stylizację/)
 })
 
@@ -71,7 +71,7 @@ it('asks for a length only where the price depends on it', async () => {
     await renderAt(bookingPath)
     expect(screen.queryByRole('group', { name: 'Długość' })).toBeNull()
 
-    await choose('radio', /^Uzupełnienie/)
+    await choose('radio', /^Uzupełnienie, korekta żelowa od 130\szł$/)
     await choose('radio', /^L 160/)
     await choose('radio', /^Przedłużenie/)
     expect(group('Długość').getByRole('radio', { name: /^L 190/ })).toBeChecked()
@@ -92,6 +92,27 @@ it('lets every choice be taken back', async () => {
     expect(summary()).toHaveTextContent(/^Wybierz stylizację/)
 })
 
+it('changes the number of nails with the arrows and stays within 0 and 20', async () => {
+    await renderAt(`${bookingPath}?styling=strengthening&simple=19`)
+    const more = screen.getByRole('button', { name: 'Więcej: Proste' })
+    const fewer = screen.getByRole('button', { name: 'Mniej: Proste' })
+
+    await userEvent.click(more)
+    expect(count(/^Proste/)).toHaveValue(20)
+    expect(more).toBeDisabled()
+
+    await userEvent.click(fewer)
+    expect(count(/^Proste/)).toHaveValue(19)
+
+    await setCount(/^Proste/, '45')
+    expect(count(/^Proste/)).toHaveValue(20)
+
+    await userEvent.clear(count(/^Proste/))
+    expect(count(/^Proste/)).toHaveValue(0)
+    expect(fewer).toBeDisabled()
+    expect(summary()).toHaveTextContent(/cena: 130 zł/)
+})
+
 it('fills in a preset after the prerendered page has loaded', async () => {
     const consoleError = vi.spyOn(console, 'error')
     const { onRecoverableError, unmount } = await hydratePrerendered(
@@ -101,7 +122,7 @@ it('fills in a preset after the prerendered page has loaded', async () => {
 
     expect(screen.getByRole('radio', { name: /^Wzmocnienie/ })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: /^Aura/ })).toBeChecked()
-    expect(screen.getByRole('combobox', { name: /^Proste/ })).toHaveDisplayValue('4')
+    expect(count(/^Proste/)).toHaveValue(4)
     expect(summary()).toHaveTextContent(/cena: 160 zł/)
     expect(screen.getByRole('link', { name: 'de' })).toHaveAttribute(
         'href',
