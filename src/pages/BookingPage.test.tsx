@@ -83,6 +83,19 @@ it('asks for a length only where the price depends on it', async () => {
     expect(summary()).toHaveTextContent(/cena: 130 zł/)
 })
 
+it('scrolls the lengths into view together with their styling', async () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView')
+    await renderAt(bookingPath)
+    await choose('radio', /^Przedłużenie/)
+
+    await vi.waitFor(() => expect(scrollIntoView).toHaveBeenCalled())
+    const shown = scrollIntoView.mock.contexts[0]
+    const extension = screen.getByRole('radio', { name: /^Przedłużenie/ })
+    expect(extension).toBeChecked()
+    expect(shown).toContainElement(extension)
+    expect(shown).toContainElement(screen.getByRole('group', { name: 'Długość' }))
+})
+
 it('lets every choice be taken back', async () => {
     await renderAt(`${bookingPath}?styling=strengthening&pedicure=soles&removal=true&repair=2`)
     await choose('radio', /^Bez stylizacji/)

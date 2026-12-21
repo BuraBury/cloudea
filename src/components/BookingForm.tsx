@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
     lengths,
@@ -177,6 +177,10 @@ function LengthChoice({ amounts, selection, onChange }: FormProps & { amounts: L
     )
 }
 
+function keepInView({ currentTarget }: ChangeEvent<HTMLElement>) {
+    requestAnimationFrame(() => currentTarget.scrollIntoView({ block: 'nearest' }))
+}
+
 function OneInCategory({ category, selection, onChange }: FormProps & { category: BaseCategory }) {
     const { t } = useTranslation()
     const chosen = selection[category.id]
@@ -192,7 +196,7 @@ function OneInCategory({ category, selection, onChange }: FormProps & { category
                 onChange={() => onChange({ [category.id]: undefined })}
             />
             {category.items.map(({ id, price }) => (
-                <div key={id}>
+                <div key={id} onChange={keepInView}>
                     <ToggleRow
                         type="radio"
                         name={category.id}
