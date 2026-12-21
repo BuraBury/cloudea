@@ -137,7 +137,8 @@
         "confirmed": {
             "heading": "Wizyta umówiona",
             "explanation": "Twój termin jest potwierdzony. Nie musisz już nic robić."
-        }
+        },
+        "care": "Przeczytaj o pielęgnacji paznokci"
     },
     "opensInNewTab": "(otwiera się w nowej karcie)",
     "close": "Zamknij",
