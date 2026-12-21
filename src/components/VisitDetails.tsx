@@ -29,21 +29,18 @@ function DocumentLinks() {
     ]
 
     return (
-        <div className="leading-snug">
-            <p>{t('visitDetails.documents')}</p>
-            <ul>
-                {links.map(({ href, label }) => (
-                    <li key={href}>
-                        <ExternalLink
-                            href={href}
-                            className="inline-block py-2 underline underline-offset-4 hover:decoration-2"
-                        >
-                            {label}
-                        </ExternalLink>
-                    </li>
-                ))}
-            </ul>
-        </div>
+        <ul className="leading-snug">
+            {links.map(({ href, label }) => (
+                <li key={href}>
+                    <ExternalLink
+                        href={href}
+                        className="inline-block py-2 underline underline-offset-4 hover:decoration-2"
+                    >
+                        {label}
+                    </ExternalLink>
+                </li>
+            ))}
+        </ul>
     )
 }
 
@@ -149,15 +146,15 @@ export default function VisitDetails({
                 required
             />
             <TextArea {...fieldProps('message')} rows={4} />
-            <DocumentLinks />
             <div>
-                <button type="submit" className={mainButton}>
+                <button type="submit" className={`${mainButton} w-full`}>
                     {t(isSending ? 'visitDetails.sending' : `visitDetails.${kind}.send`)}
                 </button>
                 <p aria-live="polite" className="leading-snug not-empty:mt-3">
                     {problem && t(`visitDetails.problem.${problem}`)}
                 </p>
             </div>
+            <DocumentLinks />
         </form>
     )
 }

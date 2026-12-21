@@ -109,7 +109,6 @@
         "name": "Vorname",
         "phone": "Telefonnummer",
         "message": "Nachricht (optional, bis {{longest}} Zeichen)",
-        "documents": "Bitte lies vor dem Absenden:",
         "sending": "Wird gesendet …",
         "requested": {
             "send": "Terminanfrage senden"

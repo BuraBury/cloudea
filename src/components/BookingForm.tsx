@@ -12,6 +12,7 @@ import { useVisitTime } from '../hooks/useVisitTime.ts'
 import {
     canHaveExtras,
     canHaveRemoval,
+    chosenItems,
     findProblem,
     withoutImpossible,
     type Selection,
@@ -22,6 +23,7 @@ import { textButton } from './buttonLooks.ts'
 import BookingBand from './BookingBand.tsx'
 import BookingColumn from './BookingColumn.tsx'
 import BookingSummary from './BookingSummary.tsx'
+import ChosenServices from './ChosenServices.tsx'
 import CountInput from './CountInput.tsx'
 import LengthGuide from './LengthGuide.tsx'
 import Price from './Price.tsx'
@@ -338,9 +340,14 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                     {t('bookingForm.heading')}
                 </h1>
                 {isConfirmed ? (
-                    <button type="button" onClick={choice.change} className={textButton}>
-                        {t('bookingForm.change')}
-                    </button>
+                    <>
+                        <dl className="my-4 grid gap-x-16 gap-y-4 leading-snug sm:flex sm:flex-wrap">
+                            <ChosenServices items={chosenItems(selection)} />
+                        </dl>
+                        <button type="button" onClick={choice.change} className={textButton}>
+                            {t('bookingForm.change')}
+                        </button>
+                    </>
                 ) : (
                     <p className="mt-4 leading-relaxed">{t('bookingForm.intro')}</p>
                 )}
