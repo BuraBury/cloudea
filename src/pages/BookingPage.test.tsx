@@ -76,6 +76,7 @@ it('asks for a length only where the price depends on it', async () => {
     await choose('radio', /^L 160/)
     await choose('radio', /^Przedłużenie/)
     expect(group('Długość').getByRole('radio', { name: /^L 190/ })).toBeChecked()
+    expect(group('Stylizacja').getByRole('group', { name: 'Długość' })).toBeVisible()
 
     await choose('radio', /^Wzmocnienie/)
     expect(screen.queryByRole('group', { name: 'Długość' })).toBeNull()
@@ -140,7 +141,7 @@ it('fills in a preset after the prerendered page has loaded', async () => {
 
 it('clears every choice at once and starts from the top', async () => {
     await renderAt(`${bookingPath}?styling=refill&length=M&pedicure=soles&aura=true&simple=4`)
-    await userEvent.click(screen.getByRole('button', { name: 'Wyczyść wybór' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }))
 
     expect(screen.getByRole('radio', { name: 'Bez stylizacji' })).toBeChecked()
     expect(screen.getByRole('radio', { name: 'Bez stylizacji' })).toHaveFocus()
@@ -148,7 +149,7 @@ it('clears every choice at once and starts from the top', async () => {
     expect(screen.queryAllByRole('checkbox', { checked: true })).toEqual([])
     expect(count(/^Proste/)).toHaveValue(0)
     expect(summary()).toHaveTextContent(/^Wybierz stylizację/)
-    expect(screen.queryByRole('button', { name: 'Wyczyść wybór' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Reset' })).toBeNull()
 })
 
 it.each([

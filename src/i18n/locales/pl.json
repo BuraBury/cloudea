@@ -45,7 +45,7 @@
         "more": "Więcej: {{service}}",
         "price": "Orientacyjna cena",
         "time": "Orientacyjny czas",
-        "reset": "Wyczyść wybór",
+        "reset": "Reset",
         "problem": {
             "nothingChosen": "Wybierz stylizację, pedicure, zdjęcie stylizacji lub naprawę paznokcia.",
             "lengthMissing": "Wybierz długość: S, M lub L.",

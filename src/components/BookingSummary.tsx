@@ -56,7 +56,7 @@ export default function BookingSummary({ selection, onReset }: Props) {
                 <button
                     type="button"
                     onClick={onReset}
-                    className="text-link -my-2 min-h-11 shrink-0 cursor-pointer text-right max-sm:w-min"
+                    className="text-link -my-2 min-h-11 shrink-0 cursor-pointer"
                 >
                     {t('bookingForm.reset')}
                 </button>
