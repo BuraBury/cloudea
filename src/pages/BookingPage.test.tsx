@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { bookingPath, carePath, policyPath } from '../data/links.ts'
+import { chooseLanguage } from '../i18n/chosenLanguage.ts'
 import { hydratePrerendered } from '../test/hydratePrerendered.tsx'
 import { renderAt } from '../test/renderAt.tsx'
 
@@ -104,6 +105,9 @@ it('changes the number of nails with the arrows and stays within 0 and 20', asyn
     await userEvent.click(fewer)
     expect(count(/^Proste/)).toHaveValue(19)
 
+    await userEvent.type(count(/^Proste/), '{Backspace}7')
+    expect(count(/^Proste/)).toHaveDisplayValue('7')
+
     await setCount(/^Proste/, '45')
     expect(count(/^Proste/)).toHaveValue(20)
 
@@ -158,6 +162,18 @@ it('keeps the preset and later choices when the language changes', async () => {
     await userEvent.click(german)
     expect(await screen.findByRole('heading', { name: 'Termin buchen' })).toBeVisible()
     expect(summary()).toHaveTextContent(/Preis: 270 PLN.*Dauer: 5 Stunden$/)
+})
+
+it('keeps the preset when it switches to the language chosen before', async () => {
+    chooseLanguage('de')
+    await renderAt(`${bookingPath}?styling=strengthening`)
+
+    expect(await screen.findByRole('heading', { name: 'Termin buchen' })).toBeVisible()
+    expect(summary()).toHaveTextContent(/Preis: 130 PLN/)
+    expect(screen.getByRole('link', { name: 'pl' })).toHaveAttribute(
+        'href',
+        `${bookingPath}?styling=strengthening`,
+    )
 })
 
 it('explains a problem in German', async () => {

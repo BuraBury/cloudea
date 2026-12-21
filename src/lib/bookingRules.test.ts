@@ -4,6 +4,7 @@ import {
     findProblem,
     parseSelection,
     presetSelection,
+    withoutImpossible,
     type Selection,
 } from './bookingRules.ts'
 
@@ -59,6 +60,11 @@ describe('parseSelection', () => {
     it('accepts what the form can produce', () => {
         const selection = { styling: 'refill', length: 'S', princess: true, simple: 20, repair: 1 }
         expect(parseSelection(selection)).toEqual(selection)
+    })
+
+    it('accepts a selection after its impossible parts are taken away', () => {
+        const selection = withoutImpossible({ length: 'L', removal: true, aura: true, simple: 3 })
+        expect(parseSelection(selection)).toEqual({ removal: true })
     })
 
     it.each<[string, unknown]>([

@@ -11,7 +11,7 @@ type Props = {
 }
 
 const button =
-    'flex h-11 w-9 items-center justify-center enabled:cursor-pointer disabled:opacity-40 in-disabled:opacity-100'
+    'flex h-11 w-9 items-center justify-center touch-manipulation enabled:cursor-pointer not-in-disabled:disabled:opacity-40'
 
 const withinLimits = (count: number) => Math.min(maxCount, Math.max(0, Math.trunc(count)))
 
@@ -19,7 +19,7 @@ export default function CountInput({ id, name, service, count, onChange }: Props
     const { t } = useTranslation()
 
     return (
-        <div className="flex shrink-0 rounded-3xl border border-brown/60">
+        <div className="flex shrink-0 rounded-3xl border border-brown/60 outline-offset-4 has-focus-visible:outline">
             <button
                 type="button"
                 tabIndex={-1}
@@ -37,10 +37,11 @@ export default function CountInput({ id, name, service, count, onChange }: Props
                 inputMode="numeric"
                 min={0}
                 max={maxCount}
-                value={count}
+                value={String(count)}
                 onFocus={(event) => event.target.select()}
+                onWheel={(event) => event.currentTarget.blur()}
                 onChange={(event) => onChange(withinLimits(Number(event.target.value)))}
-                className="w-7 appearance-none bg-transparent text-center [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="w-7 appearance-none bg-transparent text-center outline-none [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
             <button
                 type="button"
