@@ -60,7 +60,7 @@ function DocumentLinks() {
             {bookingIsPublic && (
                 <>
                     {' · '}
-                    <PrivacyLink />
+                    <PrivacyLink className="text-link" />
                 </>
             )}
         </>
