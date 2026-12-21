@@ -106,12 +106,9 @@ export default function VisitTimeChoice({ visitTime }: { visitTime: VisitTime })
                 </button>
             )}
             {chosenDay && (
-                <fieldset
-                    disabled={isLocked}
-                    className="grid min-w-0 gap-x-16 gap-y-4 lg:grid-cols-2"
-                >
+                <fieldset disabled={isLocked} className="grid min-w-0 gap-y-4">
                     <MonthCalendar days={days} chosen={chosenDay.day} onPick={pickDay} />
-                    <div className="min-w-0 border-grey max-lg:border-t max-lg:pt-6 lg:pt-3">
+                    <div className="min-w-0 border-t border-grey pt-6">
                         <Hours
                             key={chosenDay.day}
                             visitDay={chosenDay}
