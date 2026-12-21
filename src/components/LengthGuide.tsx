@@ -1,10 +1,9 @@
 import { useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { lengths } from '../data/services.ts'
 import IconButton from './IconButton.tsx'
 import CloseIcon from './icons/CloseIcon.tsx'
 import LengthDiagram from './LengthDiagram.tsx'
-
-const sizes = ['S', 'M', 'L'] as const
 
 export default function LengthGuide() {
     const { t } = useTranslation()
@@ -50,7 +49,7 @@ export default function LengthGuide() {
                         {t('services.lengthGuide.description')}
                     </p>
                     <dl className="grid grid-cols-3 text-center">
-                        {sizes.map((size) => (
+                        {lengths.map((size) => (
                             <div key={size} className="border-grey not-first:border-l">
                                 <dt className="text-xl font-medium">{size}</dt>
                                 <dd>{t(`services.lengthGuide.range.${size}`)}</dd>

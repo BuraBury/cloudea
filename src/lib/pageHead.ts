@@ -3,7 +3,7 @@ import { i18nFor } from '../i18n'
 import { defaultLanguage, languageCodes, type Language } from '../i18n/languages.ts'
 import { languageOf, pathIn } from '../i18n/paths.ts'
 
-type Page = 'home' | 'care' | 'policy'
+type Page = 'home' | 'care' | 'policy' | 'booking'
 
 const locales: Record<Language, string> = { pl: 'pl_PL', de: 'de_DE' }
 

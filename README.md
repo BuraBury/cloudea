@@ -52,17 +52,18 @@ Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once, so `git blame
 
 ## Where to change things
 
-| What                      | Where                                                                                     |
-| ------------------------- | ----------------------------------------------------------------------------------------- |
-| Texts and page titles     | `src/i18n/locales`                                                                        |
-| Photos                    | `src/assets/gallery`, listed in `src/data/gallery.ts` and described in `src/i18n/locales` |
-| Prices, links and policy  | `src/data`                                                                                |
-| Page sections             | `src/sections`                                                                            |
-| Colours, spacing and type | `src/index.css`                                                                           |
-| Routes                    | `src/routes`, matched to their addresses in `vite.config.ts`                              |
-| Database structure        | `supabase/migrations`                                                                     |
-| Server code               | `src/routes/api`, starting with `GET /api/status`                                         |
-| Sending email             | `src/lib/email.server.ts`                                                                 |
+| What                      | Where                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------- |
+| Texts and page titles     | `src/i18n/locales`                                                                          |
+| Photos                    | `src/assets/gallery`, listed in `src/data/gallery.ts` and described in `src/i18n/locales`   |
+| Prices, links and policy  | `src/data`                                                                                  |
+| Booking rules             | `src/lib/bookingRules.ts`, opened to visitors with `bookingIsPublic` in `src/data/links.ts` |
+| Page sections             | `src/sections`                                                                              |
+| Colours, spacing and type | `src/index.css`                                                                             |
+| Routes                    | `src/routes`, matched to their addresses in `vite.config.ts`                                |
+| Database structure        | `supabase/migrations`                                                                       |
+| Server code               | `src/routes/api`, starting with `GET /api/status`                                           |
+| Sending email             | `src/lib/email.server.ts`                                                                   |
 
 A new page needs its address, without `/de`, in both `routes` and `prerenderedPaths` in `vite.config.ts`. API routes are never prerendered. `src/routeTree.gen.ts` is generated, so don't edit it.
 
