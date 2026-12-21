@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { bookingPath, freeTimesPath } from '../data/links.ts'
+import { bookingPath, freeTimesPath, sessionPath } from '../data/links.ts'
 import { renderAt } from '../test/renderAt.tsx'
 
 const januaryMorning = '2027-01-29T07:00:00.000Z'
@@ -31,7 +31,9 @@ const offered = (group: string) =>
 
 beforeEach(() => {
     vi.setSystemTime('2027-01-25T12:00Z')
-    vi.spyOn(globalThis, 'fetch').mockImplementation(server)
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) =>
+        input === sessionPath ? Response.json({ email: null }) : server(input, init),
+    )
     server.mockReset().mockImplementation(async () => answerWith(...allStarts))
 })
 

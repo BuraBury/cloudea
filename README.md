@@ -65,6 +65,8 @@ Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once, so `git blame
 | Database structure        | `supabase/migrations`                                                                       |
 | Server code               | `src/routes/api`, starting with `GET /api/status`                                           |
 | Sending email             | `src/lib/email.server.ts`                                                                   |
+| Signing in                | `src/lib/session.server.ts`, and `src/lib/panel.server.ts` for who may open `/admin`        |
+| Email with the code       | `supabase/templates/sign-in-code.html`                                                      |
 
 A new page needs its address, without `/de`, in both `routes` and `prerenderedPaths` in `vite.config.ts`. API routes are never prerendered. `src/routeTree.gen.ts` is generated, so don't edit it.
 
@@ -121,6 +123,24 @@ Don't copy anything else in between. Only previews created afterwards get them. 
 Switching to another account, such as the salon's, means replacing both secrets: for previews as above, and later for the live site. The app password stops working when that account's Google password changes, and a new one is needed.
 
 Nothing calls `sendEmail` on the live site yet. To try it on a preview, add a `POST` route that calls it without committing the route, run `npm run build` and `npx wrangler preview --name email-test`, and send `curl -X POST` to the route at the address it prints. Read its CPU time as in step 3 under [Previews](#previews). Then remove the route and run `npx wrangler preview delete --name email-test`, because preview addresses are public.
+
+## Signing in
+
+Clients and the salon confirm their email address with a one-time code from [Supabase Auth](https://supabase.com/docs/guides/auth/auth-email-passwordless). The browser talks only to our own routes, and the session stays in `HttpOnly` cookies. In a server route, `readSession()` returns the signed-in user, or nothing. `src/start.ts` refuses every `POST` from another site.
+
+`/admin` opens only for the addresses in `PANEL_EMAILS`, separated by commas. Every panel route needs `middleware: [panelOnly]`. To open the panel locally, add `PANEL_EMAILS` to `.env` and restart `npm run dev`. Never commit the real addresses.
+
+Locally no email leaves your computer: read the codes at [127.0.0.1:54324](http://127.0.0.1:54324). After a change in `supabase/config.jsonc` or the template, run `npx supabase stop` and `npm run db:start`.
+
+Set up an online project by hand in the Supabase dashboard, under **Authentication**. The settings match `supabase/config.jsonc`:
+
+1. **Emails > SMTP Settings**: turn on custom SMTP. Sender email and username: the Gmail address. Sender name: `Cloudea Nail Studio`. Host: `smtp.gmail.com`. Port: `465`. Password: the app password from [Email](#email), without spaces. Do this first, because new free projects can't change the templates without it.
+2. **Emails > Templates**: in both **Confirm sign up** and **Magic link or OTP**, paste the subject from `supabase/config.jsonc` and the whole of `supabase/templates/sign-in-code.html`. New clients get the first one, returning clients the second.
+3. **Sign In / Providers > Email**: keep it on, turn on **Confirm email**, and set the code to expire after `600` seconds and to have `8` digits. Sign-ups must stay allowed.
+4. **Emails > SMTP Settings**: set the minimum interval between two emails to one address to `60` seconds.
+5. **Rate Limits**: allow `30` emails per hour, keep the other limits, and turn on **Enable IP address forwarding**. Without it, all visitors share the limits meant for one.
+
+Add the panel addresses for previews: copy them, separated by a comma, and run `pbpaste | npx wrangler preview base-config secret put PANEL_EMAILS`. Only previews created afterwards get them.
 
 ## Releasing
 

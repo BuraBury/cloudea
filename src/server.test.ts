@@ -209,6 +209,26 @@ it.each([
     },
 )
 
+it('serves the panel page without its content and hides it from search engines', async () => {
+    const { status, document, content } = await openPage('/admin')
+
+    expect(status).toBe(200)
+    expect(document.documentElement.lang).toBe('pl')
+    expect(content('[name=robots]')).toBe('noindex')
+    expect(document.querySelector('h1')?.textContent).toBe('Logowanie')
+    expect((await get('/api/panel')).status).toBe(401)
+    expect((await get('/de/admin')).status).toBe(404)
+})
+
+it('refuses to sign out for another site', async () => {
+    const { origin } = new URL(server.resolvedUrls!.local[0])
+    const signOut = (from: string) =>
+        fetch(`${origin}/api/sign-out`, { method: 'POST', headers: { Origin: from } })
+
+    expect((await signOut(origin)).status).toBe(204)
+    expect((await signOut('https://evil.test')).status).toBe(403)
+})
+
 it('reaches the database from the Worker at /api/status', async () => {
     const response = await get('/api/status')
 

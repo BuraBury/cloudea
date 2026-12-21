@@ -74,6 +74,33 @@
         "fewer": "Mniej",
         "fewerHours": "Mniej godzin"
     },
+    "signIn": {
+        "heading": "Potwierdź wizytę",
+        "intro": "Został ostatni krok. Podaj swój e-mail, a wyślę Ci kod potwierdzający.",
+        "email": "Adres e-mail",
+        "sendCode": "Wyślij kod",
+        "sending": "Wysyłam…",
+        "sent": "Wpisz kod potwierdzający, który wysłałam na adres {{email}}. Jest ważny 10 minut.",
+        "resent": "Wysłałam nowy kod potwierdzający na adres {{email}}. Poprzedni już nie działa.",
+        "code": "Kod potwierdzający",
+        "confirm": "Potwierdź e-mail",
+        "checkingCode": "Sprawdzam…",
+        "resend": "Wyślij nowy kod",
+        "changeEmail": "Zmień adres",
+        "loading": "Chwileczkę…",
+        "failed": "Nie udało się sprawdzić Twojego adresu e-mail.",
+        "retry": "Spróbuj ponownie",
+        "confirmed": "E-mail potwierdzony:",
+        "signOut": "Wyloguj się",
+        "problem": {
+            "invalidEmail": "Wpisz pełny adres e-mail, na przykład ania@example.com.",
+            "incompleteCode": "Kod ma {{digits}} cyfr. Wpisz wszystkie.",
+            "wrongCode": "Ten kod jest błędny lub już nie działa. Sprawdź cyfry albo wyślij nowy kod.",
+            "tooSoon": "Ostatni kod wysłałam niecałą minutę temu. Sprawdź pocztę i spam. Za chwilę możesz wysłać nowy.",
+            "tooMany": "Za dużo prób. Spróbuj ponownie później.",
+            "unavailable": "Coś poszło nie tak. Spróbuj ponownie za chwilę."
+        }
+    },
     "opensInNewTab": "(otwiera się w nowej karcie)",
     "close": "Zamknij",
     "services": {
