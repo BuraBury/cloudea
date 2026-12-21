@@ -29,6 +29,11 @@ const emailField = (name = 'Adres e-mail') => screen.findByRole('textbox', { nam
 const codeField = (name = 'Kod potwierdzający') => screen.findByRole('textbox', { name })
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
 
+async function openSignIn(path = bookingPath) {
+    await renderAt(`${path}?styling=strengthening`)
+    await userEvent.click(await screen.findByRole('radio', { name: '8:00' }))
+}
+
 async function askForCode() {
     await userEvent.type(await emailField(), `${email}{Enter}`)
     return codeField()
@@ -57,8 +62,7 @@ afterEach(() => {
 })
 
 it('confirms the email with the keyboard and keeps the services and time', async () => {
-    await renderAt(`${bookingPath}?styling=strengthening`)
-    await userEvent.click(await screen.findByRole('radio', { name: '8:00' }))
+    await openSignIn()
     const summary = screen.getByRole('status')
 
     const address = await emailField()
@@ -88,13 +92,23 @@ it('confirms the email with the keyboard and keeps the services and time', async
 
 it('shows the address of a client who is still signed in', async () => {
     answers.set(sessionPath, signedIn)
-    await renderAt(bookingPath)
+    await openSignIn()
     expect(await screen.findByText(`E-mail potwierdzony: ${email}`)).toBeVisible()
     expect(screen.queryByRole('textbox', { name: 'Adres e-mail' })).toBeNull()
 })
 
+it('keeps the step while another time is chosen', async () => {
+    await openSignIn()
+    await userEvent.type(await askForCode(), '1234')
+    await press('Reset')
+    expect(screen.queryByRole('textbox', { name: 'Kod potwierdzający' })).toBeNull()
+    await userEvent.click(screen.getByRole('radio', { name: /^Wzmocnienie/ }))
+    await userEvent.click(await screen.findByRole('radio', { name: '8:00' }))
+    expect(await codeField()).toHaveValue('1234')
+})
+
 it('explains a wrong address at its field without asking the server', async () => {
-    await renderAt(bookingPath)
+    await openSignIn()
     const address = await emailField()
     await userEvent.type(address, 'ania')
     await press('Wyślij kod')
@@ -115,7 +129,7 @@ it.each([
     ['unavailable', 'Coś poszło nie tak. Spróbuj ponownie za chwilę.'],
 ])('says why no code was sent: %s', async (problem, text) => {
     answers.set(signInCodePath, refused(problem))
-    await renderAt(bookingPath)
+    await openSignIn()
     await userEvent.type(await emailField(), `${email}{Enter}`)
 
     expect(await screen.findByText(text)).toBeVisible()
@@ -125,7 +139,7 @@ it.each([
 
 it('explains an incomplete and a wrong code and lets it be corrected', async () => {
     answers.set(signInPath, refused('wrongCode'))
-    await renderAt(bookingPath)
+    await openSignIn()
     const code = await askForCode()
     await userEvent.type(code, '1234')
     await press('Potwierdź e-mail')
@@ -144,7 +158,7 @@ it('explains an incomplete and a wrong code and lets it be corrected', async () 
 })
 
 it('sends another code, and says when it is too soon', async () => {
-    await renderAt(bookingPath)
+    await openSignIn()
     const code = await askForCode()
     await userEvent.type(code, '1234')
     await press('Wyślij nowy kod')
@@ -161,7 +175,7 @@ it('sends another code, and says when it is too soon', async () => {
 })
 
 it('changes the address, and accepts the last code when a new one is too soon', async () => {
-    await renderAt(bookingPath)
+    await openSignIn()
     await askForCode()
     await press('Zmień adres')
     expect(await emailField()).toHaveFocus()
@@ -175,7 +189,7 @@ it('changes the address, and accepts the last code when a new one is too soon', 
 
 it('can check again after a failed start', async () => {
     answers.set(sessionPath, () => new Response(null, { status: 503 }))
-    await renderAt(bookingPath)
+    await openSignIn()
     await screen.findByText('Nie udało się sprawdzić Twojego adresu e-mail.')
 
     answers.set(sessionPath, signedOut)
@@ -185,7 +199,7 @@ it('can check again after a failed start', async () => {
 
 it('stays signed in and says so when signing out fails', async () => {
     answers.set(sessionPath, signedIn).set(signOutPath, refused('unavailable'))
-    await renderAt(bookingPath)
+    await openSignIn()
     await screen.findByText(/^E-mail potwierdzony/)
     await press('Wyloguj się')
     expect(await screen.findByText(/^Coś poszło nie tak/)).toBeVisible()
@@ -194,7 +208,7 @@ it('stays signed in and says so when signing out fails', async () => {
 
 it('works in German', async () => {
     answers.set(signInPath, refused('wrongCode'))
-    await renderAt(`/de${bookingPath}`)
+    await openSignIn(`/de${bookingPath}`)
     const section = within(screen.getByRole('region', { name: 'Deine Angaben' }))
     await userEvent.type(await emailField('E-Mail-Adresse'), email)
     expect(section.getByText(/^Um mit der Buchung fortzufahren/)).toBeVisible()

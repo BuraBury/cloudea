@@ -280,17 +280,13 @@ const [styling, effects, decorations, services, pedicure] = serviceCategories
 
 const noDetails: ClientDetails = { name: '', phone: '', message: '' }
 
-function goTo(element?: HTMLElement | null) {
-    element?.scrollIntoView()
-    element?.focus({ preventScroll: true })
-}
-
 type Props = { preset: Selection; session: Session; onSent: (visit: SavedVisit) => void }
 
 export default function BookingForm({ preset, session, onSent }: Props) {
     const { t } = useTranslation()
     const [selection, setSelection] = useState(preset)
     const visitTime = useVisitTime(selection)
+    const start = findProblem(selection) ? undefined : visitTime.start
     const [details, setDetails] = useState(noDetails)
     const [requestKey] = useState(createRequestKey)
     const form = useRef<HTMLFormElement>(null)
@@ -302,13 +298,10 @@ export default function BookingForm({ preset, session, onSent }: Props) {
         visitTime.reset()
         form.current?.querySelector('input')?.focus()
     }
-    const showMissingServices = () => {
-        const isLengthMissing = findProblem(selection) === 'lengthMissing'
-        goTo(form.current?.querySelector<HTMLElement>(isLengthMissing ? '[name=length]' : 'input'))
-    }
-    const showTimeTo = (act: () => void) => () => {
-        act()
-        goTo(timeSection.current)
+    const askForAnotherTime = () => {
+        visitTime.refuseStart()
+        timeSection.current?.scrollIntoView()
+        timeSection.current?.focus({ preventScroll: true })
     }
     const choicesFor = (category: Category) => (
         <CategoryChoices
@@ -321,7 +314,7 @@ export default function BookingForm({ preset, session, onSent }: Props) {
 
     return (
         <>
-            <BookingColumn>
+            <BookingColumn className="pb-section">
                 <form ref={form} onSubmit={(event) => event.preventDefault()}>
                     <div className="grid gap-x-16 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
                         {choicesFor(styling)}
@@ -334,23 +327,23 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                     <VisitTimeChoice visitTime={visitTime} section={timeSection} />
                 </form>
             </BookingColumn>
-            <BookingBand>
+            <BookingBand isHidden={start === undefined}>
                 <SignIn session={session} texts={t('signIn', { returnObjects: true })}>
-                    <VisitDetails
-                        requestKey={requestKey}
-                        selection={selection}
-                        start={visitTime.start}
-                        details={details}
-                        onDetailsChange={setDetails}
-                        onServicesMissing={showMissingServices}
-                        onTimeMissing={showTimeTo(visitTime.askForStart)}
-                        onTimeTaken={showTimeTo(visitTime.refuseStart)}
-                        onSessionEnded={session.expire}
-                        onSent={onSent}
-                    />
+                    {start !== undefined && (
+                        <VisitDetails
+                            requestKey={requestKey}
+                            selection={selection}
+                            start={start}
+                            details={details}
+                            onDetailsChange={setDetails}
+                            onTimeTaken={askForAnotherTime}
+                            onSessionEnded={session.expire}
+                            onSent={onSent}
+                        />
+                    )}
                 </SignIn>
             </BookingBand>
-            <BookingSummary selection={selection} start={visitTime.start} onReset={reset} />
+            <BookingSummary selection={selection} start={start} onReset={reset} />
         </>
     )
 }

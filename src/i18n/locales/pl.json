@@ -73,8 +73,7 @@
         "moreHours": "Więcej godzin",
         "fewer": "Mniej",
         "fewerHours": "Mniej godzin",
-        "taken": "Ten termin nie jest już wolny. Wybierz inny.",
-        "missing": "Wybierz jeszcze dzień i godzinę wizyty."
+        "taken": "Ten termin nie jest już wolny. Wybierz inny."
     },
     "signIn": {
         "heading": "Twoje dane",

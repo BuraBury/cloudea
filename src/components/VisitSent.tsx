@@ -70,7 +70,7 @@ export default function VisitSent({ visit }: { visit: SavedVisit }) {
 
     return (
         <>
-            <BookingColumn>
+            <BookingColumn className="pb-section">
                 <h1
                     ref={heading}
                     tabIndex={-1}
