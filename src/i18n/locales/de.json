@@ -50,6 +50,7 @@
         "price": "Voraussichtlicher Preis",
         "time": "Voraussichtliche Dauer",
         "reset": "Reset",
+        "chosen": "Gewählte Leistungen",
         "confirm": "Auswahl bestätigen",
         "change": "Auswahl ändern",
         "problem": {

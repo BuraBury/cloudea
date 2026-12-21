@@ -25,6 +25,7 @@ import BookingColumn from './BookingColumn.tsx'
 import BookingSummary from './BookingSummary.tsx'
 import ChosenServices from './ChosenServices.tsx'
 import CountInput from './CountInput.tsx'
+import ChevronIcon from './icons/ChevronIcon.tsx'
 import LengthGuide from './LengthGuide.tsx'
 import Price from './Price.tsx'
 import SignIn from './SignIn.tsx'
@@ -331,7 +332,7 @@ export default function BookingForm({ preset, session, onSent }: Props) {
 
     return (
         <>
-            <BookingColumn className="pb-section">
+            <BookingColumn className={isConfirmed ? 'pb-6' : 'pb-section'}>
                 <h1
                     ref={heading}
                     tabIndex={-1}
@@ -341,9 +342,15 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                 </h1>
                 {isConfirmed ? (
                     <>
-                        <dl className="my-4 grid gap-x-16 gap-y-4 leading-snug sm:flex sm:flex-wrap">
-                            <ChosenServices items={chosenItems(selection)} />
-                        </dl>
+                        <details className="group mt-4 leading-snug">
+                            <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-x-2 font-medium [&::-webkit-details-marker]:hidden">
+                                {t('bookingForm.chosen')}
+                                <ChevronIcon className="transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
+                            </summary>
+                            <dl className="grid gap-x-16 gap-y-4 pt-2 pb-4 sm:flex sm:flex-wrap">
+                                <ChosenServices items={chosenItems(selection)} />
+                            </dl>
+                        </details>
                         <button type="button" onClick={choice.change} className={textButton}>
                             {t('bookingForm.change')}
                         </button>

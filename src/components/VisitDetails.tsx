@@ -15,8 +15,9 @@ import {
     type SavedVisit,
     type VisitProblem,
 } from '../lib/visitRules.ts'
-import { mainButton } from './buttonLooks.ts'
+import { largeButton } from './buttonLooks.ts'
 import ExternalLink from './ExternalLink.tsx'
+import SlidingArrow from './SlidingArrow.tsx'
 import TextField, { TextArea } from './TextField.tsx'
 
 const kind = requestsNeedConfirmation ? 'requested' : 'confirmed'
@@ -147,8 +148,12 @@ export default function VisitDetails({
             />
             <TextArea {...fieldProps('message')} rows={4} />
             <div>
-                <button type="submit" className={`${mainButton} w-full`}>
+                <button
+                    type="submit"
+                    className={`${largeButton} w-full cursor-pointer gap-2 bg-beige text-dark-brown outline-brown hover:bg-brown hover:text-beige md:gap-4`}
+                >
                     {t(isSending ? 'visitDetails.sending' : `visitDetails.${kind}.send`)}
+                    <SlidingArrow className="max-xs:hidden" />
                 </button>
                 <p aria-live="polite" className="leading-snug not-empty:mt-3">
                     {problem && t(`visitDetails.problem.${problem}`)}

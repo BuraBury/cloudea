@@ -198,9 +198,13 @@ describe('the step after the choice', () => {
         expect(screen.getByRole('status')).toHaveTextContent(/cena: 140 zł.*29 sty, 8:00$/)
     })
 
-    it('lists the chosen services above the form', async () => {
+    it('lists the chosen services above the form when they are opened', async () => {
         await renderAt(refill)
         await confirmTime('8:00')
+        const styling = screen.getByText('Uzupełnienie, korekta żelowa, M')
+        expect(styling).not.toBeVisible()
+        await userEvent.click(screen.getByText('Wybrane usługi'))
+        expect(styling).toBeVisible()
         expect(screen.getAllByRole('definition').map((entry) => entry.textContent)).toEqual([
             'Uzupełnienie, korekta żelowa, M',
             'Proste × 3',
