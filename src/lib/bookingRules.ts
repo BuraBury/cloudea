@@ -48,6 +48,7 @@ const idsIn = (categoryId: Category['id']) =>
         .flatMap(({ items }) => items.map(({ id }) => id))
 
 function isValidEntry([key, value]: [string, unknown]) {
+    if (value === undefined) return true
     if (key === 'styling' || key === 'pedicure') return isOneOf(idsIn(key), value)
     if (key === 'length') return isOneOf(lengths, value)
     const choice = services.find(({ id }) => id === key)?.choice
