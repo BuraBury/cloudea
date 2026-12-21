@@ -5,6 +5,7 @@ import Header from '../components/Header.tsx'
 import VisitSent from '../components/VisitSent.tsx'
 import { useSession } from '../hooks/useSession.ts'
 import { presetSelection } from '../lib/bookingRules.ts'
+import { signOut } from '../lib/signIn.ts'
 import type { SavedVisit } from '../lib/visitRules.ts'
 
 function Booking({ onSent }: { onSent: (visit: SavedVisit) => void }) {
@@ -25,12 +26,16 @@ function Booking({ onSent }: { onSent: (visit: SavedVisit) => void }) {
 
 export default function BookingPage() {
     const [visit, setVisit] = useState<SavedVisit>()
+    const finish = (sent: SavedVisit) => {
+        setVisit(sent)
+        void signOut()
+    }
 
     return (
         <>
             <Header />
             <main className="pt-32 pb-section">
-                {visit ? <VisitSent visit={visit} /> : <Booking onSent={setVisit} />}
+                {visit ? <VisitSent visit={visit} /> : <Booking onSent={finish} />}
             </main>
         </>
     )
