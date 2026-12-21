@@ -195,10 +195,10 @@ describe('the step after the choice', () => {
         expect(screen.queryByRole('radio')).toBeNull()
         expect(confirmButton()).toBeNull()
         expect(screen.queryByRole('button', { name: 'Reset' })).toBeNull()
-        expect(screen.getByRole('status')).toHaveTextContent(/cena: 140 zł.*29 sty, 8:00$/)
+        expect(screen.queryByRole('status')).toBeNull()
     })
 
-    it('lists the chosen services above the form when they are opened', async () => {
+    it('shows the whole choice above the form when it is opened', async () => {
         await renderAt(refill)
         await confirmTime('8:00')
         const styling = screen.getByText('Uzupełnienie, korekta żelowa, M')
@@ -206,8 +206,11 @@ describe('the step after the choice', () => {
         await userEvent.click(screen.getByText('Wybrane usługi'))
         expect(styling).toBeVisible()
         expect(screen.getAllByRole('definition').map((entry) => entry.textContent)).toEqual([
+            'piątek, 29 stycznia 8:00',
             'Uzupełnienie, korekta żelowa, M',
             'Proste × 3',
+            '147,50\u00a0zł',
+            '2 godz. 30 min',
         ])
 
         await press('Zmień wybór')
@@ -229,7 +232,7 @@ describe('the step after the choice', () => {
 
         await confirmTime('12:00')
         await expectFilledIn()
-        expect(screen.getByRole('status')).toHaveTextContent(/29 sty, 12:00$/)
+        expect(screen.getByText(/29 stycznia.*12:00$/)).toBeInTheDocument()
     })
 
     it('stays open when the language changes', async () => {
@@ -285,7 +288,7 @@ it('asks for the email again when the session has ended and keeps everything', a
     await field('Numer telefonu')
     await expectFilledIn()
     expect(screen.queryByText(/^Twoje logowanie wygasło/)).toBeNull()
-    expect(screen.getByRole('status')).toHaveTextContent(/29 sty, 8:00$/)
+    expect(screen.getByText(/29 stycznia.*8:00$/)).toBeInTheDocument()
     await press('Wyślij prośbę o wizytę')
     expect(await screen.findByRole('heading', { name: 'Dziękuję za zaufanie' })).toBeVisible()
 })

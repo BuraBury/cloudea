@@ -13,7 +13,7 @@ import {
     canHaveExtras,
     canHaveRemoval,
     chosenItems,
-    findProblem,
+    estimate,
     withoutImpossible,
     type Selection,
 } from '../lib/bookingRules.ts'
@@ -23,13 +23,13 @@ import { textButton } from './buttonLooks.ts'
 import BookingBand from './BookingBand.tsx'
 import BookingColumn from './BookingColumn.tsx'
 import BookingSummary from './BookingSummary.tsx'
-import ChosenServices from './ChosenServices.tsx'
 import CountInput from './CountInput.tsx'
 import ChevronIcon from './icons/ChevronIcon.tsx'
 import LengthGuide from './LengthGuide.tsx'
 import Price from './Price.tsx'
 import SignIn from './SignIn.tsx'
 import VisitDetails from './VisitDetails.tsx'
+import VisitRows from './VisitRows.tsx'
 import VisitTimeChoice from './VisitTimeChoice.tsx'
 
 type Category = (typeof serviceCategories)[number]
@@ -291,7 +291,8 @@ export default function BookingForm({ preset, session, onSent }: Props) {
     const { t } = useTranslation()
     const [selection, setSelection] = useState(preset)
     const visitTime = useVisitTime(selection)
-    const start = findProblem(selection) ? undefined : visitTime.start
+    const totals = estimate(selection)
+    const start = totals && visitTime.start
     const [details, setDetails] = useState(noDetails)
     const [requestKey] = useState(createRequestKey)
     const choice = useConfirmedChoice(requestKey)
@@ -300,7 +301,7 @@ export default function BookingForm({ preset, session, onSent }: Props) {
     const heading = useRef<HTMLHeadingElement>(null)
     const form = useRef<HTMLFormElement>(null)
     const timeSection = useRef<HTMLFieldSetElement>(null)
-    const canConfirm = !isConfirmed && start !== undefined && visitTime.status !== 'loading'
+    const canConfirm = start !== undefined && visitTime.status !== 'loading'
     const change = (changes: Selection) =>
         setSelection(withoutImpossible({ ...selection, ...changes }))
     const reset = () => {
@@ -340,14 +341,14 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                 >
                     {t('bookingForm.heading')}
                 </h1>
-                {isConfirmed ? (
+                {isConfirmed && totals ? (
                     <details className="group mt-4 leading-snug">
                         <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-x-2 font-medium [&::-webkit-details-marker]:hidden">
                             {t('bookingForm.chosen')}
                             <ChevronIcon className="transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
                         </summary>
                         <dl className="grid gap-x-16 gap-y-4 pt-2 pb-4 sm:flex sm:flex-wrap">
-                            <ChosenServices items={chosenItems(selection)} />
+                            <VisitRows start={start} items={chosenItems(selection)} {...totals} />
                         </dl>
                         <button type="button" onClick={choice.change} className={textButton}>
                             {t('bookingForm.change')}
@@ -384,12 +385,14 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                     )}
                 </SignIn>
             </BookingBand>
-            <BookingSummary
-                selection={selection}
-                start={start}
-                onReset={isConfirmed ? undefined : reset}
-                onConfirm={canConfirm ? choice.confirm : undefined}
-            />
+            {!isConfirmed && (
+                <BookingSummary
+                    selection={selection}
+                    start={start}
+                    onReset={reset}
+                    onConfirm={canConfirm ? choice.confirm : undefined}
+                />
+            )}
         </>
     )
 }
