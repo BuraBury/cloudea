@@ -27,7 +27,7 @@ it('adds up a styling with a pedicure, effects and decorations', async () => {
     await setCount(/^Proste/, '3')
 
     expect(summary()).toHaveTextContent(/cena: 367,50 zł/)
-    expect(summary()).toHaveTextContent(/czas: 5 godzin$/)
+    expect(summary()).toHaveTextContent(/czas: 5 godz\.$/)
 })
 
 it('says what to change until the choice is possible', async () => {
@@ -38,7 +38,7 @@ it('says what to change until the choice is possible', async () => {
     expect(summary()).toHaveTextContent('Wybierz długość: S, M lub L.')
 
     await choose('radio', /^S 130/)
-    expect(summary()).toHaveTextContent(/cena: 130 zł.*czas: 2 godziny 30 minut$/)
+    expect(summary()).toHaveTextContent(/cena: 130 zł.*czas: 2 godz\. 30 min$/)
 })
 
 it('locks effects and decorations until there is a styling or pedicure', async () => {
@@ -87,7 +87,7 @@ it('lets every choice be taken back', async () => {
     await choose('radio', /^Bez stylizacji/)
     await choose('radio', /^Bez pedicure/)
     await choose('checkbox', /^Zdjęcie stylizacji/)
-    expect(summary()).toHaveTextContent(/cena: 40 zł.*czas: 30 minut$/)
+    expect(summary()).toHaveTextContent(/cena: 40 zł.*czas: 30 min$/)
 
     await setCount(/^Naprawa/, '0')
     expect(summary()).toHaveTextContent(/^Wybierz stylizację/)
@@ -138,6 +138,19 @@ it('fills in a preset after the prerendered page has loaded', async () => {
     unmount()
 })
 
+it('clears every choice at once and starts from the top', async () => {
+    await renderAt(`${bookingPath}?styling=refill&length=M&pedicure=soles&aura=true&simple=4`)
+    await userEvent.click(screen.getByRole('button', { name: 'Wyczyść wybór' }))
+
+    expect(screen.getByRole('radio', { name: 'Bez stylizacji' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Bez stylizacji' })).toHaveFocus()
+    expect(screen.getByRole('radio', { name: 'Bez pedicure' })).toBeChecked()
+    expect(screen.queryAllByRole('checkbox', { checked: true })).toEqual([])
+    expect(count(/^Proste/)).toHaveValue(0)
+    expect(summary()).toHaveTextContent(/^Wybierz stylizację/)
+    expect(screen.queryByRole('button', { name: 'Wyczyść wybór' })).toBeNull()
+})
+
 it.each([
     '?styling=acrylic',
     '?styling=strengthening&repair=21',
@@ -161,7 +174,7 @@ it('keeps the preset and later choices when the language changes', async () => {
 
     await userEvent.click(german)
     expect(await screen.findByRole('heading', { name: 'Termin buchen' })).toBeVisible()
-    expect(summary()).toHaveTextContent(/Preis: 270 PLN.*Dauer: 5 Stunden$/)
+    expect(summary()).toHaveTextContent(/Preis: 270 PLN.*Dauer: 5 Std\.$/)
 })
 
 it('keeps the preset when it switches to the language chosen before', async () => {
