@@ -16,7 +16,7 @@ import {
     type SavedVisit,
     type VisitProblem,
 } from '../lib/visitRules.ts'
-import { largeButton } from './buttonLooks.ts'
+import { wideButton } from './buttonLooks.ts'
 import ExternalLink from './ExternalLink.tsx'
 import SlidingArrow from './SlidingArrow.tsx'
 import TextField, { TextArea } from './TextField.tsx'
@@ -164,10 +164,7 @@ export default function VisitDetails({
             />
             <TextArea {...fieldProps('message')} rows={4} />
             <div>
-                <button
-                    type="submit"
-                    className={`${largeButton} w-full cursor-pointer gap-2 bg-brown text-beige outline-brown hover:bg-beige hover:text-brown md:gap-4`}
-                >
+                <button type="submit" className={wideButton}>
                     {t(isSending ? 'visitDetails.sending' : `visitDetails.${kind}.send`)}
                     <SlidingArrow className="max-xs:hidden" />
                 </button>
