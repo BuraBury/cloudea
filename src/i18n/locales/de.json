@@ -49,7 +49,8 @@
         "problem": {
             "nothingChosen": "Wähle eine Modellage, eine Pediküre, das Entfernen der Modellage oder eine Nagelreparatur.",
             "lengthMissing": "Wähle eine Länge: S, M oder L.",
-            "extrasNeedBase": "Wähle zuerst eine Modellage oder Pediküre, dann kannst du Effekte und Verzierungen hinzufügen."
+            "extrasNeedBase": "Wähle zuerst eine Modellage oder Pediküre, dann kannst du Effekte und Verzierungen hinzufügen.",
+            "removalWithStyling": "Wähle das Entfernen nur, wenn du keine neue Modellage möchtest."
         }
     },
     "opensInNewTab": "(öffnet in neuem Tab)",
