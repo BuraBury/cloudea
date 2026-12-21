@@ -50,6 +50,9 @@
         "price": "Voraussichtlicher Preis",
         "time": "Voraussichtliche Dauer",
         "reset": "Reset",
+        "chosen": "Gewählte Leistungen",
+        "confirm": "Auswahl bestätigen",
+        "change": "Auswahl ändern",
         "problem": {
             "nothingChosen": "Wähle eine Modellage, eine Pediküre, das Entfernen der Modellage oder eine Nagelreparatur.",
             "lengthMissing": "Wähle eine Länge: S, M oder L.",
@@ -73,8 +76,7 @@
         "moreHours": "Mehr Uhrzeiten",
         "fewer": "Weniger",
         "fewerHours": "Weniger Uhrzeiten",
-        "taken": "Dieser Termin ist nicht mehr frei. Wähle einen anderen.",
-        "missing": "Wähle noch Tag und Uhrzeit für deinen Termin."
+        "taken": "Dieser Termin ist nicht mehr frei. Wähle einen anderen."
     },
     "signIn": {
         "heading": "Deine Angaben",
@@ -105,21 +107,18 @@
         "expired": "Deine Anmeldung ist abgelaufen, aber deine Angaben sind noch da."
     },
     "visitDetails": {
-        "name": "Vorname oder Vor- und Nachname",
+        "name": "Vorname",
         "phone": "Telefonnummer",
         "message": "Nachricht (optional, bis {{longest}} Zeichen)",
-        "documents": "Bitte lies vor dem Absenden:",
         "sending": "Wird gesendet …",
         "requested": {
-            "intro": "Der Termin gilt erst, wenn ich ihn bestätigt habe.",
             "send": "Terminanfrage senden"
         },
         "confirmed": {
-            "intro": "Der Termin gehört dann sofort dir.",
             "send": "Termin buchen"
         },
         "invalid": {
-            "name": "Gib deinen Namen ein.",
+            "name": "Gib deinen Vornamen ein.",
             "phone": "Gib die ganze Telefonnummer ein, zum Beispiel 01512 3456789 oder +48 512 345 678.",
             "message": "Die Nachricht ist zu lang. Sie darf höchstens {{longest}} Zeichen haben."
         },

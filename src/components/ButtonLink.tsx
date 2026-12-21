@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { largeButton } from './buttonLooks.ts'
 import ExternalLink from './ExternalLink.tsx'
 
 type Props = {
@@ -14,10 +15,7 @@ const variants = {
 
 export default function ButtonLink({ href, variant, children }: Props) {
     return (
-        <ExternalLink
-            href={href}
-            className={`group inline-flex h-14 items-center justify-center rounded-xs px-7 whitespace-nowrap transition-colors duration-300 ${variants[variant]}`}
-        >
+        <ExternalLink href={href} className={`${largeButton} ${variants[variant]}`}>
             {children}
         </ExternalLink>
     )

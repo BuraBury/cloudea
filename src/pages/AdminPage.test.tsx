@@ -44,6 +44,17 @@ it('opens after signing in and closes after signing out', async () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Wyloguj się' }))
     expect(await heading('Logowanie')).toBeVisible()
+    expect(await field('Adres e-mail')).toHaveFocus()
+})
+
+it('stays open and says so when signing out fails', async () => {
+    answers
+        .set(sessionPath, signedIn)
+        .set(signOutPath, () => Response.json({ problem: 'unavailable' }, { status: 503 }))
+    await renderAt('/admin')
+    await userEvent.click(await screen.findByRole('button', { name: 'Wyloguj się' }))
+    expect(await screen.findByText(/^Coś poszło nie tak/)).toBeVisible()
+    expect(screen.getByText(`Zalogowano jako ${email}`)).toBeVisible()
 })
 
 it.each([

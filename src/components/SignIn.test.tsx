@@ -7,7 +7,6 @@ import {
     sessionPath,
     signInCodePath,
     signInPath,
-    signOutPath,
 } from '../data/links.ts'
 import { renderAt } from '../test/renderAt.tsx'
 
@@ -29,17 +28,19 @@ const emailField = (name = 'Adres e-mail') => screen.findByRole('textbox', { nam
 const codeField = (name = 'Kod potwierdzający') => screen.findByRole('textbox', { name })
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
 
+async function openSignIn(path = bookingPath, confirm = 'Potwierdź wybór') {
+    await renderAt(`${path}?styling=strengthening`)
+    await userEvent.click(await screen.findByRole('radio', { name: '8:00' }))
+    await press(confirm)
+}
+
 async function askForCode() {
     await userEvent.type(await emailField(), `${email}{Enter}`)
     return codeField()
 }
 
 beforeEach(() => {
-    answers
-        .set(sessionPath, signedOut)
-        .set(signInCodePath, done)
-        .set(signInPath, signedIn)
-        .set(signOutPath, done)
+    answers.set(sessionPath, signedOut).set(signInCodePath, done).set(signInPath, signedIn)
     server.mockReset().mockImplementation(async (input) => {
         const path = String(input)
         if (path.startsWith(freeTimesPath)) {
@@ -57,9 +58,7 @@ afterEach(() => {
 })
 
 it('confirms the email with the keyboard and keeps the services and time', async () => {
-    await renderAt(`${bookingPath}?styling=strengthening`)
-    await userEvent.click(await screen.findByRole('radio', { name: '8:00' }))
-    const summary = screen.getByRole('status')
+    await openSignIn()
 
     const address = await emailField()
     expect(address).toHaveAttribute('type', 'email')
@@ -78,23 +77,31 @@ it('confirms the email with the keyboard and keeps the services and time', async
     expect(await screen.findByText(`E-mail potwierdzony: ${email}`)).toBeVisible()
     expect(sentTo(signInPath)).toEqual([{ email, code: '12345678' }])
     expect(screen.getByRole('region', { name: 'Twoje dane' })).toHaveFocus()
-    expect(summary).toHaveTextContent(/29 sty, 8:00$/)
+    expect(screen.getByText(/29 stycznia.*8:00$/)).toBeInTheDocument()
 
-    await press('Wyloguj się')
-    expect(await emailField()).toHaveFocus()
-    expect(sentTo(signOutPath)).toHaveLength(1)
-    expect(summary).toHaveTextContent(/cena: 130 zł.*29 sty, 8:00$/)
+    expect(screen.queryByRole('button', { name: 'Wyloguj się' })).toBeNull()
+    expect(await screen.findByRole('textbox', { name: 'Imię' })).toBeVisible()
 })
 
 it('shows the address of a client who is still signed in', async () => {
     answers.set(sessionPath, signedIn)
-    await renderAt(bookingPath)
+    await openSignIn()
     expect(await screen.findByText(`E-mail potwierdzony: ${email}`)).toBeVisible()
     expect(screen.queryByRole('textbox', { name: 'Adres e-mail' })).toBeNull()
 })
 
+it('keeps the code while the choice is changed', async () => {
+    await openSignIn()
+    await userEvent.type(await askForCode(), '1234')
+    await userEvent.click(screen.getByText('Wybrane usługi'))
+    await press('Zmień wybór')
+    await userEvent.click(await screen.findByRole('radio', { name: '8:00' }))
+    await press('Potwierdź wybór')
+    expect(await codeField()).toHaveValue('1234')
+})
+
 it('explains a wrong address at its field without asking the server', async () => {
-    await renderAt(bookingPath)
+    await openSignIn()
     const address = await emailField()
     await userEvent.type(address, 'ania')
     await press('Wyślij kod')
@@ -115,7 +122,7 @@ it.each([
     ['unavailable', 'Coś poszło nie tak. Spróbuj ponownie za chwilę.'],
 ])('says why no code was sent: %s', async (problem, text) => {
     answers.set(signInCodePath, refused(problem))
-    await renderAt(bookingPath)
+    await openSignIn()
     await userEvent.type(await emailField(), `${email}{Enter}`)
 
     expect(await screen.findByText(text)).toBeVisible()
@@ -125,7 +132,7 @@ it.each([
 
 it('explains an incomplete and a wrong code and lets it be corrected', async () => {
     answers.set(signInPath, refused('wrongCode'))
-    await renderAt(bookingPath)
+    await openSignIn()
     const code = await askForCode()
     await userEvent.type(code, '1234')
     await press('Potwierdź e-mail')
@@ -144,7 +151,7 @@ it('explains an incomplete and a wrong code and lets it be corrected', async () 
 })
 
 it('sends another code, and says when it is too soon', async () => {
-    await renderAt(bookingPath)
+    await openSignIn()
     const code = await askForCode()
     await userEvent.type(code, '1234')
     await press('Wyślij nowy kod')
@@ -161,7 +168,7 @@ it('sends another code, and says when it is too soon', async () => {
 })
 
 it('changes the address, and accepts the last code when a new one is too soon', async () => {
-    await renderAt(bookingPath)
+    await openSignIn()
     await askForCode()
     await press('Zmień adres')
     expect(await emailField()).toHaveFocus()
@@ -175,7 +182,7 @@ it('changes the address, and accepts the last code when a new one is too soon', 
 
 it('can check again after a failed start', async () => {
     answers.set(sessionPath, () => new Response(null, { status: 503 }))
-    await renderAt(bookingPath)
+    await openSignIn()
     await screen.findByText('Nie udało się sprawdzić Twojego adresu e-mail.')
 
     answers.set(sessionPath, signedOut)
@@ -183,18 +190,9 @@ it('can check again after a failed start', async () => {
     expect(await emailField()).toBeVisible()
 })
 
-it('stays signed in and says so when signing out fails', async () => {
-    answers.set(sessionPath, signedIn).set(signOutPath, refused('unavailable'))
-    await renderAt(bookingPath)
-    await screen.findByText(/^E-mail potwierdzony/)
-    await press('Wyloguj się')
-    expect(await screen.findByText(/^Coś poszło nie tak/)).toBeVisible()
-    expect(screen.getByText(/^E-mail potwierdzony/)).toBeVisible()
-})
-
 it('works in German', async () => {
     answers.set(signInPath, refused('wrongCode'))
-    await renderAt(`/de${bookingPath}`)
+    await openSignIn(`/de${bookingPath}`, 'Auswahl bestätigen')
     const section = within(screen.getByRole('region', { name: 'Deine Angaben' }))
     await userEvent.type(await emailField('E-Mail-Adresse'), email)
     expect(section.getByText(/^Um mit der Buchung fortzufahren/)).toBeVisible()
@@ -209,5 +207,5 @@ it('works in German', async () => {
     answers.set(signInPath, signedIn)
     await press('E-Mail bestätigen')
     expect(await section.findByText(`E-Mail bestätigt: ${email}`)).toBeVisible()
-    expect(section.getByRole('button', { name: 'Abmelden' })).toBeVisible()
+    expect(section.getByRole('textbox', { name: 'Vorname' })).toBeVisible()
 })
