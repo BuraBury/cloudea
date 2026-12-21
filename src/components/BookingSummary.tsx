@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useSalonTimeFormat } from '../hooks/useDateFormat.ts'
 import { estimate, findProblem, type Estimate, type Selection } from '../lib/bookingRules.ts'
+import BookingColumn from './BookingColumn.tsx'
 import Price from './Price.tsx'
 
 function useDuration(minutes: number) {
@@ -67,20 +68,22 @@ export default function BookingSummary({ selection, start, onReset }: Props) {
     const hasChoice = Object.values(selection).some(Boolean)
 
     return (
-        <div className="booking-summary mt-section flex items-center gap-x-3 border-t border-brown bg-beige py-4 leading-snug sm:gap-x-10 [@media(min-height:30rem)]:sticky [@media(min-height:30rem)]:bottom-0">
-            <div role="status" className="min-w-0 flex-1">
-                {problem && <p>{t(`bookingForm.problem.${problem}`)}</p>}
-                {totals && <Totals {...totals} start={start} />}
+        <BookingColumn className="booking-summary border-t border-brown bg-beige py-4 leading-snug [@media(min-height:30rem)]:sticky [@media(min-height:30rem)]:bottom-0">
+            <div className="flex items-center gap-x-3 sm:gap-x-10">
+                <div role="status" className="min-w-0 flex-1">
+                    {problem && <p>{t(`bookingForm.problem.${problem}`)}</p>}
+                    {totals && <Totals {...totals} start={start} />}
+                </div>
+                {hasChoice && (
+                    <button
+                        type="button"
+                        onClick={onReset}
+                        className="text-link -my-2 min-h-11 shrink-0 cursor-pointer"
+                    >
+                        {t('bookingForm.reset')}
+                    </button>
+                )}
             </div>
-            {hasChoice && (
-                <button
-                    type="button"
-                    onClick={onReset}
-                    className="text-link -my-2 min-h-11 shrink-0 cursor-pointer"
-                >
-                    {t('bookingForm.reset')}
-                </button>
-            )}
-        </div>
+        </BookingColumn>
     )
 }

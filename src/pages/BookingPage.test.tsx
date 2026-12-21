@@ -253,5 +253,6 @@ it.each(['/', carePath, policyPath, '/nope'].flatMap((path) => [path, `/de${path
 
         expect(addresses).not.toEqual([])
         expect(addresses.join(' ')).not.toContain(bookingPath)
+        expect(addresses.join(' ')).not.toContain('/admin')
     },
 )

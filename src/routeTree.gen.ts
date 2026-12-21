@@ -9,8 +9,14 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as adminRouteImport } from './routes/admin'
 import { Route as languageRouteImport } from './routes/language'
 import { Route as apiFreeTimesRouteImport } from './routes/api/free-times'
+import { Route as apiPanelRouteImport } from './routes/api/panel'
+import { Route as apiSessionRouteImport } from './routes/api/session'
+import { Route as apiSignInRouteImport } from './routes/api/sign-in'
+import { Route as apiSignInCodeRouteImport } from './routes/api/sign-in-code'
+import { Route as apiSignOutRouteImport } from './routes/api/sign-out'
 import { Route as apiStatusRouteImport } from './routes/api/status'
 import { Route as homeRouteImport } from './routes/home'
 import { Route as nailCareRouteImport } from './routes/nail-care'
@@ -18,6 +24,11 @@ import { Route as privacyRouteImport } from './routes/privacy'
 import { Route as policyRouteImport } from './routes/policy'
 import { Route as bookingRouteImport } from './routes/booking'
 
+const adminRoute = adminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const languageRoute = languageRouteImport.update({
   id: '/{-$language}',
   path: '/{-$language}',
@@ -26,6 +37,31 @@ const languageRoute = languageRouteImport.update({
 const apiFreeTimesRoute = apiFreeTimesRouteImport.update({
   id: '/api/free-times',
   path: '/api/free-times',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const apiPanelRoute = apiPanelRouteImport.update({
+  id: '/api/panel',
+  path: '/api/panel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const apiSessionRoute = apiSessionRouteImport.update({
+  id: '/api/session',
+  path: '/api/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const apiSignInRoute = apiSignInRouteImport.update({
+  id: '/api/sign-in',
+  path: '/api/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const apiSignInCodeRoute = apiSignInCodeRouteImport.update({
+  id: '/api/sign-in-code',
+  path: '/api/sign-in-code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const apiSignOutRoute = apiSignOutRouteImport.update({
+  id: '/api/sign-out',
+  path: '/api/sign-out',
   getParentRoute: () => rootRouteImport,
 } as any)
 const apiStatusRoute = apiStatusRouteImport.update({
@@ -60,9 +96,15 @@ const bookingRoute = bookingRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/admin': typeof adminRoute
   '/{-$language}': typeof languageRouteWithChildren
   '/{-$language}/': typeof homeRoute
   '/api/free-times': typeof apiFreeTimesRoute
+  '/api/panel': typeof apiPanelRoute
+  '/api/session': typeof apiSessionRoute
+  '/api/sign-in': typeof apiSignInRoute
+  '/api/sign-in-code': typeof apiSignInCodeRoute
+  '/api/sign-out': typeof apiSignOutRoute
   '/api/status': typeof apiStatusRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
@@ -70,8 +112,14 @@ export interface FileRoutesByFullPath {
   '/{-$language}/rezerwacja': typeof bookingRoute
 }
 export interface FileRoutesByTo {
+  '/admin': typeof adminRoute
   '/{-$language}': typeof homeRoute
   '/api/free-times': typeof apiFreeTimesRoute
+  '/api/panel': typeof apiPanelRoute
+  '/api/session': typeof apiSessionRoute
+  '/api/sign-in': typeof apiSignInRoute
+  '/api/sign-in-code': typeof apiSignInCodeRoute
+  '/api/sign-out': typeof apiSignOutRoute
   '/api/status': typeof apiStatusRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
@@ -80,9 +128,15 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/admin': typeof adminRoute
   '/{-$language}': typeof languageRouteWithChildren
   '/{-$language}/': typeof homeRoute
   '/api/free-times': typeof apiFreeTimesRoute
+  '/api/panel': typeof apiPanelRoute
+  '/api/session': typeof apiSessionRoute
+  '/api/sign-in': typeof apiSignInRoute
+  '/api/sign-in-code': typeof apiSignInCodeRoute
+  '/api/sign-out': typeof apiSignOutRoute
   '/api/status': typeof apiStatusRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
@@ -92,9 +146,15 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/admin'
     | '/{-$language}'
     | '/{-$language}/'
     | '/api/free-times'
+    | '/api/panel'
+    | '/api/session'
+    | '/api/sign-in'
+    | '/api/sign-in-code'
+    | '/api/sign-out'
     | '/api/status'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/polityka-prywatnosci'
@@ -102,8 +162,14 @@ export interface FileRouteTypes {
     | '/{-$language}/rezerwacja'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/admin'
     | '/{-$language}'
     | '/api/free-times'
+    | '/api/panel'
+    | '/api/session'
+    | '/api/sign-in'
+    | '/api/sign-in-code'
+    | '/api/sign-out'
     | '/api/status'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/polityka-prywatnosci'
@@ -111,9 +177,15 @@ export interface FileRouteTypes {
     | '/{-$language}/rezerwacja'
   id:
     | '__root__'
+    | '/admin'
     | '/{-$language}'
     | '/{-$language}/'
     | '/api/free-times'
+    | '/api/panel'
+    | '/api/session'
+    | '/api/sign-in'
+    | '/api/sign-in-code'
+    | '/api/sign-out'
     | '/api/status'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/polityka-prywatnosci'
@@ -122,13 +194,26 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  adminRoute: typeof adminRoute
   languageRoute: typeof languageRouteWithChildren
   apiFreeTimesRoute: typeof apiFreeTimesRoute
+  apiPanelRoute: typeof apiPanelRoute
+  apiSessionRoute: typeof apiSessionRoute
+  apiSignInRoute: typeof apiSignInRoute
+  apiSignInCodeRoute: typeof apiSignInCodeRoute
+  apiSignOutRoute: typeof apiSignOutRoute
   apiStatusRoute: typeof apiStatusRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof adminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/{-$language}': {
       id: '/{-$language}'
       path: '/{-$language}'
@@ -141,6 +226,41 @@ declare module '@tanstack/react-router' {
       path: '/api/free-times'
       fullPath: '/api/free-times'
       preLoaderRoute: typeof apiFreeTimesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/panel': {
+      id: '/api/panel'
+      path: '/api/panel'
+      fullPath: '/api/panel'
+      preLoaderRoute: typeof apiPanelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/session': {
+      id: '/api/session'
+      path: '/api/session'
+      fullPath: '/api/session'
+      preLoaderRoute: typeof apiSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/sign-in': {
+      id: '/api/sign-in'
+      path: '/api/sign-in'
+      fullPath: '/api/sign-in'
+      preLoaderRoute: typeof apiSignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/sign-in-code': {
+      id: '/api/sign-in-code'
+      path: '/api/sign-in-code'
+      fullPath: '/api/sign-in-code'
+      preLoaderRoute: typeof apiSignInCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/sign-out': {
+      id: '/api/sign-out'
+      path: '/api/sign-out'
+      fullPath: '/api/sign-out'
+      preLoaderRoute: typeof apiSignOutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/status': {
@@ -209,8 +329,14 @@ const languageRouteWithChildren = languageRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
+  adminRoute: adminRoute,
   languageRoute: languageRouteWithChildren,
   apiFreeTimesRoute: apiFreeTimesRoute,
+  apiPanelRoute: apiPanelRoute,
+  apiSessionRoute: apiSessionRoute,
+  apiSignInRoute: apiSignInRoute,
+  apiSignInCodeRoute: apiSignInCodeRoute,
+  apiSignOutRoute: apiSignOutRoute,
   apiStatusRoute: apiStatusRoute,
 }
 export const routeTree = rootRouteImport
@@ -218,10 +344,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

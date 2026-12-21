@@ -1,21 +1,10 @@
-import { execFile } from 'node:child_process'
 import { randomInt } from 'node:crypto'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { promisify } from 'node:util'
 import handler from '@tanstack/react-start/server-entry'
 import { afterAll, afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { weeklyHours } from '../../lib/calendarRules.ts'
-
-const run = promisify(execFile)
-
-async function query(sql: string): Promise<{ id: number }[]> {
-    const { stdout } = await run('node_modules/.bin/supabase', [
-        ...['db', 'query', '--agent', 'no', '--output-format', 'json'],
-        sql,
-    ])
-    return JSON.parse(stdout)
-}
+import { query } from '../../test/localDatabase.ts'
 
 const createdIds: number[] = []
 
@@ -26,7 +15,7 @@ async function fillCalendar(...entries: Entry[]) {
         ([start, end, status = 'confirmed']) =>
             `('${status}', '${start} Europe/Warsaw', '${end} Europe/Warsaw')`,
     )
-    const rows = await query(
+    const rows = await query<{ id: number }>(
         `insert into calendar_entries (status, starts_at, ends_at) values ${values.join()} returning id`,
     )
     createdIds.push(...rows.map(({ id }) => id))
