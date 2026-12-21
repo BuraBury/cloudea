@@ -1,0 +1,274 @@
+import { useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+    lengths,
+    serviceCategories,
+    type LengthAmounts,
+    type ServicePrice,
+} from '../data/services.ts'
+import { canHaveExtras, withoutImpossible, type Selection } from '../lib/bookingRules.ts'
+import BookingSummary from './BookingSummary.tsx'
+import CountInput from './CountInput.tsx'
+import LengthGuide from './LengthGuide.tsx'
+import Price from './Price.tsx'
+
+type Category = (typeof serviceCategories)[number]
+type Service = Category['items'][number]
+type BaseCategory = Extract<Category, { id: 'styling' | 'pedicure' }>
+type CountedService = Extract<Service, { choice: 'count' }>
+type OptionalService = Exclude<Service, { choice: 'oneInCategory' }>
+
+type FormProps = {
+    selection: Selection
+    onChange: (change: Selection) => void
+}
+
+const row = 'flex min-h-16 items-center gap-x-3 py-2 leading-snug in-disabled:opacity-50'
+
+type GroupProps = { legend: string; lockedReason?: string; children: ReactNode }
+
+function Group({ legend, lockedReason, children }: GroupProps) {
+    const reasonId = useId()
+
+    return (
+        <fieldset
+            disabled={Boolean(lockedReason)}
+            aria-describedby={lockedReason && reasonId}
+            className="mt-section min-w-0"
+        >
+            <legend className="spaced mb-2">{legend}</legend>
+            {lockedReason && (
+                <p id={reasonId} className="mb-2 leading-snug">
+                    {lockedReason}
+                </p>
+            )}
+            <div className="divide-y divide-grey">{children}</div>
+        </fieldset>
+    )
+}
+
+function BookingPrice({ price }: { price: ServicePrice }) {
+    const { t } = useTranslation()
+    if (price.kind !== 'perLength') return <Price price={price} />
+
+    const lowest = Math.min(...Object.values(price.amounts))
+    return (
+        <>
+            {t('bookingForm.from')} <Price price={{ kind: 'single', amount: lowest }} />
+        </>
+    )
+}
+
+type RowTextProps = { label: string; price?: ServicePrice; className: string }
+
+function RowText({ label, price, className }: RowTextProps) {
+    return (
+        <span className={`flex min-w-0 flex-1 items-center justify-between gap-x-3 ${className}`}>
+            <span className="min-w-0 wrap-break-word">{label}</span>{' '}
+            {price && (
+                <span className="shrink-0 font-medium whitespace-nowrap">
+                    <BookingPrice price={price} />
+                </span>
+            )}
+        </span>
+    )
+}
+
+type ToggleRowProps = {
+    type: 'radio' | 'checkbox'
+    name: string
+    value?: string
+    label: string
+    price?: ServicePrice
+    checked: boolean
+    onChange: (checked: boolean) => void
+}
+
+function ToggleRow({ label, price, onChange, ...input }: ToggleRowProps) {
+    return (
+        <label className={`${row} cursor-pointer in-disabled:cursor-auto`}>
+            <input
+                {...input}
+                onChange={(event) => onChange(event.target.checked)}
+                className={`size-5 shrink-0 enabled:cursor-pointer ${input.type === 'radio' ? 'liquid-radio' : 'cross-checkbox'}`}
+            />
+            <RowText label={label} price={price} className="max-xs:flex-wrap" />
+        </label>
+    )
+}
+
+function CountRow({ service, selection, onChange }: FormProps & { service: CountedService }) {
+    const { t } = useTranslation()
+    const id = useId()
+    const label = t(`services.item.${service.id}`)
+
+    return (
+        <div className={row}>
+            <label htmlFor={id} className="flex min-w-0 flex-1">
+                <RowText
+                    label={label}
+                    price={service.price}
+                    className="max-sm:flex-col max-sm:items-start"
+                />
+            </label>
+            <CountInput
+                id={id}
+                name={service.id}
+                service={label}
+                count={selection[service.id] ?? 0}
+                onChange={(count) => onChange({ [service.id]: count || undefined })}
+            />
+        </div>
+    )
+}
+
+function OptionalRow({ service, selection, onChange }: FormProps & { service: OptionalService }) {
+    const { t } = useTranslation()
+
+    if (service.choice === 'count') return <CountRow {...{ service, selection, onChange }} />
+
+    return (
+        <ToggleRow
+            type="checkbox"
+            name={service.id}
+            value="true"
+            label={t(`services.item.${service.id}`)}
+            price={service.price}
+            checked={selection[service.id] ?? false}
+            onChange={(checked) => onChange({ [service.id]: checked || undefined })}
+        />
+    )
+}
+
+function LengthChoice({ amounts, selection, onChange }: FormProps & { amounts: LengthAmounts }) {
+    const { t } = useTranslation()
+
+    return (
+        <fieldset className="min-w-0 pb-4 xs:pl-8">
+            <legend className="sr-only">{t('bookingForm.length')}</legend>
+            <div className="flex justify-between gap-x-2 sm:justify-start sm:gap-x-10">
+                {lengths.map((length) => (
+                    <label
+                        key={length}
+                        className="flex min-h-11 cursor-pointer items-center gap-x-1 leading-snug xs:gap-x-2"
+                    >
+                        <input
+                            type="radio"
+                            name="length"
+                            value={length}
+                            required
+                            checked={selection.length === length}
+                            onChange={() => onChange({ length })}
+                            className="liquid-radio size-5 shrink-0 cursor-pointer"
+                        />
+                        <span className="flex flex-col sm:flex-row sm:gap-x-2">
+                            <span>{length}</span>{' '}
+                            <span className="font-medium whitespace-nowrap">
+                                <Price price={{ kind: 'single', amount: amounts[length] }} />
+                            </span>
+                        </span>
+                    </label>
+                ))}
+            </div>
+            <div className="mt-3 flex">
+                <LengthGuide />
+            </div>
+        </fieldset>
+    )
+}
+
+function keepInView({ currentTarget }: ChangeEvent<HTMLElement>) {
+    requestAnimationFrame(() => currentTarget.scrollIntoView({ block: 'nearest' }))
+}
+
+function OneInCategory({ category, selection, onChange }: FormProps & { category: BaseCategory }) {
+    const { t } = useTranslation()
+    const chosen = selection[category.id]
+
+    return (
+        <Group legend={t(`services.category.${category.id}`)}>
+            <ToggleRow
+                type="radio"
+                name={category.id}
+                value=""
+                label={t(`bookingForm.none.${category.id}`)}
+                checked={!chosen}
+                onChange={() => onChange({ [category.id]: undefined })}
+            />
+            {category.items.map(({ id, price }) => (
+                <div key={id} onChange={keepInView}>
+                    <ToggleRow
+                        type="radio"
+                        name={category.id}
+                        value={id}
+                        label={t(`services.item.${id}`)}
+                        price={price}
+                        checked={chosen === id}
+                        onChange={() => onChange({ [category.id]: id })}
+                    />
+                    {chosen === id && price.kind === 'perLength' && (
+                        <LengthChoice
+                            amounts={price.amounts}
+                            selection={selection}
+                            onChange={onChange}
+                        />
+                    )}
+                </div>
+            ))}
+        </Group>
+    )
+}
+
+function CategoryChoices({ category, ...form }: FormProps & { category: Category }) {
+    const { t } = useTranslation()
+
+    if (category.id === 'styling' || category.id === 'pedicure') {
+        return <OneInCategory category={category} {...form} />
+    }
+
+    const isLocked = category.id !== 'services' && !canHaveExtras(form.selection)
+
+    return (
+        <Group
+            legend={t(`services.category.${category.id}`)}
+            lockedReason={isLocked ? t('bookingForm.problem.extrasNeedBase') : undefined}
+        >
+            {category.items.map((service) => (
+                <OptionalRow key={service.id} service={service} {...form} />
+            ))}
+        </Group>
+    )
+}
+
+const columns = [serviceCategories.slice(0, 2), serviceCategories.slice(2)]
+
+export default function BookingForm({ preset }: { preset: Selection }) {
+    const [selection, setSelection] = useState(preset)
+    const form = useRef<HTMLFormElement>(null)
+    const change = (changes: Selection) =>
+        setSelection(withoutImpossible({ ...selection, ...changes }))
+    const reset = () => {
+        setSelection({})
+        form.current?.querySelector('input')?.focus()
+    }
+
+    return (
+        <form ref={form} onSubmit={(event) => event.preventDefault()}>
+            <div className="grid gap-x-16 lg:grid-cols-2">
+                {columns.map((categories, index) => (
+                    <div key={index} className="min-w-0">
+                        {categories.map((category) => (
+                            <CategoryChoices
+                                key={category.id}
+                                category={category}
+                                selection={selection}
+                                onChange={change}
+                            />
+                        ))}
+                    </div>
+                ))}
+            </div>
+            <BookingSummary selection={selection} onReset={reset} />
+        </form>
+    )
+}

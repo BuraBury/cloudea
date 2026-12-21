@@ -2,7 +2,7 @@ import { JSDOM } from 'jsdom'
 import { createServer, type ViteDevServer } from 'vite'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import pkg from '../package.json' with { type: 'json' }
-import { carePath, policyPath, siteName, siteUrl } from './data/links.ts'
+import { bookingPath, carePath, policyPath, siteName, siteUrl } from './data/links.ts'
 import { policyTitle } from './data/policy.ts'
 import de from './i18n/locales/de.json'
 import pl from './i18n/locales/pl.json'
@@ -43,6 +43,8 @@ it.each([
     ['/de', 'de', 'home', de.services.heading],
     [`/de${carePath}`, 'de', 'care', de.care.headingAccent],
     [`/de${policyPath}`, 'de', 'policy', de.booking.heading],
+    [bookingPath, 'pl', 'booking', pl.bookingForm.intro],
+    [`/de${bookingPath}`, 'de', 'booking', de.bookingForm.intro],
 ] as const)(
     'serves %s as a complete page in the language %s',
     async (path, language, page, text) => {
@@ -127,6 +129,17 @@ it.each([
     },
 )
 
+it.each([
+    ['/', undefined],
+    [`/de${carePath}`, undefined],
+    [policyPath, undefined],
+    [bookingPath, 'noindex'],
+    [`/de${bookingPath}`, 'noindex'],
+])('tells search engines about indexing %s: %s', async (path, robots) => {
+    const { content } = await openPage(path)
+    expect(content('[name=robots]')).toBe(robots)
+})
+
 const latin = 'jost-latin-wght-normal'
 const latinExt = 'jost-latin-ext-wght-normal'
 
@@ -137,6 +150,8 @@ it.each([
     ['/de', [latin]],
     [`/de${carePath}`, [latin]],
     [`/de${policyPath}`, [latin, latinExt]],
+    [bookingPath, [latin, latinExt]],
+    [`/de${bookingPath}`, [latin]],
 ])(
     'starts loading the fonts of the text on %s before anything else needs them',
     async (path, needed) => {

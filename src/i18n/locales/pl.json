@@ -12,6 +12,10 @@
             "title": "Regulamin | Cloudea Nail Studio",
             "description": "Regulamin świadczenia usług salonu Cloudea w Zgorzelcu."
         },
+        "booking": {
+            "title": "Umów wizytę | Cloudea Nail Studio",
+            "description": "Wybierz stylizację paznokci, pedicure i zdobienia w salonie Cloudea w Zgorzelcu. Od razu zobaczysz orientacyjną cenę i czas wizyty."
+        },
         "imageAlt": "Beżowe logo Cloudea na zdjęciu czarnych paznokci z panterką"
     },
     "brand": {
@@ -27,6 +31,26 @@
         "whatsapp": "Napisz na WhatsApp",
         "whatsappHint": "Zapytaj i ustal termin",
         "whatsappMessage": "Dzień dobry, chcę umówić wizytę."
+    },
+    "bookingForm": {
+        "heading": "Umów wizytę",
+        "intro": "Wybierz usługi, a pokażę Ci orientacyjną cenę i czas wizyty.",
+        "none": {
+            "styling": "Bez stylizacji",
+            "pedicure": "Bez pedicure"
+        },
+        "length": "Długość",
+        "from": "od",
+        "fewer": "Mniej: {{service}}",
+        "more": "Więcej: {{service}}",
+        "price": "Orientacyjna cena",
+        "time": "Orientacyjny czas",
+        "reset": "Reset",
+        "problem": {
+            "nothingChosen": "Wybierz stylizację, pedicure, zdjęcie stylizacji lub naprawę paznokcia.",
+            "lengthMissing": "Wybierz długość: S, M lub L.",
+            "extrasNeedBase": "Najpierw wybierz stylizację lub pedicure, a potem dodaj efekty i zdobienia."
+        }
     },
     "opensInNewTab": "(otwiera się w nowej karcie)",
     "close": "Zamknij",

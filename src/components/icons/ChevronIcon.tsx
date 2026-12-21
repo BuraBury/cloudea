@@ -1,4 +1,4 @@
-export default function ChevronIcon({ className }: { className: string }) {
+export default function ChevronIcon({ className = '' }: { className?: string }) {
     return (
         <svg
             aria-hidden="true"
