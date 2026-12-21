@@ -20,9 +20,6 @@ type FormProps = {
 
 const row = 'flex min-h-16 items-center gap-x-3 py-2 leading-snug in-disabled:opacity-50'
 
-const solidRadio =
-    'appearance-none rounded-full border border-brown/60 bg-white checked:border-brown checked:bg-brown forced-colors:appearance-auto'
-
 type GroupProps = { legend: string; lockedReason?: string; children: ReactNode }
 
 function Group({ legend, lockedReason, children }: GroupProps) {
@@ -89,7 +86,7 @@ function ToggleRow({ label, price, onChange, ...input }: ToggleRowProps) {
             <input
                 {...input}
                 onChange={(event) => onChange(event.target.checked)}
-                className={`size-5 shrink-0 accent-brown enabled:cursor-pointer ${input.type === 'radio' ? solidRadio : ''}`}
+                className={`size-5 shrink-0 accent-brown enabled:cursor-pointer ${input.type === 'radio' ? 'liquid-radio' : ''}`}
             />
             <RowText label={label} price={price} className="max-xs:flex-wrap" />
         </label>
