@@ -72,7 +72,7 @@ export default function MonthCalendar({ days, chosen, onPick }: Props) {
                     disabled={month >= monthOf(end)}
                 />
             </div>
-            <table className="w-full table-fixed text-center">
+            <table className="month-grid table-fixed text-center">
                 <thead>
                     <tr>
                         {weeks[0].map((day) => (
