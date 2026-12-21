@@ -2,11 +2,13 @@ import { useRef, useState, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useDayFormat, useSalonTimeFormat } from '../hooks/useDateFormat.ts'
+import { useMediaQuery } from '../hooks/useMediaQuery.ts'
 import type { VisitTime } from '../hooks/useVisitTime.ts'
 import type { VisitDay } from '../lib/calendarRules.ts'
 import MonthCalendar from './MonthCalendar.tsx'
 
 const hoursShownFirst = 4
+const wideScreen = '(width >= 64rem)'
 
 type HoursProps = {
     visitDay: VisitDay
@@ -22,6 +24,7 @@ function Hours({ visitDay, chosen, legendRef, onPick }: HoursProps) {
     const hours = useRef<HTMLDivElement>(null)
     const toggle = useRef<HTMLButtonElement>(null)
     const [isOpen, setIsOpen] = useState(false)
+    const isWide = useMediaQuery(wideScreen)
     const { starts } = visitDay
     const shownWhenClosed = starts.filter(
         (start, index) => index < hoursShownFirst || start === chosen,
@@ -43,7 +46,7 @@ function Hours({ visitDay, chosen, legendRef, onPick }: HoursProps) {
                 <span className="sr-only">{t('visitTime.hour')},</span> {formatDay(visitDay.day)}
             </legend>
             <div ref={hours} className="grid grid-cols-4 gap-2">
-                {(isOpen ? starts : shownWhenClosed).map((start) => (
+                {(isWide || isOpen ? starts : shownWhenClosed).map((start) => (
                     <label key={start} className="relative cursor-pointer has-disabled:cursor-auto">
                         <input
                             type="radio"
@@ -58,7 +61,7 @@ function Hours({ visitDay, chosen, legendRef, onPick }: HoursProps) {
                     </label>
                 ))}
             </div>
-            {shownWhenClosed.length < starts.length && (
+            {!isWide && shownWhenClosed.length < starts.length && (
                 <button
                     ref={toggle}
                     type="button"

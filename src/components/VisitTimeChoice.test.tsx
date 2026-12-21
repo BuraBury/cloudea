@@ -13,6 +13,7 @@ const allStarts = [januaryMorning, januaryNoon, nextDay, february, laterInFebrua
 
 const strengthening = `${bookingPath}?styling=strengthening`
 
+const matchMediaOnPhone = globalThis.matchMedia
 const answerWith = (...starts: string[]) => Response.json({ starts })
 const server = vi.fn<typeof fetch>()
 
@@ -116,7 +117,7 @@ it('works with the keyboard, also in a month without the chosen day', async () =
     expect(summary()).toHaveTextContent(/Termin: pt\., 5 lut, 8:00$/)
 })
 
-it('shows 4 hours of a day until more are asked for', async () => {
+it('shows 4 hours of a day on a small screen until more are asked for', async () => {
     const hoursOn = (date: string, ...hours: number[]) =>
         hours.map((hour) => `${date}T${String(hour).padStart(2, '0')}:00:00.000Z`)
     const friday = 'Godzina, piątek, 29 stycznia'
@@ -159,6 +160,20 @@ it('shows 4 hours of a day until more are asked for', async () => {
     await press('Następny miesiąc')
     await pick('piątek, 5 lutego')
     expect(offered('Godzina, piątek, 5 lutego')).toHaveLength(4)
+    expect(screen.queryByRole('button', { name: 'Więcej godzin' })).toBeNull()
+})
+
+it('shows all hours of a day at once on a wide screen', async () => {
+    vi.spyOn(globalThis, 'matchMedia').mockImplementation((query) => ({
+        ...matchMediaOnPhone(query),
+        matches: true,
+    }))
+    const hours = ['07', '08', '09', '10', '11', '12']
+    server.mockResolvedValue(answerWith(...hours.map((hour) => `2027-01-29T${hour}:00:00.000Z`)))
+    await renderAt(strengthening)
+    await radio('8:00')
+
+    expect(offered('Godzina, piątek, 29 stycznia')).toHaveLength(6)
     expect(screen.queryByRole('button', { name: 'Więcej godzin' })).toBeNull()
 })
 
