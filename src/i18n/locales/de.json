@@ -73,8 +73,7 @@
         "moreHours": "Mehr Uhrzeiten",
         "fewer": "Weniger",
         "fewerHours": "Weniger Uhrzeiten",
-        "taken": "Dieser Termin ist nicht mehr frei. Wähle einen anderen.",
-        "missing": "Wähle noch Tag und Uhrzeit für deinen Termin."
+        "taken": "Dieser Termin ist nicht mehr frei. Wähle einen anderen."
     },
     "signIn": {
         "heading": "Deine Angaben",

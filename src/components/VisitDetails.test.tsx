@@ -132,7 +132,7 @@ it('says so when the visit was confirmed at once', async () => {
 
 it('links to the privacy page and the salon policy without leaving the form', async () => {
     await renderAt(refill)
-    await field('Numer telefonu')
+    await pickHour('8:00')
     for (const [name, path] of [
         [/^Polityka prywatności/, privacyPath],
         [/^Regulamin/, policyPath],
@@ -170,40 +170,29 @@ it('shows what only the server found wrong at its field', async () => {
     expect(phone).toHaveAccessibleDescription(/^Wpisz pełny numer telefonu/)
 })
 
-describe('when something is missing', () => {
-    it('goes to the services', async () => {
-        await renderAt(bookingPath)
-        await fillIn()
-        await press('Wyślij prośbę o wizytę')
-        expect(screen.getByRole('radio', { name: 'Bez stylizacji' })).toHaveFocus()
-        const section = within(screen.getByRole('region', { name: 'Twoje dane' }))
-        expect(section.getByText(/^Wybierz stylizację, pedicure/)).toBeVisible()
+it('appears once the services and the time are chosen, and keeps what was typed', async () => {
+    const section = () => screen.queryByRole('region', { name: 'Twoje dane' })
+    const photo = () => screen.queryByRole('img', { name: /^French w odcieniach granatu/ })
+    await renderAt(bookingPath)
+    expect(section()).toBeNull()
+    expect(photo()).toBeNull()
 
-        await userEvent.click(screen.getByRole('radio', { name: /^Wzmocnienie/ }))
-        expect(section.queryByText(/^Wybierz stylizację/)).toBeNull()
-        await expectFilledIn()
-    })
+    await userEvent.click(screen.getByRole('radio', { name: /^Uzupełnienie/ }))
+    expect(section()).toBeNull()
+    await userEvent.click(screen.getByRole('radio', { name: /^M / }))
+    await screen.findByRole('radio', { name: '8:00' })
+    expect(section()).toBeNull()
 
-    it('goes to the length', async () => {
-        await renderAt(`${bookingPath}?styling=refill`)
-        await fillIn()
-        await press('Wyślij prośbę o wizytę')
-        expect(screen.getByRole('radio', { name: /^S 130/ })).toHaveFocus()
-    })
+    await pickHour('8:00')
+    expect(section()).toBeVisible()
+    expect(photo()).toBeVisible()
+    await fillIn()
 
-    it('goes to the time and says what to choose', async () => {
-        await renderAt(refill)
-        await screen.findByRole('radio', { name: '8:00' })
-        await fillIn()
-        await press('Wyślij prośbę o wizytę')
-
-        expect(screen.getByRole('group', { name: 'Termin' })).toHaveFocus()
-        const message = screen.getByText('Wybierz jeszcze dzień i godzinę wizyty.')
-        expect(message).toHaveAttribute('aria-live', 'polite')
-        await pickHour('8:00')
-        expect(message).toBeEmptyDOMElement()
-        expect(sentRequests()).toEqual([])
-    })
+    await press('Reset')
+    expect(section()).toBeNull()
+    await userEvent.click(screen.getByRole('radio', { name: /^Wzmocnienie/ }))
+    await pickHour('12:00')
+    await expectFilledIn()
 })
 
 it('asks for another time when somebody was faster and keeps everything else', async () => {
@@ -217,9 +206,9 @@ it('asks for another time when somebody was faster and keeps everything else', a
     expect(screen.getByRole('group', { name: 'Termin' })).toHaveFocus()
     expect(screen.queryByRole('radio', { name: '8:00' })).toBeNull()
     expect(screen.getByRole('status')).toHaveTextContent(/cena: 147,50 zł/)
-    await expectFilledIn()
 
     await pickHour('12:00')
+    await expectFilledIn()
     await press('Wyślij prośbę o wizytę')
     expect(await screen.findByRole('heading', { name: 'Dziękuję za zaufanie' })).toBeVisible()
     expect(sentRequests().map(({ start }) => start)).toEqual([eight, noon])
@@ -328,12 +317,12 @@ describe('in German', () => {
 it('shows the nail photo after the form in every step', async () => {
     session = { email: null }
     await renderAt(refill)
+    await pickHour('8:00')
     const address = await field('Adres e-mail')
     const photo = () => screen.getByRole('img', { name: /^French w odcieniach granatu/ })
     expect(address.compareDocumentPosition(photo())).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     expect(photo()).toHaveAttribute('loading', 'lazy')
 
-    await pickHour('8:00')
     await userEvent.type(address, `${email}{Enter}`)
     await userEvent.type(await field('Kod potwierdzający'), '12345678{Enter}')
     await field('Numer telefonu')

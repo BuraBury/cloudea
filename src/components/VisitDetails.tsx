@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { policyPath, privacyPath } from '../data/links.ts'
 import { useLanguage } from '../hooks/useLanguage.ts'
 import { useLocalizedPath } from '../hooks/useLocalizedPath.ts'
-import { findProblem, type Selection } from '../lib/bookingRules.ts'
+import type { Selection } from '../lib/bookingRules.ts'
 import { sendVisitRequest } from '../lib/visitRequest.ts'
 import {
     findInvalidFields,
@@ -47,18 +47,17 @@ function DocumentLinks() {
     )
 }
 
-type ShownProblem =
-    | Extract<VisitProblem, 'notOpen' | 'invalidRequest' | 'limitReached' | 'unavailable'>
-    | 'servicesMissing'
+type ShownProblem = Extract<
+    VisitProblem,
+    'notOpen' | 'invalidRequest' | 'limitReached' | 'unavailable'
+>
 
 type Props = {
     requestKey: string
     selection: Selection
-    start?: number
+    start: number
     details: ClientDetails
     onDetailsChange: (details: ClientDetails) => void
-    onServicesMissing: () => void
-    onTimeMissing: () => void
     onTimeTaken: () => void
     onSessionEnded: () => void
     onSent: (visit: SavedVisit) => void
@@ -70,8 +69,6 @@ export default function VisitDetails({
     start,
     details,
     onDetailsChange,
-    onServicesMissing,
-    onTimeMissing,
     onTimeTaken,
     onSessionEnded,
     onSent,
@@ -82,18 +79,17 @@ export default function VisitDetails({
     const [invalidFields, setInvalidFields] = useState<DetailField[]>([])
     const [problem, setProblem] = useState<ShownProblem>()
     const [isSending, setIsSending] = useState(false)
-    const servicesProblem = findProblem(selection)
 
     const refuseFields = (fields: DetailField[]) => {
         setInvalidFields(fields)
         form.current?.querySelector<HTMLElement>(`[name="${fields[0]}"]`)?.focus()
     }
-    const send = async (visitStart: number) => {
+    const send = async () => {
         setIsSending(true)
         const { visit, ...refusal } = await sendVisitRequest({
             key: requestKey,
             selection,
-            start: new Date(visitStart).toISOString(),
+            start: new Date(start).toISOString(),
             details: tidyDetails(details),
             language,
         })
@@ -116,12 +112,10 @@ export default function VisitDetails({
         if (isSending) return
         const fields = findInvalidFields(tidyDetails(details))
         setInvalidFields(fields)
-        setProblem(servicesProblem && 'servicesMissing')
+        setProblem(undefined)
 
-        if (servicesProblem) onServicesMissing()
-        else if (start === undefined) onTimeMissing()
-        else if (fields.length > 0) refuseFields(fields)
-        else void send(start)
+        if (fields.length > 0) refuseFields(fields)
+        else void send()
     }
 
     const fieldProps = (field: DetailField) => ({
@@ -137,10 +131,6 @@ export default function VisitDetails({
             : undefined,
         isInvalid: invalidFields.includes(field),
     })
-    const problemText = () => {
-        if (problem !== 'servicesMissing') return problem && t(`visitDetails.problem.${problem}`)
-        return servicesProblem && t(`bookingForm.problem.${servicesProblem}`)
-    }
 
     return (
         <form ref={form} noValidate onSubmit={submit} className="mt-6 grid gap-5">
@@ -166,7 +156,7 @@ export default function VisitDetails({
                     {t(isSending ? 'visitDetails.sending' : `visitDetails.${kind}.send`)}
                 </button>
                 <p aria-live="polite" className="leading-snug not-empty:mt-3">
-                    {problemText()}
+                    {problem && t(`visitDetails.problem.${problem}`)}
                 </p>
             </div>
         </form>
