@@ -88,12 +88,14 @@ it('scrolls the lengths into view together with their styling', async () => {
     await renderAt(bookingPath)
     await choose('radio', /^Przedłużenie/)
 
-    await vi.waitFor(() => expect(scrollIntoView).toHaveBeenCalled())
-    const shown = scrollIntoView.mock.contexts[0]
     const extension = screen.getByRole('radio', { name: /^Przedłużenie/ })
+    const lengths = screen.getByRole('group', { name: 'Długość' })
     expect(extension).toBeChecked()
-    expect(shown).toContainElement(extension)
-    expect(shown).toContainElement(screen.getByRole('group', { name: 'Długość' }))
+    await vi.waitFor(() => {
+        const scrolled = scrollIntoView.mock.contexts.at(-1)
+        expect(scrolled).toContainElement(extension)
+        expect(scrolled).toContainElement(lengths)
+    })
 })
 
 it('lets every choice be taken back', async () => {
