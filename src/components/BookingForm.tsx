@@ -1,9 +1,9 @@
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { lengths, serviceCategories, type ServicePrice } from '../data/services.ts'
-import { canHaveExtras, maxCount, withoutImpossible, type Selection } from '../lib/bookingRules.ts'
+import { canHaveExtras, withoutImpossible, type Selection } from '../lib/bookingRules.ts'
 import BookingSummary from './BookingSummary.tsx'
-import ChevronIcon from './icons/ChevronIcon.tsx'
+import CountInput from './CountInput.tsx'
 import LengthGuide from './LengthGuide.tsx'
 import Price from './Price.tsx'
 
@@ -18,9 +18,7 @@ type FormProps = {
     onChange: (change: Selection) => void
 }
 
-const counts = Array.from({ length: maxCount + 1 }, (_, count) => count)
-
-const row = 'flex min-h-16 items-center gap-x-3 py-2 leading-snug has-disabled:opacity-50'
+const row = 'flex min-h-16 items-center gap-x-3 py-2 leading-snug in-disabled:opacity-50'
 
 const solidRadio =
     'appearance-none rounded-full border border-brown/60 bg-white checked:border-brown checked:bg-brown forced-colors:appearance-auto'
@@ -47,6 +45,18 @@ function Group({ legend, lockedReason, children }: GroupProps) {
     )
 }
 
+function BookingPrice({ price }: { price: ServicePrice }) {
+    const { t } = useTranslation()
+    if (price.kind !== 'perLength') return <Price price={price} />
+
+    const lowest = Math.min(...Object.values(price.amounts))
+    return (
+        <>
+            {t('bookingForm.from')} <Price price={{ kind: 'single', amount: lowest }} />
+        </>
+    )
+}
+
 type RowTextProps = { label: string; price?: ServicePrice; className: string }
 
 function RowText({ label, price, className }: RowTextProps) {
@@ -55,7 +65,7 @@ function RowText({ label, price, className }: RowTextProps) {
             <span className="min-w-0 wrap-break-word">{label}</span>{' '}
             {price && (
                 <span className="shrink-0 font-medium whitespace-nowrap">
-                    <Price price={price} />
+                    <BookingPrice price={price} />
                 </span>
             )}
         </span>
@@ -75,7 +85,7 @@ type ToggleRowProps = {
 
 function ToggleRow({ label, price, onChange, ...input }: ToggleRowProps) {
     return (
-        <label className={`${row} not-has-disabled:cursor-pointer`}>
+        <label className={`${row} cursor-pointer in-disabled:cursor-auto`}>
             <input
                 {...input}
                 onChange={(event) => onChange(event.target.checked)}
@@ -89,35 +99,24 @@ function ToggleRow({ label, price, onChange, ...input }: ToggleRowProps) {
 function CountRow({ service, selection, onChange }: FormProps & { service: CountedService }) {
     const { t } = useTranslation()
     const id = useId()
-    const count = selection[service.id] ?? 0
+    const label = t(`services.item.${service.id}`)
 
     return (
         <div className={row}>
             <label htmlFor={id} className="flex min-w-0 flex-1">
                 <RowText
-                    label={t(`services.item.${service.id}`)}
+                    label={label}
                     price={service.price}
                     className="max-sm:flex-col max-sm:items-start"
                 />
             </label>
-            <div className="relative shrink-0">
-                <select
-                    id={id}
-                    name={service.id}
-                    value={count}
-                    onChange={(event) =>
-                        onChange({ [service.id]: Number(event.target.value) || undefined })
-                    }
-                    className="h-11 appearance-none rounded-3xl border border-brown/60 bg-beige pr-10 pl-5 enabled:cursor-pointer"
-                >
-                    {counts.map((option) => (
-                        <option key={option} value={option}>
-                            {option}
-                        </option>
-                    ))}
-                </select>
-                <ChevronIcon className="pointer-events-none absolute inset-y-0 right-4 my-auto" />
-            </div>
+            <CountInput
+                id={id}
+                name={service.id}
+                service={label}
+                count={selection[service.id] ?? 0}
+                onChange={(count) => onChange({ [service.id]: count || undefined })}
+            />
         </div>
     )
 }
