@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useSalonTimeFormat } from '../hooks/useDateFormat.ts'
 import { estimate, findProblem, type Estimate, type Selection } from '../lib/bookingRules.ts'
 import Price from './Price.tsx'
 
@@ -18,7 +19,25 @@ function useDuration(minutes: number) {
         .join(' ')
 }
 
-function Totals({ price, minutes }: Estimate) {
+function VisitStart({ start }: { start: number }) {
+    const { t } = useTranslation()
+    const format = useSalonTimeFormat({
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        hour: 'numeric',
+        minute: '2-digit',
+    })
+
+    return (
+        <p className="max-xs:hidden">
+            {t('visitTime.heading')}:{' '}
+            <span className="inline-block font-medium">{format(start)}</span>
+        </p>
+    )
+}
+
+function Totals({ price, minutes, start }: Estimate & { start?: number }) {
     const { t } = useTranslation()
     const duration = useDuration(minutes)
 
@@ -34,13 +53,14 @@ function Totals({ price, minutes }: Estimate) {
                 {t('bookingForm.time')}:{' '}
                 <span className="inline-block font-medium">{duration}</span>
             </p>
+            {start !== undefined && <VisitStart start={start} />}
         </div>
     )
 }
 
-type Props = { selection: Selection; onReset: () => void }
+type Props = { selection: Selection; start?: number; onReset: () => void }
 
-export default function BookingSummary({ selection, onReset }: Props) {
+export default function BookingSummary({ selection, start, onReset }: Props) {
     const { t } = useTranslation()
     const problem = findProblem(selection)
     const totals = estimate(selection)
@@ -50,7 +70,7 @@ export default function BookingSummary({ selection, onReset }: Props) {
         <div className="booking-summary mt-section flex items-center gap-x-3 border-t border-brown bg-beige py-4 leading-snug sm:gap-x-10 [@media(min-height:30rem)]:sticky [@media(min-height:30rem)]:bottom-0">
             <div role="status" className="min-w-0 flex-1">
                 {problem && <p>{t(`bookingForm.problem.${problem}`)}</p>}
-                {totals && <Totals {...totals} />}
+                {totals && <Totals {...totals} start={start} />}
             </div>
             {hasChoice && (
                 <button

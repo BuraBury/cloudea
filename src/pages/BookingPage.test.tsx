@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { bookingPath, carePath, policyPath } from '../data/links.ts'
 import { chooseLanguage } from '../i18n/chosenLanguage.ts'
 import { hydratePrerendered } from '../test/hydratePrerendered.tsx'
@@ -12,6 +12,10 @@ const choose = (role: 'radio' | 'checkbox', name: RegExp) =>
     userEvent.click(screen.getByRole(role, { name }))
 const count = (name: RegExp) => screen.getByRole('spinbutton', { name })
 const setCount = (name: RegExp, value: string) => userEvent.type(count(name), value)
+
+beforeEach(() => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ starts: [] }))
+})
 
 afterEach(() => {
     vi.restoreAllMocks()

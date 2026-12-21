@@ -144,6 +144,33 @@
         }
     }
 
+    .choice {
+        @apply flex items-center justify-center rounded-full border border-brown/60 transition-colors duration-300;
+
+        :enabled:hover + & {
+            @apply border-brown;
+        }
+
+        :checked + & {
+            @apply border-brown bg-brown text-beige;
+
+            @media (forced-colors: active) {
+                background: Highlight;
+                color: HighlightText;
+                forced-color-adjust: none;
+            }
+        }
+
+        :focus-visible + & {
+            outline: 1px solid var(--color-brown);
+            outline-offset: 2px;
+        }
+
+        :disabled + & {
+            @apply opacity-50;
+        }
+    }
+
     .fading-overlay,
     .fading-overlay::backdrop {
         opacity: 0;
