@@ -7,7 +7,6 @@ import {
     sessionPath,
     signInCodePath,
     signInPath,
-    signOutPath,
 } from '../data/links.ts'
 import { renderAt } from '../test/renderAt.tsx'
 
@@ -41,11 +40,7 @@ async function askForCode() {
 }
 
 beforeEach(() => {
-    answers
-        .set(sessionPath, signedOut)
-        .set(signInCodePath, done)
-        .set(signInPath, signedIn)
-        .set(signOutPath, done)
+    answers.set(sessionPath, signedOut).set(signInCodePath, done).set(signInPath, signedIn)
     server.mockReset().mockImplementation(async (input) => {
         const path = String(input)
         if (path.startsWith(freeTimesPath)) {
@@ -85,10 +80,8 @@ it('confirms the email with the keyboard and keeps the services and time', async
     expect(screen.getByRole('region', { name: 'Twoje dane' })).toHaveFocus()
     expect(summary).toHaveTextContent(/29 sty, 8:00$/)
 
-    await press('Wyloguj się')
-    expect(await emailField()).toHaveFocus()
-    expect(sentTo(signOutPath)).toHaveLength(1)
-    expect(summary).toHaveTextContent(/cena: 130 zł.*29 sty, 8:00$/)
+    expect(screen.queryByRole('button', { name: 'Wyloguj się' })).toBeNull()
+    expect(await screen.findByRole('textbox', { name: 'Imię' })).toBeVisible()
 })
 
 it('shows the address of a client who is still signed in', async () => {
@@ -197,15 +190,6 @@ it('can check again after a failed start', async () => {
     expect(await emailField()).toBeVisible()
 })
 
-it('stays signed in and says so when signing out fails', async () => {
-    answers.set(sessionPath, signedIn).set(signOutPath, refused('unavailable'))
-    await openSignIn()
-    await screen.findByText(/^E-mail potwierdzony/)
-    await press('Wyloguj się')
-    expect(await screen.findByText(/^Coś poszło nie tak/)).toBeVisible()
-    expect(screen.getByText(/^E-mail potwierdzony/)).toBeVisible()
-})
-
 it('works in German', async () => {
     answers.set(signInPath, refused('wrongCode'))
     await openSignIn(`/de${bookingPath}`, 'Auswahl bestätigen')
@@ -223,5 +207,5 @@ it('works in German', async () => {
     answers.set(signInPath, signedIn)
     await press('E-Mail bestätigen')
     expect(await section.findByText(`E-Mail bestätigt: ${email}`)).toBeVisible()
-    expect(section.getByRole('button', { name: 'Abmelden' })).toBeVisible()
+    expect(section.getByRole('textbox', { name: 'Vorname' })).toBeVisible()
 })

@@ -54,7 +54,7 @@ async function confirmTime(hour: string) {
 }
 
 async function fillIn(name = 'Ania Testowa', phone = '512 345 678') {
-    await userEvent.type(await field('Imię lub imię i nazwisko'), name)
+    await userEvent.type(await field('Imię'), name)
     await userEvent.type(await field('Numer telefonu'), phone)
 }
 
@@ -66,7 +66,7 @@ async function fillInAndSend() {
 }
 
 async function expectFilledIn() {
-    expect(await field('Imię lub imię i nazwisko')).toHaveValue('Ania Testowa')
+    expect(await field('Imię')).toHaveValue('Ania Testowa')
     expect(await field('Numer telefonu')).toHaveValue('512 345 678')
 }
 
@@ -94,7 +94,7 @@ afterEach(() => {
 it('sends the request with the keyboard and says that it still has to be confirmed', async () => {
     await renderAt(refill)
     await confirmTime('8:00')
-    expect(await field('Imię lub imię i nazwisko')).toHaveAttribute('autocomplete', 'name')
+    expect(await field('Imię')).toHaveAttribute('autocomplete', 'given-name')
     expect(await field('Numer telefonu')).toHaveAttribute('autocomplete', 'tel')
     expect(await field('Numer telefonu')).toHaveAttribute('type', 'tel')
 
@@ -154,7 +154,7 @@ it('explains wrong details at their fields and goes to the first one', async () 
     await userEvent.type(await field('Numer telefonu'), '12345')
     await press('Wyślij prośbę o wizytę')
 
-    const name = await field('Imię lub imię i nazwisko')
+    const name = await field('Imię')
     const phone = await field('Numer telefonu')
     expect(name).toHaveFocus()
     expect(name).toHaveAttribute('aria-invalid', 'true')
@@ -302,7 +302,7 @@ describe('in German', () => {
         await renderAt(`/de${refill}`)
         await pickHour('8:00')
         await press('Auswahl bestätigen')
-        await userEvent.type(await field('Vorname oder Vor- und Nachname'), 'Anna Beispiel')
+        await userEvent.type(await field('Vorname'), 'Anna Beispiel')
         await userEvent.type(await field('Telefonnummer'), `${phone}{Enter}`)
     }
 

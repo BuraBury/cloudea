@@ -106,21 +106,19 @@
         "expired": "Deine Anmeldung ist abgelaufen, aber deine Angaben sind noch da."
     },
     "visitDetails": {
-        "name": "Vorname oder Vor- und Nachname",
+        "name": "Vorname",
         "phone": "Telefonnummer",
         "message": "Nachricht (optional, bis {{longest}} Zeichen)",
         "documents": "Bitte lies vor dem Absenden:",
         "sending": "Wird gesendet …",
         "requested": {
-            "intro": "Der Termin gilt erst, wenn ich ihn bestätigt habe.",
             "send": "Terminanfrage senden"
         },
         "confirmed": {
-            "intro": "Der Termin gehört dann sofort dir.",
             "send": "Termin buchen"
         },
         "invalid": {
-            "name": "Gib deinen Namen ein.",
+            "name": "Gib deinen Vornamen ein.",
             "phone": "Gib die ganze Telefonnummer ein, zum Beispiel 01512 3456789 oder +48 512 345 678.",
             "message": "Die Nachricht ist zu lang. Sie darf höchstens {{longest}} Zeichen haben."
         },
