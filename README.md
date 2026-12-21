@@ -52,21 +52,22 @@ Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once, so `git blame
 
 ## Where to change things
 
-| What                      | Where                                                                                       |
-| ------------------------- | ------------------------------------------------------------------------------------------- |
-| Texts and page titles     | `src/i18n/locales`                                                                          |
-| Photos                    | `src/assets/gallery`, listed in `src/data/gallery.ts` and described in `src/i18n/locales`   |
-| Prices, links, policies   | `src/data`                                                                                  |
-| Booking rules             | `src/lib/bookingRules.ts`, opened to visitors with `bookingIsPublic` in `src/data/links.ts` |
-| Opening hours             | `src/lib/calendarRules.ts`, with the rules for when a visit can start                       |
-| Page sections             | `src/sections`                                                                              |
-| Colours, spacing and type | `src/index.css`                                                                             |
-| Routes                    | `src/routes`, matched to their addresses in `vite.config.ts`                                |
-| Database structure        | `supabase/migrations`                                                                       |
-| Server code               | `src/routes/api`, starting with `GET /api/status`                                           |
-| Sending email             | `src/lib/email.server.ts`                                                                   |
-| Signing in                | `src/lib/session.server.ts`, and `src/lib/panel.server.ts` for who may open `/admin`        |
-| Email with the code       | `supabase/templates/sign-in-code.html`                                                      |
+| What                      | Where                                                                                                     |
+| ------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Texts and page titles     | `src/i18n/locales`                                                                                        |
+| Photos                    | `src/assets/gallery`, listed in `src/data/gallery.ts` and described in `src/i18n/locales`                 |
+| Prices, links, policies   | `src/data`                                                                                                |
+| Booking rules             | `src/lib/bookingRules.ts`, opened to visitors with `bookingIsPublic` in `src/data/links.ts`               |
+| Requests for a visit      | `src/lib/visitRules.ts`: the limits, and `requestsNeedConfirmation` for whether Klaudia confirms each one |
+| Opening hours             | `src/lib/calendarRules.ts`, with the rules for when a visit can start                                     |
+| Page sections             | `src/sections`                                                                                            |
+| Colours, spacing and type | `src/index.css`                                                                                           |
+| Routes                    | `src/routes`, matched to their addresses in `vite.config.ts`                                              |
+| Database structure        | `supabase/migrations`                                                                                     |
+| Server code               | `src/routes/api`, starting with `GET /api/status`                                                         |
+| Sending email             | `src/lib/email.server.ts`                                                                                 |
+| Signing in                | `src/lib/session.server.ts`, and `src/lib/panel.server.ts` for who may open `/admin`                      |
+| Email with the code       | `supabase/templates/sign-in-code.html`                                                                    |
 
 A new page needs its address, without `/de`, in both `routes` and `prerenderedPaths` in `vite.config.ts`. API routes are never prerendered. `src/routeTree.gen.ts` is generated, so don't edit it.
 
@@ -84,6 +85,8 @@ Running it locally needs [OrbStack](https://orbstack.dev) (`brew install --cask 
 Change the structure only with migrations: `npx supabase migration new <name>` creates one, and `npx supabase db reset` rebuilds the local database from all of them. Every table created in or moved to the `public` schema gets row level security, which can't be turned off there, and nothing can reach a new table or function through Supabase's API until it is granted. Grant `service_role` what the server code needs in the same migration.
 
 Visits and blocked times share the table `calendar_entries`, which refuses overlaps between blocked times and requested or confirmed visits. `GET /api/free-times` reads it and answers only with the times when the chosen services fit.
+
+`POST /api/visit-requests` checks a request again and saves it with the database function `request_visit`. The function handles one request at a time, so the limit per client and double sending can't be raced. A request holds its time until `expires_at`. Nothing has to run at that moment: whoever reads the calendar ignores expired requests, and the function marks those in its way as `expired`. What the client chose and wrote is in `visits`, apart from the calendar, and the personal columns can be emptied while the visit stays.
 
 Tests of the API routes sit next to them and can set the clock with `vi.setSystemTime()`. That doesn't change `now()` in the database, so pass the time from the server code when it matters.
 

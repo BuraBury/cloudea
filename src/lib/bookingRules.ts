@@ -17,6 +17,8 @@ export type SelectionProblem =
     | 'removalWithStyling'
     | 'lengthMissing'
 
+export type ChosenItem = { id: Service['id']; count: number; price: number; length?: Length }
+
 export type Estimate = { price: number; minutes: number }
 
 export const maxCount = 20
@@ -95,6 +97,16 @@ function amountOf(price: ServicePrice, length?: Length) {
     }
 }
 
+export const chosenItems = (selection: Selection): ChosenItem[] =>
+    services
+        .filter((service) => countOf(service, selection) > 0)
+        .map((service) => ({
+            id: service.id,
+            count: countOf(service, selection),
+            price: amountOf(service.price, selection.length),
+            ...(service.price.kind === 'perLength' && { length: selection.length }),
+        }))
+
 const sum = (numbers: number[]) => numbers.reduce((total, number) => total + number, 0)
 
 export function estimate(selection: Selection): Estimate | undefined {
@@ -104,12 +116,7 @@ export function estimate(selection: Selection): Estimate | undefined {
     const timed = base.length > 0 ? base : chosen
 
     return {
-        price: sum(
-            chosen.map(
-                (service) =>
-                    amountOf(service.price, selection.length) * countOf(service, selection),
-            ),
-        ),
+        price: sum(chosenItems(selection).map(({ price, count }) => price * count)),
         minutes: sum(timed.map(({ minutes }) => minutes)),
     }
 }
