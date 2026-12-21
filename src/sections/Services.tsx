@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import LengthGuide from '../components/LengthGuide.tsx'
+import PrivacyLink from '../components/PrivacyLink.tsx'
 import Price from '../components/Price.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
-import { policyPath } from '../data/links.ts'
+import { bookingIsPublic, policyPath } from '../data/links.ts'
 import { serviceCategories } from '../data/services.ts'
 import { useLocalizedPath } from '../hooks/useLocalizedPath.ts'
 
@@ -52,6 +53,20 @@ function PolicyLink() {
     )
 }
 
+function DocumentLinks() {
+    return (
+        <>
+            <PolicyLink />
+            {bookingIsPublic && (
+                <>
+                    {' · '}
+                    <PrivacyLink />
+                </>
+            )}
+        </>
+    )
+}
+
 function Notes() {
     const { t } = useTranslation()
 
@@ -59,7 +74,7 @@ function Notes() {
         <ul className="mt-section grid gap-6 leading-relaxed text-brown/80 md:grid-cols-2 md:gap-16">
             {notes.map((note) => (
                 <li key={note} className="mx-5 border-l border-brown pl-5 md:max-w-sm">
-                    {t(`services.note.${note}`)} {note === notes.at(-1) && <PolicyLink />}
+                    {t(`services.note.${note}`)} {note === notes.at(-1) && <DocumentLinks />}
                 </li>
             ))}
         </ul>
