@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
     lengths,
@@ -7,6 +7,7 @@ import {
     type ServicePrice,
 } from '../data/services.ts'
 import type { Session } from '../hooks/useSession.ts'
+import { useConfirmedChoice } from '../hooks/useConfirmedChoice.ts'
 import { useVisitTime } from '../hooks/useVisitTime.ts'
 import {
     canHaveExtras,
@@ -17,6 +18,7 @@ import {
 } from '../lib/bookingRules.ts'
 import { createRequestKey } from '../lib/visitRequest.ts'
 import type { ClientDetails, SavedVisit } from '../lib/visitRules.ts'
+import { textButton } from './buttonLooks.ts'
 import BookingBand from './BookingBand.tsx'
 import BookingColumn from './BookingColumn.tsx'
 import BookingSummary from './BookingSummary.tsx'
@@ -289,8 +291,13 @@ export default function BookingForm({ preset, session, onSent }: Props) {
     const start = findProblem(selection) ? undefined : visitTime.start
     const [details, setDetails] = useState(noDetails)
     const [requestKey] = useState(createRequestKey)
+    const choice = useConfirmedChoice(requestKey)
+    const isConfirmed = choice.isConfirmed && start !== undefined
+    const wasConfirmed = useRef(false)
+    const heading = useRef<HTMLHeadingElement>(null)
     const form = useRef<HTMLFormElement>(null)
     const timeSection = useRef<HTMLFieldSetElement>(null)
+    const canConfirm = !isConfirmed && start !== undefined && visitTime.status !== 'loading'
     const change = (changes: Selection) =>
         setSelection(withoutImpossible({ ...selection, ...changes }))
     const reset = () => {
@@ -300,9 +307,17 @@ export default function BookingForm({ preset, session, onSent }: Props) {
     }
     const askForAnotherTime = () => {
         visitTime.refuseStart()
-        timeSection.current?.scrollIntoView()
-        timeSection.current?.focus({ preventScroll: true })
+        choice.change()
     }
+
+    useEffect(() => {
+        if (wasConfirmed.current === isConfirmed) return
+        wasConfirmed.current = isConfirmed
+        const target = isConfirmed ? heading.current : timeSection.current
+        target?.scrollIntoView()
+        target?.focus({ preventScroll: true })
+    }, [isConfirmed])
+
     const choicesFor = (category: Category) => (
         <CategoryChoices
             key={category.id}
@@ -315,7 +330,21 @@ export default function BookingForm({ preset, session, onSent }: Props) {
     return (
         <>
             <BookingColumn className="pb-section">
-                <form ref={form} onSubmit={(event) => event.preventDefault()}>
+                <h1
+                    ref={heading}
+                    tabIndex={-1}
+                    className="scroll-mt-32 text-heading font-medium text-balance outline-hidden"
+                >
+                    {t('bookingForm.heading')}
+                </h1>
+                {isConfirmed ? (
+                    <button type="button" onClick={choice.change} className={textButton}>
+                        {t('bookingForm.change')}
+                    </button>
+                ) : (
+                    <p className="mt-4 leading-relaxed">{t('bookingForm.intro')}</p>
+                )}
+                <form ref={form} hidden={isConfirmed} onSubmit={(event) => event.preventDefault()}>
                     <div className="grid gap-x-16 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
                         {choicesFor(styling)}
                         <div className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1">
@@ -327,7 +356,7 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                     <VisitTimeChoice visitTime={visitTime} section={timeSection} />
                 </form>
             </BookingColumn>
-            <BookingBand isHidden={start === undefined}>
+            <BookingBand isHidden={!isConfirmed}>
                 <SignIn session={session} texts={t('signIn', { returnObjects: true })}>
                     {start !== undefined && (
                         <VisitDetails
@@ -343,7 +372,12 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                     )}
                 </SignIn>
             </BookingBand>
-            <BookingSummary selection={selection} start={start} onReset={reset} />
+            <BookingSummary
+                selection={selection}
+                start={start}
+                onReset={isConfirmed ? undefined : reset}
+                onConfirm={canConfirm ? choice.confirm : undefined}
+            />
         </>
     )
 }

@@ -29,9 +29,10 @@ const emailField = (name = 'Adres e-mail') => screen.findByRole('textbox', { nam
 const codeField = (name = 'Kod potwierdzający') => screen.findByRole('textbox', { name })
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
 
-async function openSignIn(path = bookingPath) {
+async function openSignIn(path = bookingPath, confirm = 'Potwierdź wybór') {
     await renderAt(`${path}?styling=strengthening`)
     await userEvent.click(await screen.findByRole('radio', { name: '8:00' }))
+    await press(confirm)
 }
 
 async function askForCode() {
@@ -97,13 +98,12 @@ it('shows the address of a client who is still signed in', async () => {
     expect(screen.queryByRole('textbox', { name: 'Adres e-mail' })).toBeNull()
 })
 
-it('keeps the step while another time is chosen', async () => {
+it('keeps the code while the choice is changed', async () => {
     await openSignIn()
     await userEvent.type(await askForCode(), '1234')
-    await press('Reset')
-    expect(screen.queryByRole('textbox', { name: 'Kod potwierdzający' })).toBeNull()
-    await userEvent.click(screen.getByRole('radio', { name: /^Wzmocnienie/ }))
+    await press('Zmień wybór')
     await userEvent.click(await screen.findByRole('radio', { name: '8:00' }))
+    await press('Potwierdź wybór')
     expect(await codeField()).toHaveValue('1234')
 })
 
@@ -208,7 +208,7 @@ it('stays signed in and says so when signing out fails', async () => {
 
 it('works in German', async () => {
     answers.set(signInPath, refused('wrongCode'))
-    await openSignIn(`/de${bookingPath}`)
+    await openSignIn(`/de${bookingPath}`, 'Auswahl bestätigen')
     const section = within(screen.getByRole('region', { name: 'Deine Angaben' }))
     await userEvent.type(await emailField('E-Mail-Adresse'), email)
     expect(section.getByText(/^Um mit der Buchung fortzufahren/)).toBeVisible()

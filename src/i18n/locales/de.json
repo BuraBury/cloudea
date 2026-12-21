@@ -50,6 +50,8 @@
         "price": "Voraussichtlicher Preis",
         "time": "Voraussichtliche Dauer",
         "reset": "Reset",
+        "confirm": "Auswahl bestätigen",
+        "change": "Auswahl ändern",
         "problem": {
             "nothingChosen": "Wähle eine Modellage, eine Pediküre, das Entfernen der Modellage oder eine Nagelreparatur.",
             "lengthMissing": "Wähle eine Länge: S, M oder L.",
