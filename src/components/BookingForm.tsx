@@ -86,7 +86,7 @@ function ToggleRow({ label, price, onChange, ...input }: ToggleRowProps) {
             <input
                 {...input}
                 onChange={(event) => onChange(event.target.checked)}
-                className={`size-5 shrink-0 accent-brown enabled:cursor-pointer ${input.type === 'radio' ? 'liquid-radio' : ''}`}
+                className={`size-5 shrink-0 enabled:cursor-pointer ${input.type === 'radio' ? 'liquid-radio' : 'cross-checkbox'}`}
             />
             <RowText label={label} price={price} className="max-xs:flex-wrap" />
         </label>
