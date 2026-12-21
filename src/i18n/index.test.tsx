@@ -11,16 +11,12 @@ const keys = (node: object, prefix = ''): string[] =>
         typeof value === 'string' ? [prefix + key] : keys(value, `${prefix}${key}.`),
     )
 
-const withoutPluralForm = (key: string) => key.replace(/_(one|few|many|other)$/, '')
-
-const texts = (locale: object) => [...new Set(keys(locale).map(withoutPluralForm))].sort()
-
 afterEach(() => {
     vi.restoreAllMocks()
 })
 
 it('has every text in both Polish and German', () => {
-    expect(texts(de)).toEqual(texts(pl))
+    expect(keys(de).sort()).toEqual(keys(pl).sort())
 })
 
 it.each([
