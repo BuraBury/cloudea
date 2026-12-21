@@ -12,6 +12,10 @@
             "title": "AGB | Cloudea Nail Studio",
             "description": "Die AGB des Nagelstudios Cloudea in Zgorzelec, in polnischer Sprache."
         },
+        "privacy": {
+            "title": "Datenschutzerklärung | Cloudea Nail Studio",
+            "description": "Welche Daten ich bei einer Terminbuchung im Nagelstudio Cloudea in Zgorzelec erhebe, wofür, wie lange ich sie speichere und welche Rechte du hast."
+        },
         "booking": {
             "title": "Termin buchen | Cloudea Nail Studio",
             "description": "Wähle Modellage, Pediküre und Verzierungen im Nagelstudio Cloudea in Zgorzelec. Den voraussichtlichen Preis und die Dauer siehst du sofort."
@@ -192,9 +196,13 @@
         }
     },
     "policy": {
-        "link": "AGB (auf Polnisch)",
-        "contents": "Inhaltsverzeichnis"
+        "link": "AGB (auf Polnisch)"
     },
+    "privacy": {
+        "link": "Datenschutzerklärung",
+        "heading": "Datenschutz\u00aderklärung"
+    },
+    "contents": "Inhaltsverzeichnis",
     "notFound": {
         "title": "Seite nicht gefunden",
         "back": "Zurück zur Startseite"

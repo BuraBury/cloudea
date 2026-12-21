@@ -1,17 +1,21 @@
-import { siteName, siteUrl } from '../data/links.ts'
+import { bookingIsPublic, siteName, siteUrl } from '../data/links.ts'
 import { i18nFor } from '../i18n'
 import { defaultLanguage, languageCodes, type Language } from '../i18n/languages.ts'
 import { languageOf, pathIn } from '../i18n/paths.ts'
 
-type Page = 'home' | 'care' | 'policy' | 'booking'
+type Page = 'home' | 'care' | 'policy' | 'privacy' | 'booking'
 
 const locales: Record<Language, string> = { pl: 'pl_PL', de: 'de_DE' }
+
+const pagesForBooking: Page[] = ['privacy', 'booking']
+const noindex = { name: 'robots', content: 'noindex' }
 
 export function pageHead(page: Page, path: string) {
     const language = languageOf(path)
     const { t } = i18nFor[language]
     const title = t(`meta.${page}.title`)
     const description = t(`meta.${page}.description`)
+    const isHidden = pagesForBooking.includes(page) && !bookingIsPublic
     const addressIn = (code: Language) => new URL(pathIn(code, path), siteUrl).href
 
     return {
@@ -29,6 +33,7 @@ export function pageHead(page: Page, path: string) {
                     property: 'og:locale:alternate',
                     content: locales[code],
                 })),
+            ...(isHidden ? [noindex] : []),
         ],
         links: [
             { rel: 'canonical', href: addressIn(language) },

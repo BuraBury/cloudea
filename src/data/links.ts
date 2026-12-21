@@ -11,6 +11,7 @@ export const whatsappLink = (message: string) =>
     `${whatsappUrl}?text=${encodeURIComponent(message)}`
 
 export const policyPath = '/regulamin'
+export const privacyPath = '/polityka-prywatnosci'
 export const carePath = '/pielegnacja'
 export const bookingPath = '/rezerwacja'
 export const bookingIsPublic: boolean = false
@@ -18,4 +19,11 @@ export const bookingIsPublic: boolean = false
 export const address = {
     street: 'Armii Krajowej 96',
     city: '59-900 Zgorzelec',
+}
+
+export const business = {
+    name: 'Cloudea Klaudia Schmutzer',
+    taxId: '6152083383',
+    registryNumber: '546270952',
+    email: 'cloudea.nails@gmail.com',
 }

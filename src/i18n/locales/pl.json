@@ -12,6 +12,10 @@
             "title": "Regulamin | Cloudea Nail Studio",
             "description": "Regulamin świadczenia usług salonu Cloudea w Zgorzelcu."
         },
+        "privacy": {
+            "title": "Polityka prywatności | Cloudea Nail Studio",
+            "description": "Jakie dane zbieram przy rezerwacji wizyty w salonie Cloudea w Zgorzelcu, po co, jak długo je przechowuję i jakie masz prawa."
+        },
         "booking": {
             "title": "Umów wizytę | Cloudea Nail Studio",
             "description": "Wybierz stylizację paznokci, pedicure i zdobienia w salonie Cloudea w Zgorzelcu. Od razu zobaczysz orientacyjną cenę i czas wizyty."
@@ -192,9 +196,13 @@
         }
     },
     "policy": {
-        "link": "Regulamin",
-        "contents": "Spis treści"
+        "link": "Regulamin"
     },
+    "privacy": {
+        "link": "Polityka prywatności",
+        "heading": "Polityka prywatności"
+    },
+    "contents": "Spis treści",
     "notFound": {
         "title": "Nie znaleziono strony",
         "back": "Wróć na stronę główną"

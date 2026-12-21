@@ -13,6 +13,7 @@ import { Route as languageRouteImport } from './routes/language'
 import { Route as apiStatusRouteImport } from './routes/api/status'
 import { Route as homeRouteImport } from './routes/home'
 import { Route as nailCareRouteImport } from './routes/nail-care'
+import { Route as privacyRouteImport } from './routes/privacy'
 import { Route as policyRouteImport } from './routes/policy'
 import { Route as bookingRouteImport } from './routes/booking'
 
@@ -36,6 +37,11 @@ const nailCareRoute = nailCareRouteImport.update({
   path: '/pielegnacja',
   getParentRoute: () => languageRoute,
 } as any)
+const privacyRoute = privacyRouteImport.update({
+  id: '/polityka-prywatnosci',
+  path: '/polityka-prywatnosci',
+  getParentRoute: () => languageRoute,
+} as any)
 const policyRoute = policyRouteImport.update({
   id: '/regulamin',
   path: '/regulamin',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/{-$language}/': typeof homeRoute
   '/api/status': typeof apiStatusRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
+  '/{-$language}/polityka-prywatnosci': typeof privacyRoute
   '/{-$language}/regulamin': typeof policyRoute
   '/{-$language}/rezerwacja': typeof bookingRoute
 }
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/{-$language}': typeof homeRoute
   '/api/status': typeof apiStatusRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
+  '/{-$language}/polityka-prywatnosci': typeof privacyRoute
   '/{-$language}/regulamin': typeof policyRoute
   '/{-$language}/rezerwacja': typeof bookingRoute
 }
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/{-$language}/': typeof homeRoute
   '/api/status': typeof apiStatusRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
+  '/{-$language}/polityka-prywatnosci': typeof privacyRoute
   '/{-$language}/regulamin': typeof policyRoute
   '/{-$language}/rezerwacja': typeof bookingRoute
 }
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
     | '/{-$language}/'
     | '/api/status'
     | '/{-$language}/pielegnacja'
+    | '/{-$language}/polityka-prywatnosci'
     | '/{-$language}/regulamin'
     | '/{-$language}/rezerwacja'
   fileRoutesByTo: FileRoutesByTo
@@ -85,6 +95,7 @@ export interface FileRouteTypes {
     | '/{-$language}'
     | '/api/status'
     | '/{-$language}/pielegnacja'
+    | '/{-$language}/polityka-prywatnosci'
     | '/{-$language}/regulamin'
     | '/{-$language}/rezerwacja'
   id:
@@ -93,6 +104,7 @@ export interface FileRouteTypes {
     | '/{-$language}/'
     | '/api/status'
     | '/{-$language}/pielegnacja'
+    | '/{-$language}/polityka-prywatnosci'
     | '/{-$language}/regulamin'
     | '/{-$language}/rezerwacja'
   fileRoutesById: FileRoutesById
@@ -132,6 +144,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof nailCareRouteImport
       parentRoute: typeof languageRoute
     }
+    '/{-$language}/polityka-prywatnosci': {
+      id: '/{-$language}/polityka-prywatnosci'
+      path: '/polityka-prywatnosci'
+      fullPath: '/{-$language}/polityka-prywatnosci'
+      preLoaderRoute: typeof privacyRouteImport
+      parentRoute: typeof languageRoute
+    }
     '/{-$language}/regulamin': {
       id: '/{-$language}/regulamin'
       path: '/regulamin'
@@ -152,6 +171,7 @@ declare module '@tanstack/react-router' {
 interface languageRouteChildren {
   homeRoute: typeof homeRoute
   nailCareRoute: typeof nailCareRoute
+  privacyRoute: typeof privacyRoute
   policyRoute: typeof policyRoute
   bookingRoute: typeof bookingRoute
 }
@@ -159,6 +179,7 @@ interface languageRouteChildren {
 const languageRouteChildren: languageRouteChildren = {
   homeRoute: homeRoute,
   nailCareRoute: nailCareRoute,
+  privacyRoute: privacyRoute,
   policyRoute: policyRoute,
   bookingRoute: bookingRoute,
 }
