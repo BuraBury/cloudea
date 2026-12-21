@@ -12,6 +12,10 @@
             "title": "AGB | Cloudea Nail Studio",
             "description": "Die AGB des Nagelstudios Cloudea in Zgorzelec, in polnischer Sprache."
         },
+        "booking": {
+            "title": "Termin buchen | Cloudea Nail Studio",
+            "description": "Wähle Modellage, Pediküre und Verzierungen im Nagelstudio Cloudea in Zgorzelec. Den voraussichtlichen Preis und die Dauer siehst du sofort."
+        },
         "imageAlt": "Beiges Cloudea-Logo auf einem Foto schwarzer Nägel im Leopardenmuster"
     },
     "brand": {
@@ -27,6 +31,26 @@
         "whatsapp": "Per WhatsApp schreiben",
         "whatsappHint": "Fragen und Termin klären",
         "whatsappMessage": "Guten Tag, ich möchte einen Termin buchen."
+    },
+    "bookingForm": {
+        "heading": "Termin buchen",
+        "intro": "Wähle deine Leistungen und ich zeige dir den voraussichtlichen Preis und die Dauer.",
+        "none": {
+            "styling": "Keine Modellage",
+            "pedicure": "Keine Pediküre"
+        },
+        "length": "Länge",
+        "from": "ab",
+        "fewer": "Weniger: {{service}}",
+        "more": "Mehr: {{service}}",
+        "price": "Voraussichtlicher Preis",
+        "time": "Voraussichtliche Dauer",
+        "reset": "Reset",
+        "problem": {
+            "nothingChosen": "Wähle eine Modellage, eine Pediküre, das Entfernen der Modellage oder eine Nagelreparatur.",
+            "lengthMissing": "Wähle eine Länge: S, M oder L.",
+            "extrasNeedBase": "Wähle zuerst eine Modellage oder Pediküre, dann kannst du Effekte und Verzierungen hinzufügen."
+        }
     },
     "opensInNewTab": "(öffnet in neuem Tab)",
     "close": "Schließen",

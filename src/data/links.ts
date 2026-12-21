@@ -12,6 +12,8 @@ export const whatsappLink = (message: string) =>
 
 export const policyPath = '/regulamin'
 export const carePath = '/pielegnacja'
+export const bookingPath = '/rezerwacja'
+export const bookingIsPublic: boolean = false
 
 export const address = {
     street: 'Armii Krajowej 96',
