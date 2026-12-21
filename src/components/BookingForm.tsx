@@ -11,15 +11,20 @@ import { useVisitTime } from '../hooks/useVisitTime.ts'
 import {
     canHaveExtras,
     canHaveRemoval,
+    findProblem,
     withoutImpossible,
     type Selection,
 } from '../lib/bookingRules.ts'
+import { createRequestKey } from '../lib/visitRequest.ts'
+import type { ClientDetails, SavedVisit } from '../lib/visitRules.ts'
+import BookingBand from './BookingBand.tsx'
 import BookingColumn from './BookingColumn.tsx'
 import BookingSummary from './BookingSummary.tsx'
 import CountInput from './CountInput.tsx'
 import LengthGuide from './LengthGuide.tsx'
 import Price from './Price.tsx'
 import SignIn from './SignIn.tsx'
+import VisitDetails from './VisitDetails.tsx'
 import VisitTimeChoice from './VisitTimeChoice.tsx'
 
 type Category = (typeof serviceCategories)[number]
@@ -273,19 +278,37 @@ function CategoryChoices({ category, ...form }: FormProps & { category: Category
 
 const [styling, effects, decorations, services, pedicure] = serviceCategories
 
-type Props = { preset: Selection; session: Session }
+const noDetails: ClientDetails = { name: '', phone: '', message: '' }
 
-export default function BookingForm({ preset, session }: Props) {
+function goTo(element?: HTMLElement | null) {
+    element?.scrollIntoView()
+    element?.focus({ preventScroll: true })
+}
+
+type Props = { preset: Selection; session: Session; onSent: (visit: SavedVisit) => void }
+
+export default function BookingForm({ preset, session, onSent }: Props) {
     const { t } = useTranslation()
     const [selection, setSelection] = useState(preset)
     const visitTime = useVisitTime(selection)
+    const [details, setDetails] = useState(noDetails)
+    const [requestKey] = useState(createRequestKey)
     const form = useRef<HTMLFormElement>(null)
+    const timeSection = useRef<HTMLFieldSetElement>(null)
     const change = (changes: Selection) =>
         setSelection(withoutImpossible({ ...selection, ...changes }))
     const reset = () => {
         setSelection({})
         visitTime.reset()
         form.current?.querySelector('input')?.focus()
+    }
+    const showMissingServices = () => {
+        const isLengthMissing = findProblem(selection) === 'lengthMissing'
+        goTo(form.current?.querySelector<HTMLElement>(isLengthMissing ? '[name=length]' : 'input'))
+    }
+    const showTimeTo = (act: () => void) => () => {
+        act()
+        goTo(timeSection.current)
     }
     const choicesFor = (category: Category) => (
         <CategoryChoices
@@ -308,12 +331,25 @@ export default function BookingForm({ preset, session }: Props) {
                         <div className="min-w-0 lg:row-start-3">{choicesFor(services)}</div>
                         {choicesFor(pedicure)}
                     </div>
-                    <VisitTimeChoice visitTime={visitTime} />
+                    <VisitTimeChoice visitTime={visitTime} section={timeSection} />
                 </form>
             </BookingColumn>
-            <BookingColumn className="mt-section bg-blue py-section">
-                <SignIn session={session} texts={t('signIn', { returnObjects: true })} />
-            </BookingColumn>
+            <BookingBand>
+                <SignIn session={session} texts={t('signIn', { returnObjects: true })}>
+                    <VisitDetails
+                        requestKey={requestKey}
+                        selection={selection}
+                        start={visitTime.start}
+                        details={details}
+                        onDetailsChange={setDetails}
+                        onServicesMissing={showMissingServices}
+                        onTimeMissing={showTimeTo(visitTime.askForStart)}
+                        onTimeTaken={showTimeTo(visitTime.refuseStart)}
+                        onSessionEnded={session.expire}
+                        onSent={onSent}
+                    />
+                </SignIn>
+            </BookingBand>
             <BookingSummary selection={selection} start={visitTime.start} onReset={reset} />
         </>
     )

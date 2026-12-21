@@ -1,4 +1,4 @@
-import { useRef, useState, type Ref } from 'react'
+import { useRef, useState, type Ref, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useDayFormat, useSalonTimeFormat } from '../hooks/useDateFormat.ts'
@@ -76,9 +76,10 @@ function Hours({ visitDay, chosen, legendRef, onPick }: HoursProps) {
     )
 }
 
-export default function VisitTimeChoice({ visitTime }: { visitTime: VisitTime }) {
+type Props = { visitTime: VisitTime; section: RefObject<HTMLFieldSetElement | null> }
+
+export default function VisitTimeChoice({ visitTime, section }: Props) {
     const { t } = useTranslation()
-    const section = useRef<HTMLFieldSetElement>(null)
     const hoursLegend = useRef<HTMLLegendElement>(null)
     const { status, days, chosenDay, start } = visitTime
     const isLocked = status === 'loading' || status === 'servicesFirst'
@@ -93,7 +94,7 @@ export default function VisitTimeChoice({ visitTime }: { visitTime: VisitTime })
     }
 
     return (
-        <fieldset ref={section} tabIndex={-1} className="mt-section min-w-0">
+        <fieldset ref={section} tabIndex={-1} className="mt-section min-w-0 outline-hidden">
             <legend className="spaced mb-2">{t('visitTime.heading')}</legend>
             <p
                 aria-live="polite"

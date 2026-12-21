@@ -21,6 +21,7 @@ export function useSession() {
         },
         begin: (email: string) => setState({ status: 'signedIn', email }),
         end: () => setState({ status: 'signedOut' }),
+        expire: () => setState({ status: 'signedOut', hasExpired: true }),
     }
 }
 

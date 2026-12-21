@@ -18,6 +18,7 @@ import { Route as apiSignInRouteImport } from './routes/api/sign-in'
 import { Route as apiSignInCodeRouteImport } from './routes/api/sign-in-code'
 import { Route as apiSignOutRouteImport } from './routes/api/sign-out'
 import { Route as apiStatusRouteImport } from './routes/api/status'
+import { Route as apiVisitRequestsRouteImport } from './routes/api/visit-requests'
 import { Route as homeRouteImport } from './routes/home'
 import { Route as nailCareRouteImport } from './routes/nail-care'
 import { Route as privacyRouteImport } from './routes/privacy'
@@ -69,6 +70,11 @@ const apiStatusRoute = apiStatusRouteImport.update({
   path: '/api/status',
   getParentRoute: () => rootRouteImport,
 } as any)
+const apiVisitRequestsRoute = apiVisitRequestsRouteImport.update({
+  id: '/api/visit-requests',
+  path: '/api/visit-requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const homeRoute = homeRouteImport.update({
   id: '/',
   path: '/',
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/api/sign-in-code': typeof apiSignInCodeRoute
   '/api/sign-out': typeof apiSignOutRoute
   '/api/status': typeof apiStatusRoute
+  '/api/visit-requests': typeof apiVisitRequestsRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
   '/{-$language}/regulamin': typeof policyRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByTo {
   '/api/sign-in-code': typeof apiSignInCodeRoute
   '/api/sign-out': typeof apiSignOutRoute
   '/api/status': typeof apiStatusRoute
+  '/api/visit-requests': typeof apiVisitRequestsRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
   '/{-$language}/regulamin': typeof policyRoute
@@ -138,6 +146,7 @@ export interface FileRoutesById {
   '/api/sign-in-code': typeof apiSignInCodeRoute
   '/api/sign-out': typeof apiSignOutRoute
   '/api/status': typeof apiStatusRoute
+  '/api/visit-requests': typeof apiVisitRequestsRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
   '/{-$language}/regulamin': typeof policyRoute
@@ -156,6 +165,7 @@ export interface FileRouteTypes {
     | '/api/sign-in-code'
     | '/api/sign-out'
     | '/api/status'
+    | '/api/visit-requests'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/polityka-prywatnosci'
     | '/{-$language}/regulamin'
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/api/sign-in-code'
     | '/api/sign-out'
     | '/api/status'
+    | '/api/visit-requests'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/polityka-prywatnosci'
     | '/{-$language}/regulamin'
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/api/sign-in-code'
     | '/api/sign-out'
     | '/api/status'
+    | '/api/visit-requests'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/polityka-prywatnosci'
     | '/{-$language}/regulamin'
@@ -203,6 +215,7 @@ export interface RootRouteChildren {
   apiSignInCodeRoute: typeof apiSignInCodeRoute
   apiSignOutRoute: typeof apiSignOutRoute
   apiStatusRoute: typeof apiStatusRoute
+  apiVisitRequestsRoute: typeof apiVisitRequestsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -268,6 +281,13 @@ declare module '@tanstack/react-router' {
       path: '/api/status'
       fullPath: '/api/status'
       preLoaderRoute: typeof apiStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/visit-requests': {
+      id: '/api/visit-requests'
+      path: '/api/visit-requests'
+      fullPath: '/api/visit-requests'
+      preLoaderRoute: typeof apiVisitRequestsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/{-$language}/': {
@@ -338,6 +358,7 @@ const rootRouteChildren: RootRouteChildren = {
   apiSignInCodeRoute: apiSignInCodeRoute,
   apiSignOutRoute: apiSignOutRoute,
   apiStatusRoute: apiStatusRoute,
+  apiVisitRequestsRoute: apiVisitRequestsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import handler from '@tanstack/react-start/server-entry'
@@ -11,78 +10,22 @@ import {
     signOutPath,
 } from '../../data/links.ts'
 import { query } from '../../test/localDatabase.ts'
-
-const mailCatcher = 'http://127.0.0.1:54324/api/v1'
-const site = 'https://cloudea.test'
-const testRun = randomUUID().slice(0, 8)
-const sameOrigin = { 'Sec-Fetch-Site': 'same-origin' }
-
-const newAddress = () => `client-${testRun}-${randomUUID().slice(0, 8)}@example.com`
-
-type Mail = { ID: string }
-
-const askMailCatcher = async <T>(path: string): Promise<T> =>
-    (await fetch(`${mailCatcher}${path}`)).json()
-
-const searchFor = (address: string) => `/search?query=${encodeURIComponent(`to:"${address}"`)}`
-
-const mailsTo = async (address: string) =>
-    (await askMailCatcher<{ messages: Mail[] }>(searchFor(address))).messages
-
-async function newestMail(address: string) {
-    const [{ ID }] = await mailsTo(address)
-    return askMailCatcher<{ Subject: string; Text: string; HTML: string }>(`/message/${ID}`)
-}
-
-const newestCode = async (address: string) =>
-    (await newestMail(address)).Text.match(/\b\d{8}\b/)![0]
+import {
+    browser,
+    newAddress,
+    newestCode,
+    newestMail,
+    removeClients,
+    requestCode,
+    signedInBrowser,
+    site,
+    type Browser,
+} from '../../test/serverBrowser.ts'
 
 const wrongCodeFor = (code: string) => code.replace(/\d$/, (digit) => `${(Number(digit) + 1) % 10}`)
 
-type Options = { headers?: HeadersInit; origin?: string }
-
-function browser() {
-    const cookies = new Map<string, string>()
-
-    const send = async (path: string, init: RequestInit, { headers, origin = site }: Options) => {
-        const cookie = [...cookies].map((pair) => pair.join('=')).join('; ')
-        const response = await handler.fetch(
-            new Request(origin + path, { ...init, headers: { ...sameOrigin, cookie, ...headers } }),
-        )
-        for (const line of response.headers.getSetCookie()) {
-            const [, name, value] = line.match(/^([^=]+)=([^;]*)/)!
-            if (/max-age=0/i.test(line)) cookies.delete(name)
-            else cookies.set(name, value)
-        }
-        return response
-    }
-
-    return {
-        cookies,
-        get: (path: string, options: Options = {}) => send(path, {}, options),
-        post: (path: string, body?: object, options: Options = {}) =>
-            send(path, { method: 'POST', body: JSON.stringify(body) }, options),
-    }
-}
-
-type Browser = ReturnType<typeof browser>
-
 const access = '__Host-access'
 const refresh = '__Host-refresh'
-
-async function requestCode(client: Browser, email: string) {
-    const response = await client.post(signInCodePath, { email })
-    expect(response.status, 'Start the local database with "npm run db:start"').toBe(204)
-    return newestCode(email)
-}
-
-async function signedInBrowser(email = newAddress()) {
-    const client = browser()
-    const code = await requestCode(client, email)
-    const response = await client.post(signInPath, { email, code })
-    expect(response.status).toBe(200)
-    return { client, email, code, response }
-}
 
 const answerOf = async (response: Response) => ({
     status: response.status,
@@ -117,12 +60,7 @@ afterEach(() => {
     vi.unstubAllEnvs()
 })
 
-afterAll(async () => {
-    await query(`delete from auth.users where email like 'client-${testRun}-%' returning id`)
-    await fetch(mailCatcher + searchFor(`client-${testRun}`), {
-        method: 'DELETE',
-    })
-})
+afterAll(removeClients)
 
 describe('signing in', () => {
     it('gives a new client an account and lets them come back to it', async () => {

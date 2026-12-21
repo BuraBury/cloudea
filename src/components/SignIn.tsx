@@ -1,8 +1,9 @@
-import { useRef, useState, type SubmitEvent } from 'react'
+import { useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Session } from '../hooks/useSession.ts'
 import { requestCode, signIn, signOut } from '../lib/signIn.ts'
 import { codeLength, digitsOf, isEmail, type SignInProblem } from '../lib/signInRules.ts'
+import { mainButton, textButton } from './buttonLooks.ts'
 import TextField from './TextField.tsx'
 
 export type SignInTexts = {
@@ -15,10 +16,6 @@ export type SignInTexts = {
 type Problem = SignInProblem | 'incompleteCode'
 
 const inputProblems: (Problem | undefined)[] = ['invalidEmail', 'incompleteCode', 'wrongCode']
-
-const mainButton =
-    'h-12 cursor-pointer rounded-xs border border-brown px-7 outline-brown transition-colors duration-300 hover:bg-brown hover:text-beige'
-const textButton = 'min-h-11 cursor-pointer underline underline-offset-4 hover:decoration-2'
 
 function useProblemText() {
     const { t } = useTranslation()
@@ -201,14 +198,14 @@ function SignInSteps({ texts, startsFocused, onSignedIn }: StepsProps) {
     )
 }
 
-type Props = { session: Session; texts: SignInTexts }
+type Props = { session: Session; texts: SignInTexts; children?: ReactNode }
 
-export default function SignIn({ session, texts }: Props) {
+export default function SignIn({ session, texts, children }: Props) {
     const { t } = useTranslation()
     const section = useRef<HTMLElement>(null)
     const [hasSignedOut, setHasSignedOut] = useState(false)
     const [signOutFailed, setSignOutFailed] = useState(false)
-    const { status, email } = session
+    const { status, email, hasExpired = false } = session
 
     const begin = (signedInEmail: string) => {
         session.begin(signedInEmail)
@@ -237,6 +234,7 @@ export default function SignIn({ session, texts }: Props) {
             <p aria-live="polite" className="leading-snug wrap-anywhere">
                 {status === 'signedIn' && `${texts.confirmed} ${email}`}
                 {(status === 'loading' || status === 'failed') && t(`signIn.${status}`)}
+                {hasExpired && t('signIn.expired')}
             </p>
             {status === 'failed' && (
                 <button type="button" onClick={retry} className={textButton}>
@@ -252,8 +250,13 @@ export default function SignIn({ session, texts }: Props) {
                 {signOutFailed && t('signIn.problem.unavailable')}
             </p>
             {status === 'signedOut' && (
-                <SignInSteps texts={texts} startsFocused={hasSignedOut} onSignedIn={begin} />
+                <SignInSteps
+                    texts={texts}
+                    startsFocused={hasSignedOut || hasExpired}
+                    onSignedIn={begin}
+                />
             )}
+            {status === 'signedIn' && children}
         </section>
     )
 }

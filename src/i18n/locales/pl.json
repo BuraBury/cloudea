@@ -72,11 +72,13 @@
         "more": "Więcej",
         "moreHours": "Więcej godzin",
         "fewer": "Mniej",
-        "fewerHours": "Mniej godzin"
+        "fewerHours": "Mniej godzin",
+        "taken": "Ten termin nie jest już wolny. Wybierz inny.",
+        "missing": "Wybierz jeszcze dzień i godzinę wizyty."
     },
     "signIn": {
-        "heading": "Potwierdź wizytę",
-        "intro": "Został ostatni krok. Podaj swój e-mail, a wyślę Ci kod potwierdzający.",
+        "heading": "Twoje dane",
+        "intro": "Aby kontynuować rezerwację, potwierdź swój adres e-mail.",
         "email": "Adres e-mail",
         "sendCode": "Wyślij kod",
         "sending": "Wysyłam…",
@@ -99,6 +101,43 @@
             "tooSoon": "Ostatni kod wysłałam niecałą minutę temu. Sprawdź pocztę i spam. Za chwilę możesz wysłać nowy.",
             "tooMany": "Za dużo prób. Spróbuj ponownie później.",
             "unavailable": "Coś poszło nie tak. Spróbuj ponownie za chwilę."
+        },
+        "expired": "Twoje logowanie wygasło, ale wpisane dane zostały."
+    },
+    "visitDetails": {
+        "name": "Imię lub imię i nazwisko",
+        "phone": "Numer telefonu",
+        "message": "Wiadomość (opcjonalnie, do {{longest}} znaków)",
+        "documents": "Zanim wyślesz, przeczytaj:",
+        "sending": "Wysyłam…",
+        "requested": {
+            "intro": "Wizyta będzie umówiona dopiero wtedy, gdy ją potwierdzę.",
+            "send": "Wyślij prośbę o wizytę"
+        },
+        "confirmed": {
+            "intro": "Termin będzie od razu Twój.",
+            "send": "Umów wizytę"
+        },
+        "invalid": {
+            "name": "Wpisz swoje imię.",
+            "phone": "Wpisz pełny numer telefonu, na przykład 512 345 678 albo +49 1512 3456789.",
+            "message": "Wiadomość jest za długa. Może mieć najwyżej {{longest}} znaków."
+        },
+        "problem": {
+            "notOpen": "Rezerwacja przez stronę nie jest jeszcze otwarta.",
+            "invalidRequest": "Strona się zmieniła. Odśwież ją i wybierz usługi ponownie.",
+            "limitReached": "Masz już dwie nadchodzące wizyty lub prośby. Więcej naraz nie można mieć.",
+            "unavailable": "Coś poszło nie tak. Wyślij jeszcze raz, nic nie zapisze się podwójnie."
+        }
+    },
+    "visitSent": {
+        "requested": {
+            "heading": "Dziękuję za zaufanie",
+            "explanation": "Wizyta nie jest jeszcze potwierdzona. Poczekaj na potwierdzenie rezerwacji od Cloudea Nail Studio."
+        },
+        "confirmed": {
+            "heading": "Wizyta umówiona",
+            "explanation": "Twój termin jest potwierdzony. Nie musisz już nic robić."
         }
     },
     "opensInNewTab": "(otwiera się w nowej karcie)",
