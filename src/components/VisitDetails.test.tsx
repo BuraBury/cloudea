@@ -198,6 +198,19 @@ describe('the step after the choice', () => {
         expect(screen.getByRole('status')).toHaveTextContent(/cena: 140 zł.*29 sty, 8:00$/)
     })
 
+    it('lists the chosen services above the form', async () => {
+        await renderAt(refill)
+        await confirmTime('8:00')
+        expect(screen.getAllByRole('definition').map((entry) => entry.textContent)).toEqual([
+            'Uzupełnienie, korekta żelowa, M',
+            'Proste × 3',
+        ])
+
+        await press('Zmień wybór')
+        await screen.findByRole('group', { name: 'Termin' })
+        expect(screen.queryByRole('definition')).toBeNull()
+    })
+
     it('goes back to the choice and keeps both', async () => {
         await renderAt(refill)
         await confirmTime('8:00')

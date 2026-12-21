@@ -109,7 +109,6 @@
         "name": "Imię",
         "phone": "Numer telefonu",
         "message": "Wiadomość (opcjonalnie, do {{longest}} znaków)",
-        "documents": "Zanim wyślesz, przeczytaj:",
         "sending": "Wysyłam…",
         "requested": {
             "send": "Wyślij prośbę o wizytę"
