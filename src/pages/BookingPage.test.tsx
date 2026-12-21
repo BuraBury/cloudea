@@ -68,6 +68,30 @@ it('takes effects and decorations away with the last styling or pedicure', async
     expect(summary()).toHaveTextContent(/^Wybierz stylizację/)
 })
 
+it('offers a removal only without a new styling', async () => {
+    await renderAt(bookingPath)
+    const removal = screen.getByRole('checkbox', { name: /^Zdjęcie stylizacji/ })
+    await userEvent.click(removal)
+    expect(summary()).toHaveTextContent(/cena: 50 zł/)
+
+    await choose('radio', /^Wzmocnienie/)
+    expect(removal).toBeDisabled()
+    expect(removal).not.toBeChecked()
+    expect(removal).toHaveAccessibleDescription(/gdy nie robisz nowej/)
+    expect(summary()).toHaveTextContent(/cena: 130 zł/)
+
+    await choose('radio', /^Bez stylizacji/)
+    await choose('radio', /^Hybryda bez/)
+    expect(removal).toBeEnabled()
+})
+
+it('says when a styling counts as a new one', async () => {
+    await renderAt(bookingPath)
+    expect(screen.getByRole('group', { name: 'Stylizacja' })).toHaveAccessibleDescription(
+        'Stylizacja noszona powyżej 3 tygodni traktowana jest jako odnowa.',
+    )
+})
+
 it('asks for a length only where the price depends on it', async () => {
     await renderAt(bookingPath)
     expect(screen.queryByRole('group', { name: 'Długość' })).toBeNull()
@@ -99,8 +123,7 @@ it('scrolls the lengths into view together with their styling', async () => {
 })
 
 it('lets every choice be taken back', async () => {
-    await renderAt(`${bookingPath}?styling=strengthening&pedicure=soles&removal=true&repair=2`)
-    await choose('radio', /^Bez stylizacji/)
+    await renderAt(`${bookingPath}?pedicure=soles&removal=true&repair=2`)
     await choose('radio', /^Bez pedicure/)
     await choose('checkbox', /^Zdjęcie stylizacji/)
     expect(summary()).toHaveTextContent(/cena: 40 zł.*czas: 30 min$/)

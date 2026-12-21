@@ -11,7 +11,11 @@ export type Selection = {
     pedicure?: IdIn<'pedicure'>
 } & { [Id in IdChosenBy<'onOff'>]?: true } & { [Id in IdChosenBy<'count'>]?: number }
 
-export type SelectionProblem = 'nothingChosen' | 'extrasNeedBase' | 'lengthMissing'
+export type SelectionProblem =
+    | 'nothingChosen'
+    | 'extrasNeedBase'
+    | 'removalWithStyling'
+    | 'lengthMissing'
 
 export type Estimate = { price: number; minutes: number }
 
@@ -28,12 +32,15 @@ export const needsLength = (styling: Selection['styling']) =>
 
 export const canHaveExtras = ({ styling, pedicure }: Selection) => Boolean(styling || pedicure)
 
+export const canHaveRemoval = ({ styling }: Selection) => !styling
+
 const noExtras = Object.fromEntries(extras.map(({ id }) => [id, undefined]))
 
 export const withoutImpossible = (selection: Selection): Selection => ({
     ...selection,
     ...(!needsLength(selection.styling) && { length: undefined }),
     ...(!canHaveExtras(selection) && noExtras),
+    ...(!canHaveRemoval(selection) && { removal: undefined }),
 })
 
 const isOneOf = (options: readonly string[], value: unknown) =>
@@ -73,6 +80,7 @@ export function findProblem(selection: Selection): SelectionProblem | undefined 
 
     if (!canHaveExtras(selection) && extras.some(isChosen)) return 'extrasNeedBase'
     if (!services.some(isChosen)) return 'nothingChosen'
+    if (selection.removal && !canHaveRemoval(selection)) return 'removalWithStyling'
     if (needsLength(selection.styling) && !selection.length) return 'lengthMissing'
 }
 
