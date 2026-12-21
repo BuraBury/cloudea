@@ -8,6 +8,7 @@ import { sendVisitRequest } from '../lib/visitRequest.ts'
 import {
     findInvalidFields,
     longest,
+    onlyPhoneCharacters,
     requestsNeedConfirmation,
     tidyDetails,
     type ClientDetails,
@@ -43,6 +44,15 @@ function DocumentLinks() {
             ))}
         </ul>
     )
+}
+
+function dropOtherCharacters(input: HTMLInputElement) {
+    const allowed = onlyPhoneCharacters(input.value)
+    if (allowed === input.value) return
+    const beforeCaret = input.value.slice(0, input.selectionStart ?? undefined)
+    const caret = onlyPhoneCharacters(beforeCaret).length
+    input.value = allowed
+    input.setSelectionRange(caret, caret)
 }
 
 type ShownProblem = Extract<
@@ -130,6 +140,8 @@ export default function VisitDetails({
         isInvalid: invalidFields.includes(field),
     })
 
+    const phone = fieldProps('phone')
+
     return (
         <form ref={form} noValidate onSubmit={submit} className="grid gap-5">
             <TextField
@@ -140,7 +152,11 @@ export default function VisitDetails({
                 required
             />
             <TextField
-                {...fieldProps('phone')}
+                {...phone}
+                onChange={(event) => {
+                    dropOtherCharacters(event.target)
+                    phone.onChange(event)
+                }}
                 type="tel"
                 autoComplete="tel"
                 maxLength={longest.phone}

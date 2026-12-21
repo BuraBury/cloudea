@@ -65,6 +65,8 @@ export const tidyDetails = (input: { [Field in DetailField]?: unknown }): Client
 
 const isName = (name: string) => name.length <= longest.name && /\p{L}/u.test(name)
 
+export const onlyPhoneCharacters = (text: string) => text.replace(/[^\d\s()+./–-]/g, '')
+
 function isPhone(phone: string) {
     const digits = phone.replace(/\D/g, '')
     return (
