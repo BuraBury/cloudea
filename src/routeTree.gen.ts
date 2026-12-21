@@ -14,6 +14,7 @@ import { Route as apiStatusRouteImport } from './routes/api/status'
 import { Route as homeRouteImport } from './routes/home'
 import { Route as nailCareRouteImport } from './routes/nail-care'
 import { Route as policyRouteImport } from './routes/policy'
+import { Route as bookingRouteImport } from './routes/booking'
 
 const languageRoute = languageRouteImport.update({
   id: '/{-$language}',
@@ -40,6 +41,11 @@ const policyRoute = policyRouteImport.update({
   path: '/regulamin',
   getParentRoute: () => languageRoute,
 } as any)
+const bookingRoute = bookingRouteImport.update({
+  id: '/rezerwacja',
+  path: '/rezerwacja',
+  getParentRoute: () => languageRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/{-$language}': typeof languageRouteWithChildren
@@ -47,12 +53,14 @@ export interface FileRoutesByFullPath {
   '/api/status': typeof apiStatusRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/regulamin': typeof policyRoute
+  '/{-$language}/rezerwacja': typeof bookingRoute
 }
 export interface FileRoutesByTo {
   '/{-$language}': typeof homeRoute
   '/api/status': typeof apiStatusRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/regulamin': typeof policyRoute
+  '/{-$language}/rezerwacja': typeof bookingRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -61,6 +69,7 @@ export interface FileRoutesById {
   '/api/status': typeof apiStatusRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/regulamin': typeof policyRoute
+  '/{-$language}/rezerwacja': typeof bookingRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -70,12 +79,14 @@ export interface FileRouteTypes {
     | '/api/status'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/regulamin'
+    | '/{-$language}/rezerwacja'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/{-$language}'
     | '/api/status'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/regulamin'
+    | '/{-$language}/rezerwacja'
   id:
     | '__root__'
     | '/{-$language}'
@@ -83,6 +94,7 @@ export interface FileRouteTypes {
     | '/api/status'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/regulamin'
+    | '/{-$language}/rezerwacja'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -127,6 +139,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof policyRouteImport
       parentRoute: typeof languageRoute
     }
+    '/{-$language}/rezerwacja': {
+      id: '/{-$language}/rezerwacja'
+      path: '/rezerwacja'
+      fullPath: '/{-$language}/rezerwacja'
+      preLoaderRoute: typeof bookingRouteImport
+      parentRoute: typeof languageRoute
+    }
   }
 }
 
@@ -134,12 +153,14 @@ interface languageRouteChildren {
   homeRoute: typeof homeRoute
   nailCareRoute: typeof nailCareRoute
   policyRoute: typeof policyRoute
+  bookingRoute: typeof bookingRoute
 }
 
 const languageRouteChildren: languageRouteChildren = {
   homeRoute: homeRoute,
   nailCareRoute: nailCareRoute,
   policyRoute: policyRoute,
+  bookingRoute: bookingRoute,
 }
 
 const languageRouteWithChildren = languageRoute._addFileChildren(

@@ -60,6 +60,11 @@
         }
     }
 
+    /* Keeps the focused control clear of the fixed header and the sticky summary. */
+    :root:has(.booking-summary) {
+        scroll-padding-block: 6rem 10rem;
+    }
+
     body:has(dialog[open]) {
         overflow: hidden;
     }

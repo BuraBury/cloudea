@@ -1,9 +1,7 @@
-import { RouterProvider } from '@tanstack/react-router'
-import { act, screen } from '@testing-library/react'
-import { hydrateRoot } from 'react-dom/client'
-import { renderToString } from 'react-dom/server'
+import { screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { renderAt, routerAt } from '../test/renderAt.tsx'
+import { hydratePrerendered } from '../test/hydratePrerendered.tsx'
+import { renderAt } from '../test/renderAt.tsx'
 import { setBrowserLanguages } from '../test/setBrowserLanguages.ts'
 import de from './locales/de.json'
 import pl from './locales/pl.json'
@@ -13,19 +11,16 @@ const keys = (node: object, prefix = ''): string[] =>
         typeof value === 'string' ? [prefix + key] : keys(value, `${prefix}${key}.`),
     )
 
-const openPrerendered = (html: string) => {
-    const page = new DOMParser().parseFromString(html, 'text/html')
-    document.documentElement.lang = page.documentElement.lang
-    document.head.innerHTML = page.head.innerHTML
-    document.body.innerHTML = page.body.innerHTML
-}
+const withoutPluralForm = (key: string) => key.replace(/_(one|few|many|other)$/, '')
+
+const texts = (locale: object) => [...new Set(keys(locale).map(withoutPluralForm))].sort()
 
 afterEach(() => {
     vi.restoreAllMocks()
 })
 
 it('has every text in both Polish and German', () => {
-    expect(keys(de).sort()).toEqual(keys(pl).sort())
+    expect(texts(de)).toEqual(texts(pl))
 })
 
 it.each([
@@ -35,20 +30,13 @@ it.each([
     'keeps %s in the language of its address in a browser set to %s',
     async (path, browserLanguage, language, services) => {
         setBrowserLanguages(browserLanguage)
-        openPrerendered(renderToString(<RouterProvider router={await routerAt(path)} />))
-        const onRecoverableError = vi.fn()
-        const router = await routerAt(path)
-        const root = await act(async () =>
-            hydrateRoot(document, <RouterProvider router={router} />, {
-                onRecoverableError,
-            }),
-        )
+        const { onRecoverableError, unmount } = await hydratePrerendered(path)
 
         expect(document.documentElement).toHaveAttribute('lang', language)
         expect(screen.getByRole('region', { name: services })).toBeVisible()
         expect(onRecoverableError).not.toHaveBeenCalled()
 
-        act(() => root.unmount())
+        unmount()
     },
 )
 
