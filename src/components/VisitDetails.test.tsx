@@ -167,6 +167,23 @@ it('explains wrong details at their fields and goes to the first one', async () 
     expect(sentRequests()).toEqual([])
 })
 
+it('lets only the characters of a phone number into its field', async () => {
+    await renderAt(refill)
+    await confirmTime('8:00')
+    const phone = await field('Numer telefonu')
+    await userEvent.type(phone, 'rwdf')
+    expect(phone).toHaveValue('')
+    await userEvent.type(phone, '+48 (512) 345-678')
+    expect(phone).toHaveValue('+48 (512) 345-678')
+
+    await userEvent.type(phone, 'x9', { initialSelectionStart: 3, initialSelectionEnd: 3 })
+    expect(phone).toHaveValue('+489 (512) 345-678')
+
+    await userEvent.clear(phone)
+    await userEvent.paste('tel: 512 345 678')
+    expect(phone).toHaveValue(' 512 345 678')
+})
+
 it('shows what only the server found wrong at its field', async () => {
     send.mockImplementation(refused(400, 'invalidDetails', { invalidFields: ['phone'] }))
     await fillInAndSend()
