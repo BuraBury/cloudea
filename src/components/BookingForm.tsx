@@ -1,6 +1,11 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { lengths, serviceCategories, type ServicePrice } from '../data/services.ts'
+import {
+    lengths,
+    serviceCategories,
+    type LengthAmounts,
+    type ServicePrice,
+} from '../data/services.ts'
 import { canHaveExtras, withoutImpossible, type Selection } from '../lib/bookingRules.ts'
 import BookingSummary from './BookingSummary.tsx'
 import CountInput from './CountInput.tsx'
@@ -37,7 +42,7 @@ function Group({ legend, lockedReason, children }: GroupProps) {
                     {lockedReason}
                 </p>
             )}
-            <div className="grid auto-rows-fr divide-y divide-grey">{children}</div>
+            <div className="divide-y divide-grey">{children}</div>
         </fieldset>
     )
 }
@@ -76,7 +81,6 @@ type ToggleRowProps = {
     label: string
     price?: ServicePrice
     checked: boolean
-    required?: boolean
     onChange: (checked: boolean) => void
 }
 
@@ -136,6 +140,43 @@ function OptionalRow({ service, selection, onChange }: FormProps & { service: Op
     )
 }
 
+function LengthChoice({ amounts, selection, onChange }: FormProps & { amounts: LengthAmounts }) {
+    const { t } = useTranslation()
+
+    return (
+        <fieldset className="min-w-0 pb-4 xs:pl-8">
+            <legend className="sr-only">{t('bookingForm.length')}</legend>
+            <div className="flex justify-between gap-x-2 sm:justify-start sm:gap-x-10">
+                {lengths.map((length) => (
+                    <label
+                        key={length}
+                        className="flex min-h-11 cursor-pointer items-center gap-x-1 leading-snug xs:gap-x-2"
+                    >
+                        <input
+                            type="radio"
+                            name="length"
+                            value={length}
+                            required
+                            checked={selection.length === length}
+                            onChange={() => onChange({ length })}
+                            className="liquid-radio size-5 shrink-0 cursor-pointer"
+                        />
+                        <span className="flex flex-col sm:flex-row sm:gap-x-2">
+                            <span>{length}</span>{' '}
+                            <span className="font-medium whitespace-nowrap">
+                                <Price price={{ kind: 'single', amount: amounts[length] }} />
+                            </span>
+                        </span>
+                    </label>
+                ))}
+            </div>
+            <div className="mt-3 flex">
+                <LengthGuide />
+            </div>
+        </fieldset>
+    )
+}
+
 function OneInCategory({ category, selection, onChange }: FormProps & { category: BaseCategory }) {
     const { t } = useTranslation()
     const chosen = selection[category.id]
@@ -151,47 +192,26 @@ function OneInCategory({ category, selection, onChange }: FormProps & { category
                 onChange={() => onChange({ [category.id]: undefined })}
             />
             {category.items.map(({ id, price }) => (
-                <ToggleRow
-                    key={id}
-                    type="radio"
-                    name={category.id}
-                    value={id}
-                    label={t(`services.item.${id}`)}
-                    price={price}
-                    checked={chosen === id}
-                    onChange={() => onChange({ [category.id]: id })}
-                />
+                <div key={id}>
+                    <ToggleRow
+                        type="radio"
+                        name={category.id}
+                        value={id}
+                        label={t(`services.item.${id}`)}
+                        price={price}
+                        checked={chosen === id}
+                        onChange={() => onChange({ [category.id]: id })}
+                    />
+                    {chosen === id && price.kind === 'perLength' && (
+                        <LengthChoice
+                            amounts={price.amounts}
+                            selection={selection}
+                            onChange={onChange}
+                        />
+                    )}
+                </div>
             ))}
         </Group>
-    )
-}
-
-function LengthChoice({ category, selection, onChange }: FormProps & { category: BaseCategory }) {
-    const { t } = useTranslation()
-    const price = category.items.find(({ id }) => id === selection.styling)?.price
-    if (price?.kind !== 'perLength') return null
-
-    return (
-        <>
-            <Group legend={t('bookingForm.length')}>
-                {lengths.map((length) => (
-                    <ToggleRow
-                        key={length}
-                        type="radio"
-                        name="length"
-                        value={length}
-                        required
-                        label={length}
-                        price={{ kind: 'single', amount: price.amounts[length] }}
-                        checked={selection.length === length}
-                        onChange={() => onChange({ length })}
-                    />
-                ))}
-            </Group>
-            <div className="mt-2 flex justify-end">
-                <LengthGuide />
-            </div>
-        </>
     )
 }
 
@@ -199,12 +219,7 @@ function CategoryChoices({ category, ...form }: FormProps & { category: Category
     const { t } = useTranslation()
 
     if (category.id === 'styling' || category.id === 'pedicure') {
-        return (
-            <>
-                <OneInCategory category={category} {...form} />
-                <LengthChoice category={category} {...form} />
-            </>
-        )
+        return <OneInCategory category={category} {...form} />
     }
 
     const isLocked = category.id !== 'services' && !canHaveExtras(form.selection)

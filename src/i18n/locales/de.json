@@ -45,7 +45,7 @@
         "more": "Mehr: {{service}}",
         "price": "Voraussichtlicher Preis",
         "time": "Voraussichtliche Dauer",
-        "reset": "Auswahl löschen",
+        "reset": "Reset",
         "problem": {
             "nothingChosen": "Wähle eine Modellage, eine Pediküre, das Entfernen der Modellage oder eine Nagelreparatur.",
             "lengthMissing": "Wähle eine Länge: S, M oder L.",
