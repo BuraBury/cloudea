@@ -16,12 +16,8 @@ describe('estimate', () => {
         ['a removal', { removal: true }, 50, 30],
         ['a repair of several nails', { repair: 3 }, 60, 30],
         ['a removal with a repair', { removal: true, repair: 1 }, 70, 60],
-        [
-            'a styling with a removal and a repair',
-            { styling: 'reconstruction', removal: true, repair: 2 },
-            270,
-            150,
-        ],
+        ['a styling with a repair', { styling: 'reconstruction', repair: 2 }, 220, 150],
+        ['a pedicure with a removal', { pedicure: 'soles', removal: true }, 170, 150],
         ['a pedicure with an included effect', { pedicure: 'hybrid', french: true }, 130, 150],
         [
             'a styling with a pedicure, effects and decorations',
@@ -49,6 +45,11 @@ describe('findProblem', () => {
         ['an empty selection', {}, 'nothingChosen'],
         ['an effect alone', { aura: true }, 'extrasNeedBase'],
         ['a decoration with only a removal', { simple: 1, removal: true }, 'extrasNeedBase'],
+        [
+            'a removal with a new styling',
+            { styling: 'strengthening', removal: true },
+            'removalWithStyling',
+        ],
         ['a missing length', { styling: 'refill', pedicure: 'soles' }, 'lengthMissing'],
     ])('stops %s', (_, selection, problem) => {
         expect(findProblem(selection)).toBe(problem)
@@ -100,10 +101,11 @@ describe('presetSelection', () => {
         expect(presetSelection({ styling: 'refill' })).toEqual({ styling: 'refill' })
     })
 
-    it.each([[{ aura: true }], [{ styling: 'strengthening', aura: 'yes' }]])(
-        'starts empty for %j',
-        (input) => {
-            expect(presetSelection(input)).toEqual({})
-        },
-    )
+    it.each([
+        [{ aura: true }],
+        [{ styling: 'strengthening', removal: true }],
+        [{ styling: 'strengthening', aura: 'yes' }],
+    ])('starts empty for %j', (input) => {
+        expect(presetSelection(input)).toEqual({})
+    })
 })
