@@ -15,6 +15,11 @@ export const privacyPath = '/polityka-prywatnosci'
 export const carePath = '/pielegnacja'
 export const bookingPath = '/rezerwacja'
 export const freeTimesPath = '/api/free-times'
+export const signInCodePath = '/api/sign-in-code'
+export const signInPath = '/api/sign-in'
+export const signOutPath = '/api/sign-out'
+export const sessionPath = '/api/session'
+export const panelAccessPath = '/api/panel'
 export const bookingIsPublic: boolean = false
 
 export const address = {

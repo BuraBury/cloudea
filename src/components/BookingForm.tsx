@@ -6,6 +6,7 @@ import {
     type LengthAmounts,
     type ServicePrice,
 } from '../data/services.ts'
+import type { Session } from '../hooks/useSession.ts'
 import { useVisitTime } from '../hooks/useVisitTime.ts'
 import {
     canHaveExtras,
@@ -13,10 +14,12 @@ import {
     withoutImpossible,
     type Selection,
 } from '../lib/bookingRules.ts'
+import BookingColumn from './BookingColumn.tsx'
 import BookingSummary from './BookingSummary.tsx'
 import CountInput from './CountInput.tsx'
 import LengthGuide from './LengthGuide.tsx'
 import Price from './Price.tsx'
+import SignIn from './SignIn.tsx'
 import VisitTimeChoice from './VisitTimeChoice.tsx'
 
 type Category = (typeof serviceCategories)[number]
@@ -270,7 +273,10 @@ function CategoryChoices({ category, ...form }: FormProps & { category: Category
 
 const [styling, effects, decorations, services, pedicure] = serviceCategories
 
-export default function BookingForm({ preset }: { preset: Selection }) {
+type Props = { preset: Selection; session: Session }
+
+export default function BookingForm({ preset, session }: Props) {
+    const { t } = useTranslation()
     const [selection, setSelection] = useState(preset)
     const visitTime = useVisitTime(selection)
     const form = useRef<HTMLFormElement>(null)
@@ -291,17 +297,24 @@ export default function BookingForm({ preset }: { preset: Selection }) {
     )
 
     return (
-        <form ref={form} onSubmit={(event) => event.preventDefault()}>
-            <div className="grid gap-x-16 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
-                {choicesFor(styling)}
-                <div className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1">
-                    {[effects, decorations].map(choicesFor)}
-                </div>
-                <div className="min-w-0 lg:row-start-3">{choicesFor(services)}</div>
-                {choicesFor(pedicure)}
-            </div>
-            <VisitTimeChoice visitTime={visitTime} />
+        <>
+            <BookingColumn>
+                <form ref={form} onSubmit={(event) => event.preventDefault()}>
+                    <div className="grid gap-x-16 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
+                        {choicesFor(styling)}
+                        <div className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+                            {[effects, decorations].map(choicesFor)}
+                        </div>
+                        <div className="min-w-0 lg:row-start-3">{choicesFor(services)}</div>
+                        {choicesFor(pedicure)}
+                    </div>
+                    <VisitTimeChoice visitTime={visitTime} />
+                </form>
+            </BookingColumn>
+            <BookingColumn className="mt-section bg-blue py-section">
+                <SignIn session={session} texts={t('signIn', { returnObjects: true })} />
+            </BookingColumn>
             <BookingSummary selection={selection} start={visitTime.start} onReset={reset} />
-        </form>
+        </>
     )
 }
