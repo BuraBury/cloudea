@@ -6,7 +6,12 @@ import {
     type LengthAmounts,
     type ServicePrice,
 } from '../data/services.ts'
-import { canHaveExtras, withoutImpossible, type Selection } from '../lib/bookingRules.ts'
+import {
+    canHaveExtras,
+    canHaveRemoval,
+    withoutImpossible,
+    type Selection,
+} from '../lib/bookingRules.ts'
 import BookingSummary from './BookingSummary.tsx'
 import CountInput from './CountInput.tsx'
 import LengthGuide from './LengthGuide.tsx'
@@ -25,21 +30,22 @@ type FormProps = {
 
 const row = 'flex min-h-16 items-center gap-x-3 py-2 leading-snug in-disabled:opacity-50'
 
-type GroupProps = { legend: string; lockedReason?: string; children: ReactNode }
+type GroupProps = { legend: string; note?: string; lockedReason?: string; children: ReactNode }
 
-function Group({ legend, lockedReason, children }: GroupProps) {
-    const reasonId = useId()
+function Group({ legend, note, lockedReason, children }: GroupProps) {
+    const descriptionId = useId()
+    const description = lockedReason ?? note
 
     return (
         <fieldset
             disabled={Boolean(lockedReason)}
-            aria-describedby={lockedReason && reasonId}
+            aria-describedby={description && descriptionId}
             className="mt-section min-w-0"
         >
             <legend className="spaced mb-2">{legend}</legend>
-            {lockedReason && (
-                <p id={reasonId} className="mb-2 leading-snug">
-                    {lockedReason}
+            {description && (
+                <p id={descriptionId} className="mb-2 leading-snug">
+                    {description}
                 </p>
             )}
             <div className="divide-y divide-grey">{children}</div>
@@ -81,19 +87,33 @@ type ToggleRowProps = {
     label: string
     price?: ServicePrice
     checked: boolean
+    lockedReason?: string
     onChange: (checked: boolean) => void
 }
 
-function ToggleRow({ label, price, onChange, ...input }: ToggleRowProps) {
+function ToggleRow({ label, price, lockedReason, onChange, ...input }: ToggleRowProps) {
+    const reasonId = useId()
+
     return (
-        <label className={`${row} cursor-pointer in-disabled:cursor-auto`}>
-            <input
-                {...input}
-                onChange={(event) => onChange(event.target.checked)}
-                className={`size-5 shrink-0 enabled:cursor-pointer ${input.type === 'radio' ? 'liquid-radio' : 'cross-checkbox'}`}
-            />
-            <RowText label={label} price={price} className="max-xs:flex-wrap" />
-        </label>
+        <div>
+            <label
+                className={`${row} cursor-pointer has-disabled:cursor-auto has-disabled:opacity-50`}
+            >
+                <input
+                    {...input}
+                    disabled={Boolean(lockedReason)}
+                    aria-describedby={lockedReason && reasonId}
+                    onChange={(event) => onChange(event.target.checked)}
+                    className={`size-5 shrink-0 enabled:cursor-pointer ${input.type === 'radio' ? 'liquid-radio' : 'cross-checkbox'}`}
+                />
+                <RowText label={label} price={price} className="max-xs:flex-wrap" />
+            </label>
+            {lockedReason && (
+                <p id={reasonId} className="pb-4 pl-8 leading-snug">
+                    {lockedReason}
+                </p>
+            )}
+        </div>
     )
 }
 
@@ -127,6 +147,8 @@ function OptionalRow({ service, selection, onChange }: FormProps & { service: Op
 
     if (service.choice === 'count') return <CountRow {...{ service, selection, onChange }} />
 
+    const isLocked = service.id === 'removal' && !canHaveRemoval(selection)
+
     return (
         <ToggleRow
             type="checkbox"
@@ -135,6 +157,7 @@ function OptionalRow({ service, selection, onChange }: FormProps & { service: Op
             label={t(`services.item.${service.id}`)}
             price={service.price}
             checked={selection[service.id] ?? false}
+            lockedReason={isLocked ? t('bookingForm.problem.removalWithStyling') : undefined}
             onChange={(checked) => onChange({ [service.id]: checked || undefined })}
         />
     )
@@ -186,7 +209,10 @@ function OneInCategory({ category, selection, onChange }: FormProps & { category
     const chosen = selection[category.id]
 
     return (
-        <Group legend={t(`services.category.${category.id}`)}>
+        <Group
+            legend={t(`services.category.${category.id}`)}
+            note={category.id === 'styling' ? t('services.note.renewal') : undefined}
+        >
             <ToggleRow
                 type="radio"
                 name={category.id}
@@ -240,7 +266,7 @@ function CategoryChoices({ category, ...form }: FormProps & { category: Category
     )
 }
 
-const columns = [serviceCategories.slice(0, 2), serviceCategories.slice(2)]
+const [styling, effects, decorations, services, pedicure] = serviceCategories
 
 export default function BookingForm({ preset }: { preset: Selection }) {
     const [selection, setSelection] = useState(preset)
@@ -251,22 +277,24 @@ export default function BookingForm({ preset }: { preset: Selection }) {
         setSelection({})
         form.current?.querySelector('input')?.focus()
     }
+    const choicesFor = (category: Category) => (
+        <CategoryChoices
+            key={category.id}
+            category={category}
+            selection={selection}
+            onChange={change}
+        />
+    )
 
     return (
         <form ref={form} onSubmit={(event) => event.preventDefault()}>
-            <div className="grid gap-x-16 lg:grid-cols-2">
-                {columns.map((categories, index) => (
-                    <div key={index} className="min-w-0">
-                        {categories.map((category) => (
-                            <CategoryChoices
-                                key={category.id}
-                                category={category}
-                                selection={selection}
-                                onChange={change}
-                            />
-                        ))}
-                    </div>
-                ))}
+            <div className="grid gap-x-16 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
+                {choicesFor(styling)}
+                <div className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+                    {[effects, decorations].map(choicesFor)}
+                </div>
+                <div className="min-w-0 lg:row-start-3">{choicesFor(services)}</div>
+                {choicesFor(pedicure)}
             </div>
             <BookingSummary selection={selection} onReset={reset} />
         </form>
