@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 import pkg from './package.json' with { type: 'json' }
-import { bookingPath, carePath, policyPath } from './src/data/links.ts'
+import { bookingPath, carePath, policyPath, privacyPath } from './src/data/links.ts'
 import { languageCodes } from './src/i18n/languages.ts'
 import { pathIn } from './src/i18n/paths.ts'
 
@@ -15,12 +15,13 @@ const routes = rootRoute('__root.tsx', [
         index('home.tsx'),
         route(carePath, 'nail-care.tsx'),
         route(policyPath, 'policy.tsx'),
+        route(privacyPath, 'privacy.tsx'),
         route(bookingPath, 'booking.tsx'),
     ]),
     route('/api/status', 'api/status.ts'),
 ])
 
-const prerenderedPaths = ['/', carePath, policyPath, bookingPath].flatMap((path) =>
+const prerenderedPaths = ['/', carePath, policyPath, privacyPath, bookingPath].flatMap((path) =>
     languageCodes.map((language) => pathIn(language, path)),
 )
 

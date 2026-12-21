@@ -1,3 +1,5 @@
+import { address, business } from './links.ts'
+
 export type Clause = string | { text: string; points: string[] }
 
 export type ClauseList = { start: number; clauses: Clause[] }
@@ -21,9 +23,9 @@ export const policySections: PolicySection[] = [
             {
                 start: 1,
                 clauses: [
-                    'Niniejszy regulamin, zwany dalej „Regulaminem”, został przyjęty dla Cloudea Klaudia Schmutzer z siedzibą w Zgorzelcu, ul. Armii Krajowej 96, numer NIP: 6152083383, REGON: 546270952',
+                    `Niniejszy regulamin, zwany dalej „Regulaminem”, został przyjęty dla ${business.name} z siedzibą w Zgorzelcu, ul. ${address.street}, numer NIP: ${business.taxId}, REGON: ${business.registryNumber}`,
                     'Regulamin określa zasady korzystania z usług zwanymi dalej „Usługą lub „Usługami” świadczonymi w salonie zwanym dalej „Salonem”.',
-                    'Salon powiązany jest z kontem na Facebooku: https://www.facebook.com/profile.php?id=61595852429050, profilem Instagram cloudea_nails oraz adresem e-mail: cloudea.nails@gmail.com',
+                    `Salon powiązany jest z kontem na Facebooku: https://www.facebook.com/profile.php?id=61595852429050, profilem Instagram cloudea_nails oraz adresem e-mail: ${business.email}`,
                     'Aktualna wersja Regulaminu została zamieszczona w siedzibie Salonu, a także na profilu Facebook, Instagram.',
                     'Klienci korzystający z Usług lub dokonujący zakupu produktów dostępnych w ofercie Salonu mają obowiązek zapoznania się z treścią Regulaminu przed przystąpieniem do skorzystania z oferty Salonu, a przystąpienie jest równoznaczne z zaakceptowaniem postanowień Regulaminu bez konieczności jego podpisania. Klient jest zobowiązany stosować się wprost do postanowień Regulaminu.',
                     'Działalność Salonu opiera się na kompleksowym świadczeniu Usług w zakresie pielęgnacji i stylizacji paznokci.',

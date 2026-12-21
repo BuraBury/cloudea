@@ -2,7 +2,7 @@ import { JSDOM } from 'jsdom'
 import { createServer, type ViteDevServer } from 'vite'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import pkg from '../package.json' with { type: 'json' }
-import { bookingPath, carePath, policyPath, siteName, siteUrl } from './data/links.ts'
+import { bookingPath, carePath, policyPath, privacyPath, siteName, siteUrl } from './data/links.ts'
 import { policyTitle } from './data/policy.ts'
 import de from './i18n/locales/de.json'
 import pl from './i18n/locales/pl.json'
@@ -43,6 +43,8 @@ it.each([
     ['/de', 'de', 'home', de.services.heading],
     [`/de${carePath}`, 'de', 'care', de.care.headingAccent],
     [`/de${policyPath}`, 'de', 'policy', de.booking.heading],
+    [privacyPath, 'pl', 'privacy', 'Administratorem Twoich danych osobowych jest'],
+    [`/de${privacyPath}`, 'de', 'privacy', 'Verantwortlich für deine personenbezogenen Daten'],
     [bookingPath, 'pl', 'booking', pl.bookingForm.intro],
     [`/de${bookingPath}`, 'de', 'booking', de.bookingForm.intro],
 ] as const)(
@@ -133,6 +135,8 @@ it.each([
     ['/', undefined],
     [`/de${carePath}`, undefined],
     [policyPath, undefined],
+    [privacyPath, 'noindex'],
+    [`/de${privacyPath}`, 'noindex'],
     [bookingPath, 'noindex'],
     [`/de${bookingPath}`, 'noindex'],
 ])('tells search engines about indexing %s: %s', async (path, robots) => {
@@ -150,6 +154,8 @@ it.each([
     ['/de', [latin]],
     [`/de${carePath}`, [latin]],
     [`/de${policyPath}`, [latin, latinExt]],
+    [privacyPath, [latin, latinExt]],
+    [`/de${privacyPath}`, [latin]],
     [bookingPath, [latin, latinExt]],
     [`/de${bookingPath}`, [latin]],
 ])(
