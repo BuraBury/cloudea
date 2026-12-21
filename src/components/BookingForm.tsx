@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { lengths, serviceCategories, type ServicePrice } from '../data/services.ts'
 import { canHaveExtras, maxCount, withoutImpossible, type Selection } from '../lib/bookingRules.ts'
 import BookingSummary from './BookingSummary.tsx'
+import ChevronIcon from './icons/ChevronIcon.tsx'
 import LengthGuide from './LengthGuide.tsx'
 import Price from './Price.tsx'
 
@@ -20,7 +21,7 @@ type FormProps = {
 const counts = Array.from({ length: maxCount + 1 }, (_, count) => count)
 
 const row =
-    'flex items-center gap-x-3 rounded-3xl border px-4 py-3 leading-snug has-disabled:opacity-50 md:px-5'
+    'flex items-center gap-x-3 rounded-3xl border px-4 py-3 leading-snug has-disabled:opacity-50 max-xs:px-3 md:px-5'
 
 type GroupProps = { legend: string; lockedReason?: string; children: ReactNode }
 
@@ -49,7 +50,7 @@ function RowText({ label, price }: { label: string; price?: ServicePrice }) {
         <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
             <span className="min-w-0 wrap-break-word">{label}</span>{' '}
             {price && (
-                <span className="ml-auto text-right font-medium whitespace-nowrap">
+                <span className="ml-auto text-right font-medium xs:whitespace-nowrap">
                     <Price price={price} />
                 </span>
             )}
@@ -89,27 +90,31 @@ function CountRow({ service, selection, onChange }: FormProps & { service: Count
     const count = selection[service.id] ?? 0
 
     return (
-        <div
-            className={`${row} flex-wrap justify-end gap-y-2 ${count > 0 ? 'border-brown' : 'border-grey'}`}
-        >
-            <label htmlFor={id} className="flex min-w-48 flex-1">
+        <div className="flex gap-2.5 has-disabled:opacity-50">
+            <label
+                htmlFor={id}
+                className={`${row} min-w-0 flex-1 ${count > 0 ? 'border-brown' : 'border-grey'}`}
+            >
                 <RowText label={t(`services.item.${service.id}`)} price={service.price} />
             </label>
-            <select
-                id={id}
-                name={service.id}
-                value={count}
-                onChange={(event) =>
-                    onChange({ [service.id]: Number(event.target.value) || undefined })
-                }
-                className="min-h-11 rounded-xs enabled:cursor-pointer border border-brown/60 bg-beige px-2"
-            >
-                {counts.map((option) => (
-                    <option key={option} value={option}>
-                        {t('bookingForm.nails', { count: option })}
-                    </option>
-                ))}
-            </select>
+            <div className="relative shrink-0">
+                <select
+                    id={id}
+                    name={service.id}
+                    value={count}
+                    onChange={(event) =>
+                        onChange({ [service.id]: Number(event.target.value) || undefined })
+                    }
+                    className="size-full min-h-11 appearance-none rounded-3xl border border-brown/60 bg-beige pr-9 pl-4 max-xs:pr-7 max-xs:pl-3 enabled:cursor-pointer"
+                >
+                    {counts.map((option) => (
+                        <option key={option} value={option}>
+                            {t('bookingForm.nails', { count: option })}
+                        </option>
+                    ))}
+                </select>
+                <ChevronIcon className="pointer-events-none absolute inset-y-0 right-4 my-auto max-xs:right-3" />
+            </div>
         </div>
     )
 }
