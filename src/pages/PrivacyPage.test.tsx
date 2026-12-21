@@ -77,17 +77,16 @@ it.each(languages)('opens an email to the salon from "$name"', async ({ prefix }
     }
 })
 
-it.each(['', carePath, policyPath, '/nope'].flatMap((path) => [path || '/', `/de${path}`]))(
-    'is not linked from %s while booking is hidden',
-    async (path) => {
-        await renderAt(path)
-        const addresses = screen
-            .getAllByRole('link', { hidden: true })
-            .map((link) => link.getAttribute('href'))
+it.each(
+    ['', carePath, policyPath, bookingPath, '/nope'].flatMap((path) => [path || '/', `/de${path}`]),
+)('is not linked from %s while booking is hidden', async (path) => {
+    await renderAt(path)
+    const addresses = screen
+        .getAllByRole('link', { hidden: true })
+        .map((link) => link.getAttribute('href'))
 
-        expect(addresses.join(' ')).not.toContain(privacyPath)
-    },
-)
+    expect(addresses.join(' ')).not.toContain(privacyPath)
+})
 
 it.each(languages)(
     'links "$name" next to the salon policy once booking is public',
@@ -104,10 +103,16 @@ it.each(languages)(
 )
 
 it.each(languages)(
-    'links "$name" from the booking page while booking is hidden',
+    'links "$name" in the contact section once booking is public',
     async ({ prefix, name }) => {
-        await renderAt(prefix + bookingPath)
-        expect(screen.getByRole('link', { name })).toHaveAttribute('href', prefix + privacyPath)
+        booking.isPublic = true
+        await renderAt(prefix || '/')
+        const contact = document.getElementById('kontakt')!
+
+        expect(within(contact).getByRole('link', { name })).toHaveAttribute(
+            'href',
+            prefix + privacyPath,
+        )
     },
 )
 

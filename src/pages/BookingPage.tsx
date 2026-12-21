@@ -2,7 +2,6 @@ import { useHydrated, useLocation } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import BookingForm from '../components/BookingForm.tsx'
 import Header from '../components/Header.tsx'
-import PrivacyLink from '../components/PrivacyLink.tsx'
 import { presetSelection } from '../lib/bookingRules.ts'
 
 export default function BookingPage() {
@@ -19,9 +18,6 @@ export default function BookingPage() {
                         {t('bookingForm.heading')}
                     </h1>
                     <p className="mt-4 leading-relaxed">{t('bookingForm.intro')}</p>
-                    <p className="mt-2">
-                        <PrivacyLink />
-                    </p>
                     {/* The prerendered page knows no preset, so the form starts over with it. */}
                     <BookingForm
                         key={String(hydrated)}
