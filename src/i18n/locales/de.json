@@ -40,8 +40,6 @@
             "pedicure": "Keine Pediküre"
         },
         "length": "Länge",
-        "nails_one": "{{count}} Nagel",
-        "nails_other": "{{count}} Nägel",
         "price": "Voraussichtlicher Preis",
         "time": "Voraussichtliche Dauer",
         "problem": {

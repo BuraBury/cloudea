@@ -23,7 +23,7 @@ it('adds up a styling with a pedicure, effects and decorations', async () => {
     await choose('radio', /^Opracowanie podeszwy \+ hybryda/)
     await choose('checkbox', /^French/)
     await choose('checkbox', /^Princess/)
-    await setCount(/^Proste/, '3 paznokcie')
+    await setCount(/^Proste/, '3')
 
     expect(summary()).toHaveTextContent(/cena: 367,50 zł/)
     expect(summary()).toHaveTextContent(/czas: 5 godzin$/)
@@ -63,7 +63,7 @@ it('takes effects and decorations away with the last styling or pedicure', async
 
     await choose('radio', /^Bez pedicure/)
     expect(screen.getByRole('checkbox', { name: /^Aura/ })).not.toBeChecked()
-    expect(screen.getByRole('combobox', { name: /^Proste/ })).toHaveDisplayValue('0 paznokci')
+    expect(screen.getByRole('combobox', { name: /^Proste/ })).toHaveDisplayValue('0')
     expect(summary()).toHaveTextContent(/^Wybierz stylizację/)
 })
 
@@ -88,22 +88,8 @@ it('lets every choice be taken back', async () => {
     await choose('checkbox', /^Zdjęcie stylizacji/)
     expect(summary()).toHaveTextContent(/cena: 40 zł.*czas: 30 minut$/)
 
-    await setCount(/^Naprawa/, '0 paznokci')
+    await setCount(/^Naprawa/, '0')
     expect(summary()).toHaveTextContent(/^Wybierz stylizację/)
-})
-
-it.each([
-    [bookingPath, ['0 paznokci', '1 paznokieć', '4 paznokcie', '5 paznokci', '20 paznokci']],
-    [`/de${bookingPath}`, ['0 Nägel', '1 Nagel', '4 Nägel', '5 Nägel', '20 Nägel']],
-])('counts nails in the language of %s', async (path, expected) => {
-    await renderAt(path)
-    const [counts] = screen.getAllByRole('combobox')
-    const texts = within(counts)
-        .getAllByRole('option')
-        .map((option) => option.textContent)
-
-    expect(texts).toHaveLength(21)
-    expect([0, 1, 4, 5, 20].map((count) => texts[count])).toEqual(expected)
 })
 
 it('fills in a preset after the prerendered page has loaded', async () => {
@@ -115,7 +101,7 @@ it('fills in a preset after the prerendered page has loaded', async () => {
 
     expect(screen.getByRole('radio', { name: /^Wzmocnienie/ })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: /^Aura/ })).toBeChecked()
-    expect(screen.getByRole('combobox', { name: /^Proste/ })).toHaveDisplayValue('4 paznokcie')
+    expect(screen.getByRole('combobox', { name: /^Proste/ })).toHaveDisplayValue('4')
     expect(summary()).toHaveTextContent(/cena: 160 zł/)
     expect(screen.getByRole('link', { name: 'de' })).toHaveAttribute(
         'href',

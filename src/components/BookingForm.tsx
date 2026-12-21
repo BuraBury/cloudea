@@ -20,8 +20,7 @@ type FormProps = {
 
 const counts = Array.from({ length: maxCount + 1 }, (_, count) => count)
 
-const row =
-    'flex min-h-17 items-center gap-x-3 rounded-3xl border px-4 py-3 leading-snug has-disabled:opacity-50 max-xs:px-3 md:px-5'
+const row = 'flex min-h-16 items-center gap-x-3 py-2 leading-snug has-disabled:opacity-50'
 
 type GroupProps = { legend: string; lockedReason?: string; children: ReactNode }
 
@@ -34,23 +33,25 @@ function Group({ legend, lockedReason, children }: GroupProps) {
             aria-describedby={lockedReason && reasonId}
             className="mt-section min-w-0"
         >
-            <legend className="spaced mb-5">{legend}</legend>
+            <legend className="spaced mb-2">{legend}</legend>
             {lockedReason && (
-                <p id={reasonId} className="mb-5 leading-snug">
+                <p id={reasonId} className="mb-2 leading-snug">
                     {lockedReason}
                 </p>
             )}
-            <div className="grid auto-rows-fr gap-2.5">{children}</div>
+            <div className="grid auto-rows-fr divide-y divide-grey">{children}</div>
         </fieldset>
     )
 }
 
-function RowText({ label, price }: { label: string; price?: ServicePrice }) {
+type RowTextProps = { label: string; price?: ServicePrice; className: string }
+
+function RowText({ label, price, className }: RowTextProps) {
     return (
-        <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
+        <span className={`flex min-w-0 flex-1 items-center justify-between gap-x-3 ${className}`}>
             <span className="min-w-0 wrap-break-word">{label}</span>{' '}
             {price && (
-                <span className="ml-auto text-right font-medium xs:whitespace-nowrap">
+                <span className="shrink-0 font-medium whitespace-nowrap">
                     <Price price={price} />
                 </span>
             )}
@@ -71,15 +72,13 @@ type ToggleRowProps = {
 
 function ToggleRow({ label, price, onChange, ...input }: ToggleRowProps) {
     return (
-        <label
-            className={`${row} border-grey transition-colors duration-300 not-has-disabled:cursor-pointer not-has-disabled:hover:border-brown has-checked:border-brown`}
-        >
+        <label className={`${row} not-has-disabled:cursor-pointer`}>
             <input
                 {...input}
                 onChange={(event) => onChange(event.target.checked)}
                 className="size-5 shrink-0 accent-brown enabled:cursor-pointer"
             />
-            <RowText label={label} price={price} />
+            <RowText label={label} price={price} className="max-xs:flex-wrap" />
         </label>
     )
 }
@@ -90,12 +89,13 @@ function CountRow({ service, selection, onChange }: FormProps & { service: Count
     const count = selection[service.id] ?? 0
 
     return (
-        <div className="flex gap-2.5 has-disabled:opacity-50">
-            <label
-                htmlFor={id}
-                className={`${row} min-w-0 flex-1 ${count > 0 ? 'border-brown' : 'border-grey'}`}
-            >
-                <RowText label={t(`services.item.${service.id}`)} price={service.price} />
+        <div className={row}>
+            <label htmlFor={id} className="flex min-w-0 flex-1">
+                <RowText
+                    label={t(`services.item.${service.id}`)}
+                    price={service.price}
+                    className="max-sm:flex-col max-sm:items-start"
+                />
             </label>
             <div className="relative shrink-0">
                 <select
@@ -105,15 +105,15 @@ function CountRow({ service, selection, onChange }: FormProps & { service: Count
                     onChange={(event) =>
                         onChange({ [service.id]: Number(event.target.value) || undefined })
                     }
-                    className="size-full min-h-11 appearance-none rounded-3xl border border-brown/60 bg-beige pr-9 pl-4 max-xs:pr-7 max-xs:pl-3 enabled:cursor-pointer"
+                    className="h-11 appearance-none rounded-3xl border border-brown/60 bg-beige pr-10 pl-5 enabled:cursor-pointer"
                 >
                     {counts.map((option) => (
                         <option key={option} value={option}>
-                            {t('bookingForm.nails', { count: option })}
+                            {option}
                         </option>
                     ))}
                 </select>
-                <ChevronIcon className="pointer-events-none absolute inset-y-0 right-4 my-auto max-xs:right-3" />
+                <ChevronIcon className="pointer-events-none absolute inset-y-0 right-4 my-auto" />
             </div>
         </div>
     )
@@ -189,7 +189,7 @@ function LengthChoice({ category, selection, onChange }: FormProps & { category:
                     />
                 ))}
             </Group>
-            <div className="mt-2 flex justify-end px-4 md:px-5">
+            <div className="mt-2 flex justify-end">
                 <LengthGuide />
             </div>
         </>

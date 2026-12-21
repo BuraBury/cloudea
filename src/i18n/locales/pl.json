@@ -40,10 +40,6 @@
             "pedicure": "Bez pedicure"
         },
         "length": "Długość",
-        "nails_one": "{{count}} paznokieć",
-        "nails_few": "{{count}} paznokcie",
-        "nails_many": "{{count}} paznokci",
-        "nails_other": "{{count}} paznokcia",
         "price": "Orientacyjna cena",
         "time": "Orientacyjny czas",
         "problem": {
