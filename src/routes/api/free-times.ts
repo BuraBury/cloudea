@@ -10,11 +10,12 @@ function visitLength(request: Request) {
     return selection && estimate(selection)?.minutes
 }
 
-async function takenTimes({ start, end }: Period): Promise<Period[]> {
+async function takenTimes({ start, end }: Period, now: number): Promise<Period[]> {
     const { data } = await createSupabaseClient()
         .from('calendar_entries')
         .select('starts_at, ends_at')
         .in('status', ['blocked', 'requested', 'confirmed'])
+        .or(`status.neq.requested,expires_at.is.null,expires_at.gt.${new Date(now).toISOString()}`)
         .lt('starts_at', new Date(end).toISOString())
         .gt('ends_at', new Date(start).toISOString())
         .abortSignal(databaseTimeout())
@@ -30,7 +31,7 @@ async function takenTimes({ start, end }: Period): Promise<Period[]> {
 async function findFreeTimes(minutes: number) {
     const now = Date.now()
     const open = openingHours(now)
-    const taken = await takenTimes({ start: open[0].start, end: open.at(-1)!.end })
+    const taken = await takenTimes({ start: open[0].start, end: open.at(-1)!.end }, now)
     return freeStarts({ open, taken, minutes, now }).map((start) => new Date(start).toISOString())
 }
 

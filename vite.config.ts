@@ -20,6 +20,7 @@ const routes = rootRoute('__root.tsx', [
     ]),
     route('/api/status', 'api/status.ts'),
     route('/api/free-times', 'api/free-times.ts'),
+    route('/api/visit-requests', 'api/visit-requests.ts'),
     route('/api/sign-in-code', 'api/sign-in-code.ts'),
     route('/api/sign-in', 'api/sign-in.ts'),
     route('/api/sign-out', 'api/sign-out.ts'),

@@ -1,12 +1,18 @@
-import { useId, type ComponentProps } from 'react'
+import { useId, type ComponentProps, type ReactNode } from 'react'
 
-type Props = Omit<ComponentProps<'input'>, 'id'> & {
-    label: string
-    message?: string
-    isInvalid: boolean
-}
+type FieldProps = { label: string; message?: string; isInvalid: boolean }
 
-export default function TextField({ label, message, isInvalid, ...input }: Props) {
+type ControlProps = Pick<ComponentProps<'input'>, 'id' | 'aria-invalid' | 'aria-describedby'>
+
+const look =
+    'w-full rounded-xs border border-brown bg-beige px-4 autofill:shadow-[inset_0_0_0_3rem_var(--color-beige)] autofill:[-webkit-text-fill-color:var(--color-brown)] aria-invalid:border-2'
+
+function Field({
+    label,
+    message,
+    isInvalid,
+    children,
+}: FieldProps & { children: (control: ControlProps) => ReactNode }) {
     const id = useId()
     const messageId = `${id}message`
 
@@ -15,16 +21,40 @@ export default function TextField({ label, message, isInvalid, ...input }: Props
             <label htmlFor={id} className="mb-2 block">
                 {label}
             </label>
-            <input
-                {...input}
-                id={id}
-                aria-invalid={isInvalid}
-                aria-describedby={message && messageId}
-                className="h-12 w-full rounded-xs border border-brown bg-beige px-4 autofill:shadow-[inset_0_0_0_3rem_var(--color-beige)] autofill:[-webkit-text-fill-color:var(--color-brown)] aria-invalid:border-2"
-            />
+            {children({
+                id,
+                'aria-invalid': isInvalid,
+                'aria-describedby': message && messageId,
+            })}
             <p id={messageId} aria-live="polite" className="leading-snug not-empty:mt-2">
                 {message}
             </p>
         </div>
+    )
+}
+
+type TextFieldProps = FieldProps & Omit<ComponentProps<'input'>, 'id'>
+
+export default function TextField({ label, message, isInvalid, ...input }: TextFieldProps) {
+    return (
+        <Field {...{ label, message, isInvalid }}>
+            {(control) => <input {...input} {...control} className={`h-12 ${look}`} />}
+        </Field>
+    )
+}
+
+type TextAreaProps = FieldProps & Omit<ComponentProps<'textarea'>, 'id'>
+
+export function TextArea({ label, message, isInvalid, ...textarea }: TextAreaProps) {
+    return (
+        <Field {...{ label, message, isInvalid }}>
+            {(control) => (
+                <textarea
+                    {...textarea}
+                    {...control}
+                    className={`block min-h-28 resize-y py-3 leading-snug ${look}`}
+                />
+            )}
+        </Field>
     )
 }
