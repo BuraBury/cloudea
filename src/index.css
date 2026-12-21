@@ -105,6 +105,33 @@
         @apply text-brown/80 underline underline-offset-4 transition-colors duration-300 hover:text-brown;
     }
 
+    .liquid-radio {
+        @apply appearance-none rounded-full border border-brown/60 bg-white forced-colors:appearance-auto;
+        /* An image can't read --color-brown, so its colour is repeated here. */
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30'%3E%3Cpath fill='%23352820' d='M0 2H20V25Q15 29 10 25T0 25Z'/%3E%3C/svg%3E");
+        background-position: 0 -30px;
+        background-size: 20px 30px;
+        background-repeat: repeat-x;
+        background-origin: border-box;
+
+        &:checked {
+            @apply border-brown;
+            background-position: 40px -3px;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .liquid-radio {
+            transition:
+                background-position 0.7s ease-in-out,
+                border-color 0.7s;
+
+            &:checked {
+                transition-duration: 0.35s;
+            }
+        }
+    }
+
     .fading-overlay,
     .fading-overlay::backdrop {
         opacity: 0;
