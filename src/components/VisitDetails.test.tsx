@@ -220,6 +220,7 @@ describe('the step after the choice', () => {
         await confirmTime('8:00')
         await fillIn()
 
+        await userEvent.click(screen.getByText('Wybrane usługi'))
         await press('Zmień wybór')
         const time = await screen.findByRole('group', { name: 'Termin' })
         await vi.waitFor(() => expect(time).toHaveFocus())
