@@ -57,6 +57,23 @@
             "removalWithStyling": "Zdjęcie stylizacji wybierz tylko wtedy, gdy nie robisz nowej."
         }
     },
+    "visitTime": {
+        "heading": "Termin",
+        "servicesFirst": "Najpierw wybierz usługi, a pokażę Ci wolne terminy.",
+        "loading": "Szukam wolnych terminów…",
+        "lost": "Wybrana godzina nie jest już dostępna. Wybierz inną.",
+        "none": "W ciągu najbliższych 8 tygodni nie ma wolnego terminu na tę wizytę.",
+        "failed": "Nie udało się sprawdzić wolnych terminów.",
+        "retry": "Spróbuj ponownie",
+        "day": "Dzień",
+        "hour": "Godzina",
+        "previousMonth": "Poprzedni miesiąc",
+        "nextMonth": "Następny miesiąc",
+        "more": "Więcej",
+        "moreHours": "Więcej godzin",
+        "fewer": "Mniej",
+        "fewerHours": "Mniej godzin"
+    },
     "opensInNewTab": "(otwiera się w nowej karcie)",
     "close": "Zamknij",
     "services": {

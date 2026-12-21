@@ -6,6 +6,7 @@ import {
     type LengthAmounts,
     type ServicePrice,
 } from '../data/services.ts'
+import { useVisitTime } from '../hooks/useVisitTime.ts'
 import {
     canHaveExtras,
     canHaveRemoval,
@@ -16,6 +17,7 @@ import BookingSummary from './BookingSummary.tsx'
 import CountInput from './CountInput.tsx'
 import LengthGuide from './LengthGuide.tsx'
 import Price from './Price.tsx'
+import VisitTimeChoice from './VisitTimeChoice.tsx'
 
 type Category = (typeof serviceCategories)[number]
 type Service = Category['items'][number]
@@ -270,11 +272,13 @@ const [styling, effects, decorations, services, pedicure] = serviceCategories
 
 export default function BookingForm({ preset }: { preset: Selection }) {
     const [selection, setSelection] = useState(preset)
+    const visitTime = useVisitTime(selection)
     const form = useRef<HTMLFormElement>(null)
     const change = (changes: Selection) =>
         setSelection(withoutImpossible({ ...selection, ...changes }))
     const reset = () => {
         setSelection({})
+        visitTime.reset()
         form.current?.querySelector('input')?.focus()
     }
     const choicesFor = (category: Category) => (
@@ -296,7 +300,8 @@ export default function BookingForm({ preset }: { preset: Selection }) {
                 <div className="min-w-0 lg:row-start-3">{choicesFor(services)}</div>
                 {choicesFor(pedicure)}
             </div>
-            <BookingSummary selection={selection} onReset={reset} />
+            <VisitTimeChoice visitTime={visitTime} />
+            <BookingSummary selection={selection} start={visitTime.start} onReset={reset} />
         </form>
     )
 }

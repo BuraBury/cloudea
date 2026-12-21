@@ -1,0 +1,53 @@
+import { createFileRoute, defaultParseSearch } from '@tanstack/react-router'
+import { estimate, parseSelection } from '../../lib/bookingRules.ts'
+import { freeStarts, openingHours, type Period } from '../../lib/calendarRules.ts'
+import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server'
+
+const headers = { 'Cache-Control': 'no-store' }
+
+function visitLength(request: Request) {
+    const selection = parseSelection(defaultParseSearch(new URL(request.url).search))
+    return selection && estimate(selection)?.minutes
+}
+
+async function takenTimes({ start, end }: Period): Promise<Period[]> {
+    const { data } = await createSupabaseClient()
+        .from('calendar_entries')
+        .select('starts_at, ends_at')
+        .in('status', ['blocked', 'requested', 'confirmed'])
+        .lt('starts_at', new Date(end).toISOString())
+        .gt('ends_at', new Date(start).toISOString())
+        .abortSignal(databaseTimeout())
+        .overrideTypes<{ starts_at: string; ends_at: string }[], { merge: false }>()
+        .throwOnError()
+
+    return data.map(({ starts_at, ends_at }) => ({
+        start: Date.parse(starts_at),
+        end: Date.parse(ends_at),
+    }))
+}
+
+async function findFreeTimes(minutes: number) {
+    const now = Date.now()
+    const open = openingHours(now)
+    const taken = await takenTimes({ start: open[0].start, end: open.at(-1)!.end })
+    return freeStarts({ open, taken, minutes, now }).map((start) => new Date(start).toISOString())
+}
+
+export const Route = createFileRoute('/api/free-times')({
+    server: {
+        handlers: {
+            GET: async ({ request }) => {
+                const minutes = visitLength(request)
+                if (!minutes) return new Response(null, { status: 400, headers })
+
+                try {
+                    return Response.json({ starts: await findFreeTimes(minutes) }, { headers })
+                } catch (error) {
+                    console.error('The free times could not be read', error)
+                    return new Response(null, { status: 503, headers })
+                }
+            },
+        },
+    },
+})

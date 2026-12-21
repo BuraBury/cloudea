@@ -8,3 +8,5 @@ export const createSupabaseClient = () =>
             detectSessionInUrl: false,
         },
     })
+
+export const databaseTimeout = () => AbortSignal.timeout(3_000)

@@ -1,14 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { createSupabaseClient } from '../../lib/supabase.server'
-
-const databaseTimeoutMs = 3_000
+import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server'
 
 const databaseAnswers = async () => {
     try {
-        await createSupabaseClient()
-            .rpc('ping')
-            .abortSignal(AbortSignal.timeout(databaseTimeoutMs))
-            .throwOnError()
+        await createSupabaseClient().rpc('ping').abortSignal(databaseTimeout()).throwOnError()
         return true
     } catch (error) {
         console.error('The database did not answer', error)
