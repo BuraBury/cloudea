@@ -11,10 +11,10 @@ const run = promisify(execFile)
 
 async function query(sql: string): Promise<{ id: number }[]> {
     const { stdout } = await run('node_modules/.bin/supabase', [
-        ...['db', 'query', '--output-format', 'json'],
+        ...['db', 'query', '--agent', 'no', '--output-format', 'json'],
         sql,
     ])
-    return JSON.parse(stdout).rows
+    return JSON.parse(stdout)
 }
 
 const createdIds: number[] = []
