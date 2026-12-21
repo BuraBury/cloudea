@@ -45,7 +45,7 @@ function Totals({ price, minutes, start }: Estimate & { start?: number }) {
     )
 }
 
-type Props = { selection: Selection; start?: number; onReset?: () => void; onConfirm?: () => void }
+type Props = { selection: Selection; start?: number; onReset: () => void; onConfirm?: () => void }
 
 export default function BookingSummary({ selection, start, onReset, onConfirm }: Props) {
     const { t } = useTranslation()
@@ -60,7 +60,7 @@ export default function BookingSummary({ selection, start, onReset, onConfirm }:
                     {problem && <p>{t(`bookingForm.problem.${problem}`)}</p>}
                     {totals && <Totals {...totals} start={start} />}
                 </div>
-                {hasChoice && onReset && (
+                {hasChoice && (
                     <button
                         type="button"
                         onClick={onReset}

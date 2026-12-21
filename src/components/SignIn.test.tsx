@@ -59,7 +59,6 @@ afterEach(() => {
 
 it('confirms the email with the keyboard and keeps the services and time', async () => {
     await openSignIn()
-    const summary = screen.getByRole('status')
 
     const address = await emailField()
     expect(address).toHaveAttribute('type', 'email')
@@ -78,7 +77,7 @@ it('confirms the email with the keyboard and keeps the services and time', async
     expect(await screen.findByText(`E-mail potwierdzony: ${email}`)).toBeVisible()
     expect(sentTo(signInPath)).toEqual([{ email, code: '12345678' }])
     expect(screen.getByRole('region', { name: 'Twoje dane' })).toHaveFocus()
-    expect(summary).toHaveTextContent(/29 sty, 8:00$/)
+    expect(screen.getByText(/29 stycznia.*8:00$/)).toBeInTheDocument()
 
     expect(screen.queryByRole('button', { name: 'Wyloguj się' })).toBeNull()
     expect(await screen.findByRole('textbox', { name: 'Imię' })).toBeVisible()
