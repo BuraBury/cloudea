@@ -341,20 +341,18 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                     {t('bookingForm.heading')}
                 </h1>
                 {isConfirmed ? (
-                    <>
-                        <details className="group mt-4 leading-snug">
-                            <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-x-2 font-medium [&::-webkit-details-marker]:hidden">
-                                {t('bookingForm.chosen')}
-                                <ChevronIcon className="transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
-                            </summary>
-                            <dl className="grid gap-x-16 gap-y-4 pt-2 pb-4 sm:flex sm:flex-wrap">
-                                <ChosenServices items={chosenItems(selection)} />
-                            </dl>
-                        </details>
+                    <details className="group mt-4 leading-snug">
+                        <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-x-2 font-medium [&::-webkit-details-marker]:hidden">
+                            {t('bookingForm.chosen')}
+                            <ChevronIcon className="transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
+                        </summary>
+                        <dl className="grid gap-x-16 gap-y-4 pt-2 pb-4 sm:flex sm:flex-wrap">
+                            <ChosenServices items={chosenItems(selection)} />
+                        </dl>
                         <button type="button" onClick={choice.change} className={textButton}>
                             {t('bookingForm.change')}
                         </button>
-                    </>
+                    </details>
                 ) : (
                     <p className="mt-4 leading-relaxed">{t('bookingForm.intro')}</p>
                 )}

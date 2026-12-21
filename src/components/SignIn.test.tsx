@@ -94,6 +94,7 @@ it('shows the address of a client who is still signed in', async () => {
 it('keeps the code while the choice is changed', async () => {
     await openSignIn()
     await userEvent.type(await askForCode(), '1234')
+    await userEvent.click(screen.getByText('Wybrane usługi'))
     await press('Zmień wybór')
     await userEvent.click(await screen.findByRole('radio', { name: '8:00' }))
     await press('Potwierdź wybór')
