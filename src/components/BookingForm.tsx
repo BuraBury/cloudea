@@ -21,7 +21,7 @@ type FormProps = {
 const counts = Array.from({ length: maxCount + 1 }, (_, count) => count)
 
 const row =
-    'flex items-center gap-x-3 rounded-3xl border px-4 py-3 leading-snug has-disabled:opacity-50 max-xs:px-3 md:px-5'
+    'flex min-h-17 items-center gap-x-3 rounded-3xl border px-4 py-3 leading-snug has-disabled:opacity-50 max-xs:px-3 md:px-5'
 
 type GroupProps = { legend: string; lockedReason?: string; children: ReactNode }
 
@@ -40,7 +40,7 @@ function Group({ legend, lockedReason, children }: GroupProps) {
                     {lockedReason}
                 </p>
             )}
-            <div className="grid gap-2.5">{children}</div>
+            <div className="grid auto-rows-fr gap-2.5">{children}</div>
         </fieldset>
     )
 }
@@ -173,24 +173,26 @@ function LengthChoice({ category, selection, onChange }: FormProps & { category:
     if (price?.kind !== 'perLength') return null
 
     return (
-        <Group legend={t('bookingForm.length')}>
-            {lengths.map((length) => (
-                <ToggleRow
-                    key={length}
-                    type="radio"
-                    name="length"
-                    value={length}
-                    required
-                    label={length}
-                    price={{ kind: 'single', amount: price.amounts[length] }}
-                    checked={selection.length === length}
-                    onChange={() => onChange({ length })}
-                />
-            ))}
-            <div className="flex justify-end px-4 md:px-5">
+        <>
+            <Group legend={t('bookingForm.length')}>
+                {lengths.map((length) => (
+                    <ToggleRow
+                        key={length}
+                        type="radio"
+                        name="length"
+                        value={length}
+                        required
+                        label={length}
+                        price={{ kind: 'single', amount: price.amounts[length] }}
+                        checked={selection.length === length}
+                        onChange={() => onChange({ length })}
+                    />
+                ))}
+            </Group>
+            <div className="mt-2 flex justify-end px-4 md:px-5">
                 <LengthGuide />
             </div>
-        </Group>
+        </>
     )
 }
 
