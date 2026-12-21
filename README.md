@@ -58,6 +58,7 @@ Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once, so `git blame
 | Photos                    | `src/assets/gallery`, listed in `src/data/gallery.ts` and described in `src/i18n/locales`   |
 | Prices, links, policies   | `src/data`                                                                                  |
 | Booking rules             | `src/lib/bookingRules.ts`, opened to visitors with `bookingIsPublic` in `src/data/links.ts` |
+| Opening hours             | `src/lib/calendarRules.ts`, with the rules for when a visit can start                       |
 | Page sections             | `src/sections`                                                                              |
 | Colours, spacing and type | `src/index.css`                                                                             |
 | Routes                    | `src/routes`, matched to their addresses in `vite.config.ts`                                |
@@ -79,6 +80,8 @@ Running it locally needs [OrbStack](https://orbstack.dev) (`brew install --cask 
 2. Run `npx supabase stop` when you're done. The data stays until the next start.
 
 Change the structure only with migrations: `npx supabase migration new <name>` creates one, and `npx supabase db reset` rebuilds the local database from all of them. Every table created in or moved to the `public` schema gets row level security, which can't be turned off there, and nothing can reach a new table or function through Supabase's API until it is granted. Grant `service_role` what the server code needs in the same migration.
+
+Visits and blocked times share the table `calendar_entries`, which refuses overlaps between blocked times and requested or confirmed visits. `GET /api/free-times` reads it and answers only with the times when the chosen services fit.
 
 Tests of the API routes sit next to them and can set the clock with `vi.setSystemTime()`. That doesn't change `now()` in the database, so pass the time from the server code when it matters.
 

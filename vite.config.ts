@@ -19,6 +19,7 @@ const routes = rootRoute('__root.tsx', [
         route(bookingPath, 'booking.tsx'),
     ]),
     route('/api/status', 'api/status.ts'),
+    route('/api/free-times', 'api/free-times.ts'),
 ])
 
 const prerenderedPaths = ['/', carePath, policyPath, privacyPath, bookingPath].flatMap((path) =>

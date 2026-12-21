@@ -57,6 +57,23 @@
             "removalWithStyling": "Wähle das Entfernen nur, wenn du keine neue Modellage möchtest."
         }
     },
+    "visitTime": {
+        "heading": "Termin",
+        "servicesFirst": "Wähle zuerst deine Leistungen, dann zeige ich dir freie Termine.",
+        "loading": "Ich suche freie Termine …",
+        "lost": "Die gewählte Uhrzeit ist nicht mehr verfügbar. Wähle eine andere.",
+        "none": "In den nächsten 8 Wochen gibt es keinen freien Termin für diesen Besuch.",
+        "failed": "Die freien Termine konnten nicht geladen werden.",
+        "retry": "Erneut versuchen",
+        "day": "Tag",
+        "hour": "Uhrzeit",
+        "previousMonth": "Vorheriger Monat",
+        "nextMonth": "Nächster Monat",
+        "more": "Mehr",
+        "moreHours": "Mehr Uhrzeiten",
+        "fewer": "Weniger",
+        "fewerHours": "Weniger Uhrzeiten"
+    },
     "opensInNewTab": "(öffnet in neuem Tab)",
     "close": "Schließen",
     "services": {

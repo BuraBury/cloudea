@@ -144,6 +144,42 @@
         }
     }
 
+    .choice {
+        @apply flex items-center justify-center rounded-full border border-brown/60 transition-colors duration-300;
+
+        :enabled:hover + & {
+            @apply border-brown;
+        }
+
+        :checked + & {
+            @apply border-brown bg-brown text-beige;
+
+            @media (forced-colors: active) {
+                background: Highlight;
+                color: HighlightText;
+                forced-color-adjust: none;
+            }
+        }
+
+        :focus-visible + & {
+            outline: 1px solid var(--color-brown);
+            outline-offset: 2px;
+        }
+
+        :disabled + & {
+            @apply opacity-50;
+        }
+    }
+
+    /* Centred columns would leave a gap at both ends, so the outer ones reach past the edges. */
+    .month-grid {
+        --day: 2.75rem;
+        --column: calc((100% - var(--day)) / 6);
+
+        width: calc(var(--column) * 7);
+        margin-inline: calc((var(--day) - var(--column)) / 2);
+    }
+
     .fading-overlay,
     .fading-overlay::backdrop {
         opacity: 0;

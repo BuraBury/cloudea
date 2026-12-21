@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as languageRouteImport } from './routes/language'
+import { Route as apiFreeTimesRouteImport } from './routes/api/free-times'
 import { Route as apiStatusRouteImport } from './routes/api/status'
 import { Route as homeRouteImport } from './routes/home'
 import { Route as nailCareRouteImport } from './routes/nail-care'
@@ -20,6 +21,11 @@ import { Route as bookingRouteImport } from './routes/booking'
 const languageRoute = languageRouteImport.update({
   id: '/{-$language}',
   path: '/{-$language}',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const apiFreeTimesRoute = apiFreeTimesRouteImport.update({
+  id: '/api/free-times',
+  path: '/api/free-times',
   getParentRoute: () => rootRouteImport,
 } as any)
 const apiStatusRoute = apiStatusRouteImport.update({
@@ -56,6 +62,7 @@ const bookingRoute = bookingRouteImport.update({
 export interface FileRoutesByFullPath {
   '/{-$language}': typeof languageRouteWithChildren
   '/{-$language}/': typeof homeRoute
+  '/api/free-times': typeof apiFreeTimesRoute
   '/api/status': typeof apiStatusRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
@@ -64,6 +71,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/{-$language}': typeof homeRoute
+  '/api/free-times': typeof apiFreeTimesRoute
   '/api/status': typeof apiStatusRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
@@ -74,6 +82,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/{-$language}': typeof languageRouteWithChildren
   '/{-$language}/': typeof homeRoute
+  '/api/free-times': typeof apiFreeTimesRoute
   '/api/status': typeof apiStatusRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/{-$language}'
     | '/{-$language}/'
+    | '/api/free-times'
     | '/api/status'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/polityka-prywatnosci'
@@ -93,6 +103,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/{-$language}'
+    | '/api/free-times'
     | '/api/status'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/polityka-prywatnosci'
@@ -102,6 +113,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/{-$language}'
     | '/{-$language}/'
+    | '/api/free-times'
     | '/api/status'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/polityka-prywatnosci'
@@ -111,6 +123,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   languageRoute: typeof languageRouteWithChildren
+  apiFreeTimesRoute: typeof apiFreeTimesRoute
   apiStatusRoute: typeof apiStatusRoute
 }
 
@@ -121,6 +134,13 @@ declare module '@tanstack/react-router' {
       path: '/{-$language}'
       fullPath: '/{-$language}'
       preLoaderRoute: typeof languageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/free-times': {
+      id: '/api/free-times'
+      path: '/api/free-times'
+      fullPath: '/api/free-times'
+      preLoaderRoute: typeof apiFreeTimesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/status': {
@@ -190,6 +210,7 @@ const languageRouteWithChildren = languageRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   languageRoute: languageRouteWithChildren,
+  apiFreeTimesRoute: apiFreeTimesRoute,
   apiStatusRoute: apiStatusRoute,
 }
 export const routeTree = rootRouteImport
