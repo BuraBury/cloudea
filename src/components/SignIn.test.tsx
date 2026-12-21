@@ -77,7 +77,7 @@ it('confirms the email with the keyboard and keeps the services and time', async
     await userEvent.keyboard('{Enter}')
     expect(await screen.findByText(`E-mail potwierdzony: ${email}`)).toBeVisible()
     expect(sentTo(signInPath)).toEqual([{ email, code: '12345678' }])
-    expect(screen.getByRole('region', { name: 'Potwierdź wizytę' })).toHaveFocus()
+    expect(screen.getByRole('region', { name: 'Twoje dane' })).toHaveFocus()
     expect(summary).toHaveTextContent(/29 sty, 8:00$/)
 
     await press('Wyloguj się')
@@ -195,9 +195,9 @@ it('stays signed in and says so when signing out fails', async () => {
 it('works in German', async () => {
     answers.set(signInPath, refused('wrongCode'))
     await renderAt(`/de${bookingPath}`)
-    const section = within(screen.getByRole('region', { name: 'Termin bestätigen' }))
+    const section = within(screen.getByRole('region', { name: 'Deine Angaben' }))
     await userEvent.type(await emailField('E-Mail-Adresse'), email)
-    expect(section.getByText(/^Nur noch ein Schritt/)).toBeVisible()
+    expect(section.getByText(/^Um mit der Buchung fortzufahren/)).toBeVisible()
     await press('Code senden')
 
     const code = await codeField('Bestätigungscode')

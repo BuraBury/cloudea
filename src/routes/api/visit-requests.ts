@@ -1,0 +1,111 @@
+import { createFileRoute } from '@tanstack/react-router'
+import { bookingIsPublic } from '../../data/links.ts'
+import { languageCodes } from '../../i18n/languages.ts'
+import { privateHeaders, refuseBecauseOf } from '../../lib/auth.server'
+import { chosenItems, estimate, parseSelection } from '../../lib/bookingRules.ts'
+import { isBookable } from '../../lib/calendarRules.ts'
+import { isPanelEmail } from '../../lib/panel.server'
+import { readSession } from '../../lib/session.server'
+import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server'
+import {
+    findInvalidFields,
+    holdUntil,
+    isRequestKey,
+    requestsNeedConfirmation,
+    tidyDetails,
+    upcomingLimit,
+    visitProblemStatuses,
+    type VisitAnswer,
+    type VisitRequest,
+} from '../../lib/visitRules.ts'
+
+const answerWith = (answer: VisitAnswer) =>
+    Response.json(answer, {
+        status: answer.problem ? visitProblemStatuses[answer.problem] : 200,
+        headers: privateHeaders,
+    })
+
+async function readRequest(request: Request) {
+    const body = await request
+        .json<{ [Key in keyof VisitRequest]?: unknown } | null>()
+        .catch(() => null)
+    const selection = parseSelection(body?.selection)
+    const totals = selection && estimate(selection)
+    const start = Date.parse(String(body?.start))
+    const language = languageCodes.find((code) => code === body?.language)
+    if (!totals || !language || !isRequestKey(body?.key) || Number.isNaN(start)) return
+
+    return {
+        key: body.key,
+        items: chosenItems(selection),
+        ...totals,
+        start,
+        details: tidyDetails(Object(body.details)),
+        language,
+    }
+}
+
+type CheckedRequest = NonNullable<Awaited<ReturnType<typeof readRequest>>>
+
+async function saveRequest(
+    client: string,
+    request: CheckedRequest,
+    now: number,
+): Promise<VisitAnswer> {
+    const { key, items, price, minutes, start, details, language } = request
+    const { data, error } = await createSupabaseClient()
+        .rpc('request_visit', {
+            client,
+            key,
+            sent_at: new Date(now).toISOString(),
+            visit_start: new Date(start).toISOString(),
+            visit_minutes: minutes,
+            hold_until: requestsNeedConfirmation
+                ? new Date(holdUntil(start, now)).toISOString()
+                : null,
+            upcoming_limit: upcomingLimit,
+            chosen_items: items,
+            total_price: price,
+            client_name: details.name,
+            client_phone: details.phone,
+            client_message: details.message || null,
+            client_language: language,
+        })
+        .abortSignal(databaseTimeout())
+
+    if (!error) return data
+    // The other parts of the error can repeat what the client wrote.
+    console.error('The visit request could not be saved', error.code)
+    return { problem: 'unavailable' }
+}
+
+async function handleRequest(client: string, request: Request): Promise<VisitAnswer> {
+    const now = Date.now()
+    const checked = await readRequest(request)
+    if (!checked) return { problem: 'invalidRequest' }
+
+    const invalidFields = findInvalidFields(checked.details)
+    if (invalidFields.length > 0) return { problem: 'invalidDetails', invalidFields }
+    if (!isBookable(checked.start, checked.minutes, now)) return { problem: 'timeTaken' }
+    return saveRequest(client, checked, now)
+}
+
+export const Route = createFileRoute('/api/visit-requests')({
+    server: {
+        handlers: {
+            POST: async ({ request }) => {
+                try {
+                    const session = await readSession()
+                    if (!session) return answerWith({ problem: 'signedOut' })
+                    const { id, email } = session.user
+                    if (!bookingIsPublic && !isPanelEmail(email)) {
+                        return answerWith({ problem: 'notOpen' })
+                    }
+                    return answerWith(await handleRequest(id, request))
+                } catch (error) {
+                    return refuseBecauseOf(error)
+                }
+            },
+        },
+    },
+})

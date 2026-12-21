@@ -99,6 +99,9 @@ export function freeStarts({ open, taken, minutes, now }: VisitRequest) {
         .filter((start) => start >= now + shortestNotice && isFree(start))
 }
 
+export const isBookable = (start: number, minutes: number, now: number) =>
+    freeStarts({ open: openingHours(now), taken: [], minutes, now }).includes(start)
+
 export function visitDays(starts: number[]): VisitDay[] {
     const days = new Map<number, number[]>()
     for (const start of starts) {

@@ -6,7 +6,8 @@ import { visitDays, type VisitDay } from '../lib/calendarRules.ts'
 
 const answerTimeoutMs = 10_000
 
-type Status = 'servicesFirst' | 'loading' | 'failed' | 'none' | 'lost' | 'ready'
+type Notice = 'lost' | 'taken' | 'missing'
+type Status = 'servicesFirst' | 'loading' | 'failed' | 'none' | 'ready' | Notice
 type Choice = { day?: number; start?: number }
 type Answer = { question: string; days?: VisitDay[] }
 
@@ -28,7 +29,7 @@ export function useVisitTime(selection: Selection) {
     const [attempt, setAttempt] = useState(0)
     const [answer, setAnswer] = useState<Answer>()
     const [choice, setChoice] = useState<Choice>({})
-    const [isLost, setIsLost] = useState(false)
+    const [notice, setNotice] = useState<Notice>()
     const question = minutes && `${minutes}/${attempt}`
 
     const ask = useEffectEvent((signal: AbortSignal) => fetchVisitDays(selection, signal))
@@ -37,7 +38,8 @@ export function useVisitTime(selection: Selection) {
         if (!received.days) return
         const chosenDay = received.days.find(({ day }) => day === choice.day) ?? received.days[0]
         const start = chosenDay?.starts.find((free) => free === choice.start)
-        setIsLost(start !== choice.start)
+        if (start === choice.start) setNotice(undefined)
+        else if (notice !== 'taken') setNotice('lost')
         setChoice({ day: chosenDay?.day, start })
     })
 
@@ -52,15 +54,17 @@ export function useVisitTime(selection: Selection) {
 
     const choose = (chosen: Choice) => {
         setChoice(chosen)
-        setIsLost(false)
+        setNotice(undefined)
     }
+
+    const retry = () => setAttempt(attempt + 1)
 
     const findStatus = (): Status => {
         if (!question) return 'servicesFirst'
         if (answer?.question !== question) return 'loading'
         if (!answer.days) return 'failed'
         if (answer.days.length === 0) return 'none'
-        return isLost ? 'lost' : 'ready'
+        return notice ?? 'ready'
     }
     const status = findStatus()
 
@@ -71,7 +75,12 @@ export function useVisitTime(selection: Selection) {
         start: status === 'failed' ? undefined : choice.start,
         pickDay: (day: number) => choose({ day }),
         pickStart: (start: number) => choose({ ...choice, start }),
-        retry: () => setAttempt(attempt + 1),
+        retry,
+        askForStart: () => setNotice('missing'),
+        refuseStart: () => {
+            setNotice('taken')
+            retry()
+        },
         reset: () => {
             choose({})
             setAnswer(undefined)
