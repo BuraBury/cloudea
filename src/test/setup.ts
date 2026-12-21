@@ -11,6 +11,7 @@ vi.stubGlobal(
         disconnect() {}
     },
 )
+Element.prototype.scrollIntoView = () => {}
 HTMLCanvasElement.prototype.getContext = () => null
 HTMLDialogElement.prototype.showModal = function () {
     this.open = true
