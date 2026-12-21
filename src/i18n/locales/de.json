@@ -47,7 +47,7 @@
         "problem": {
             "nothingChosen": "Wähle eine Modellage, eine Pediküre, das Entfernen der Modellage oder eine Nagelreparatur.",
             "lengthMissing": "Wähle eine Länge: S, M oder L.",
-            "extrasNeedBase": "Effekte und Verzierungen gibt es nur zu einer Modellage oder Pediküre. Füge eine davon hinzu oder entferne die Effekte und Verzierungen."
+            "extrasNeedBase": "Wähle zuerst eine Modellage oder Pediküre, dann kannst du Effekte und Verzierungen hinzufügen."
         }
     },
     "opensInNewTab": "(öffnet in neuem Tab)",

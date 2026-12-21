@@ -49,7 +49,7 @@
         "problem": {
             "nothingChosen": "Wybierz stylizację, pedicure, zdjęcie stylizacji lub naprawę paznokcia.",
             "lengthMissing": "Wybierz długość: S, M lub L.",
-            "extrasNeedBase": "Efekty i zdobienia wykonuję tylko do stylizacji lub pedicure. Dodaj jedno z nich albo usuń efekty i zdobienia."
+            "extrasNeedBase": "Najpierw wybierz stylizację lub pedicure, a potem dodaj efekty i zdobienia."
         }
     },
     "opensInNewTab": "(otwiera się w nowej karcie)",
