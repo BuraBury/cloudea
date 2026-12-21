@@ -74,6 +74,33 @@
         "fewer": "Weniger",
         "fewerHours": "Weniger Uhrzeiten"
     },
+    "signIn": {
+        "heading": "Termin bestätigen",
+        "intro": "Nur noch ein Schritt: Gib deine E-Mail-Adresse ein und ich schicke dir einen Bestätigungscode.",
+        "email": "E-Mail-Adresse",
+        "sendCode": "Code senden",
+        "sending": "Wird gesendet …",
+        "sent": "Gib den Bestätigungscode ein, den ich an {{email}} geschickt habe. Er ist 10 Minuten gültig.",
+        "resent": "Ich habe einen neuen Bestätigungscode an {{email}} geschickt. Der alte funktioniert nicht mehr.",
+        "code": "Bestätigungscode",
+        "confirm": "E-Mail bestätigen",
+        "checkingCode": "Wird geprüft …",
+        "resend": "Neuen Code senden",
+        "changeEmail": "Adresse ändern",
+        "loading": "Einen Moment …",
+        "failed": "Deine E-Mail-Adresse konnte nicht geprüft werden.",
+        "retry": "Erneut versuchen",
+        "confirmed": "E-Mail bestätigt:",
+        "signOut": "Abmelden",
+        "problem": {
+            "invalidEmail": "Gib die ganze E-Mail-Adresse ein, zum Beispiel anna@example.com.",
+            "incompleteCode": "Der Code hat {{digits}} Ziffern. Gib alle ein.",
+            "wrongCode": "Dieser Code ist falsch oder funktioniert nicht mehr. Prüfe die Ziffern oder sende einen neuen Code.",
+            "tooSoon": "Der letzte Code ist noch keine Minute alt. Sieh im Postfach und im Spam nach. Gleich kannst du einen neuen senden.",
+            "tooMany": "Zu viele Versuche. Versuch es später noch einmal.",
+            "unavailable": "Etwas ist schiefgelaufen. Versuch es gleich noch einmal."
+        }
+    },
     "opensInNewTab": "(öffnet in neuem Tab)",
     "close": "Schließen",
     "services": {
