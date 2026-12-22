@@ -1,6 +1,6 @@
 import { act, screen } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { carePath, policyPath } from '../data/links.ts'
+import { bookingPath, carePath, policyPath } from '../data/links.ts'
 import Contact from '../sections/Contact.tsx'
 import Hero from '../sections/Hero.tsx'
 import Services from '../sections/Services.tsx'
@@ -119,4 +119,12 @@ it('is plain glass on a page where no section declares a look', () => {
         </>,
     )
     expect(header()).toEqual(plainGlass)
+})
+
+it.each([
+    ['/', 'Umów wizytę', bookingPath],
+    ['/de', 'Termin buchen', `/de${bookingPath}`],
+])('leads from %s to the booking page', (path, name, href) => {
+    renderPart(<Header />, path)
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
 })

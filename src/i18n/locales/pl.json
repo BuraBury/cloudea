@@ -31,9 +31,7 @@
     "booking": {
         "heading": "Umów wizytę",
         "booksy": "Zarezerwuj na Booksy",
-        "booksyHint": "Wybierz wolny termin online",
         "whatsapp": "Napisz na WhatsApp",
-        "whatsappHint": "Zapytaj i ustal termin",
         "whatsappMessage": "Dzień dobry, chcę umówić wizytę."
     },
     "bookingForm": {

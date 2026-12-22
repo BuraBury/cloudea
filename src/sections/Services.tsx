@@ -1,12 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import LengthGuide from '../components/LengthGuide.tsx'
-import PrivacyLink from '../components/PrivacyLink.tsx'
+import PolicyLinks from '../components/PolicyLinks.tsx'
 import Price from '../components/Price.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
-import { policyPath } from '../data/links.ts'
 import { serviceCategories } from '../data/services.ts'
-import { useLocalizedPath } from '../hooks/useLocalizedPath.ts'
-import { isPrivacyLinkShown } from '../lib/privacyLink.ts'
 
 type Category = (typeof serviceCategories)[number]
 
@@ -43,31 +40,6 @@ function CategoryPrices({ category }: { category: Category }) {
     )
 }
 
-function PolicyLink() {
-    const { t } = useTranslation()
-    const href = useLocalizedPath(policyPath)
-
-    return (
-        <a href={href} className="text-link">
-            {t('policy.link')}
-        </a>
-    )
-}
-
-function DocumentLinks() {
-    return (
-        <>
-            <PolicyLink />
-            {isPrivacyLinkShown() && (
-                <>
-                    {' · '}
-                    <PrivacyLink className="text-link" />
-                </>
-            )}
-        </>
-    )
-}
-
 function Notes() {
     const { t } = useTranslation()
 
@@ -75,7 +47,8 @@ function Notes() {
         <ul className="mt-section grid gap-6 leading-relaxed text-brown/80 md:grid-cols-2 md:gap-16">
             {notes.map((note) => (
                 <li key={note} className="mx-5 border-l border-brown pl-5 md:max-w-sm">
-                    {t(`services.note.${note}`)} {note === notes.at(-1) && <DocumentLinks />}
+                    {t(`services.note.${note}`)}{' '}
+                    {note === notes.at(-1) && <PolicyLinks className="text-link" />}
                 </li>
             ))}
         </ul>
