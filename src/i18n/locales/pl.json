@@ -95,7 +95,6 @@
         "failed": "Nie udało się sprawdzić Twojego adresu e-mail.",
         "retry": "Spróbuj ponownie",
         "confirmed": "E-mail potwierdzony:",
-        "signOut": "Wyloguj się",
         "problem": {
             "invalidEmail": "Wpisz pełny adres e-mail, na przykład ania@example.com.",
             "incompleteCode": "Kod ma {{digits}} cyfr. Wpisz wszystkie.",
