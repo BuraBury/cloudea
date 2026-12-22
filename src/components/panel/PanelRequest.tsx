@@ -3,6 +3,7 @@ import { useSalonTimeFormat } from '../../hooks/useDateFormat.ts'
 import { useDuration } from '../../hooks/useDuration.ts'
 import { useSending } from '../../hooks/useSending.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
+import { minuteMs } from '../../lib/calendarRules.ts'
 import { hourAndMinute } from '../../lib/formats.ts'
 import { sendAnswer } from '../../lib/panel.ts'
 import type { AnswerResult, PanelVisit, RequestAnswer } from '../../lib/panelRules.ts'
@@ -16,7 +17,7 @@ const hourMinutes = 60
 
 function TimeLeft({ until, now }: { until: string; now: number }) {
     const left = Date.parse(until) - now
-    const minutes = Math.floor(left / 60_000)
+    const minutes = Math.floor(left / minuteMs)
     const isLong = minutes >= hourMinutes
     const duration = useDuration(isLong ? minutes - (minutes % hourMinutes) : minutes)
 
