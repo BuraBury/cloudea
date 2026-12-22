@@ -1,4 +1,4 @@
-import { randomBytes, randomInt } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import {
@@ -22,6 +22,7 @@ import {
     signedInBrowser,
     type Browser,
 } from '../../test/serverBrowser.ts'
+import { randomYearFor } from '../../test/testYears.ts'
 
 const rules = vi.hoisted(() => ({ isPublic: false, needConfirmation: true }))
 
@@ -44,8 +45,7 @@ vi.mock('../../lib/visitEmails.server', () => ({ sendVisitEmails: () => {} }))
 const hourMs = 60 * 60 * 1000
 const dayMs = 24 * hourMs
 
-// A random far year keeps test runs that share the database out of each other's way.
-let year = randomInt(2100, 8900)
+let year = randomYearFor('visit-requests')
 let friday: number
 let monday: number
 
