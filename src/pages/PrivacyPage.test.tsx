@@ -1,6 +1,6 @@
 import { cleanup, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { bookingPath, business, privacyPath } from '../data/links.ts'
+import { booksyUrls, bookingPath, business, privacyPath } from '../data/links.ts'
 import { renderAt } from '../test/renderAt.tsx'
 
 const booking = vi.hoisted(() => ({ isPublic: false }))
@@ -37,6 +37,23 @@ it('is linked online only once booking is public', async () => {
     booking.isPublic = true
     await renderAt('/')
     expect(addresses()).toEqual([privacyPath, privacyPath])
+})
+
+it('leads to Booksy instead of booking until booking is public', async () => {
+    const bookingLinks = () => document.querySelectorAll(`a[href^="${bookingPath}"]`)
+    const booksyLinks = () => screen.queryAllByRole('link', { name: /^Umów wizytę/ })
+    vi.stubEnv('DEV', false)
+    await renderAt('/')
+    expect(bookingLinks()).toHaveLength(0)
+    expect(booksyLinks().map((link) => link.getAttribute('href'))).toEqual([
+        booksyUrls.pl,
+        booksyUrls.pl,
+    ])
+
+    cleanup()
+    booking.isPublic = true
+    await renderAt('/')
+    expect(bookingLinks().length).toBeGreaterThan(2)
 })
 
 it('lets search engines index booking once it is public', async () => {
