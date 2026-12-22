@@ -1,4 +1,5 @@
 import { waitUntil } from 'cloudflare:workers'
+import { minutesBetween } from './calendarRules.ts'
 import { sendEmail, type Delivery, type Email } from './email.server'
 import { panelEmails } from './panel.server'
 import { createSupabaseClient, databaseTimeout, errorCause, type Supabase } from './supabase.server'
@@ -10,12 +11,17 @@ import {
     type SalonEmailKind,
 } from './visitEmails.ts'
 
+type EntryDetails = Pick<EmailedVisit, 'start' | 'status' | 'expiresAt'>
+
+type ClientDetails = Pick<EmailedVisit, 'name' | 'phone' | 'email'>
+
 type RecordedEmail = {
     id: number
     kind: ClientEmailKind | SalonEmailKind
     attempts: number
-    visit: Omit<EmailedVisit, 'start' | 'status' | 'expiresAt'> & {
-        entry: Pick<EmailedVisit, 'start' | 'status' | 'expiresAt'>
+    visit: Omit<EmailedVisit, keyof EntryDetails | keyof ClientDetails | 'minutes'> & {
+        entry: EntryDetails & { end: string }
+        client: ClientDetails
     }
 }
 
@@ -30,7 +36,7 @@ async function claimEmails(supabase: Supabase, which: Which): Promise<RecordedEm
     const { data } = await supabase
         .rpc('claim_visit_emails', { seen_at: now(), ...which })
         .select(
-            'id, kind, attempts, visit:visits(items, price, minutes, name, phone, email, message, language, declineMessage:decline_message, cancelMessage:cancel_message, entry:calendar_entries(start:starts_at, status, expiresAt:expires_at))',
+            'id, kind, attempts, visit:visits(items, price, message, language, declineMessage:decline_message, cancelMessage:cancel_message, client:clients(name, phone, email), entry:calendar_entries(start:starts_at, end:ends_at, status, expiresAt:expires_at))',
         )
         .abortSignal(databaseTimeout())
         .overrideTypes<any, { merge: false }>()
@@ -38,8 +44,10 @@ async function claimEmails(supabase: Supabase, which: Which): Promise<RecordedEm
     return data
 }
 
-function writeEmail({ kind, visit: { entry, ...details } }: RecordedEmail): Email | undefined {
-    const visit = { ...details, ...entry }
+function writeEmail({ kind, visit: saved }: RecordedEmail): Email | undefined {
+    const { client, entry, ...details } = saved
+    const { end, ...times } = entry
+    const visit = { ...details, ...client, ...times, minutes: minutesBetween(entry.start, end) }
     if (kind === 'newRequest' || kind === 'unanswered') {
         return { to: panelEmails(), ...salonEmail(kind, visit) }
     }

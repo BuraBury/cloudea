@@ -8,7 +8,7 @@ import {
 } from '../../data/links.ts'
 import type { PanelCalendar } from '../../lib/panelCalendar.ts'
 import type { AnswerResult, PanelVisit } from '../../lib/panelRules.ts'
-import { query } from '../../test/localDatabase.ts'
+import { query, removeEntries } from '../../test/localDatabase.ts'
 import { browser, removeClients, signedInBrowser, type Browser } from '../../test/serverBrowser.ts'
 
 vi.mock('../../lib/visitEmails.server', () => ({ sendVisitEmails: () => {} }))
@@ -36,25 +36,27 @@ const onFriday = (hour: number) => new Date(friday + (hour - 1) * hourMs).toISOS
 
 let klaudia: Browser
 let ania: Browser
-let clientId: string
+let aniaEmail: string
 
 async function request(hour: number, message = '') {
-    const name = `Ania ${testRun} ${year} ${hour}`
+    const start = onFriday(hour)
     const response = await ania.post(visitRequestPath, {
         key: randomBytes(16).toString('hex'),
         selection: { styling: 'strengthening' },
-        start: onFriday(hour),
-        details: { name, phone, message },
+        start,
+        details: { name: `Ania ${testRun}`, phone, message },
         language: 'de',
     })
     expect(response.status).toBe(200)
-    return (await visits()).find((visit) => visit.name === name)!
+    return (await visits()).find((visit) => Date.parse(visit.start) === Date.parse(start))!
 }
 
 async function visits() {
     const response = await klaudia.get(panelVisitsPath)
     const { visits: all }: { visits: PanelVisit[] } = await response.json()
-    return all.filter(({ name }) => name?.startsWith(`Ania ${testRun} ${year} `))
+    return all.filter(
+        ({ name, start }) => name === `Ania ${testRun}` && start.startsWith(`${year}-`),
+    )
 }
 
 async function answer(body: object, client = klaudia) {
@@ -80,10 +82,7 @@ beforeAll(async () => {
     klaudia = panel.client
     ania = client.client
     vi.stubEnv('PANEL_EMAILS', panel.email)
-    const [{ id }] = await query<{ id: string }>(
-        `select id from auth.users where email = '${client.email}'`,
-    )
-    clientId = id
+    aniaEmail = client.email
 })
 
 beforeEach(moveToNextYear)
@@ -95,10 +94,12 @@ afterEach(() => {
 afterAll(async () => {
     vi.useRealTimers()
     vi.unstubAllEnvs()
-    await query(`
-        delete from calendar_entries
-        where id in (select entry_id from visits where client_id = '${clientId}')
-        returning id`)
+    await removeEntries(`
+        id in (
+            select entry_id from visits
+            join clients on clients.id = visits.client_id
+            where email = '${aniaEmail}'
+        )`)
     await removeClients()
 })
 

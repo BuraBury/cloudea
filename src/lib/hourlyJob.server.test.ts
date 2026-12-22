@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { panelVisitChangesPath, panelVisitsPath, siteUrl, visitRequestPath } from '../data/links.ts'
 import worker from '../server.ts'
 import { finishBackgroundWork } from '../test/backgroundWork.ts'
-import { query } from '../test/localDatabase.ts'
+import { query, removeEntries } from '../test/localDatabase.ts'
 import { newAddress, removeClients, signedInBrowser, type Browser } from '../test/serverBrowser.ts'
 import type { Delivery, Email } from './email.server.ts'
 import type { PanelCalendar } from './panelCalendar.ts'
@@ -102,9 +102,7 @@ beforeEach(() => {
 })
 
 afterEach(async () => {
-    await query(`
-        delete from calendar_entries
-        where starts_at between '${year}-01-01' and '${year}-12-31' returning id`)
+    await removeEntries(`starts_at between '${year}-01-01' and '${year}-12-31'`)
     mail.sent = []
     mail.deliver = () => 'sent'
     vi.restoreAllMocks()

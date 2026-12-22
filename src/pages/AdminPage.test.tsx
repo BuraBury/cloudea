@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
     panelBlocksPath,
+    panelClientsPath,
     panelTourPath,
     panelHoursPath,
     panelVisitChangesPath,
@@ -53,6 +54,7 @@ const berta: PanelVisit = {
 const answers = new Map<string, () => Response>()
 const answer = vi.fn<(body: unknown) => Response>()
 const heading = (name: string) => screen.findByRole('heading', { level: 1, name })
+const emailLabel = 'Adres e-mail (opcjonalnie)'
 const field = (name: string) => screen.findByRole('textbox', { name })
 
 beforeEach(() => {
@@ -648,6 +650,71 @@ describe('the calendar', () => {
                 client: { name: 'Ola', phone: '123456789', email: '', language: 'pl' },
             },
         })
+    })
+
+    it('suggests a known client while the phone number is typed', async () => {
+        const ola = { id: 7, name: 'Ola', phone: '+48 512 345 678', email: null }
+        const saved = { ...ola, hasConfirmedEmail: false }
+        answer.mockImplementation(() => Response.json({ clients: [saved] }))
+        await openCalendar()
+        await press('Dodaj wizytę')
+        await userEvent.click(screen.getByRole('radio', { name: /^Wzmocnienie/ }))
+        await userEvent.type(await field('Imię klientki'), 'Iza')
+        await userEvent.type(await field(emailLabel), 'nowy@example.com')
+        await userEvent.type(await field('Numer telefonu'), '512345678')
+        await userEvent.click(await screen.findByRole('button', { name: /^Ola/ }))
+        expect(lastRequest()).toEqual({
+            path: panelClientsPath,
+            body: { phone: '512345678', email: 'nowy@example.com' },
+        })
+        expect(await field('Imię klientki')).toHaveValue('Ola')
+
+        await press('To inna klientka')
+        expect(await field('Imię klientki')).toHaveValue('Iza')
+        expect(await field('Imię klientki')).toHaveFocus()
+        await userEvent.click(await screen.findByRole('button', { name: /^Ola/ }))
+        answer.mockImplementation(() => Response.json({}))
+        await press('Zapisz wizytę')
+        expect(lastRequest().body).toMatchObject({
+            clientId: 7,
+            client: { name: 'Ola', phone: '+48 512 345 678', email: 'nowy@example.com' },
+        })
+    })
+
+    it('says that a visit with a known email goes to that client', async () => {
+        const ola = { id: 7, name: 'Ola', phone: '512345678', email: 'ola@example.com' }
+        answer.mockImplementation(() =>
+            Response.json({ clients: [{ ...ola, hasConfirmedEmail: false }] }),
+        )
+        await openCalendar()
+        await press('Dodaj wizytę')
+        await userEvent.type(await field(emailLabel), 'Ola@example.com')
+        expect(await screen.findByText(/^Ten adres e-mail ma już Ola\./)).toBeVisible()
+    })
+
+    it('stops a quick save once when the client is already known', async () => {
+        const ola = { id: 7, name: 'Ola', phone: '512345678', email: 'ola@example.com' }
+        const clients = [{ ...ola, hasConfirmedEmail: true }]
+        answer.mockImplementation((body) =>
+            Response.json(Object(body).change === 'add' ? {} : { clients }),
+        )
+        await openCalendar()
+        await press('Dodaj wizytę')
+        await userEvent.click(screen.getByRole('radio', { name: /^Wzmocnienie/ }))
+        await userEvent.type(await field('Imię klientki'), 'Ola')
+        fireEvent.change(await field('Numer telefonu'), { target: { value: '512345678' } })
+        await press('Zapisz wizytę')
+        expect(await screen.findByText(/^Masz już taką klientkę/)).toBeVisible()
+        expect(lastRequest().path).toBe(panelClientsPath)
+
+        await userEvent.click(screen.getByRole('button', { name: /^Ola/ }))
+        expect(await field(emailLabel)).toHaveAttribute('readonly')
+        // Longer than the pause after which the form searches.
+        await new Promise((resolve) => setTimeout(resolve, 500))
+        await press('To inna klientka')
+        await press('Zapisz wizytę')
+        expect(lastRequest()).toMatchObject({ path: panelVisitChangesPath })
+        expect(lastRequest().body).not.toHaveProperty('clientId')
     })
 
     it('moves a visit and names the old time to free in Booksy', async () => {

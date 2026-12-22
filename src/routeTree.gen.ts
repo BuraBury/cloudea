@@ -24,6 +24,7 @@ import { Route as privacyRouteImport } from './routes/privacy'
 import { Route as policyRouteImport } from './routes/policy'
 import { Route as bookingRouteImport } from './routes/booking'
 import { Route as apiPanelBlocksRouteImport } from './routes/api/panel-blocks'
+import { Route as apiPanelClientsRouteImport } from './routes/api/panel-clients'
 import { Route as apiPanelHoursRouteImport } from './routes/api/panel-hours'
 import { Route as apiPanelTourRouteImport } from './routes/api/panel-tour'
 import { Route as apiPanelVisitChangesRouteImport } from './routes/api/panel-visit-changes'
@@ -104,6 +105,11 @@ const apiPanelBlocksRoute = apiPanelBlocksRouteImport.update({
   path: '/api/panel/blocks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const apiPanelClientsRoute = apiPanelClientsRouteImport.update({
+  id: '/api/panel/clients',
+  path: '/api/panel/clients',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const apiPanelHoursRoute = apiPanelHoursRouteImport.update({
   id: '/api/panel/hours',
   path: '/api/panel/hours',
@@ -141,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/{-$language}/regulamin': typeof policyRoute
   '/{-$language}/rezerwacja': typeof bookingRoute
   '/api/panel/blocks': typeof apiPanelBlocksRoute
+  '/api/panel/clients': typeof apiPanelClientsRoute
   '/api/panel/hours': typeof apiPanelHoursRoute
   '/api/panel/tour': typeof apiPanelTourRoute
   '/api/panel/visit-changes': typeof apiPanelVisitChangesRoute
@@ -161,6 +168,7 @@ export interface FileRoutesByTo {
   '/{-$language}/regulamin': typeof policyRoute
   '/{-$language}/rezerwacja': typeof bookingRoute
   '/api/panel/blocks': typeof apiPanelBlocksRoute
+  '/api/panel/clients': typeof apiPanelClientsRoute
   '/api/panel/hours': typeof apiPanelHoursRoute
   '/api/panel/tour': typeof apiPanelTourRoute
   '/api/panel/visit-changes': typeof apiPanelVisitChangesRoute
@@ -183,6 +191,7 @@ export interface FileRoutesById {
   '/{-$language}/regulamin': typeof policyRoute
   '/{-$language}/rezerwacja': typeof bookingRoute
   '/api/panel/blocks': typeof apiPanelBlocksRoute
+  '/api/panel/clients': typeof apiPanelClientsRoute
   '/api/panel/hours': typeof apiPanelHoursRoute
   '/api/panel/tour': typeof apiPanelTourRoute
   '/api/panel/visit-changes': typeof apiPanelVisitChangesRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/{-$language}/regulamin'
     | '/{-$language}/rezerwacja'
     | '/api/panel/blocks'
+    | '/api/panel/clients'
     | '/api/panel/hours'
     | '/api/panel/tour'
     | '/api/panel/visit-changes'
@@ -226,6 +236,7 @@ export interface FileRouteTypes {
     | '/{-$language}/regulamin'
     | '/{-$language}/rezerwacja'
     | '/api/panel/blocks'
+    | '/api/panel/clients'
     | '/api/panel/hours'
     | '/api/panel/tour'
     | '/api/panel/visit-changes'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/{-$language}/regulamin'
     | '/{-$language}/rezerwacja'
     | '/api/panel/blocks'
+    | '/api/panel/clients'
     | '/api/panel/hours'
     | '/api/panel/tour'
     | '/api/panel/visit-changes'
@@ -264,6 +276,7 @@ export interface RootRouteChildren {
   apiStatusRoute: typeof apiStatusRoute
   apiVisitRequestsRoute: typeof apiVisitRequestsRoute
   apiPanelBlocksRoute: typeof apiPanelBlocksRoute
+  apiPanelClientsRoute: typeof apiPanelClientsRoute
   apiPanelHoursRoute: typeof apiPanelHoursRoute
   apiPanelTourRoute: typeof apiPanelTourRoute
   apiPanelVisitChangesRoute: typeof apiPanelVisitChangesRoute
@@ -377,6 +390,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof apiPanelBlocksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/panel/clients': {
+      id: '/api/panel/clients'
+      path: '/api/panel/clients'
+      fullPath: '/api/panel/clients'
+      preLoaderRoute: typeof apiPanelClientsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/panel/hours': {
       id: '/api/panel/hours'
       path: '/api/panel/hours'
@@ -439,6 +459,7 @@ const rootRouteChildren: RootRouteChildren = {
   apiStatusRoute: apiStatusRoute,
   apiVisitRequestsRoute: apiVisitRequestsRoute,
   apiPanelBlocksRoute: apiPanelBlocksRoute,
+  apiPanelClientsRoute: apiPanelClientsRoute,
   apiPanelHoursRoute: apiPanelHoursRoute,
   apiPanelTourRoute: apiPanelTourRoute,
   apiPanelVisitChangesRoute: apiPanelVisitChangesRoute,
