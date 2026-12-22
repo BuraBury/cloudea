@@ -89,6 +89,8 @@
         "checkingCode": "Sprawdzam…",
         "resend": "Wyślij nowy kod",
         "changeEmail": "Zmień adres",
+        "change": "Zmień",
+        "cancel": "Anuluj",
         "loading": "Chwileczkę…",
         "failed": "Nie udało się sprawdzić Twojego adresu e-mail.",
         "retry": "Spróbuj ponownie",

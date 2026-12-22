@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
     bookingPath,
     freeTimesPath,
@@ -178,6 +178,50 @@ it('changes the address, and accepts the last code when a new one is too soon', 
     await userEvent.keyboard('{Enter}')
     expect(await codeField()).toHaveFocus()
     expect(await codeField()).toHaveAccessibleDescription(/^Ostatni kod wysłałam/)
+})
+
+describe('changing the confirmed address', () => {
+    const otherEmail = 'ola@example.com'
+    const name = () => screen.findByRole('textbox', { name: 'Imię' })
+
+    async function openChange() {
+        answers.set(sessionPath, signedIn)
+        await openSignIn()
+        expect(await screen.findByText(email)).toBeVisible()
+        await userEvent.type(await name(), 'Ania')
+        await press('Zmień adres')
+        expect(await emailField()).toHaveFocus()
+        expect(await emailField()).toHaveValue(email)
+        expect(screen.queryByRole('textbox', { name: 'Imię' })).toBeNull()
+    }
+
+    it('confirms another address with a code and keeps the details', async () => {
+        await openChange()
+        answers.set(signInPath, () => Response.json({ email: otherEmail }))
+        await userEvent.clear(await emailField())
+        await userEvent.type(await emailField(), `${otherEmail}{Enter}`)
+        await userEvent.type(await codeField(), '12345678{Enter}')
+
+        expect(await name()).toHaveValue('Ania')
+        expect(screen.getByText(otherEmail)).toBeVisible()
+        expect(screen.queryByText(email)).toBeNull()
+        expect(sentTo(signInPath)).toEqual([{ email: otherEmail, code: '12345678' }])
+        expect(screen.getByRole('region', { name: 'Twoje dane' })).toHaveFocus()
+    })
+
+    it.each(['before', 'after'])('can be cancelled %s the code is sent', async (moment) => {
+        await openChange()
+        if (moment === 'after') {
+            await userEvent.keyboard('{Enter}')
+            await codeField()
+        }
+        await press('Anuluj')
+
+        expect(await name()).toHaveValue('Ania')
+        expect(screen.getByText(email)).toBeVisible()
+        expect(screen.queryByRole('button', { name: 'Anuluj' })).toBeNull()
+        expect(sentTo(signInPath)).toEqual([])
+    })
 })
 
 it('can check again after a failed start', async () => {
