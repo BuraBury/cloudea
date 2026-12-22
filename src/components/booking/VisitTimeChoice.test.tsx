@@ -20,7 +20,7 @@ const server = vi.fn<typeof fetch>()
 const summary = () => screen.getByRole('status')
 const radio = (name: string | RegExp) => screen.findByRole('radio', { name })
 const pick = async (...names: (string | RegExp)[]) => {
-    for (const name of names) await userEvent.click(await radio(name))
+    for (const name of names) await userEvent.click(await screen.findByLabelText(name))
 }
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
 const visitTime = () => within(screen.getByRole('group', { name: 'Termin' }))

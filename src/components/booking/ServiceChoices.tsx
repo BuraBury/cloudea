@@ -75,9 +75,9 @@ function RowText({ label, price, className }: RowTextProps) {
 }
 
 type ToggleRowProps = {
-    type: 'radio' | 'checkbox'
+    look: 'liquid-radio' | 'cross-checkbox'
     name: string
-    value?: string
+    value: string
     label: string
     price?: ServicePrice
     checked: boolean
@@ -85,7 +85,7 @@ type ToggleRowProps = {
     onChange: (checked: boolean) => void
 }
 
-function ToggleRow({ label, price, lockedReason, onChange, ...input }: ToggleRowProps) {
+function ToggleRow({ look, label, price, lockedReason, onChange, ...input }: ToggleRowProps) {
     const reasonId = useId()
 
     return (
@@ -95,10 +95,11 @@ function ToggleRow({ label, price, lockedReason, onChange, ...input }: ToggleRow
             >
                 <input
                     {...input}
+                    type="checkbox"
                     disabled={Boolean(lockedReason)}
                     aria-describedby={lockedReason && reasonId}
                     onChange={(event) => onChange(event.target.checked)}
-                    className={`size-5 shrink-0 enabled:cursor-pointer ${input.type === 'radio' ? 'liquid-radio' : 'cross-checkbox'}`}
+                    className={`size-5 shrink-0 enabled:cursor-pointer ${look}`}
                 />
                 <RowText label={label} price={price} className="max-xs:flex-wrap" />
             </label>
@@ -145,7 +146,7 @@ function OptionalRow({ service, selection, onChange }: Props & { service: Option
 
     return (
         <ToggleRow
-            type="checkbox"
+            look="cross-checkbox"
             name={service.id}
             value="true"
             label={t(`services.item.${service.id}`)}
@@ -207,24 +208,18 @@ function OneInCategory({ category, selection, onChange }: Props & { category: Ba
             legend={t(`services.category.${category.id}`)}
             note={category.id === 'styling' ? t('services.note.renewal') : undefined}
         >
-            <ToggleRow
-                type="radio"
-                name={category.id}
-                value=""
-                label={t(`bookingForm.none.${category.id}`)}
-                checked={!chosen}
-                onChange={() => onChange({ [category.id]: undefined })}
-            />
             {category.items.map(({ id, price }) => (
                 <div key={id} onChange={keepInView}>
                     <ToggleRow
-                        type="radio"
+                        look="liquid-radio"
                         name={category.id}
                         value={id}
                         label={t(`services.item.${id}`)}
                         price={price}
                         checked={chosen === id}
-                        onChange={() => onChange({ [category.id]: id })}
+                        onChange={(checked) =>
+                            onChange({ [category.id]: checked ? id : undefined })
+                        }
                     />
                     {chosen === id && price.kind === 'perLength' && (
                         <LengthChoice
