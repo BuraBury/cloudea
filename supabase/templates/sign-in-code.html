@@ -1,13 +1,74 @@
-<div lang="pl">
-    <p>Cześć! Twój kod potwierdzający z Cloudea Nail Studio:</p>
-    <p style="font-size: 28px; font-weight: bold; letter-spacing: 4px">{{ .Token }}</p>
-    <p>Kod jest ważny 10 minut i działa tylko raz. Nikomu go nie podawaj.</p>
-    <p>To nie Ty? Po prostu zignoruj tę wiadomość.</p>
-</div>
-<hr />
-<div lang="de">
-    <p>Hallo! Dein Bestätigungscode von Cloudea Nail Studio:</p>
-    <p style="font-size: 28px; font-weight: bold; letter-spacing: 4px">{{ .Token }}</p>
-    <p>Der Code ist 10 Minuten gültig und funktioniert nur einmal. Gib ihn niemandem weiter.</p>
-    <p>Du hast keinen Code angefordert? Dann ignoriere diese E-Mail einfach.</p>
+<style>
+    @font-face {
+        font-family: 'Jost';
+        src: url('https://cloudea-nails.com/email/jost-latin-wght-normal.woff2') format('woff2');
+        font-weight: 100 900;
+        unicode-range: U+0000-00FF, U+2000-206F, U+20AC;
+    }
+    @font-face {
+        font-family: 'Jost';
+        src: url('https://cloudea-nails.com/email/jost-latin-ext-wght-normal.woff2') format('woff2');
+        font-weight: 100 900;
+        unicode-range: U+0100-02FF, U+1E00-1EFF;
+    }
+</style>
+<div
+    style="
+        padding: 20px 12px;
+        background: #d2ccc2;
+        color: #352820;
+        font:
+            400 16px/1.5 Jost,
+            Futura,
+            'Century Gothic',
+            Roboto,
+            Arial,
+            sans-serif;
+    "
+>
+    <div
+        style="
+            max-width: 480px;
+            margin: 0 auto;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #e5e3da;
+        "
+    >
+        <div style="padding: 24px; background: #29211c; color: #e5e3da; text-align: center">
+            <img
+                src="https://cloudea-nails.com/email/logo.png"
+                alt="Cloudea Nail Studio"
+                width="246"
+                height="72"
+                style="display: inline-block; max-width: 100%; height: auto; vertical-align: top"
+            />
+        </div>
+        <div style="padding: 32px 24px 28px">
+            <p lang="pl" style="margin: 0">Cześć! Oto Twój kod potwierdzający.</p>
+            <p lang="de" style="margin: 0 0 24px">Hallo! Hier ist dein Bestätigungscode.</p>
+            <p
+                style="
+                    margin: 0 0 24px;
+                    padding: 20px;
+                    border-radius: 2px;
+                    background: #879ead;
+                    text-align: center;
+                    font-size: 28px;
+                    font-weight: 600;
+                    letter-spacing: 4px;
+                "
+            >
+                {{ .Token }}
+            </p>
+            <p lang="pl" style="margin: 0 0 16px">
+                Kod jest ważny 10 minut i działa tylko raz. Nikomu go nie podawaj. To nie Ty? Po
+                prostu zignoruj tę wiadomość.
+            </p>
+            <p lang="de" style="margin: 0">
+                Der Code ist 10 Minuten gültig und funktioniert nur einmal. Gib ihn niemandem
+                weiter. Du hast keinen Code angefordert? Dann ignoriere diese E-Mail einfach.
+            </p>
+        </div>
+    </div>
 </div>
