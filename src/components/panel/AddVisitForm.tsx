@@ -76,7 +76,7 @@ export default function AddVisitForm({ title, day, hours, onSaved, onFailed, onC
     const [client, setClient] = useState<ClientContact>({ name: '', phone: '', email: '' })
     const [typedClient, setTypedClient] = useState(client)
     const [chosenClient, setChosenClient] = useState<KnownClient>()
-    const { knownClients, findUnseen } = useKnownClients(client)
+    const { knownClients, findUnseen } = useKnownClients(chosenClient ? typedClient : client)
     const [language, setLanguage] = useState<Language>('pl')
     const [invalidFields, setInvalidFields] = useState<ContactField[]>([])
     const [isSending, setIsSending] = useState(false)

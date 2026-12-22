@@ -694,8 +694,9 @@ describe('the calendar', () => {
 
     it('stops a quick save once when the client is already known', async () => {
         const ola = { id: 7, name: 'Ola', phone: '512345678', email: 'ola@example.com' }
-        answer.mockImplementation(() =>
-            Response.json({ clients: [{ ...ola, hasConfirmedEmail: true }] }),
+        const clients = [{ ...ola, hasConfirmedEmail: true }]
+        answer.mockImplementation((body) =>
+            Response.json(Object(body).change === 'add' ? {} : { clients }),
         )
         await openCalendar()
         await press('Dodaj wizytę')
@@ -708,8 +709,9 @@ describe('the calendar', () => {
 
         await userEvent.click(screen.getByRole('button', { name: /^Ola/ }))
         expect(await field(emailLabel)).toHaveAttribute('readonly')
+        // Longer than the pause after which the form searches.
+        await new Promise((resolve) => setTimeout(resolve, 500))
         await press('To inna klientka')
-        answer.mockImplementation(() => Response.json({}))
         await press('Zapisz wizytę')
         expect(lastRequest()).toMatchObject({ path: panelVisitChangesPath })
         expect(lastRequest().body).not.toHaveProperty('clientId')
