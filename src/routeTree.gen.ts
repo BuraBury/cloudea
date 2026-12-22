@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as adminRouteImport } from './routes/admin'
 import { Route as languageRouteImport } from './routes/language'
 import { Route as apiFreeTimesRouteImport } from './routes/api/free-times'
-import { Route as apiPanelRouteImport } from './routes/api/panel'
 import { Route as apiSessionRouteImport } from './routes/api/session'
 import { Route as apiSignInRouteImport } from './routes/api/sign-in'
 import { Route as apiSignInCodeRouteImport } from './routes/api/sign-in-code'
@@ -24,6 +23,7 @@ import { Route as nailCareRouteImport } from './routes/nail-care'
 import { Route as privacyRouteImport } from './routes/privacy'
 import { Route as policyRouteImport } from './routes/policy'
 import { Route as bookingRouteImport } from './routes/booking'
+import { Route as apiPanelVisitsRouteImport } from './routes/api/panel-visits'
 
 const adminRoute = adminRouteImport.update({
   id: '/admin',
@@ -38,11 +38,6 @@ const languageRoute = languageRouteImport.update({
 const apiFreeTimesRoute = apiFreeTimesRouteImport.update({
   id: '/api/free-times',
   path: '/api/free-times',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const apiPanelRoute = apiPanelRouteImport.update({
-  id: '/api/panel',
-  path: '/api/panel',
   getParentRoute: () => rootRouteImport,
 } as any)
 const apiSessionRoute = apiSessionRouteImport.update({
@@ -100,13 +95,17 @@ const bookingRoute = bookingRouteImport.update({
   path: '/rezerwacja',
   getParentRoute: () => languageRoute,
 } as any)
+const apiPanelVisitsRoute = apiPanelVisitsRouteImport.update({
+  id: '/api/panel/visits',
+  path: '/api/panel/visits',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/admin': typeof adminRoute
   '/{-$language}': typeof languageRouteWithChildren
   '/{-$language}/': typeof homeRoute
   '/api/free-times': typeof apiFreeTimesRoute
-  '/api/panel': typeof apiPanelRoute
   '/api/session': typeof apiSessionRoute
   '/api/sign-in': typeof apiSignInRoute
   '/api/sign-in-code': typeof apiSignInCodeRoute
@@ -117,12 +116,12 @@ export interface FileRoutesByFullPath {
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
   '/{-$language}/regulamin': typeof policyRoute
   '/{-$language}/rezerwacja': typeof bookingRoute
+  '/api/panel/visits': typeof apiPanelVisitsRoute
 }
 export interface FileRoutesByTo {
   '/admin': typeof adminRoute
   '/{-$language}': typeof homeRoute
   '/api/free-times': typeof apiFreeTimesRoute
-  '/api/panel': typeof apiPanelRoute
   '/api/session': typeof apiSessionRoute
   '/api/sign-in': typeof apiSignInRoute
   '/api/sign-in-code': typeof apiSignInCodeRoute
@@ -133,6 +132,7 @@ export interface FileRoutesByTo {
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
   '/{-$language}/regulamin': typeof policyRoute
   '/{-$language}/rezerwacja': typeof bookingRoute
+  '/api/panel/visits': typeof apiPanelVisitsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -140,7 +140,6 @@ export interface FileRoutesById {
   '/{-$language}': typeof languageRouteWithChildren
   '/{-$language}/': typeof homeRoute
   '/api/free-times': typeof apiFreeTimesRoute
-  '/api/panel': typeof apiPanelRoute
   '/api/session': typeof apiSessionRoute
   '/api/sign-in': typeof apiSignInRoute
   '/api/sign-in-code': typeof apiSignInCodeRoute
@@ -151,6 +150,7 @@ export interface FileRoutesById {
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
   '/{-$language}/regulamin': typeof policyRoute
   '/{-$language}/rezerwacja': typeof bookingRoute
+  '/api/panel/visits': typeof apiPanelVisitsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -159,7 +159,6 @@ export interface FileRouteTypes {
     | '/{-$language}'
     | '/{-$language}/'
     | '/api/free-times'
-    | '/api/panel'
     | '/api/session'
     | '/api/sign-in'
     | '/api/sign-in-code'
@@ -170,12 +169,12 @@ export interface FileRouteTypes {
     | '/{-$language}/polityka-prywatnosci'
     | '/{-$language}/regulamin'
     | '/{-$language}/rezerwacja'
+    | '/api/panel/visits'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/admin'
     | '/{-$language}'
     | '/api/free-times'
-    | '/api/panel'
     | '/api/session'
     | '/api/sign-in'
     | '/api/sign-in-code'
@@ -186,13 +185,13 @@ export interface FileRouteTypes {
     | '/{-$language}/polityka-prywatnosci'
     | '/{-$language}/regulamin'
     | '/{-$language}/rezerwacja'
+    | '/api/panel/visits'
   id:
     | '__root__'
     | '/admin'
     | '/{-$language}'
     | '/{-$language}/'
     | '/api/free-times'
-    | '/api/panel'
     | '/api/session'
     | '/api/sign-in'
     | '/api/sign-in-code'
@@ -203,19 +202,20 @@ export interface FileRouteTypes {
     | '/{-$language}/polityka-prywatnosci'
     | '/{-$language}/regulamin'
     | '/{-$language}/rezerwacja'
+    | '/api/panel/visits'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   adminRoute: typeof adminRoute
   languageRoute: typeof languageRouteWithChildren
   apiFreeTimesRoute: typeof apiFreeTimesRoute
-  apiPanelRoute: typeof apiPanelRoute
   apiSessionRoute: typeof apiSessionRoute
   apiSignInRoute: typeof apiSignInRoute
   apiSignInCodeRoute: typeof apiSignInCodeRoute
   apiSignOutRoute: typeof apiSignOutRoute
   apiStatusRoute: typeof apiStatusRoute
   apiVisitRequestsRoute: typeof apiVisitRequestsRoute
+  apiPanelVisitsRoute: typeof apiPanelVisitsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -239,13 +239,6 @@ declare module '@tanstack/react-router' {
       path: '/api/free-times'
       fullPath: '/api/free-times'
       preLoaderRoute: typeof apiFreeTimesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/panel': {
-      id: '/api/panel'
-      path: '/api/panel'
-      fullPath: '/api/panel'
-      preLoaderRoute: typeof apiPanelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/session': {
@@ -325,6 +318,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof bookingRouteImport
       parentRoute: typeof languageRoute
     }
+    '/api/panel/visits': {
+      id: '/api/panel/visits'
+      path: '/api/panel/visits'
+      fullPath: '/api/panel/visits'
+      preLoaderRoute: typeof apiPanelVisitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -352,13 +352,13 @@ const rootRouteChildren: RootRouteChildren = {
   adminRoute: adminRoute,
   languageRoute: languageRouteWithChildren,
   apiFreeTimesRoute: apiFreeTimesRoute,
-  apiPanelRoute: apiPanelRoute,
   apiSessionRoute: apiSessionRoute,
   apiSignInRoute: apiSignInRoute,
   apiSignInCodeRoute: apiSignInCodeRoute,
   apiSignOutRoute: apiSignOutRoute,
   apiStatusRoute: apiStatusRoute,
   apiVisitRequestsRoute: apiVisitRequestsRoute,
+  apiPanelVisitsRoute: apiPanelVisitsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
