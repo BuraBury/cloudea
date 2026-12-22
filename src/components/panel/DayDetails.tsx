@@ -1,12 +1,12 @@
 import type { ReactNode, SyntheticEvent } from 'react'
 import type { ChangedDay } from '../../lib/calendarRules.ts'
-import { openingHours } from '../../lib/formats.ts'
+import { formatHours } from '../../lib/formats.ts'
 import PlusMinusIcon from '../icons/PlusMinusIcon.tsx'
 import { daySummaryId } from './panelElements.ts'
 
 function changedHours({ hours }: ChangedDay) {
     if (!hours) return 'zamknięte'
-    return `otwarte ${openingHours(hours)}`
+    return `otwarte ${formatHours(hours)}`
 }
 
 // Closing the day above moves this one up, and not every browser corrects the scroll position.

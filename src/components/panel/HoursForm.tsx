@@ -3,7 +3,7 @@ import { useDaySpan } from '../../hooks/useDaySpan.ts'
 import { useSending } from '../../hooks/useSending.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { usualHours, type ChangedDay } from '../../lib/calendarRules.ts'
-import { openingHours } from '../../lib/formats.ts'
+import { formatHours } from '../../lib/formats.ts'
 import { changeHours } from '../../lib/panel.ts'
 import { longestSpan, hoursStep, visitsOutside, type DayHours } from '../../lib/panelCalendar.ts'
 import type { PanelVisit } from '../../lib/panelRules.ts'
@@ -17,7 +17,7 @@ const usualOpening = { opens: 8, closes: 20 }
 
 const hoursText = (day: number) => {
     const hours = usualHours(day)
-    return hours ? openingHours(hours) : 'zamknięte'
+    return hours ? formatHours(hours) : 'zamknięte'
 }
 
 function AffectedVisit({ visit }: { visit: PanelVisit }) {
