@@ -17,3 +17,5 @@ Run `npm run check` and fix what fails until it passes. The pre-commit hook is o
 ## Dependencies
 
 Add them with plain `npm install <package>`, which saves the exact version.
+
+Renovate updates them weekly and merges into `dev` by itself when the check passes, so don't update them as part of other work. Its Dependency Dashboard issue on GitHub lists what is waiting. A Renovate pull request with a failing check needs a person.
