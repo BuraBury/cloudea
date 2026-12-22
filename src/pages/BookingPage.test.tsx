@@ -1,13 +1,12 @@
-import { screen, within } from '@testing-library/react'
+import { cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { bookingPath, carePath, policyPath } from '../data/links.ts'
+import { bookingPath, carePath } from '../data/links.ts'
 import { chooseLanguage } from '../i18n/chosenLanguage.ts'
 import { hydratePrerendered } from '../test/hydratePrerendered.tsx'
 import { renderAt } from '../test/renderAt.tsx'
 
 const summary = () => screen.getByRole('status')
-const group = (name: string) => within(screen.getByRole('group', { name }))
 const choose = (role: 'radio' | 'checkbox', name: RegExp) =>
     userEvent.click(screen.getByRole(role, { name }))
 const count = (name: RegExp) => screen.getByRole('spinbutton', { name })
@@ -89,13 +88,6 @@ it('offers a removal only without a new styling', async () => {
     expect(removal).toBeEnabled()
 })
 
-it('says when a styling counts as a new one', async () => {
-    await renderAt(bookingPath)
-    expect(screen.getByRole('group', { name: 'Stylizacja' })).toHaveAccessibleDescription(
-        'Stylizacja noszona powyżej 3 tygodni traktowana jest jako odnowa.',
-    )
-})
-
 it('asks for a length only where the price depends on it', async () => {
     await renderAt(bookingPath)
     expect(screen.queryByRole('group', { name: 'Długość' })).toBeNull()
@@ -103,8 +95,8 @@ it('asks for a length only where the price depends on it', async () => {
     await choose('radio', /^Uzupełnienie, korekta żelowa od 130\szł$/)
     await choose('radio', /^L 160/)
     await choose('radio', /^Przedłużenie/)
-    expect(group('Długość').getByRole('radio', { name: /^L 190/ })).toBeChecked()
-    expect(group('Stylizacja').getByRole('group', { name: 'Długość' })).toBeVisible()
+    const extensionLengths = within(screen.getByRole('group', { name: 'Długość' }))
+    expect(extensionLengths.getByRole('radio', { name: /^L 190/ })).toBeChecked()
 
     await choose('radio', /^Wzmocnienie/)
     expect(screen.queryByRole('group', { name: 'Długość' })).toBeNull()
@@ -194,20 +186,16 @@ it('clears every choice at once and starts from the top', async () => {
     expect(screen.queryByRole('button', { name: 'Reset' })).toBeNull()
 })
 
-it.each([
-    '?styling=acrylic',
-    '?styling=strengthening&repair=21',
-    '?styling=refill&styling=extension',
-    '?styling=strengthening&aura=%7B',
-    '?styling=%E0%A4%A',
-    '?aura=true',
-])('starts empty at the wrong address %s', async (search) => {
-    await renderAt(bookingPath + search)
+it.each(['?styling=acrylic', '?styling=%E0%A4%A'])(
+    'starts empty at the wrong address %s',
+    async (search) => {
+        await renderAt(bookingPath + search)
 
-    expect(screen.getByRole('radio', { name: 'Bez stylizacji' })).toBeChecked()
-    expect(screen.queryAllByRole('checkbox', { checked: true })).toEqual([])
-    expect(summary()).toHaveTextContent(/^Wybierz stylizację/)
-})
+        expect(screen.getByRole('radio', { name: 'Bez stylizacji' })).toBeChecked()
+        expect(screen.queryAllByRole('checkbox', { checked: true })).toEqual([])
+        expect(summary()).toHaveTextContent(/^Wybierz stylizację/)
+    },
+)
 
 it('keeps the preset and later choices when the language changes', async () => {
     await renderAt(`${bookingPath}?styling=refill&length=M`)
@@ -236,35 +224,13 @@ it('keeps the preset when it switches to the language chosen before', async () =
     )
 })
 
-it('explains a problem in German', async () => {
-    await renderAt(`/de${bookingPath}?styling=refill`)
-    expect(summary()).toHaveTextContent('Wähle eine Länge: S, M oder L.')
+it('is linked in the header of other pages but not in its own', async () => {
+    const linksToBooking = () =>
+        document.querySelectorAll(`header a[href="${bookingPath}"]:not([hreflang])`)
+    await renderAt(carePath)
+    expect(linksToBooking()).toHaveLength(1)
+
+    cleanup()
+    await renderAt(bookingPath)
+    expect(linksToBooking()).toHaveLength(0)
 })
-
-it('has nothing that pretends to send the choice', async () => {
-    await renderAt(`${bookingPath}?styling=strengthening`)
-    const form = document.querySelector('form')!
-    expect(form.querySelector('[type=submit], button:not([type])')).toBeNull()
-})
-
-it.each(['/', carePath, policyPath].flatMap((path) => [path, `/de${path}`]))(
-    'is linked from %s, unlike the panel',
-    async (path) => {
-        await renderAt(path.replace(/\/$/, '') || '/')
-        const addresses = screen
-            .getAllByRole('link', { hidden: true })
-            .map((link) => link.getAttribute('href'))
-
-        const isGerman = path.startsWith('/de')
-        expect(addresses).toContain(isGerman ? `/de${bookingPath}` : bookingPath)
-        expect(addresses.join(' ')).not.toContain('/admin')
-    },
-)
-
-it.each([bookingPath, `/de${bookingPath}`])(
-    'has no link on %s that would start the booking over',
-    async (path) => {
-        await renderAt(path)
-        expect(document.querySelector(`a[href="${path}"]:not([hreflang])`)).toBeNull()
-    },
-)

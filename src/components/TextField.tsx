@@ -5,7 +5,7 @@ type FieldProps = { label: string; message?: string; isInvalid: boolean }
 type ControlProps = Pick<ComponentProps<'input'>, 'id' | 'aria-invalid' | 'aria-describedby'>
 
 const look =
-    'w-full rounded-xs border border-brown bg-beige px-4 autofill:shadow-[inset_0_0_0_3rem_var(--color-beige)] autofill:[-webkit-text-fill-color:var(--color-brown)] aria-invalid:border-2'
+    'w-full rounded-xs border border-brown bg-beige px-4 autofill:shadow-[inset_0_0_0_3rem_var(--color-beige)] autofill:[-webkit-text-fill-color:var(--color-brown)] aria-invalid:border-2 aria-invalid:border-red'
 
 function Field({
     label,
@@ -26,7 +26,7 @@ function Field({
                 'aria-invalid': isInvalid,
                 'aria-describedby': message && messageId,
             })}
-            <p id={messageId} aria-live="polite" className="leading-snug not-empty:mt-2">
+            <p id={messageId} aria-live="polite" className="leading-snug text-red not-empty:mt-2">
                 {message}
             </p>
         </div>

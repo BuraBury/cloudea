@@ -89,6 +89,8 @@
         "checkingCode": "Wird geprüft …",
         "resend": "Neuen Code senden",
         "changeEmail": "Adresse ändern",
+        "change": "Ändern",
+        "cancel": "Abbrechen",
         "loading": "Einen Moment …",
         "failed": "Deine E-Mail-Adresse konnte nicht geprüft werden.",
         "retry": "Erneut versuchen",
@@ -117,13 +119,13 @@
         },
         "invalid": {
             "name": "Gib deinen Vornamen ein.",
-            "phone": "Gib die ganze Telefonnummer ein, zum Beispiel 01512 3456789 oder +48 512 345 678.",
+            "phone": "Gib deine Telefonnummer ein.",
             "message": "Die Nachricht ist zu lang. Sie darf höchstens {{longest}} Zeichen haben."
         },
         "problem": {
             "notOpen": "Die Buchung über die Website ist noch nicht geöffnet.",
             "invalidRequest": "Die Website hat sich geändert. Lade sie neu und wähle deine Leistungen noch einmal.",
-            "limitReached": "Du hast schon zwei bevorstehende Termine oder Anfragen. Mehr sind gleichzeitig nicht möglich.",
+            "limitReached": "Du hast schon zwei bevorstehende Termine.",
             "unavailable": "Etwas ist schiefgelaufen. Sende es noch einmal, nichts wird doppelt gespeichert."
         }
     },

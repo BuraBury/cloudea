@@ -164,12 +164,13 @@ function CodeStep({ confirm, email, firstProblem, onChangeEmail, onSignedIn }: C
 
 type StepsProps = {
     texts: SignInTexts
+    initialEmail?: string
     startsFocused: boolean
     onSignedIn: (email: string) => void
 }
 
-function SignInSteps({ texts, startsFocused, onSignedIn }: StepsProps) {
-    const [email, setEmail] = useState('')
+function SignInSteps({ texts, initialEmail = '', startsFocused, onSignedIn }: StepsProps) {
+    const [email, setEmail] = useState(initialEmail)
     const [step, setStep] = useState<'start' | 'code' | 'changeEmail'>('start')
     const [firstProblem, setFirstProblem] = useState<SignInProblem>()
 
@@ -198,6 +199,27 @@ function SignInSteps({ texts, startsFocused, onSignedIn }: StepsProps) {
     )
 }
 
+function ConfirmedEmail({ email, onChange }: { email: string; onChange: () => void }) {
+    const { t } = useTranslation()
+
+    return (
+        <div className="mb-5">
+            <p>{t('signIn.email')}</p>
+            <div className="flex flex-wrap items-center gap-x-4">
+                <p className="min-w-0 font-medium wrap-anywhere">{email}</p>
+                <button
+                    type="button"
+                    onClick={onChange}
+                    aria-label={t('signIn.changeEmail')}
+                    className={textButton}
+                >
+                    {t('signIn.change')}
+                </button>
+            </div>
+        </div>
+    )
+}
+
 type Props = { session: Session; texts: SignInTexts; children?: ReactNode }
 
 export default function SignIn({ session, texts, children }: Props) {
@@ -205,10 +227,17 @@ export default function SignIn({ session, texts, children }: Props) {
     const section = useRef<HTMLElement>(null)
     const [hasSignedOut, setHasSignedOut] = useState(false)
     const [signOutFailed, setSignOutFailed] = useState(false)
+    const [wantsOtherEmail, setWantsOtherEmail] = useState(false)
     const { status, email, hasExpired = false } = session
+    const isChangingEmail = status === 'signedIn' && wantsOtherEmail
 
     const begin = (signedInEmail: string) => {
         session.begin(signedInEmail)
+        setWantsOtherEmail(false)
+        section.current?.focus()
+    }
+    const keepEmail = () => {
+        setWantsOtherEmail(false)
         section.current?.focus()
     }
     const end = async () => {
@@ -254,14 +283,25 @@ export default function SignIn({ session, texts, children }: Props) {
             <p aria-live="polite" className="leading-snug">
                 {signOutFailed && t('signIn.problem.unavailable')}
             </p>
-            {status === 'signedOut' && (
+            {(status === 'signedOut' || isChangingEmail) && (
                 <SignInSteps
                     texts={texts}
-                    startsFocused={hasSignedOut || hasExpired}
+                    initialEmail={email}
+                    startsFocused={hasSignedOut || hasExpired || isChangingEmail}
                     onSignedIn={begin}
                 />
             )}
-            {status === 'signedIn' && children}
+            {isChangingEmail && (
+                <button type="button" onClick={keepEmail} className={`${textButton} mt-2`}>
+                    {t('signIn.cancel')}
+                </button>
+            )}
+            {status === 'signedIn' && children && !isChangingEmail && (
+                <>
+                    <ConfirmedEmail email={email} onChange={() => setWantsOtherEmail(true)} />
+                    {children}
+                </>
+            )}
         </section>
     )
 }

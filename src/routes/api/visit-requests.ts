@@ -19,6 +19,8 @@ import {
     type VisitRequest,
 } from '../../lib/visitRules.ts'
 
+const isOpenFor = (email?: string) => bookingIsPublic || import.meta.env.DEV || isPanelEmail(email)
+
 const answerWith = (answer: VisitAnswer) =>
     Response.json(answer, {
         status: answer.problem ? visitProblemStatuses[answer.problem] : 200,
@@ -98,9 +100,7 @@ export const Route = createFileRoute('/api/visit-requests')({
                     const session = await readSession()
                     if (!session) return answerWith({ problem: 'signedOut' })
                     const { id, email } = session.user
-                    if (!bookingIsPublic && !isPanelEmail(email)) {
-                        return answerWith({ problem: 'notOpen' })
-                    }
+                    if (!isOpenFor(email)) return answerWith({ problem: 'notOpen' })
                     return answerWith(await handleRequest(id, request))
                 } catch (error) {
                     return refuseBecauseOf(error)
