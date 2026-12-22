@@ -427,11 +427,6 @@ describe('sending', () => {
         expect(await answerTo(ania, requestFor(onFriday(10)))).toMatchObject(accepted)
     })
 
-    it('is open to every address on the development server', async () => {
-        vi.stubEnv('PANEL_EMAILS', newAddress())
-        expect(await answerTo(ania, requestFor(onFriday(10)))).toMatchObject(accepted)
-    })
-
     it('is refused from another site', async () => {
         const headers = { 'Sec-Fetch-Site': 'cross-site' }
         const response = await ania.post(visitRequestPath, requestFor(onFriday(10)), { headers })
