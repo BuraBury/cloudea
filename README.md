@@ -79,6 +79,8 @@ Change the structure only with migrations. `npx supabase migration new <name>` c
 
 New tables and functions can't be reached until the migration grants `service_role` what the server code needs. Only `src/lib/supabase.server.ts` may use the secret key.
 
+Names, phone numbers and emails are kept only in `clients`, and every visit points to one. A visit's length is the time between its start and end in `calendar_entries`.
+
 Whoever reads the calendar must ignore requests past `expires_at`, because nothing changes their status at that moment.
 
 ## Emails

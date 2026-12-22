@@ -1,12 +1,19 @@
 import {
     panelBlocksPath,
+    panelClientsPath,
     panelTourPath,
     panelHoursPath,
     panelVisitChangesPath,
     panelVisitsPath,
 } from '../data/links.ts'
 import type { BlockChange, ChangeResult, HoursChange, PanelCalendar } from './panelCalendar.ts'
-import type { AnswerResult, PanelAnswer, VisitChange } from './panelRules.ts'
+import type {
+    AnswerResult,
+    ClientContact,
+    KnownClient,
+    PanelAnswer,
+    VisitChange,
+} from './panelRules.ts'
 import { get, postJson } from './requests.ts'
 
 export type PanelAccess = 'allowed' | 'refused' | 'failed'
@@ -30,6 +37,11 @@ export const sendAnswer = (answer: PanelAnswer): Promise<AnswerResult> =>
 
 export const changeVisit = (change: VisitChange): Promise<ChangeResult> =>
     postJson<ChangeResult>(panelVisitChangesPath, change)
+
+export async function findClients(contact: Pick<ClientContact, 'phone' | 'email'>) {
+    const answer = await postJson<{ clients?: KnownClient[] }>(panelClientsPath, contact)
+    return 'clients' in answer ? (answer.clients ?? []) : []
+}
 
 export const finishTour = () => postJson(panelTourPath)
 

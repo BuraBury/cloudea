@@ -8,7 +8,7 @@ import {
     visitRequestPath,
 } from '../../data/links.ts'
 import type { ChangeResult, HoursChange, PanelCalendar } from '../../lib/panelCalendar.ts'
-import { query } from '../../test/localDatabase.ts'
+import { query, removeEntries } from '../../test/localDatabase.ts'
 import { browser, removeClients, signedInBrowser, type Browser } from '../../test/serverBrowser.ts'
 
 vi.mock('../../lib/visitEmails.server', () => ({ sendVisitEmails: () => {} }))
@@ -103,7 +103,7 @@ afterAll(async () => {
     vi.useRealTimers()
     vi.unstubAllEnvs()
     const years = `between '${firstYear}-12-31' and '${year}-12-31'`
-    await query(`delete from calendar_entries where starts_at ${years} returning id`)
+    await removeEntries(`starts_at ${years}`)
     await query(`delete from changed_days where day ${years} returning day`)
     await removeClients()
 })

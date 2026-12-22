@@ -10,7 +10,17 @@ import { sendVisitEmails } from '../../lib/visitEmails.server'
 import { longest, tidy } from '../../lib/visitRules.ts'
 
 type Body = {
-    [Key in 'change' | 'id' | 'start' | 'minutes' | 'selection' | 'client' | 'message']?: unknown
+    [
+        Key in
+            | 'change'
+            | 'id'
+            | 'start'
+            | 'minutes'
+            | 'selection'
+            | 'clientId'
+            | 'client'
+            | 'message'
+    ]?: unknown
 }
 
 function readStart(input: unknown) {
@@ -18,7 +28,8 @@ function readStart(input: unknown) {
     return start > Date.now() ? new Date(start).toISOString() : undefined
 }
 
-function readNewVisit({ start: startInput, minutes, selection: selectionInput, client }: Body) {
+function readNewVisit(body: Body) {
+    const { start: startInput, minutes, selection: selectionInput, clientId, client } = body
     const start = readStart(startInput)
     const selection = parseSelection(selectionInput)
     const totals = selection && estimate(selection)
@@ -26,6 +37,7 @@ function readNewVisit({ start: startInput, minutes, selection: selectionInput, c
     const language = languageCodes.find((code) => code === languageInput)
     const tidied = tidyClient(details)
     if (!start || !totals || !language || !isVisitLength(minutes)) return
+    if (clientId !== undefined && !isId(clientId)) return
     if (findInvalidClientFields(tidied).length > 0) return
 
     return {
@@ -34,6 +46,7 @@ function readNewVisit({ start: startInput, minutes, selection: selectionInput, c
         minutes,
         items: chosenItems(selection),
         price: totals.price,
+        clientId,
         client: { ...tidied, language },
     }
 }
@@ -65,6 +78,7 @@ function saving(change: CheckedChange) {
                 visit_minutes: change.minutes,
                 chosen_items: change.items,
                 total_price: change.price,
+                known_client: change.clientId ?? null,
                 client_name: change.client.name,
                 client_phone: change.client.phone,
                 client_email: change.client.email || null,

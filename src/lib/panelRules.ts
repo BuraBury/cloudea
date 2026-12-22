@@ -35,12 +35,21 @@ export type ClientContact = { name: string; phone: string; email: string }
 
 export type ContactField = keyof ClientContact
 
+export type KnownClient = {
+    id: number
+    name: string
+    phone: string | null
+    email: string | null
+    hasConfirmedEmail: boolean
+}
+
 export type VisitChange =
     | {
           change: 'add'
           start: string
           minutes: number
           selection: Selection
+          clientId?: number
           client: ClientContact & { language: Language }
       }
     | { change: 'move'; id: number; start: string }
@@ -56,6 +65,16 @@ export function findInvalidClientFields({ email, ...details }: ClientContact) {
         (field) => field !== 'message',
     )
     return email && !isEmail(email) ? [...fields, 'email' as const] : fields
+}
+
+export function searchableContact(input: { phone?: unknown; email?: unknown }) {
+    const { phone, email } = tidyClient(input)
+    const invalid = findInvalidClientFields({ name: '', phone, email })
+    const contact = {
+        phone: invalid.includes('phone') ? undefined : phone,
+        email: invalid.includes('email') || !email ? undefined : email,
+    }
+    return contact.phone || contact.email ? contact : undefined
 }
 
 export const dayOf = ({ start }: Pick<PanelVisit, 'start'>) => salonDay(Date.parse(start))

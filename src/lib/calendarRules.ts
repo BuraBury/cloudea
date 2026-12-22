@@ -64,6 +64,9 @@ export const salonDay = (instant: number) => Math.floor(toSalonTime(instant) / d
 export const salonMinutes = (instant: number) =>
     (toSalonTime(instant) - salonDay(instant)) / minuteMs
 
+export const minutesBetween = (start: string, end: string) =>
+    (Date.parse(end) - Date.parse(start)) / minuteMs
+
 export const salonInstant = (day: number, minutes: number) => toInstant(day + minutes * minuteMs)
 
 export const dateOf = (day: number) => new Date(day).toISOString().slice(0, 10)
