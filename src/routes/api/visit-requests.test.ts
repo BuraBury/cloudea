@@ -320,6 +320,45 @@ describe('sending twice', () => {
         expect(await answerTo(ania, request)).toEqual(first)
     })
 
+    it.each([
+        ['time', () => ({ start: onFriday(14) })],
+        ['services', () => ({ selection: { removal: true } })],
+        ['phone number', () => ({ details: { ...details, phone: '600 100 200' } })],
+    ])('replaces an unanswered request when its %s has changed', async (_, change) => {
+        const request = requestFor(onFriday(10))
+        await answerTo(ania, request)
+        const changed = { ...request, ...change() }
+        const answer = await answerTo(ania, changed)
+        expect(answer).toMatchObject(accepted)
+        expect(Date.parse(answer.visit!.start)).toBe(Date.parse(changed.start))
+
+        const saved = await savedVisits()
+        expect(saved).toHaveLength(1)
+        expect(saved[0]).toMatchObject({
+            phone: changed.details.phone,
+            status: 'requested',
+        })
+        expect(Number(saved[0].price)).toBe(answer.visit!.price)
+        expect(await answerTo(ania, changed)).toEqual(answer)
+    })
+
+    it('keeps the first request when the new time is taken', async () => {
+        const request = requestFor(onFriday(10))
+        await answerTo(ania, request)
+        await answerTo(berta, requestFor(onFriday(14)))
+        expect(await answerTo(ania, { ...request, start: onFriday(14) })).toEqual(timeTaken)
+        expect(await answerTo(berta, requestFor(onFriday(10)))).toEqual(timeTaken)
+    })
+
+    it('keeps a visit that is already confirmed', async () => {
+        const request = requestFor(onFriday(10))
+        const first = await answerTo(ania, request)
+        await decide('confirmed')
+        const answer = await answerTo(ania, { ...request, start: onFriday(14) })
+        expect(answer.visit!.start).toBe(first.visit!.start)
+        expect(await savedVisits()).toHaveLength(1)
+    })
+
     it('never shows the request of another client with the same key', async () => {
         const request = requestFor(onFriday(10))
         await answerTo(ania, request)
