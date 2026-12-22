@@ -1,64 +1,102 @@
 import { waitUntil } from 'cloudflare:workers'
-import { sendEmail, type Email } from './email.server'
+import { sendEmail, type Delivery, type Email } from './email.server'
 import { panelEmails } from './panel.server'
-import { createSupabaseClient, databaseTimeout } from './supabase.server'
+import { createSupabaseClient, databaseTimeout, errorCause, type Supabase } from './supabase.server'
 import {
     clientEmail,
-    newRequestEmail,
+    salonEmail,
     type ClientEmailKind,
     type EmailedVisit,
+    type SalonEmailKind,
 } from './visitEmails.ts'
 
 type RecordedEmail = {
     id: number
-    kind: ClientEmailKind | 'newRequest'
+    kind: ClientEmailKind | SalonEmailKind
+    attempts: number
     visit: Omit<EmailedVisit, 'start' | 'status' | 'expiresAt'> & {
         entry: Pick<EmailedVisit, 'start' | 'status' | 'expiresAt'>
     }
 }
 
-const emails = () => createSupabaseClient().from('visit_emails')
+// Hourly attempts for a day outlast a Gmail account that is blocked for reaching its daily limit.
+const mostAttempts = 24
 
 const now = () => new Date().toISOString()
 
-async function claimEmails(entry: number) {
-    const { data } = await emails()
-        .update({ claimed_at: now() })
-        .eq('entry_id', entry)
-        .is('claimed_at', null)
+type Which = { only_entry: number } | { only_email: number }
+
+async function claimEmails(supabase: Supabase, which: Which): Promise<RecordedEmail[]> {
+    const { data } = await supabase
+        .rpc('claim_visit_emails', { seen_at: now(), ...which })
         .select(
-            'id, kind, visit:visits(items, price, minutes, name, phone, email, message, language, declineMessage:decline_message, cancelMessage:cancel_message, entry:calendar_entries(start:starts_at, status, expiresAt:expires_at))',
+            'id, kind, attempts, visit:visits(items, price, minutes, name, phone, email, message, language, declineMessage:decline_message, cancelMessage:cancel_message, entry:calendar_entries(start:starts_at, status, expiresAt:expires_at))',
         )
         .abortSignal(databaseTimeout())
-        .overrideTypes<RecordedEmail[], { merge: false }>()
+        .overrideTypes<any, { merge: false }>()
         .throwOnError()
     return data
 }
 
 function writeEmail({ kind, visit: { entry, ...details } }: RecordedEmail): Email | undefined {
     const visit = { ...details, ...entry }
-    if (kind === 'newRequest') return { to: panelEmails(), ...newRequestEmail(visit) }
+    if (kind === 'newRequest' || kind === 'unanswered') {
+        return { to: panelEmails(), ...salonEmail(kind, visit) }
+    }
     if (visit.email) return { to: [visit.email], ...clientEmail(kind, visit) }
 }
 
-async function sendClaimed(recorded: RecordedEmail) {
-    const email = writeEmail(recorded)
-    const isDone = !email || (await sendEmail(email))
-    await emails()
-        .update(isDone ? { sent_at: now() } : { claimed_at: null })
-        .eq('id', recorded.id)
-        .abortSignal(databaseTimeout())
-        .throwOnError()
-}
-
-async function sendWaiting(entry: number) {
-    try {
-        await Promise.all((await claimEmails(entry)).map(sendClaimed))
-    } catch (error) {
-        // The other parts of the error can repeat what the client wrote.
-        const code = error instanceof Object && 'code' in error ? error.code : 'no code'
-        console.error('The emails about a visit could not be processed', code)
+function resultOf(delivery: Delivery, isLastAttempt: boolean) {
+    switch (delivery) {
+        case 'sent':
+            return { sent_at: now() }
+        case 'unknown':
+            return { gave_up_at: now() }
+        case 'failed':
+            return { claimed_at: null, ...(isLastAttempt && { gave_up_at: now() }) }
     }
 }
 
-export const sendVisitEmails = (entry: number) => waitUntil(sendWaiting(entry))
+function logProblem({ id, kind, attempts }: RecordedEmail, delivery: Delivery) {
+    if (delivery === 'unknown') {
+        console.error(`Email ${id} (${kind}) may not have arrived and is not sent again`)
+    }
+    if (delivery === 'failed') {
+        console.error(`Email ${id} (${kind}) failed, attempt ${attempts} of ${mostAttempts}`)
+    }
+}
+
+const logError = (error: unknown) =>
+    console.error('The emails about a visit could not be processed', errorCause(error))
+
+async function sendClaimed(supabase: Supabase, recorded: RecordedEmail) {
+    try {
+        const email = writeEmail(recorded)
+        const delivery = email ? await sendEmail(email) : 'sent'
+        logProblem(recorded, delivery)
+        await supabase
+            .from('visit_emails')
+            .update(resultOf(delivery, recorded.attempts >= mostAttempts))
+            .eq('id', recorded.id)
+            .abortSignal(databaseTimeout())
+            .throwOnError()
+    } catch (error) {
+        logError(error)
+    }
+}
+
+async function sendWaiting(supabase: Supabase, which: Which) {
+    try {
+        await Promise.all(
+            (await claimEmails(supabase, which)).map((email) => sendClaimed(supabase, email)),
+        )
+    } catch (error) {
+        logError(error)
+    }
+}
+
+export const sendVisitEmails = (entry: number) =>
+    waitUntil(sendWaiting(createSupabaseClient(), { only_entry: entry }))
+
+export const sendWaitingEmail = (supabase: Supabase, id: number) =>
+    sendWaiting(supabase, { only_email: id })
