@@ -36,7 +36,16 @@ export default function AdminPage() {
             <main ref={main} tabIndex={-1} className="px-gutter py-section outline-hidden">
                 <div className="page-width">
                     <h1 className="text-heading font-medium">
-                        {openVisits ? 'Panel' : 'Logowanie'}
+                        {openVisits ? (
+                            <>
+                                Panel{' '}
+                                <em className="block font-script text-[1.25em] leading-none font-normal text-blue not-italic max-lg:-mt-[0.2em] max-lg:-ml-[0.1em] lg:inline">
+                                    Admina
+                                </em>
+                            </>
+                        ) : (
+                            'Logowanie'
+                        )}
                     </h1>
                     <p aria-live="polite" className="leading-snug not-empty:mt-4">
                         {isSignedIn && access !== 'allowed' && messages[access]}
