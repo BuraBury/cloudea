@@ -1,7 +1,7 @@
 import { useState, type ReactNode, type RefObject } from 'react'
 import { useDaySpan } from '../../hooks/useDaySpan.ts'
 import { useSending } from '../../hooks/useSending.ts'
-import { salonDay, salonInstant, type Hours } from '../../lib/calendarRules.ts'
+import { minuteMs, salonDay, salonInstant, type Hours } from '../../lib/calendarRules.ts'
 import { changeBlock } from '../../lib/panel.ts'
 import {
     entryEnd,
@@ -25,8 +25,6 @@ import DateField from './DateField.tsx'
 import { timePassed } from './panelTexts.ts'
 import { TimeField } from './TimeRange.tsx'
 import TimeTaken from './TimeTaken.tsx'
-
-const minuteMs = 60_000
 
 function refusalFor({ problem, inTheWay }: ChangeResult) {
     if (problem === 'timeTaken') return <TimeTaken refusal="Nie zablokowano" inTheWay={inTheWay} />

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { flushSync } from 'react-dom'
-import { usualHours } from '../../lib/calendarRules.ts'
+import { hoursOn } from '../../lib/calendarRules.ts'
 import { showAndFocus } from '../../lib/focus.ts'
 import { changeBlock, changeVisit } from '../../lib/panel.ts'
 import { panelDays, type PanelBlock, type PanelCalendar } from '../../lib/panelCalendar.ts'
@@ -36,10 +36,6 @@ export default function PanelCalendarTab(props: Props) {
     const { visits, changedDays } = calendar
     const formTitle = useRef<HTMLHeadingElement>(null)
     const days = panelDays(calendar)
-    const hoursOn = (day: number) => {
-        const change = changedDays.find((changed) => changed.day === day)
-        return change ? change.hours : usualHours(day)
-    }
 
     useEffect(() => {
         if (form) showAndFocus(formTitle.current)
@@ -82,7 +78,7 @@ export default function PanelCalendarTab(props: Props) {
                     key={formKey}
                     title={formTitle}
                     day={form.day}
-                    hours={hoursOn(form.day)}
+                    hours={hoursOn(form.day, changedDays)}
                     onSaved={() => finish('added')}
                     onFailed={onReload}
                     onCancel={() => cancel(form)}
@@ -104,7 +100,7 @@ export default function PanelCalendarTab(props: Props) {
                     title={formTitle}
                     block={form.block}
                     day={form.day}
-                    hours={hoursOn(form.day)}
+                    hours={hoursOn(form.day, changedDays)}
                     onSaved={() => finish('blocked')}
                     onFailed={onReload}
                     onCancel={() => cancel(form)}

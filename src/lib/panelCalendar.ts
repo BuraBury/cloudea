@@ -1,6 +1,8 @@
 import {
     dayMs,
     freeStarts,
+    hoursOn,
+    minuteMs,
     openingHours,
     salonDay,
     salonMinutes,
@@ -60,7 +62,7 @@ export type ChangeResult = {
 export const isBlockLength = (minutes: unknown): minutes is number =>
     typeof minutes === 'number' &&
     minutes >= blockStep &&
-    minutes <= longestSpan / 60_000 &&
+    minutes <= longestSpan / minuteMs &&
     minutes % blockStep === 0
 
 const isOpeningTime = (hour: unknown): hour is number =>
@@ -96,7 +98,7 @@ export const movedTo = (start: number, { from, to }: TimeRangeValue): TimeRangeV
 export const wholeDay: TimeRangeValue = { from: earliest, to: latest }
 
 export const entryEnd = ({ start, minutes }: Pick<PanelBlock, 'start' | 'minutes'>) =>
-    Date.parse(start) + minutes * 60_000
+    Date.parse(start) + minutes * minuteMs
 
 export const rangeOf = (block: PanelBlock): TimeRangeValue => ({
     from: salonMinutes(Date.parse(block.start)),
@@ -132,11 +134,10 @@ export function panelDays({ visits, blocks, changedDays }: PanelCalendar): Panel
 const nextStart = (now: number) => Math.ceil(salonMinutes(now) / blockStep) * blockStep
 
 export function nextOpenDay(now: number, changedDays: ChangedDay[]) {
-    const changes = new Map(changedDays.map(({ day, hours }) => [day, hours]))
     const today = salonDay(now)
     const week = [0, 1, 2, 3, 4, 5, 6].map((days) => today + days * dayMs)
     const isStillOpen = (day: number) => {
-        const hours = changes.has(day) ? changes.get(day) : usualHours(day)
+        const hours = hoursOn(day, changedDays)
         return hours && (day > today || nextStart(now) < hours.closes * 60)
     }
     return week.find(isStillOpen) ?? today + dayMs
