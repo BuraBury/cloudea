@@ -1,41 +1,44 @@
-import { LogLevel, WorkerMailer, type User } from 'worker-mailer'
+import { LogLevel, WorkerMailer } from 'worker-mailer'
 import { siteName } from '../data/links'
 
-type Email = {
-    to: string | User
+export type Email = {
+    to: string[]
     subject: string
     text: string
+    html?: string
 }
 
 const timeoutMs = 10_000
 
 const hasLineBreak = (value: string) => /[\r\n]/.test(value)
 
-const headerValues = ({ to, subject }: Email) =>
-    typeof to === 'string' ? [to, subject] : [to.name ?? '', to.email, subject]
+const withoutAddresses = (text: string) => text.replace(/[^\s<>]+@[^\s<>]+/g, '[address]')
 
-export const sendEmail = async (email: Email) => {
-    const { to, subject, text } = email
-    const address = process.env.GMAIL_ADDRESS
+export const sendEmail = async ({ to, subject, text, html }: Email) => {
+    const { GMAIL_ADDRESS: address, GMAIL_APP_PASSWORD: password } = process.env
     let mailer: WorkerMailer | undefined
     try {
-        if (headerValues(email).some(hasLineBreak)) {
+        if (!address || !password) {
+            throw new Error('GMAIL_ADDRESS or GMAIL_APP_PASSWORD is not set')
+        }
+        if (to.length === 0) throw new Error('There is no recipient')
+        if ([...to, subject].some(hasLineBreak)) {
             throw new Error('The recipient or subject contains a line break')
         }
         mailer = await WorkerMailer.connect({
             host: 'smtp.gmail.com',
             port: 465,
             secure: true,
-            credentials: { username: address, password: process.env.GMAIL_APP_PASSWORD },
+            credentials: { username: address, password },
             authType: 'plain',
             socketTimeoutMs: timeoutMs,
             responseTimeoutMs: timeoutMs,
             logLevel: LogLevel.NONE,
         })
-        await mailer.send({ from: { name: siteName, email: address }, to, subject, text })
+        await mailer.send({ from: { name: siteName, email: address }, to, subject, text, html })
         return true
     } catch (error) {
-        console.error(`The email could not be sent: ${error}`)
+        console.error(`The email could not be sent: ${withoutAddresses(String(error))}`)
         return false
     } finally {
         await mailer?.close()

@@ -4,10 +4,10 @@ import { readSession } from './session.server'
 
 const normalized = (email: string) => email.trim().toLowerCase()
 
-export function isPanelEmail(email = '') {
-    const allowed = (process.env.PANEL_EMAILS ?? '').split(',').map(normalized).filter(Boolean)
-    return allowed.includes(normalized(email))
-}
+export const panelEmails = () =>
+    (process.env.PANEL_EMAILS ?? '').split(',').map(normalized).filter(Boolean)
+
+export const isPanelEmail = (email = '') => panelEmails().includes(normalized(email))
 
 const refuseWith = (status: number) => new Response(null, { status, headers: privateHeaders })
 

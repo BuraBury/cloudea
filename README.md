@@ -67,6 +67,7 @@ Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once, so `git blame
 | Server code               | `src/routes/api`, starting with `GET /api/status`                                                         |
 | Klaudia's panel           | `src/pages/AdminPage.tsx`, with the rules for answering in `src/lib/panelRules.ts`                        |
 | Sending email             | `src/lib/email.server.ts`                                                                                 |
+| Emails about a visit      | `src/lib/visitEmails.ts`, with the look in `src/lib/emailLayout.ts`                                       |
 | Signing in                | `src/lib/session.server.ts`, and `src/lib/panel.server.ts` for who may open `/admin`                      |
 | Email with the code       | `supabase/templates/sign-in-code.html`                                                                    |
 
@@ -112,7 +113,7 @@ For each preview:
 
 ## Email
 
-`sendEmail` in `src/lib/email.server.ts` sends from a Gmail account through Gmail's SMTP server with [worker-mailer](https://github.com/zou-yu/worker-mailer), which uses the Workers [TCP sockets](https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/). The address and an app password of that account are secrets, so changing the account needs no code change. Replies go to the same address. A failed email is logged with the reason and never with the password. The tests replace the sockets with a connection to a mail server of their own and never reach Gmail.
+`sendEmail` in `src/lib/email.server.ts` sends from a Gmail account through Gmail's SMTP server with [worker-mailer](https://github.com/zou-yu/worker-mailer), which uses the Workers [TCP sockets](https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/). The address and an app password of that account are secrets, so changing the account needs no code change. Replies go to the same address. A failed email is logged with the reason and never with the password or an address. The tests replace the sockets with a connection to a mail server of their own and never reach Gmail.
 
 Set up the Gmail account that sends the emails, signed in to it:
 
@@ -128,7 +129,9 @@ Don't copy anything else in between. Only previews created afterwards get them. 
 
 Switching to another account, such as the salon's, means replacing both secrets: for previews as above, and later for the live site. The app password stops working when that account's Google password changes, and a new one is needed.
 
-Nothing calls `sendEmail` on the live site yet. To try it on a preview, add a `POST` route that calls it without committing the route, run `npm run build` and `npx wrangler preview --name email-test`, and send `curl -X POST` to the route at the address it prints. Read its CPU time as in step 3 under [Previews](#previews). Then remove the route and run `npx wrangler preview delete --name email-test`, because preview addresses are public.
+`request_visit`, `confirm_request` and `decline_request` record the emails about a visit in `visit_emails`, in the same transaction as the change. `sendVisitEmails` sends them after the response. An email is claimed with `claimed_at` before it is sent, so it can't go out twice, and gets `sent_at` afterwards. If sending fails, `claimed_at` is emptied again and the email waits for a retry. An old `claimed_at` without `sent_at` means the Worker stopped halfway, and the email may have arrived. Klaudia's emails go to the addresses in `PANEL_EMAILS`.
+
+To try `sendEmail` alone on a preview, add a `POST` route that calls it without committing the route, run `npm run build` and `npx wrangler preview --name email-test`, and send `curl -X POST` to the route at the address it prints. Read its CPU time as in step 3 under [Previews](#previews). Then remove the route and run `npx wrangler preview delete --name email-test`, because preview addresses are public.
 
 ## Signing in
 
