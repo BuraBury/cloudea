@@ -5,6 +5,7 @@ import {
     type User,
 } from '@supabase/supabase-js'
 import { getCookie, getRequest, setCookie } from '@tanstack/react-start/server'
+import { logError } from './errors.server'
 import { endSession, readUser, refreshSession } from './auth.server'
 
 type Session = { accessToken: string; user: User }
@@ -83,7 +84,7 @@ export async function signOut() {
         const session = await readSession()
         if (session) await unlessEnded(endSession(session.accessToken))
     } catch (error) {
-        console.error('The session could not be ended in Supabase', error)
+        logError('The session could not be ended in Supabase', error)
     }
     forgetSession()
 }

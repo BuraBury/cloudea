@@ -1,12 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { languageCodes } from '../../i18n/languages.ts'
-import { privateHeaders, refuseBecauseOf } from '../../lib/auth.server'
-import { isBookingOpenFor } from '../../lib/bookingAccess.server'
+import { answerWith, readBody } from '../../lib/answers.server'
+import { bookingOnly } from '../../lib/bookingAccess.server'
 import { chosenItems, estimate, parseSelection } from '../../lib/bookingRules.ts'
 import { bookableDays, isBookable } from '../../lib/calendarRules.ts'
 import { readChangedDays } from '../../lib/changedDays.server'
+import { logError } from '../../lib/errors.server'
 import { arePhotoIds } from '../../lib/photoRules.ts'
-import { readSession } from '../../lib/session.server'
 import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server'
 import { sendVisitEmails } from '../../lib/visitEmails.server'
 import {
@@ -18,26 +18,17 @@ import {
     upcomingLimit,
     visitProblemStatuses,
     type VisitAnswer,
-    type VisitRequest,
 } from '../../lib/visitRules.ts'
 
-const answerWith = (answer: VisitAnswer) =>
-    Response.json(answer, {
-        status: answer.problem ? visitProblemStatuses[answer.problem] : 200,
-        headers: privateHeaders,
-    })
-
 async function readRequest(request: Request) {
-    const body = await request
-        .json<{ [Key in keyof VisitRequest]?: unknown } | null>()
-        .catch(() => null)
-    const selection = parseSelection(body?.selection)
+    const body = await readBody(request)
+    const selection = parseSelection(body.selection)
     const totals = selection && estimate(selection)
-    const start = Date.parse(String(body?.start))
-    const language = languageCodes.find((code) => code === body?.language)
-    const photos = body?.photos ?? []
+    const start = Date.parse(String(body.start))
+    const language = languageCodes.find((code) => code === body.language)
+    const photos = body.photos ?? []
     if (!arePhotoIds(photos)) return
-    if (!totals || !language || !isRequestKey(body?.key) || Number.isNaN(start)) return
+    if (!totals || !language || !isRequestKey(body.key) || Number.isNaN(start)) return
 
     return {
         key: body.key,
@@ -87,8 +78,7 @@ async function saveRequest(
         if (entry) sendVisitEmails(entry)
         return answer
     }
-    // The other parts of the error can repeat what the client wrote.
-    console.error('The visit request could not be saved', error.code)
+    logError('The visit request could not be saved', error)
     return { problem: 'unavailable' }
 }
 
@@ -109,7 +99,7 @@ async function handleRequest(client: Client, request: Request): Promise<VisitAns
     try {
         if (!(await isInOpeningHours(checked, now))) return { problem: 'timeTaken' }
     } catch (error) {
-        console.error('The opening hours could not be read', Object(error).code)
+        logError('The opening hours could not be read', error)
         return { problem: 'unavailable' }
     }
     return saveRequest(client, checked, now)
@@ -117,18 +107,10 @@ async function handleRequest(client: Client, request: Request): Promise<VisitAns
 
 export const Route = createFileRoute('/api/visit-requests')({
     server: {
+        middleware: [bookingOnly],
         handlers: {
-            POST: async ({ request }) => {
-                try {
-                    const session = await readSession()
-                    if (!session) return answerWith({ problem: 'signedOut' })
-                    const { user } = session
-                    if (!isBookingOpenFor(user.email)) return answerWith({ problem: 'notOpen' })
-                    return answerWith(await handleRequest(user, request))
-                } catch (error) {
-                    return refuseBecauseOf(error)
-                }
-            },
+            POST: async ({ context, request }) =>
+                answerWith(await handleRequest(context.user, request), visitProblemStatuses),
         },
     },
 })

@@ -8,6 +8,7 @@ import {
     type Period,
 } from '../../lib/calendarRules.ts'
 import { readChangedDays } from '../../lib/changedDays.server'
+import { logError } from '../../lib/errors.server'
 import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server'
 
 const headers = { 'Cache-Control': 'no-store' }
@@ -26,7 +27,6 @@ async function takenTimes({ start, end }: Period, now: number): Promise<Period[]
         .lt('starts_at', new Date(end).toISOString())
         .gt('ends_at', new Date(start).toISOString())
         .abortSignal(databaseTimeout())
-        .overrideTypes<{ starts_at: string; ends_at: string }[], { merge: false }>()
         .throwOnError()
 
     return data.map(({ starts_at, ends_at }) => ({
@@ -56,7 +56,7 @@ export const Route = createFileRoute('/api/free-times')({
                 try {
                     return Response.json({ starts: await findFreeTimes(minutes) }, { headers })
                 } catch (error) {
-                    console.error('The free times could not be read', error)
+                    logError('The free times could not be read', error)
                     return new Response(null, { status: 503, headers })
                 }
             },

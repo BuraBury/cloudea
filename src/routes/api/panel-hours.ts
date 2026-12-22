@@ -1,5 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { dateOf, dayMs, salonDay } from '../../lib/calendarRules.ts'
+import { readBody } from '../../lib/answers.server'
+import { logError } from '../../lib/errors.server'
 import { panelOnly } from '../../lib/panel.server'
 import {
     areHours,
@@ -22,11 +24,8 @@ function isUpcomingSpan(from: string, to: string) {
     return start >= salonDay(Date.now()) && length >= 0 && length < longestSpan
 }
 
-type Body = { [Key in keyof HoursChange]?: unknown }
-
 async function readChange(request: Request): Promise<HoursChange | undefined> {
-    const body = await request.json<Body | null>().catch(() => null)
-    const { from, to, hours } = body ?? {}
+    const { from, to, hours } = await readBody(request)
     if (!isDate(from) || !isDate(to) || !isUpcomingSpan(from, to)) return
     if (hours === 'closed' || hours === 'usual') return { from, to, hours }
 
@@ -51,7 +50,7 @@ function saving({ from, to, hours }: HoursChange) {
 async function saveChange(change: HoursChange): Promise<ChangeResult> {
     const { error } = await saving(change).abortSignal(databaseTimeout())
     if (!error) return {}
-    console.error('The opening hours could not be changed', error)
+    logError('The opening hours could not be changed', error)
     return { problem: 'unavailable' }
 }
 
@@ -59,12 +58,7 @@ export const Route = createFileRoute('/api/panel/hours')({
     server: {
         middleware: [panelOnly],
         handlers: {
-            POST: async ({ request }) => {
-                const change = await readChange(request)
-                return answerChange(
-                    change ? await saveChange(change) : { problem: 'invalidChange' },
-                )
-            },
+            POST: async ({ request }) => answerChange(await readChange(request), saveChange),
         },
     },
 })

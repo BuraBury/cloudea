@@ -1,5 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { waitUntil } from 'cloudflare:workers'
+import { readBody } from '../../lib/answers.server'
+import { logError } from '../../lib/errors.server'
 import { panelOnly } from '../../lib/panel.server'
 import type { ChangeResult } from '../../lib/panelCalendar.ts'
 import { answerChange } from '../../lib/panelChanges.server'
@@ -15,7 +17,7 @@ async function removeClient(id: number): Promise<ChangeResult> {
         waitUntil(removeForgottenPhotos())
         return data
     }
-    console.error('The data of a client could not be removed', error.code)
+    logError('The data of a client could not be removed', error)
     return { problem: 'unavailable' }
 }
 
@@ -24,10 +26,8 @@ export const Route = createFileRoute('/api/panel/client-removals')({
         middleware: [panelOnly],
         handlers: {
             POST: async ({ request }) => {
-                const { id } = Object(await request.json().catch(() => null))
-                return answerChange(
-                    isId(id) ? await removeClient(id) : { problem: 'invalidChange' },
-                )
+                const { id } = await readBody(request)
+                return answerChange(isId(id) ? id : undefined, removeClient)
             },
         },
     },

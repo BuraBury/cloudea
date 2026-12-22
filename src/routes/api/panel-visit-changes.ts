@@ -1,6 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { languageCodes } from '../../i18n/languages.ts'
 import { chosenItems, estimate, parseSelection } from '../../lib/bookingRules.ts'
+import { readBody } from '../../lib/answers.server'
+import { logError } from '../../lib/errors.server'
 import { panelOnly } from '../../lib/panel.server'
 import type { ChangeResult } from '../../lib/panelCalendar.ts'
 import { answerChange } from '../../lib/panelChanges.server'
@@ -9,26 +11,12 @@ import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server
 import { sendVisitEmails } from '../../lib/visitEmails.server'
 import { longest, tidy } from '../../lib/visitRules.ts'
 
-type Body = {
-    [
-        Key in
-            | 'change'
-            | 'id'
-            | 'start'
-            | 'minutes'
-            | 'selection'
-            | 'clientId'
-            | 'client'
-            | 'message'
-    ]?: unknown
-}
-
 function readStart(input: unknown) {
     const start = Date.parse(String(input))
     return start > Date.now() ? new Date(start).toISOString() : undefined
 }
 
-function readNewVisit(body: Body) {
+function readNewVisit(body: Record<string, unknown>) {
     const { start: startInput, minutes, selection: selectionInput, clientId, client } = body
     const start = readStart(startInput)
     const selection = parseSelection(selectionInput)
@@ -52,7 +40,7 @@ function readNewVisit(body: Body) {
 }
 
 async function readChange(request: Request) {
-    const body = (await request.json<Body | null>().catch(() => null)) ?? {}
+    const body = await readBody(request)
     if (body.change === 'add') return readNewVisit(body)
 
     const { change, id } = body
@@ -102,12 +90,12 @@ function saving(change: CheckedChange) {
 async function saveChange(change: CheckedChange): Promise<ChangeResult> {
     const { data, error } = await saving(change).abortSignal(databaseTimeout())
     if (error) {
-        // The other parts of the error can repeat the client's details.
-        console.error('A visit could not be changed', error.code)
+        logError('A visit could not be changed', error)
         return { problem: 'unavailable' }
     }
-    const { entry, ...result } = data
-    if (!result.problem) sendVisitEmails(change.change === 'add' ? entry : change.id)
+    const { entry, ...result }: ChangeResult & { entry?: number } = data
+    const changedEntry = change.change === 'add' ? entry : change.id
+    if (!result.problem && changedEntry) sendVisitEmails(changedEntry)
     return result
 }
 
@@ -115,12 +103,7 @@ export const Route = createFileRoute('/api/panel/visit-changes')({
     server: {
         middleware: [panelOnly],
         handlers: {
-            POST: async ({ request }) => {
-                const change = await readChange(request)
-                return answerChange(
-                    change ? await saveChange(change) : { problem: 'invalidChange' },
-                )
-            },
+            POST: async ({ request }) => answerChange(await readChange(request), saveChange),
         },
     },
 })
