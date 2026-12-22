@@ -1,0 +1,30 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": ["config:best-practices", "config:js-app", "schedule:weekly"],
+    "timezone": "Europe/Warsaw",
+    "prHourlyLimit": 0,
+    "automerge": true,
+    "automergeStrategy": "squash",
+    "minimumReleaseAgePackageManagerSync": true,
+    "customDatasources": {
+        "npm-in-node": {
+            "description": "The npm versions that come with Node, because the install fails with any other",
+            "defaultRegistryUrlTemplate": "https://nodejs.org/dist/index.json",
+            "transformTemplates": [
+                "{\"releases\": [$[lts != false].{\"version\": npm, \"releaseTimestamp\": date}]}"
+            ]
+        }
+    },
+    "packageRules": [
+        {
+            "description": "Update Node and npm together: .nvmrc, devEngines and packageManager",
+            "matchDepNames": ["node", "npm"],
+            "groupName": "Node.js and npm"
+        },
+        {
+            "matchDepNames": ["npm"],
+            "overrideDatasource": "custom.npm-in-node",
+            "minimumReleaseAge": null
+        }
+    ]
+}
