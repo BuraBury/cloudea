@@ -26,6 +26,7 @@ export const panelVisitChangesPath = '/api/panel/visit-changes'
 export const panelTourPath = '/api/panel/tour'
 export const panelBlocksPath = '/api/panel/blocks'
 export const panelHoursPath = '/api/panel/hours'
+export const turnstileSiteKey = '0x4AAAAAAG8mybHFBMQ3GWnx'
 export const bookingIsPublic: boolean = false
 
 export const address = {

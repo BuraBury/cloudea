@@ -86,6 +86,7 @@ export default defineConfig(({ mode }) => ({
                 test: {
                     name: 'server',
                     environment: 'node',
+                    setupFiles: './src/test/answerBotChecks.ts',
                     include: serverTests,
                     env: loadEnv(mode, process.cwd(), 'SUPABASE_'),
                     // worker-mailer's CommonJS build would load cloudflare:sockets past vi.mock

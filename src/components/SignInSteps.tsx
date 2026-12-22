@@ -1,8 +1,11 @@
 import { useRef, useState, type SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useBookingLinks } from '../hooks/useBookingLinks.ts'
+import { useLanguage } from '../hooks/useLanguage.ts'
 import { requestCode, signIn } from '../lib/signIn.ts'
 import { codeLength, digitsOf, isEmail, type SignInProblem } from '../lib/signInRules.ts'
 import { mainButton, textButton } from './buttonLooks.ts'
+import ExternalLink from './ExternalLink.tsx'
 import TextField from './TextField.tsx'
 
 export type SignInTexts = {
@@ -17,9 +20,23 @@ type Problem = SignInProblem | 'incompleteCode'
 
 const inputProblems: (Problem | undefined)[] = ['invalidEmail', 'incompleteCode', 'wrongCode']
 
-function useProblemText() {
+function ProblemText({ problem }: { problem: Problem }) {
     const { t } = useTranslation()
-    return (problem?: Problem) => problem && t(`signIn.problem.${problem}`, { digits: codeLength })
+    const { whatsapp } = useBookingLinks()
+
+    return (
+        <>
+            {t(`signIn.problem.${problem}`, { digits: codeLength })}
+            {problem === 'notVerified' && (
+                <>
+                    {' '}
+                    <ExternalLink href={whatsapp} className="underline underline-offset-4">
+                        {t('booking.whatsapp')}
+                    </ExternalLink>
+                </>
+            )}
+        </>
+    )
 }
 
 type EmailStepProps = {
@@ -32,7 +49,8 @@ type EmailStepProps = {
 
 function EmailStep({ intro, email, autoFocus, onEmailChange, onSent }: EmailStepProps) {
     const { t } = useTranslation()
-    const problemText = useProblemText()
+    const language = useLanguage()
+    const checkBox = useRef<HTMLDivElement>(null)
     const input = useRef<HTMLInputElement>(null)
     const [problem, setProblem] = useState<Problem>()
     const [isSending, setIsSending] = useState(false)
@@ -47,7 +65,8 @@ function EmailStep({ intro, email, autoFocus, onEmailChange, onSent }: EmailStep
         if (!isEmail(email.trim())) return refuse('invalidEmail')
 
         setIsSending(true)
-        const { problem: found } = await requestCode(email.trim())
+        setProblem(undefined)
+        const { problem: found } = await requestCode(email.trim(), checkBox.current!, language)
         setIsSending(false)
         // A code sent less than a minute ago still works.
         if (!found || found === 'tooSoon') onSent(found)
@@ -66,17 +85,21 @@ function EmailStep({ intro, email, autoFocus, onEmailChange, onSent }: EmailStep
                 spellCheck={false}
                 required
                 autoFocus={autoFocus}
+                readOnly={isSending}
                 value={email}
                 onChange={(event) => {
                     onEmailChange(event.target.value)
                     setProblem(undefined)
                 }}
-                message={problemText(problem)}
+                message={problem && <ProblemText problem={problem} />}
                 isInvalid={inputProblems.includes(problem)}
             />
-            <button type="submit" className={`${mainButton} justify-self-start`}>
-                {t(isSending ? 'signIn.sending' : 'signIn.sendCode')}
-            </button>
+            <div>
+                <div ref={checkBox} />
+                <button type="submit" className={mainButton}>
+                    {t(isSending ? 'signIn.sending' : 'signIn.sendCode')}
+                </button>
+            </div>
         </form>
     )
 }
@@ -91,7 +114,8 @@ type CodeStepProps = {
 
 function CodeStep({ confirm, email, firstProblem, onChangeEmail, onSignedIn }: CodeStepProps) {
     const { t } = useTranslation()
-    const problemText = useProblemText()
+    const language = useLanguage()
+    const checkBox = useRef<HTMLDivElement>(null)
     const input = useRef<HTMLInputElement>(null)
     const [code, setCode] = useState('')
     const [problem, setProblem] = useState<Problem | undefined>(firstProblem)
@@ -117,7 +141,8 @@ function CodeStep({ confirm, email, firstProblem, onChangeEmail, onSignedIn }: C
         if (busyWith) return
         setBusyWith('resending')
         setIsResent(false)
-        const { problem: found } = await requestCode(email)
+        setProblem(undefined)
+        const { problem: found } = await requestCode(email, checkBox.current!, language)
         if (!found) {
             setIsResent(true)
             setCode('')
@@ -144,19 +169,22 @@ function CodeStep({ confirm, email, firstProblem, onChangeEmail, onSignedIn }: C
                     setCode(digitsOf(event.target.value))
                     setProblem(undefined)
                 }}
-                message={problemText(problem)}
+                message={problem && <ProblemText problem={problem} />}
                 isInvalid={inputProblems.includes(problem)}
             />
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                <button type="submit" className={mainButton}>
-                    {busyWith === 'code' ? t('signIn.checkingCode') : confirm}
-                </button>
-                <button type="button" onClick={resend} className={textButton}>
-                    {t(busyWith === 'resending' ? 'signIn.sending' : 'signIn.resend')}
-                </button>
-                <button type="button" onClick={onChangeEmail} className={textButton}>
-                    {t('signIn.changeEmail')}
-                </button>
+            <div>
+                <div ref={checkBox} />
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                    <button type="submit" className={mainButton}>
+                        {busyWith === 'code' ? t('signIn.checkingCode') : confirm}
+                    </button>
+                    <button type="button" onClick={resend} className={textButton}>
+                        {t(busyWith === 'resending' ? 'signIn.sending' : 'signIn.resend')}
+                    </button>
+                    <button type="button" onClick={onChangeEmail} className={textButton}>
+                        {t('signIn.changeEmail')}
+                    </button>
+                </div>
             </div>
         </form>
     )
