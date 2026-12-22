@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { removeClient, searchClients } from '../../lib/panel.ts'
 import type { ChangeResult } from '../../lib/panelCalendar.ts'
 import { searchableContact, type KnownClient } from '../../lib/panelRules.ts'
-import { textButton } from '../buttonLooks.ts'
 import TextField from '../TextField.tsx'
 import CalendarForm from './CalendarForm.tsx'
 import ClientChoices from './ClientChoices.tsx'
@@ -117,36 +116,11 @@ function ClientRemoval({ client, onRemoved, onBack }: RemovalProps) {
     )
 }
 
-export default function RemoveClient({ onRemoved }: { onRemoved: () => void }) {
-    const [isOpen, setIsOpen] = useState<boolean>()
+type Props = { onRemoved: () => void; onClose: () => void }
+
+export default function RemoveClient({ onRemoved, onClose }: Props) {
     const [client, setClient] = useState<KnownClient>()
 
-    const close = () => {
-        setIsOpen(false)
-        setClient(undefined)
-    }
-
-    if (client) {
-        return (
-            <ClientRemoval
-                client={client}
-                onRemoved={() => {
-                    close()
-                    onRemoved()
-                }}
-                onBack={close}
-            />
-        )
-    }
-    if (isOpen) return <ClientSearch onChoose={setClient} onCancel={close} />
-    return (
-        <button
-            type="button"
-            autoFocus={isOpen === false}
-            onClick={() => setIsOpen(true)}
-            className={textButton}
-        >
-            Usuń dane klientki
-        </button>
-    )
+    if (!client) return <ClientSearch onChoose={setClient} onCancel={onClose} />
+    return <ClientRemoval client={client} onRemoved={onRemoved} onBack={onClose} />
 }
