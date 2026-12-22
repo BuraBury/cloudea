@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { useDayFormat } from '../hooks/useDateFormat.ts'
-import { bookableDays, salonDay } from '../lib/calendarRules.ts'
-import { monthOf } from '../lib/monthGrid.ts'
-import { dayOf, type PanelVisit } from '../lib/panelRules.ts'
-import MonthGrid from './MonthGrid.tsx'
+import { useDayFormat } from '../../hooks/useDateFormat.ts'
+import { bookableDays, salonDay } from '../../lib/calendarRules.ts'
+import { monthOf } from '../../lib/monthGrid.ts'
+import { dayOf, type PanelVisit } from '../../lib/panelRules.ts'
+import MonthGrid from '../MonthGrid.tsx'
 
 type Props = { visits: PanelVisit[]; onPick: (day: number) => void }
 

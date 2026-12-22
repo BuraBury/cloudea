@@ -1,10 +1,10 @@
 import { useRef, useState, type SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { policyPath, privacyPath } from '../data/links.ts'
-import { useLanguage } from '../hooks/useLanguage.ts'
-import { useLocalizedPath } from '../hooks/useLocalizedPath.ts'
-import type { Selection } from '../lib/bookingRules.ts'
-import { sendVisitRequest } from '../lib/visitRequest.ts'
+import { policyPath, privacyPath } from '../../data/links.ts'
+import { useLanguage } from '../../hooks/useLanguage.ts'
+import { useLocalizedPath } from '../../hooks/useLocalizedPath.ts'
+import type { Selection } from '../../lib/bookingRules.ts'
+import { sendVisitRequest } from '../../lib/visitRequest.ts'
 import {
     findInvalidFields,
     longest,
@@ -15,11 +15,11 @@ import {
     type DetailField,
     type SavedVisit,
     type VisitProblem,
-} from '../lib/visitRules.ts'
-import { wideButton } from './buttonLooks.ts'
-import ExternalLink from './ExternalLink.tsx'
-import SlidingArrow from './SlidingArrow.tsx'
-import TextField, { TextArea } from './TextField.tsx'
+} from '../../lib/visitRules.ts'
+import { wideButton } from '../buttonLooks.ts'
+import ExternalLink from '../ExternalLink.tsx'
+import SlidingArrow from '../SlidingArrow.tsx'
+import TextField, { TextArea } from '../TextField.tsx'
 
 const kind = requestsNeedConfirmation ? 'requested' : 'confirmed'
 

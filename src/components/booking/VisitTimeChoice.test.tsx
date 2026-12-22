@@ -1,8 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { bookingPath, freeTimesPath, sessionPath } from '../data/links.ts'
-import { renderAt } from '../test/renderAt.tsx'
+import { bookingPath, freeTimesPath, sessionPath } from '../../data/links.ts'
+import { renderAt } from '../../test/renderAt.tsx'
 
 const januaryMorning = '2027-01-29T07:00:00.000Z'
 const januaryNoon = '2027-01-29T11:00:00.000Z'

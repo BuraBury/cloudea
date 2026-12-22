@@ -1,10 +1,10 @@
 import { useRef, useState, type Ref, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { useDayFormat, useSalonTimeFormat } from '../hooks/useDateFormat.ts'
-import { useMediaQuery } from '../hooks/useMediaQuery.ts'
-import type { VisitTime } from '../hooks/useVisitTime.ts'
-import type { VisitDay } from '../lib/calendarRules.ts'
+import { useDayFormat, useSalonTimeFormat } from '../../hooks/useDateFormat.ts'
+import { useMediaQuery } from '../../hooks/useMediaQuery.ts'
+import type { VisitTime } from '../../hooks/useVisitTime.ts'
+import type { VisitDay } from '../../lib/calendarRules.ts'
 import MonthCalendar from './MonthCalendar.tsx'
 
 const hoursShownFirst = 4
