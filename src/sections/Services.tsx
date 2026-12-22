@@ -6,6 +6,7 @@ import { Section, SectionHeading } from '../components/Section.tsx'
 import { bookingPath } from '../data/links.ts'
 import { serviceCategories } from '../data/services.ts'
 import { useLocalizedPath } from '../hooks/useLocalizedPath.ts'
+import { isBookingLinked } from '../lib/bookingAccess.ts'
 import { selectionWith } from '../lib/bookingRules.ts'
 
 type Category = (typeof serviceCategories)[number]
@@ -13,21 +14,31 @@ type Service = Category['items'][number]
 
 const notes = serviceCategories.flatMap((category) => category.notes)
 
-function ServiceLink({ category, service }: { category: Category; service: Service }) {
+const serviceRow =
+    'flex items-center justify-between gap-x-2 rounded-3xl border border-grey px-4 py-3 leading-snug max-xs:flex-wrap md:gap-x-4 md:px-5'
+
+function ServiceRow({ category, service }: { category: Category; service: Service }) {
     const { t } = useTranslation()
     const path = useLocalizedPath(bookingPath)
     const selection = Object.entries(selectionWith(category, service))
     const search = new URLSearchParams(selection.map(([key, value]) => [key, String(value)]))
 
-    return (
-        <a
-            href={`${path}?${search}`}
-            className="flex items-center justify-between gap-x-2 rounded-3xl border border-grey px-4 py-3 leading-snug transition-colors duration-300 hover:border-brown max-xs:flex-wrap md:gap-x-4 md:px-5"
-        >
+    const content = (
+        <>
             <span className="min-w-0 wrap-break-word">{t(`services.item.${service.id}`)}</span>{' '}
             <span className="ml-auto shrink-0 text-right font-medium whitespace-nowrap">
                 <Price price={service.price} />
             </span>
+        </>
+    )
+
+    if (!isBookingLinked()) return <div className={serviceRow}>{content}</div>
+    return (
+        <a
+            href={`${path}?${search}`}
+            className={`transition-colors duration-300 hover:border-brown ${serviceRow}`}
+        >
+            {content}
         </a>
     )
 }
@@ -42,7 +53,7 @@ function CategoryPrices({ category }: { category: Category }) {
             <ul className="mt-5 grid gap-2.5">
                 {category.items.map((item) => (
                     <li key={item.id}>
-                        <ServiceLink category={category} service={item} />
+                        <ServiceRow category={category} service={item} />
                     </li>
                 ))}
             </ul>
