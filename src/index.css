@@ -76,6 +76,12 @@
         overflow: hidden;
     }
 
+    @media (width < 40rem) {
+        body:has([data-menu-open]) {
+            overflow: hidden;
+        }
+    }
+
     :focus-visible {
         outline: 1px solid currentColor;
         outline-offset: 4px;

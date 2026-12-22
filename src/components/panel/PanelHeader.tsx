@@ -22,15 +22,11 @@ export default function PanelHeader({ session, signedInAs, onHelp }: Props) {
 
     useEffect(() => {
         if (!isMenuOpen) return
-        const closeFromOutside = ({ target }: Event) => {
+        const closeFromOutside = ({ target }: FocusEvent) => {
             if (!header.current!.contains(target as Node)) setIsMenuOpen(false)
         }
-        document.addEventListener('pointerdown', closeFromOutside)
         document.addEventListener('focusin', closeFromOutside)
-        return () => {
-            document.removeEventListener('pointerdown', closeFromOutside)
-            document.removeEventListener('focusin', closeFromOutside)
-        }
+        return () => document.removeEventListener('focusin', closeFromOutside)
     }, [isMenuOpen])
 
     const closeMenu = () => {
@@ -51,6 +47,7 @@ export default function PanelHeader({ session, signedInAs, onHelp }: Props) {
     return (
         <header
             ref={header}
+            data-menu-open={isMenuOpen || undefined}
             onKeyDown={closeOnEscape}
             className="glass sticky top-0 z-30 px-gutter leading-snug"
         >
@@ -74,30 +71,30 @@ export default function PanelHeader({ session, signedInAs, onHelp }: Props) {
                         </button>
                         <div
                             id={menuId}
-                            className={`flex min-w-0 gap-4 max-sm:absolute max-sm:inset-x-0 max-sm:top-full max-sm:flex-col max-sm:items-start max-sm:gap-2 max-sm:border-b max-sm:border-brown/30 max-sm:bg-beige max-sm:px-gutter max-sm:py-4 sm:items-center ${isMenuOpen ? '' : 'max-sm:hidden'}`}
+                            className={`flex min-w-0 gap-4 max-sm:absolute max-sm:inset-x-0 max-sm:top-20 max-sm:h-[calc(100dvh-5rem)] max-sm:flex-col max-sm:items-start max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:bg-beige max-sm:px-gutter max-sm:py-6 max-sm:text-xl sm:items-center ${isMenuOpen ? '' : 'max-sm:hidden'}`}
                         >
                             {onHelp && (
                                 <button
                                     type="button"
-                                    title="Jak działa panel?"
+                                    title="Tutorial"
                                     onClick={() => {
                                         closeMenu()
                                         onHelp()
                                     }}
-                                    className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 transition-colors duration-300 hover:text-blue sm:-mx-2 sm:w-11 sm:justify-center"
+                                    className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 transition-colors duration-300 hover:text-blue max-sm:w-full max-sm:border-b max-sm:border-brown/30 max-sm:mb-6 max-sm:pb-8 sm:-mx-2 sm:w-11 sm:justify-center"
                                 >
                                     <QuestionIcon className="size-6" />
-                                    <span className="sm:sr-only">Jak działa panel?</span>
+                                    <span className="sm:sr-only">Tutorial</span>
                                 </button>
                             )}
-                            <p className="min-w-0 max-sm:order-first max-sm:py-2 max-sm:wrap-anywhere sm:truncate">
+                            <p className="min-w-0 max-sm:text-sm max-sm:wrap-anywhere max-sm:text-brown/70 sm:truncate">
                                 <span className="sr-only">{signedInAs}</span>{' '}
                                 <span>{session.email}</span>
                             </p>
                             <button
                                 type="button"
                                 onClick={leave}
-                                className={`${textButton} shrink-0`}
+                                className={`${textButton} shrink-0 max-sm:decoration-1 max-sm:[text-decoration-skip-ink:none]`}
                             >
                                 Wyloguj się
                             </button>
