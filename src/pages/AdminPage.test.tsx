@@ -1,7 +1,9 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+    panelBlocksPath,
+    panelHoursPath,
     panelVisitsPath,
     sessionPath,
     signInCodePath,
@@ -9,6 +11,7 @@ import {
     signOutPath,
 } from '../data/links.ts'
 import { chooseLanguage } from '../i18n/chosenLanguage.ts'
+import type { PanelCalendar } from '../lib/panelCalendar.ts'
 import type { PanelVisit } from '../lib/panelRules.ts'
 import { renderAt } from '../test/renderAt.tsx'
 
@@ -19,7 +22,7 @@ const signedIn = () => Response.json({ email })
 const listOf =
     (...visits: PanelVisit[]) =>
     () =>
-        Response.json({ visits })
+        Response.json({ visits, blocks: [], changedDays: [] })
 
 const ania: PanelVisit = {
     id: 1,
@@ -58,7 +61,7 @@ beforeEach(() => {
     answer.mockReset().mockImplementation(() => Response.json({}))
     vi.setSystemTime('2027-01-25T12:00Z')
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (path, init) =>
-        path === panelVisitsPath && init?.method === 'POST'
+        String(path).startsWith('/api/panel/') && init?.method === 'POST'
             ? answer(JSON.parse(String(init.body)))
             : answers.get(String(path))!(),
     )
@@ -283,5 +286,194 @@ describe('requests', () => {
         expect(day).toBeVisible()
         expect(day.closest('details')).toHaveAttribute('open')
         expect(day.closest('summary')).toHaveFocus()
+    })
+})
+
+describe('the calendar', () => {
+    const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+    const pickDay = (label: string, date: string) =>
+        fireEvent.change(screen.getByLabelText(label), { target: { value: date } })
+    const choose = (label: string, time: string) =>
+        userEvent.selectOptions(screen.getByLabelText(label), time)
+    const lastRequest = () => {
+        const [path, init] = vi
+            .mocked(fetch)
+            .mock.calls.findLast(([, options]) => options?.method === 'POST')!
+        return { path, body: JSON.parse(String(init!.body)) }
+    }
+
+    async function openCalendar(calendar: Partial<PanelCalendar> = {}) {
+        const content = { visits: [], blocks: [], changedDays: [], ...calendar }
+        answers.set(sessionPath, signedIn).set(panelVisitsPath, () => Response.json(content))
+        await renderAt('/admin')
+        await userEvent.click(await screen.findByRole('tab', { name: 'Kalendarz' }))
+    }
+
+    it('blocks the next open day in salon time, keeping the length when the start moves', async () => {
+        await openCalendar()
+        await press('Zablokuj dni')
+        expect(screen.getByLabelText('Od dnia')).toHaveValue('2027-01-29')
+        await choose('Od godziny', '12:15')
+        expect(screen.getByLabelText('Do godziny')).toHaveDisplayValue('14:45')
+        await userEvent.type(
+            await field('Notatka dla Ciebie (opcjonalnie, bez danych klientek)'),
+            'Booksy',
+        )
+        await press('Zablokuj')
+
+        expect(await screen.findByText(/^Czas jest zablokowany/)).toBeVisible()
+        expect(lastRequest()).toEqual({
+            path: panelBlocksPath,
+            body: {
+                change: 'save',
+                start: '2027-01-29T11:15:00.000Z',
+                minutes: 150,
+                note: 'Booksy',
+            },
+        })
+    })
+
+    it('blocks from one day to another without a break', async () => {
+        await openCalendar()
+        await press('Zablokuj dni')
+        pickDay('Do dnia', '2027-01-31')
+        expect(screen.getByLabelText('Do godziny')).toHaveDisplayValue('22:00')
+        await choose('Do godziny', '7:00')
+        await press('Zablokuj')
+        expect(await screen.findByText(/^Czas jest zablokowany/)).toBeVisible()
+        expect(lastRequest().body).toMatchObject({
+            start: '2027-01-29T07:00:00.000Z',
+            minutes: 47 * 60,
+        })
+    })
+
+    it('blocks whole days without asking for the hours', async () => {
+        const block = { id: 7, start: '2027-01-29T05:00:00Z', minutes: 40 * 60, note: null }
+        await openCalendar({ blocks: [block] })
+        expect(screen.getByText('Zablokowane 29 stycznia – 30 stycznia')).toBeVisible()
+        await press('Zmień blokadę')
+        expect(screen.getByLabelText('Od godziny')).toBeDisabled()
+        expect(screen.getByLabelText('Do godziny')).toBeDisabled()
+        await userEvent.click(screen.getByRole('checkbox', { name: 'Cały dzień' }))
+        expect(screen.getByLabelText('Od godziny')).toBeEnabled()
+
+        await userEvent.click(screen.getByRole('checkbox', { name: 'Cały dzień' }))
+        pickDay('Do dnia', '2027-01-29')
+        await press('Zapisz')
+        expect(await screen.findByText(/^Czas jest zablokowany/)).toBeVisible()
+        expect(lastRequest().body).toMatchObject({
+            start: '2027-01-29T05:00:00.000Z',
+            minutes: 16 * 60,
+        })
+    })
+
+    it('names what is in the way of a block and keeps the form', async () => {
+        answer.mockImplementation(() =>
+            Response.json(
+                {
+                    problem: 'timeTaken',
+                    inTheWay: [
+                        { status: 'requested', name: 'Ania', start: ania.start, minutes: 150 },
+                    ],
+                },
+                { status: 409 },
+            ),
+        )
+        await openCalendar()
+        await press('Zablokuj dni')
+        await press('Zablokuj')
+        expect(
+            await screen.findByText('prośba – Ania, piątek, 29 stycznia, 8:00–10:30'),
+        ).toBeVisible()
+
+        await choose('Od godziny', '11:00')
+        expect(screen.queryByText(/^prośba/)).toBeNull()
+    })
+
+    it('changes and removes a block', async () => {
+        const block = { id: 7, start: '2027-01-29T09:00:00+00:00', minutes: 45, note: 'Booksy' }
+        await openCalendar({ blocks: [block] })
+        await userEvent.click(screen.getByText('Booksy'))
+        await press('Zmień blokadę')
+        expect(screen.getByLabelText('Od godziny')).toHaveDisplayValue('10:00')
+        expect(screen.getByLabelText('Do godziny')).toHaveDisplayValue('10:45')
+        await choose('Do godziny', '11:30')
+        await press('Zapisz')
+        expect(await screen.findByText(/^Czas jest zablokowany/)).toBeVisible()
+        expect(lastRequest().body).toMatchObject({ id: 7, minutes: 90, note: 'Booksy' })
+
+        await press('Usuń blokadę')
+        expect(await screen.findByText(/^Blokada usunięta/)).toBeVisible()
+        expect(lastRequest().body).toEqual({ change: 'remove', id: 7 })
+    })
+
+    it('warns about the visits of a day before closing it', async () => {
+        await openCalendar({ visits: [{ ...ania, status: 'confirmed' }] })
+        await press('Zmień godziny')
+        expect(screen.getByRole('radio', { name: 'Zamknięte' })).toBeChecked()
+        expect(screen.getByText('Ta zmiana ich nie odwoła.')).toBeVisible()
+        await userEvent.click(screen.getByRole('radio', { name: 'Jak zwykle (8:00–20:00)' }))
+        expect(screen.queryByText('Ta zmiana ich nie odwoła.')).toBeNull()
+
+        await userEvent.click(screen.getByRole('radio', { name: 'Zamknięte' }))
+        await press('Zapisz')
+        expect(await screen.findByText('Godziny otwarcia są zmienione.')).toBeVisible()
+        expect(lastRequest()).toEqual({
+            path: panelHoursPath,
+            body: { from: '2027-01-29', to: '2027-01-29', hours: 'closed' },
+        })
+    })
+
+    it('opens an extra day with its own hours', async () => {
+        await openCalendar()
+        await press('Zmień godziny')
+        pickDay('Od dnia', '2027-01-27')
+        await choose('Do godziny', '14:30')
+        await press('Zapisz')
+        expect(await screen.findByText('Godziny otwarcia są zmienione.')).toBeVisible()
+        expect(lastRequest().body).toEqual({
+            from: '2027-01-27',
+            to: '2027-01-27',
+            hours: { opens: 8, closes: 14.5 },
+        })
+    })
+
+    it('closes a span of days and names every visit in it', async () => {
+        await openCalendar({ visits: [ania, berta] })
+        await press('Zmień godziny')
+        pickDay('Od dnia', '2027-01-28')
+        pickDay('Do dnia', '2027-02-05')
+        expect(screen.getByText('Ania, piątek, 29 stycznia, 8:00–10:30')).toBeVisible()
+        expect(screen.getByText('Berta, sobota, 30 stycznia, 12:00–14:30')).toBeVisible()
+        await press('Zapisz')
+        expect(await screen.findByText('Godziny otwarcia są zmienione.')).toBeVisible()
+        expect(lastRequest().body).toEqual({
+            from: '2027-01-28',
+            to: '2027-02-05',
+            hours: 'closed',
+        })
+    })
+
+    it('marks the days that can still be booked, by the rules of the booking page', async () => {
+        const wholeDay = { id: 7, start: '2027-01-30T05:00:00Z', minutes: 16 * 60, note: null }
+        const morning = { ...wholeDay, id: 8, start: '2027-02-05T05:00:00Z', minutes: 6 * 60 }
+        await openCalendar({
+            visits: [ania],
+            blocks: [wholeDay, morning],
+            changedDays: [
+                { day: Date.UTC(2027, 1, 3), hours: { opens: 8, closes: 12 } },
+                { day: Date.UTC(2027, 1, 6), hours: null },
+            ],
+        })
+        const month = within(screen.getByRole('complementary', { name: 'Miesiąc' }))
+        const nameOf = (day: RegExp) => month.getByRole('button', { name: day }).ariaLabel
+        expect(nameOf(/^sobota, 30 stycznia/)).toBe('sobota, 30 stycznia, blokady: 1')
+        expect(month.queryAllByText(/wolne terminy/)).toHaveLength(0)
+
+        await userEvent.click(month.getByRole('button', { name: 'Następny miesiąc' }))
+        expect(nameOf(/^środa, 3 lutego/)).toMatch(/wolne terminy$/)
+        expect(nameOf(/^piątek, 5 lutego/)).toMatch(/wolne terminy$/)
+        expect(nameOf(/^sobota, 6 lutego/)).not.toMatch(/wolne terminy/)
+        expect(month.getAllByText(/wolne terminy/)).toHaveLength(6)
     })
 })

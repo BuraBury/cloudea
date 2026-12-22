@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDayFormat } from '../../hooks/useDateFormat.ts'
-import { bookableDays, type VisitDay } from '../../lib/calendarRules.ts'
+import { bookableDays, dateOf, type VisitDay } from '../../lib/calendarRules.ts'
 import { monthOf } from '../../lib/monthGrid.ts'
 import MonthGrid from '../MonthGrid.tsx'
 
@@ -20,7 +20,7 @@ function Day({ day, isFree, isChosen, onPick }: DayProps) {
             <input
                 type="radio"
                 name="day"
-                value={new Date(day).toISOString().slice(0, 10)}
+                value={dateOf(day)}
                 aria-label={formatDay(day)}
                 checked={isChosen}
                 onChange={() => onPick(day)}

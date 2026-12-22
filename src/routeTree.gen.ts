@@ -23,6 +23,8 @@ import { Route as nailCareRouteImport } from './routes/nail-care'
 import { Route as privacyRouteImport } from './routes/privacy'
 import { Route as policyRouteImport } from './routes/policy'
 import { Route as bookingRouteImport } from './routes/booking'
+import { Route as apiPanelBlocksRouteImport } from './routes/api/panel-blocks'
+import { Route as apiPanelHoursRouteImport } from './routes/api/panel-hours'
 import { Route as apiPanelVisitsRouteImport } from './routes/api/panel-visits'
 
 const adminRoute = adminRouteImport.update({
@@ -95,6 +97,16 @@ const bookingRoute = bookingRouteImport.update({
   path: '/rezerwacja',
   getParentRoute: () => languageRoute,
 } as any)
+const apiPanelBlocksRoute = apiPanelBlocksRouteImport.update({
+  id: '/api/panel/blocks',
+  path: '/api/panel/blocks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const apiPanelHoursRoute = apiPanelHoursRouteImport.update({
+  id: '/api/panel/hours',
+  path: '/api/panel/hours',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const apiPanelVisitsRoute = apiPanelVisitsRouteImport.update({
   id: '/api/panel/visits',
   path: '/api/panel/visits',
@@ -116,6 +128,8 @@ export interface FileRoutesByFullPath {
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
   '/{-$language}/regulamin': typeof policyRoute
   '/{-$language}/rezerwacja': typeof bookingRoute
+  '/api/panel/blocks': typeof apiPanelBlocksRoute
+  '/api/panel/hours': typeof apiPanelHoursRoute
   '/api/panel/visits': typeof apiPanelVisitsRoute
 }
 export interface FileRoutesByTo {
@@ -132,6 +146,8 @@ export interface FileRoutesByTo {
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
   '/{-$language}/regulamin': typeof policyRoute
   '/{-$language}/rezerwacja': typeof bookingRoute
+  '/api/panel/blocks': typeof apiPanelBlocksRoute
+  '/api/panel/hours': typeof apiPanelHoursRoute
   '/api/panel/visits': typeof apiPanelVisitsRoute
 }
 export interface FileRoutesById {
@@ -150,6 +166,8 @@ export interface FileRoutesById {
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
   '/{-$language}/regulamin': typeof policyRoute
   '/{-$language}/rezerwacja': typeof bookingRoute
+  '/api/panel/blocks': typeof apiPanelBlocksRoute
+  '/api/panel/hours': typeof apiPanelHoursRoute
   '/api/panel/visits': typeof apiPanelVisitsRoute
 }
 export interface FileRouteTypes {
@@ -169,6 +187,8 @@ export interface FileRouteTypes {
     | '/{-$language}/polityka-prywatnosci'
     | '/{-$language}/regulamin'
     | '/{-$language}/rezerwacja'
+    | '/api/panel/blocks'
+    | '/api/panel/hours'
     | '/api/panel/visits'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -185,6 +205,8 @@ export interface FileRouteTypes {
     | '/{-$language}/polityka-prywatnosci'
     | '/{-$language}/regulamin'
     | '/{-$language}/rezerwacja'
+    | '/api/panel/blocks'
+    | '/api/panel/hours'
     | '/api/panel/visits'
   id:
     | '__root__'
@@ -202,6 +224,8 @@ export interface FileRouteTypes {
     | '/{-$language}/polityka-prywatnosci'
     | '/{-$language}/regulamin'
     | '/{-$language}/rezerwacja'
+    | '/api/panel/blocks'
+    | '/api/panel/hours'
     | '/api/panel/visits'
   fileRoutesById: FileRoutesById
 }
@@ -215,6 +239,8 @@ export interface RootRouteChildren {
   apiSignOutRoute: typeof apiSignOutRoute
   apiStatusRoute: typeof apiStatusRoute
   apiVisitRequestsRoute: typeof apiVisitRequestsRoute
+  apiPanelBlocksRoute: typeof apiPanelBlocksRoute
+  apiPanelHoursRoute: typeof apiPanelHoursRoute
   apiPanelVisitsRoute: typeof apiPanelVisitsRoute
 }
 
@@ -318,6 +344,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof bookingRouteImport
       parentRoute: typeof languageRoute
     }
+    '/api/panel/blocks': {
+      id: '/api/panel/blocks'
+      path: '/api/panel/blocks'
+      fullPath: '/api/panel/blocks'
+      preLoaderRoute: typeof apiPanelBlocksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/panel/hours': {
+      id: '/api/panel/hours'
+      path: '/api/panel/hours'
+      fullPath: '/api/panel/hours'
+      preLoaderRoute: typeof apiPanelHoursRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/panel/visits': {
       id: '/api/panel/visits'
       path: '/api/panel/visits'
@@ -358,6 +398,8 @@ const rootRouteChildren: RootRouteChildren = {
   apiSignOutRoute: apiSignOutRoute,
   apiStatusRoute: apiStatusRoute,
   apiVisitRequestsRoute: apiVisitRequestsRoute,
+  apiPanelBlocksRoute: apiPanelBlocksRoute,
+  apiPanelHoursRoute: apiPanelHoursRoute,
   apiPanelVisitsRoute: apiPanelVisitsRoute,
 }
 export const routeTree = rootRouteImport
