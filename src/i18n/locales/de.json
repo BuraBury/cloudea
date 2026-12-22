@@ -151,7 +151,7 @@
         },
         "declined": {
             "subject": "Termin leider nicht möglich: {{start}}",
-            "text": "Leider kann ich dich zu dieser Zeit nicht annehmen, der Termin findet also nicht statt.",
+            "text": "Leider habe ich zu dieser Zeit keinen Platz für dich, der Termin findet also nicht statt.",
             "message": "Nachricht von mir",
             "chooseAgain": "Anderen Termin wählen"
         },
