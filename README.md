@@ -110,7 +110,13 @@ The database functions that save a request, an answer or a changed visit also re
 `src/server.ts` runs `src/lib/hourlyJob.server.ts` every hour, by the cron trigger in `wrangler.jsonc`. It removes the data of clients whose last visit was 12 months ago, expires old requests, records the reminders that are due, sends two waiting emails and removes photos that were never sent. More emails could exceed the free plan's 10 ms of CPU time, so the others follow an hour later.
 
 - **Try it locally:** open `/cdn-cgi/local/scheduled` on the development server. It never runs there by itself. With Gmail set up in `.env`, it sends real emails about the visits in your local database.
-- **Find problems:** search the Worker's **Observability** in the Cloudflare dashboard for `hourly job` or `Email`. The number in the log is the `id` in `visit_emails`.
+- **Find problems:** set up the [monitor](#monitor) to hear about them, and search the Worker's **Observability** in the Cloudflare dashboard for `hourly job` or `Email`. The number in the log is the `id` in `visit_emails`.
+
+## Alerts
+
+The hourly job tells an outside monitor whether everything worked. A failed email about a visit or a sign-in code that could not be sent is reported at once. The monitor sends an alert when it hears about a failure, or when the hourly job stops reporting. It gets no details, so look for the cause in the Worker's **Observability**.
+
+An alert means that something needs a look. After the next hourly run without problems, the monitor shows the check as working again. Emails that failed are tried again every hour, but one that may have arrived is not, so check the log even then.
 
 ## Online setup
 
@@ -139,6 +145,16 @@ Turnstile keeps bots from requesting sign-in codes. Without its keys, nobody can
 3. Run `npx wrangler secret put TURNSTILE_SECRET_KEY` and paste the secret key.
 
 Leave Supabase's own CAPTCHA protection off: a token works only once, and the server already uses it.
+
+### Monitor
+
+Without it, nothing sends alerts. The free plan of [Healthchecks.io](https://healthchecks.io) is enough.
+
+1. Create a check with a **Simple** schedule, a period of `1 hour` and a grace time of `2 hours`. The grace time lets a single missed run pass, and reported failures don't wait for it.
+2. Under **Integrations**, make sure the alerts go to an address that isn't the Gmail account that sends the emails.
+3. Run `npx wrangler secret put MONITOR_URL` and paste the check's ping URL. Keep it secret, because anyone who has it can send false reports.
+
+Leave `MONITOR_URL` out of `.env` and the previews, so that tests on them don't raise the alarm.
 
 ### Previews
 

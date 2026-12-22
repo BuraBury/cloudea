@@ -1,5 +1,6 @@
 import { salonTimeZone } from './calendarRules.ts'
 import { logError } from './errors.server'
+import { tellMonitor } from './monitor.server'
 import { removeUnusedPhotos } from './photos.server'
 import { createSupabaseClient, databaseTimeout, type Supabase } from './supabase.server'
 import { sendWaitingEmail } from './visitEmails.server'
@@ -31,25 +32,37 @@ async function removeOldClients(supabase: Supabase) {
             })
             .abortSignal(databaseTimeout())
             .throwOnError()
+        return true
     } catch (error) {
         logError('Old client data could not be removed', error)
+        return false
     }
 }
 
+async function doHourlyWork() {
+    // One client for all, because creating it takes a good part of the CPU time.
+    const supabase = createSupabaseClient()
+    const areClientsRemoved = await removeOldClients(supabase)
+    const { waiting, lost } = await findWork(supabase)
+    // Started before the emails, which can use up the CPU time of a run.
+    const photoRemoval = removeUnusedPhotos(supabase)
+    for (const { id, kind } of lost) {
+        console.error(`Email ${id} (${kind}) may not have arrived and is not sent again`)
+    }
+    let areEmailsSent = lost.length === 0
+    for (const id of waiting) {
+        const isSent = await sendWaitingEmail(supabase, id)
+        areEmailsSent &&= isSent
+    }
+    return (await photoRemoval) && areClientsRemoved && areEmailsSent
+}
+
 export async function runHourlyJob() {
+    let hasSucceeded = false
     try {
-        // One client for all, because creating it takes a good part of the CPU time.
-        const supabase = createSupabaseClient()
-        await removeOldClients(supabase)
-        const { waiting, lost } = await findWork(supabase)
-        // Started before the emails, which can use up the CPU time of a run.
-        const photoRemoval = removeUnusedPhotos(supabase)
-        for (const { id, kind } of lost) {
-            console.error(`Email ${id} (${kind}) may not have arrived and is not sent again`)
-        }
-        for (const id of waiting) await sendWaitingEmail(supabase, id)
-        await photoRemoval
+        hasSucceeded = await doHourlyWork()
     } catch (error) {
         logError('The hourly job failed', error)
     }
+    await tellMonitor(hasSucceeded)
 }

@@ -63,7 +63,7 @@ async function removeUnused(supabase: Supabase, unsentSince?: string) {
             .rpc('take_unused_photos', { most: mostRemovedAtOnce, unsent_since: unsentSince })
             .abortSignal(databaseTimeout())
             .throwOnError()
-        if (ids.length === 0) return
+        if (ids.length === 0) return true
 
         const { error } = await supabase.storage.from(bucket).remove(ids)
         if (error) throw error
@@ -74,8 +74,10 @@ async function removeUnused(supabase: Supabase, unsentSince?: string) {
             .lte('added_at', timeBefore(uploadsEndAfterMs))
             .abortSignal(databaseTimeout())
             .throwOnError()
+        return true
     } catch (error) {
         logError('Unused photos could not be removed', error)
+        return false
     }
 }
 
