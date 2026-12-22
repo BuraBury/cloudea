@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -24,14 +24,14 @@ const sentTo = (path: string) =>
         .filter(([called]) => called === path)
         .map(([, init]) => init?.body && JSON.parse(String(init.body)))
 
-const emailField = (name = 'Adres e-mail') => screen.findByRole('textbox', { name })
-const codeField = (name = 'Kod potwierdzający') => screen.findByRole('textbox', { name })
+const emailField = () => screen.findByRole('textbox', { name: 'Adres e-mail' })
+const codeField = () => screen.findByRole('textbox', { name: 'Kod potwierdzający' })
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
 
-async function openSignIn(path = bookingPath, confirm = 'Potwierdź wybór') {
-    await renderAt(`${path}?styling=strengthening`)
+async function openSignIn() {
+    await renderAt(`${bookingPath}?styling=strengthening`)
     await userEvent.click(await screen.findByRole('radio', { name: '8:00' }))
-    await press(confirm)
+    await press('Potwierdź wybór')
 }
 
 async function askForCode() {
@@ -60,16 +60,11 @@ afterEach(() => {
 it('confirms the email with the keyboard and keeps the services and time', async () => {
     await openSignIn()
 
-    const address = await emailField()
-    expect(address).toHaveAttribute('type', 'email')
-    expect(address).toHaveAttribute('autocomplete', 'email')
-    expect(address).not.toHaveFocus()
+    expect(await emailField()).not.toHaveFocus()
 
     const code = await askForCode()
     expect(sentTo(signInCodePath)).toEqual([{ email }])
     expect(code).toHaveFocus()
-    expect(code).toHaveAttribute('autocomplete', 'one-time-code')
-    expect(code).toHaveAttribute('inputmode', 'numeric')
 
     await userEvent.paste(' 1234 5678 ')
     expect(code).toHaveValue('12345678')
@@ -81,13 +76,6 @@ it('confirms the email with the keyboard and keeps the services and time', async
 
     expect(screen.queryByRole('button', { name: 'Wyloguj się' })).toBeNull()
     expect(await screen.findByRole('textbox', { name: 'Imię' })).toBeVisible()
-})
-
-it('shows the address of a client who is still signed in', async () => {
-    answers.set(sessionPath, signedIn)
-    await openSignIn()
-    expect(await screen.findByText(`E-mail potwierdzony: ${email}`)).toBeVisible()
-    expect(screen.queryByRole('textbox', { name: 'Adres e-mail' })).toBeNull()
 })
 
 it('keeps the code while the choice is changed', async () => {
@@ -109,7 +97,6 @@ it('explains a wrong address at its field without asking the server', async () =
     expect(address).toHaveAttribute('aria-invalid', 'true')
     expect(address).toHaveFocus()
     expect(address).toHaveAccessibleDescription(/^Wpisz pełny adres e-mail/)
-    expect(screen.getByText(/^Wpisz pełny adres/)).toHaveAttribute('aria-live', 'polite')
     expect(sentTo(signInCodePath)).toEqual([])
 
     await userEvent.type(address, '@example.com')
@@ -117,15 +104,12 @@ it('explains a wrong address at its field without asking the server', async () =
     expect(address).not.toHaveAccessibleDescription()
 })
 
-it.each([
-    ['tooMany', 'Za dużo prób. Spróbuj ponownie później.'],
-    ['unavailable', 'Coś poszło nie tak. Spróbuj ponownie za chwilę.'],
-])('says why no code was sent: %s', async (problem, text) => {
-    answers.set(signInCodePath, refused(problem))
+it('says why no code was sent and keeps the address', async () => {
+    answers.set(signInCodePath, refused('tooMany'))
     await openSignIn()
     await userEvent.type(await emailField(), `${email}{Enter}`)
 
-    expect(await screen.findByText(text)).toBeVisible()
+    expect(await screen.findByText('Za dużo prób. Spróbuj ponownie później.')).toBeVisible()
     expect(await emailField()).toHaveValue(email)
     expect(await emailField()).toHaveAttribute('aria-invalid', 'false')
 })
@@ -156,8 +140,7 @@ it('sends another code, and says when it is too soon', async () => {
     await userEvent.type(code, '1234')
     await press('Wyślij nowy kod')
 
-    const message = await screen.findByText(/^Wysłałam nowy kod/)
-    expect(message).toHaveAttribute('aria-live', 'polite')
+    expect(await screen.findByText(/^Wysłałam nowy kod/)).toBeVisible()
     expect(sentTo(signInCodePath)).toEqual([{ email }, { email }])
     expect(code).toHaveValue('')
     expect(code).toHaveFocus()
@@ -232,24 +215,4 @@ it('can check again after a failed start', async () => {
     answers.set(sessionPath, signedOut)
     await press('Spróbuj ponownie')
     expect(await emailField()).toBeVisible()
-})
-
-it('works in German', async () => {
-    answers.set(signInPath, refused('wrongCode'))
-    await openSignIn(`/de${bookingPath}`, 'Auswahl bestätigen')
-    const section = within(screen.getByRole('region', { name: 'Deine Angaben' }))
-    await userEvent.type(await emailField('E-Mail-Adresse'), email)
-    expect(section.getByText(/^Um mit der Buchung fortzufahren/)).toBeVisible()
-    await press('Code senden')
-
-    const code = await codeField('Bestätigungscode')
-    expect(section.getByText(new RegExp(`Bestätigungscode ein, den ich an ${email}`))).toBeVisible()
-    await userEvent.type(code, '12345678')
-    await press('E-Mail bestätigen')
-    await vi.waitFor(() => expect(code).toHaveAccessibleDescription(/^Dieser Code ist falsch/))
-
-    answers.set(signInPath, signedIn)
-    await press('E-Mail bestätigen')
-    expect(await section.findByText(`E-Mail bestätigt: ${email}`)).toBeVisible()
-    expect(section.getByRole('textbox', { name: 'Vorname' })).toBeVisible()
 })

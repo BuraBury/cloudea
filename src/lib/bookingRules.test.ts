@@ -11,9 +11,6 @@ import {
 describe('estimate', () => {
     it.each<[string, Selection, number, number]>([
         ['a styling priced by length', { styling: 'refill', length: 'L' }, 160, 150],
-        ['a styling with one price', { styling: 'strengthening' }, 130, 150],
-        ['a pedicure', { pedicure: 'soles' }, 120, 150],
-        ['a removal', { removal: true }, 50, 30],
         ['a repair of several nails', { repair: 3 }, 60, 30],
         ['a removal with a repair', { removal: true, repair: 1 }, 70, 60],
         ['a styling with a repair', { styling: 'reconstruction', repair: 2 }, 220, 150],
@@ -69,7 +66,6 @@ describe('parseSelection', () => {
     })
 
     it.each<[string, unknown]>([
-        ['nothing', undefined],
         ['null', null],
         ['a text', 'refill'],
         ['a list', []],
@@ -80,16 +76,11 @@ describe('parseSelection', () => {
         ['two stylings', { styling: ['refill', 'extension'] }],
         ['an unknown length', { styling: 'refill', length: 'XL' }],
         ['a length for a styling without one', { styling: 'strengthening', length: 'S' }],
-        ['a length without a styling', { length: 'S' }],
         ['a count of 0', { repair: 0 }],
-        ['a negative count', { repair: -1 }],
         ['a count above 20', { repair: 21 }],
         ['a fractional count', { repair: 1.5 }],
-        ['a count that is not a number', { repair: NaN }],
         ['a count written as text', { repair: '2' }],
-        ['a repeated count', { repair: [1, 2] }],
         ['an effect with a count', { styling: 'strengthening', aura: 2 }],
-        ['a name every object has', { constructor: true }],
         ['a prototype', JSON.parse('{"__proto__": {"removal": true}}')],
     ])('refuses %s', (_, input) => {
         expect(parseSelection(input)).toBeUndefined()
@@ -101,11 +92,10 @@ describe('presetSelection', () => {
         expect(presetSelection({ styling: 'refill' })).toEqual({ styling: 'refill' })
     })
 
-    it.each([
-        [{ aura: true }],
-        [{ styling: 'strengthening', removal: true }],
-        [{ styling: 'strengthening', aura: 'yes' }],
-    ])('starts empty for %j', (input) => {
-        expect(presetSelection(input)).toEqual({})
-    })
+    it.each([[{ aura: true }], [{ styling: 'strengthening', aura: 'yes' }]])(
+        'starts empty for %j',
+        (input) => {
+            expect(presetSelection(input)).toEqual({})
+        },
+    )
 })

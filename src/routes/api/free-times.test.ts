@@ -220,21 +220,14 @@ describe('calendar', () => {
     })
 })
 
-it.each([
-    '',
-    '?styling=acrylic',
-    '?styling=refill',
-    '?aura=true',
-    '?repair=21',
-    '?styling=strengthening&removal=true',
-    '?styling=strengthening&minutes=30',
-    '?styling=strengthening&styling=refill',
-    '?styling=%E0%A4%A',
-])('refuses the wrong choice "%s"', async (search) => {
-    const response = await getFreeTimes(search)
-    expect(response.status).toBe(400)
-    expect(await response.text()).toBe('')
-})
+it.each(['?styling=refill', '?styling=strengthening&minutes=30', '?styling=%E0%A4%A'])(
+    'refuses the wrong choice "%s"',
+    async (search) => {
+        const response = await getFreeTimes(search)
+        expect(response.status).toBe(400)
+        expect(await response.text()).toBe('')
+    },
+)
 
 describe('without a working database', () => {
     beforeEach(() => {

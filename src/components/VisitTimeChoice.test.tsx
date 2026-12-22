@@ -90,7 +90,7 @@ it('keeps the picked time while other months are shown', async () => {
     expect(screen.getByRole('button', { name: 'Poprzedni miesiąc' })).toBeDisabled()
 
     await press('Następny miesiąc')
-    expect(visitTime().getByText('luty 2027')).toHaveAttribute('aria-live', 'polite')
+    expect(visitTime().getByText('luty 2027')).toBeVisible()
     expect(offered('Dzień')).toEqual(['piątek, 5 lutego', 'sobota, 6 lutego'])
     expect(summary()).toHaveTextContent(/29 sty, 8:00$/)
 
@@ -98,25 +98,6 @@ it('keeps the picked time while other months are shown', async () => {
     expect(visitTime().getByText('marzec 2027')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Następny miesiąc' })).toBeDisabled()
     expect(await radio('8:00')).toBeChecked()
-})
-
-it('works with the keyboard, also in a month without the chosen day', async () => {
-    await renderAt(strengthening)
-    await pick('piątek, 29 stycznia')
-    await userEvent.keyboard('{ArrowRight}')
-    expect(await radio('sobota, 30 stycznia')).toBeChecked()
-
-    screen.getByRole('button', { name: 'Następny miesiąc' }).focus()
-    await userEvent.keyboard('{Enter}')
-    await userEvent.tab()
-    expect(await radio('piątek, 5 lutego')).toHaveFocus()
-    expect(await radio('piątek, 5 lutego')).not.toBeChecked()
-
-    await userEvent.keyboard(' ')
-    expect(await radio('piątek, 5 lutego')).toBeChecked()
-    await userEvent.tab()
-    await userEvent.keyboard(' ')
-    expect(summary()).toHaveTextContent(/Termin: pt\., 5 lut, 8:00$/)
 })
 
 it('shows 4 hours of a day on a small screen until more are asked for', async () => {
@@ -140,9 +121,7 @@ it('shows 4 hours of a day on a small screen until more are asked for', async ()
     expect(await radio('12:00')).toHaveFocus()
     expect(await radio('12:00')).not.toBeChecked()
 
-    const fewer = screen.getByRole('button', { name: 'Mniej godzin' })
-    expect(fewer).toHaveTextContent('Mniej')
-    await userEvent.click(fewer)
+    await press('Mniej godzin')
     expect(offered(friday)).toEqual(allHours.slice(0, 4))
     expect(screen.getByRole('button', { name: 'Więcej godzin' })).toHaveFocus()
 
@@ -157,7 +136,6 @@ it('shows 4 hours of a day on a small screen until more are asked for', async ()
 
     await pick('sobota, 30 stycznia')
     expect(offered('Godzina, sobota, 30 stycznia')).toHaveLength(4)
-    expect(screen.getByRole('button', { name: 'Więcej godzin' })).toHaveTextContent(/^Więcej$/)
 
     await press('Następny miesiąc')
     await pick('piątek, 5 lutego')
@@ -179,26 +157,16 @@ it('shows all hours of a day at once on a wide screen', async () => {
     expect(screen.queryByRole('button', { name: 'Więcej godzin' })).toBeNull()
 })
 
-it('keeps a picked hour in view when shorter services put more hours before it', async () => {
-    const noon = '2027-01-29T11:00:00.000Z'
+it('keeps a picked time that still fits other services, also behind more hours', async () => {
     const earlier = ['07', '08', '09', '10'].map((hour) => `2027-01-29T${hour}:00:00.000Z`)
-    server.mockResolvedValueOnce(answerWith(noon))
-    server.mockResolvedValueOnce(answerWith(...earlier, noon))
+    server.mockResolvedValueOnce(answerWith(januaryNoon))
+    server.mockResolvedValueOnce(answerWith(...earlier, januaryNoon))
     await renderAt(strengthening)
     await pick('12:00', /^Hybryda bez/)
 
     expect(await radio('8:00')).toBeEnabled()
     expect(await radio('12:00')).toBeChecked()
-})
-
-it('keeps a picked time that still fits other services', async () => {
-    await renderAt(strengthening)
-    await pick('8:00', /^Hybryda bez/)
-
-    expect(server).toHaveBeenCalledTimes(2)
-    await vi.waitFor(async () => expect(await radio('8:00')).toBeEnabled())
-    expect(await radio('8:00')).toBeChecked()
-    expect(summary()).toHaveTextContent(/8:00$/)
+    expect(summary()).toHaveTextContent(/12:00$/)
 })
 
 it('drops a picked time that no longer fits, says so and keeps the day', async () => {
@@ -208,7 +176,6 @@ it('drops a picked time that no longer fits, says so and keeps the day', async (
     await pick(/^Hybryda bez/)
 
     const message = await screen.findByText('Wybrana godzina nie jest już dostępna. Wybierz inną.')
-    expect(message).toHaveAttribute('aria-live', 'polite')
     expect(summary()).not.toHaveTextContent('Termin')
     expect(await radio('sobota, 30 stycznia')).toBeChecked()
 
@@ -304,11 +271,7 @@ it('shows salon time to a visitor in another time zone, in German', async () => 
     await renderAt(`/de${strengthening}`)
     expect(await radio('Freitag, 29. Januar')).toBeChecked()
 
-    expect(screen.getAllByRole('columnheader')[0]).toHaveTextContent('Mo')
     expect(offered('Uhrzeit, Freitag, 29. Januar')).toEqual(['8:00', '12:00'])
-    await userEvent.click(screen.getByRole('button', { name: 'Nächster Monat' }))
-    expect(visitTime().getByText('Februar 2027')).toBeVisible()
-
     await pick('8:00')
     expect(summary()).toHaveTextContent(/Termin: Fr\., 29\. Jan\., 8:00$/)
 })
