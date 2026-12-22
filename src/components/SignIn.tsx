@@ -11,6 +11,7 @@ export type SignInTexts = {
     intro: string
     confirm: string
     confirmed: string
+    expired: string
 }
 
 type Problem = SignInProblem | 'incompleteCode'
@@ -268,7 +269,7 @@ export default function SignIn({ session, texts, children }: Props) {
             >
                 {status === 'signedIn' && `${texts.confirmed} ${email}`}
                 {(status === 'loading' || status === 'failed') && t(`signIn.${status}`)}
-                {hasExpired && t('signIn.expired')}
+                {hasExpired && texts.expired}
             </p>
             {status === 'failed' && (
                 <button type="button" onClick={retry} className={textButton}>

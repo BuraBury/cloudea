@@ -1,4 +1,4 @@
-export const answerTimeoutMs = 20_000
+const answerTimeoutMs = 20_000
 
 export async function postJson<Answer extends object>(
     path: string,
@@ -17,3 +17,6 @@ export async function postJson<Answer extends object>(
         return { problem: 'unavailable' }
     }
 }
+
+export const get = (path: string, signal: AbortSignal) =>
+    fetch(path, { signal: AbortSignal.any([signal, AbortSignal.timeout(answerTimeoutMs)]) })

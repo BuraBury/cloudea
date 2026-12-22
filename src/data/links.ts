@@ -20,7 +20,7 @@ export const signInCodePath = '/api/sign-in-code'
 export const signInPath = '/api/sign-in'
 export const signOutPath = '/api/sign-out'
 export const sessionPath = '/api/session'
-export const panelAccessPath = '/api/panel'
+export const panelVisitsPath = '/api/panel/visits'
 export const bookingIsPublic: boolean = false
 
 export const address = {

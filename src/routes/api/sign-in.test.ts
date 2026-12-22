@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net'
 import handler from '@tanstack/react-start/server-entry'
 import { afterAll, afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import {
-    panelAccessPath,
+    panelVisitsPath,
     sessionPath,
     signInCodePath,
     signInPath,
@@ -260,9 +260,9 @@ describe('requests from other sites', () => {
 })
 
 describe('panel', () => {
-    const openPanel = async (client: Browser) => answerOf(await client.get(panelAccessPath))
+    const openPanel = async (client: Browser) => answerOf(await client.get(panelVisitsPath))
     const refused = (status: number) => ({ status, cacheControl: 'private, no-store', body: '' })
-    const allowed = refused(204)
+    const allowed = { status: 200, cacheControl: 'private, no-store' }
 
     it('opens only for signed-in addresses on the list, checked on every request', async () => {
         const { client, email } = await signedInBrowser()
@@ -271,7 +271,7 @@ describe('panel', () => {
 
         expect(await openPanel(browser())).toEqual(refused(401))
         expect(await openPanel(ordinary.client)).toEqual(refused(403))
-        expect(await openPanel(client)).toEqual(allowed)
+        expect(await openPanel(client)).toMatchObject(allowed)
 
         vi.stubEnv('PANEL_EMAILS', 'someone@example.com')
         expect(await openPanel(client)).toEqual(refused(403))
@@ -290,7 +290,7 @@ describe('without a working Supabase', () => {
         for (const response of [
             await client.post(signInPath, { email, code }),
             await client.get(sessionPath),
-            await client.get(panelAccessPath),
+            await client.get(panelVisitsPath),
         ]) {
             expect(await answerOf(response)).toEqual(refusal(503, 'unavailable'))
         }
