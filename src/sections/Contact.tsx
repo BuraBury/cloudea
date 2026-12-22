@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import leopard from '../assets/gallery/leopard.webp'
+import BookingAnchor from '../components/BookingAnchor.tsx'
 import { lightButton } from '../components/buttonLooks.ts'
 import ExternalLink from '../components/ExternalLink.tsx'
 import HeaderLookArea from '../components/HeaderLookArea.tsx'
@@ -11,9 +12,8 @@ import WhatsAppIcon from '../components/icons/WhatsAppIcon.tsx'
 import PolicyLinks from '../components/PolicyLinks.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
 import SlidingArrow from '../components/SlidingArrow.tsx'
-import { address, bookingPath, facebookUrl, instagramUrl } from '../data/links.ts'
+import { address, facebookUrl, instagramUrl } from '../data/links.ts'
 import { useBookingLinks } from '../hooks/useBookingLinks.ts'
-import { useLocalizedPath } from '../hooks/useLocalizedPath.ts'
 
 type SocialLinkProps = { href: string; label: string; icon: ReactNode }
 
@@ -31,7 +31,6 @@ function SocialLink({ href, label, icon }: SocialLinkProps) {
 
 export default function Contact() {
     const { t } = useTranslation()
-    const bookingHref = useLocalizedPath(bookingPath)
     const bookingLinks = useBookingLinks()
 
     return (
@@ -55,10 +54,10 @@ export default function Contact() {
                         <br />
                         {address.city}
                     </address>
-                    <a href={bookingHref} className={`mt-10 ${lightButton}`}>
+                    <BookingAnchor className={`mt-10 ${lightButton}`}>
                         {t('booking.heading')}
                         <SlidingArrow />
-                    </a>
+                    </BookingAnchor>
                     <div className="mt-10 flex gap-4">
                         <SocialLink
                             href={instagramUrl}
