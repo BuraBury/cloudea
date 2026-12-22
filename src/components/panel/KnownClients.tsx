@@ -1,5 +1,5 @@
 import { hasEmail, type KnownClient } from '../../lib/panelRules.ts'
-import { textButton } from '../buttonLooks.ts'
+import Button from '../Button.tsx'
 import ClientChoices from './ClientChoices.tsx'
 
 type Props = {
@@ -23,9 +23,9 @@ export default function KnownClients({ clients, email, chosen, onChoose, onForge
                         {chosen.hasConfirmedEmail &&
                             ' Adresu e-mail nie zmienisz, bo klientka potwierdziła go kodem.'}
                     </p>
-                    <button type="button" autoFocus onClick={onForget} className={textButton}>
+                    <Button variant="text" autoFocus onClick={onForget}>
                         To inna klientka
-                    </button>
+                    </Button>
                 </>
             )}
             {!chosen && clients.length > 0 && (

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import leopard from '../assets/gallery/leopard.webp'
 import BookingAnchor from '../components/BookingAnchor.tsx'
-import { lightButton } from '../components/buttonLooks.ts'
+import { buttonLooks } from '../components/buttonLooks.ts'
 import ExternalLink from '../components/ExternalLink.tsx'
 import HeaderLookArea from '../components/HeaderLookArea.tsx'
 import BooksyIcon from '../components/icons/BooksyIcon.tsx'
@@ -54,7 +54,7 @@ export default function Contact() {
                         <br />
                         {address.city}
                     </address>
-                    <BookingAnchor className={`mt-10 ${lightButton}`}>
+                    <BookingAnchor className={`mt-10 ${buttonLooks.secondary}`}>
                         {t('booking.heading')}
                         <SlidingArrow />
                     </BookingAnchor>

@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { lengths } from '../data/services.ts'
+import Button from './Button.tsx'
 import IconButton from './IconButton.tsx'
 import CloseIcon from './icons/CloseIcon.tsx'
 import LengthDiagram from './LengthDiagram.tsx'
@@ -19,14 +20,9 @@ export default function LengthGuide() {
 
     return (
         <>
-            <button
-                type="button"
-                aria-haspopup="dialog"
-                onClick={open}
-                className="text-link cursor-pointer py-2.5"
-            >
+            <Button variant="text" aria-haspopup="dialog" onClick={open}>
                 {t('services.lengthGuide.open')}
-            </button>
+            </Button>
             <dialog
                 ref={dialog}
                 tabIndex={-1}

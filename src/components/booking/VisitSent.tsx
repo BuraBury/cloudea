@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { carePath } from '../../data/links.ts'
 import { useLocalizedPath } from '../../hooks/useLocalizedPath.ts'
 import type { SavedVisit } from '../../lib/visitRules.ts'
-import { wideButton } from '../buttonLooks.ts'
+import { buttonLooks } from '../buttonLooks.ts'
 import BookingBand from './BookingBand.tsx'
 import BookingColumn from './BookingColumn.tsx'
 import SlidingArrow from '../SlidingArrow.tsx'
@@ -14,14 +14,11 @@ function NextSteps() {
 
     return (
         <div className="mt-10 grid max-w-md justify-items-start gap-6">
-            <a
-                href={useLocalizedPath(carePath)}
-                className="group flex min-h-11 items-center gap-3 border-b border-current"
-            >
+            <a href={useLocalizedPath(carePath)} className={buttonLooks.text}>
                 {t('visitSent.care')}
                 <SlidingArrow />
             </a>
-            <a href={useLocalizedPath('/')} className={wideButton}>
+            <a href={useLocalizedPath('/')} className={`w-full ${buttonLooks.primary}`}>
                 {t('notFound.back')}
             </a>
         </div>

@@ -323,7 +323,10 @@ describe('requests', () => {
 
         await press('Krócej o 30 minut')
         expect(screen.queryByText(/termin jest już zajęty/)).toBeNull()
-        expect(screen.getByRole('button', { name: 'Potwierdź wizytę' })).toBeEnabled()
+        expect(screen.getByRole('button', { name: 'Potwierdź wizytę' })).toHaveAttribute(
+            'aria-disabled',
+            'false',
+        )
     })
 
     it('can be declined with a message, which survives a failure', async () => {

@@ -12,7 +12,7 @@ import {
 } from '../../lib/panelCalendar.ts'
 import { clockTime } from '../../lib/formats.ts'
 import { daySummaryId, type PanelVisit } from '../../lib/panelRules.ts'
-import { textButton } from '../buttonLooks.ts'
+import Button from '../Button.tsx'
 import CheckIcon from '../icons/CheckIcon.tsx'
 import ChevronIcon from '../icons/ChevronIcon.tsx'
 import PlusMinusIcon from '../icons/PlusMinusIcon.tsx'
@@ -71,17 +71,16 @@ function VisitActions({ visit, onMove, onCancel }: VisitProps) {
     }
     return (
         <div data-tour="visit-actions" className="flex flex-wrap gap-x-8">
-            <button type="button" onClick={onMove} className={textButton}>
+            <Button variant="text" onClick={onMove}>
                 Przenieś wizytę
-            </button>
-            <button
-                type="button"
+            </Button>
+            <Button
+                variant="text"
                 autoFocus={isCancelling === false}
                 onClick={() => setIsCancelling(true)}
-                className={textButton}
             >
                 Odwołaj wizytę
-            </button>
+            </Button>
         </div>
     )
 }
@@ -117,12 +116,12 @@ type BlockProps = { block: PanelBlock; onChange: () => void; onRemove: () => voi
 
 const BlockActions = ({ onChange, onRemove }: Omit<BlockProps, 'block'>) => (
     <div className="flex flex-wrap gap-x-8">
-        <button type="button" onClick={onChange} className={textButton}>
+        <Button variant="text" onClick={onChange}>
             Zmień blokadę
-        </button>
-        <button type="button" onClick={onRemove} className={textButton}>
+        </Button>
+        <Button variant="text" onClick={onRemove}>
             Usuń blokadę
-        </button>
+        </Button>
     </div>
 )
 

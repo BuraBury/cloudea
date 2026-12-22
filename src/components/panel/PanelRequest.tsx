@@ -4,7 +4,7 @@ import { useDuration } from '../../hooks/useDuration.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { sendAnswer } from '../../lib/panel.ts'
 import type { AnswerResult, PanelVisit, RequestAnswer } from '../../lib/panelRules.ts'
-import { textButton, wideButton } from '../buttonLooks.ts'
+import Button from '../Button.tsx'
 import ChevronIcon from '../icons/ChevronIcon.tsx'
 import MessageForm from './MessageForm.tsx'
 import PanelVisitRows from './PanelVisitRows.tsx'
@@ -90,26 +90,25 @@ export default function PanelRequest({ request, now, onAnswered }: Props) {
                         <p aria-live="polite" className="leading-snug text-red empty:-mt-4">
                             {refusal}
                         </p>
-                        <button
-                            type="button"
+                        <Button
+                            variant="primary"
                             data-tour="confirm"
-                            disabled={isSending}
+                            aria-disabled={isSending}
                             onClick={() =>
                                 void send({ id: request.id, answer: 'confirm', minutes })
                             }
-                            className={wideButton}
                         >
                             {isSending ? 'Zapisuję…' : 'Potwierdź wizytę'}
-                        </button>
-                        <button
-                            type="button"
+                        </Button>
+                        <Button
+                            variant="text"
                             data-tour="decline"
                             autoFocus={isDeclining === false}
                             onClick={() => setIsDeclining(true)}
-                            className={`${textButton} justify-self-center`}
+                            className="justify-self-center"
                         >
                             Odrzuć
-                        </button>
+                        </Button>
                     </div>
                 )}
             </div>

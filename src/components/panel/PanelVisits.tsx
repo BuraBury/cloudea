@@ -15,7 +15,7 @@ import {
     type RequestAnswer,
 } from '../../lib/panelRules.ts'
 import BooksyTasks from './BooksyTasks.tsx'
-import { mainButton } from '../buttonLooks.ts'
+import Button from '../Button.tsx'
 import PanelActions from './PanelActions.tsx'
 import PanelCalendarTab, { type OpenForm } from './PanelCalendarTab.tsx'
 import PanelMonth from './PanelMonth.tsx'
@@ -227,20 +227,19 @@ export default function PanelVisits({ ref, calendar, onAnswer, onReload }: Props
                             <p className="mb-4 leading-snug">{noteTexts[note.kind]}</p>
                             {note.oldVisit && <OldTime visit={note.oldVisit} />}
                             {note.kind === 'confirmed' || note.kind === 'added' ? (
-                                <button
-                                    type="button"
+                                <Button
+                                    variant="secondary"
                                     onClick={() => {
                                         openTab('booksy')
                                         document.getElementById('tab-booksy')?.focus()
                                     }}
-                                    className={mainButton}
                                 >
                                     Pokaż listę
-                                </button>
+                                </Button>
                             ) : (
-                                <button type="button" onClick={closeNote} className={mainButton}>
+                                <Button variant="secondary" onClick={closeNote}>
                                     OK
-                                </button>
+                                </Button>
                             )}
                         </div>
                     )}

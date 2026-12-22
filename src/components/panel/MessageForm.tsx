@@ -1,6 +1,6 @@
 import { useState, type ReactNode, type SubmitEvent } from 'react'
 import { longest } from '../../lib/visitRules.ts'
-import { textButton, wideButton } from '../buttonLooks.ts'
+import Button from '../Button.tsx'
 import { TextArea } from '../TextField.tsx'
 
 type Props = {
@@ -37,17 +37,17 @@ export default function MessageForm(props: Props) {
                     onChange={(event) => setMessage(event.target.value)}
                 />
             )}
-            <button type="submit" disabled={isSending} className={wideButton}>
+            <Button type="submit" variant="primary" aria-disabled={isSending}>
                 {isSending ? sendingLabel : submitLabel}
-            </button>
-            <button
-                type="button"
+            </Button>
+            <Button
+                variant="text"
                 autoFocus={!canWrite}
                 onClick={onBack}
-                className={`${textButton} justify-self-center`}
+                className="justify-self-center"
             >
                 {backLabel}
-            </button>
+            </Button>
         </form>
     )
 }
