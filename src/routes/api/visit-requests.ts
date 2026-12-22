@@ -1,11 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { bookingIsPublic } from '../../data/links.ts'
 import { languageCodes } from '../../i18n/languages.ts'
 import { privateHeaders, refuseBecauseOf } from '../../lib/auth.server'
+import { isBookingOpenFor } from '../../lib/bookingAccess.server'
 import { chosenItems, estimate, parseSelection } from '../../lib/bookingRules.ts'
 import { bookableDays, isBookable } from '../../lib/calendarRules.ts'
 import { readChangedDays } from '../../lib/changedDays.server'
-import { isPanelEmail } from '../../lib/panel.server'
+import { arePhotoIds } from '../../lib/photoRules.ts'
 import { readSession } from '../../lib/session.server'
 import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server'
 import { sendVisitEmails } from '../../lib/visitEmails.server'
@@ -21,8 +21,6 @@ import {
     type VisitRequest,
 } from '../../lib/visitRules.ts'
 
-const isOpenFor = (email?: string) => bookingIsPublic || import.meta.env.DEV || isPanelEmail(email)
-
 const answerWith = (answer: VisitAnswer) =>
     Response.json(answer, {
         status: answer.problem ? visitProblemStatuses[answer.problem] : 200,
@@ -37,6 +35,8 @@ async function readRequest(request: Request) {
     const totals = selection && estimate(selection)
     const start = Date.parse(String(body?.start))
     const language = languageCodes.find((code) => code === body?.language)
+    const photos = body?.photos ?? []
+    if (!arePhotoIds(photos)) return
     if (!totals || !language || !isRequestKey(body?.key) || Number.isNaN(start)) return
 
     return {
@@ -45,6 +45,7 @@ async function readRequest(request: Request) {
         ...totals,
         start,
         details: tidyDetails(Object(body.details)),
+        photos,
         language,
     }
 }
@@ -58,7 +59,7 @@ async function saveRequest(
     request: CheckedRequest,
     now: number,
 ): Promise<VisitAnswer> {
-    const { key, items, price, minutes, start, details, language } = request
+    const { key, items, price, minutes, start, details, photos, language } = request
     const { data, error } = await createSupabaseClient()
         .rpc('request_visit', {
             account: client.id,
@@ -77,6 +78,7 @@ async function saveRequest(
             client_email: client.email || null,
             client_message: details.message || null,
             client_language: language,
+            chosen_photos: photos,
         })
         .abortSignal(databaseTimeout())
 
@@ -121,7 +123,7 @@ export const Route = createFileRoute('/api/visit-requests')({
                     const session = await readSession()
                     if (!session) return answerWith({ problem: 'signedOut' })
                     const { user } = session
-                    if (!isOpenFor(user.email)) return answerWith({ problem: 'notOpen' })
+                    if (!isBookingOpenFor(user.email)) return answerWith({ problem: 'notOpen' })
                     return answerWith(await handleRequest(user, request))
                 } catch (error) {
                     return refuseBecauseOf(error)

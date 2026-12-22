@@ -17,6 +17,7 @@ import { Route as apiSignInRouteImport } from './routes/api/sign-in'
 import { Route as apiSignInCodeRouteImport } from './routes/api/sign-in-code'
 import { Route as apiSignOutRouteImport } from './routes/api/sign-out'
 import { Route as apiStatusRouteImport } from './routes/api/status'
+import { Route as apiVisitPhotosRouteImport } from './routes/api/visit-photos'
 import { Route as apiVisitRequestsRouteImport } from './routes/api/visit-requests'
 import { Route as homeRouteImport } from './routes/home'
 import { Route as nailCareRouteImport } from './routes/nail-care'
@@ -30,6 +31,7 @@ import { Route as apiPanelHoursRouteImport } from './routes/api/panel-hours'
 import { Route as apiPanelTourRouteImport } from './routes/api/panel-tour'
 import { Route as apiPanelVisitChangesRouteImport } from './routes/api/panel-visit-changes'
 import { Route as apiPanelVisitsRouteImport } from './routes/api/panel-visits'
+import { Route as apiVisitPhotoRouteImport } from './routes/api/visit-photo'
 
 const adminRoute = adminRouteImport.update({
   id: '/admin',
@@ -69,6 +71,11 @@ const apiSignOutRoute = apiSignOutRouteImport.update({
 const apiStatusRoute = apiStatusRouteImport.update({
   id: '/api/status',
   path: '/api/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const apiVisitPhotosRoute = apiVisitPhotosRouteImport.update({
+  id: '/api/visit-photos',
+  path: '/api/visit-photos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const apiVisitRequestsRoute = apiVisitRequestsRouteImport.update({
@@ -136,6 +143,11 @@ const apiPanelVisitsRoute = apiPanelVisitsRouteImport.update({
   path: '/api/panel/visits',
   getParentRoute: () => rootRouteImport,
 } as any)
+const apiVisitPhotoRoute = apiVisitPhotoRouteImport.update({
+  id: '/api/visit-photos/$id',
+  path: '/api/visit-photos/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/admin': typeof adminRoute
@@ -147,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/api/sign-in-code': typeof apiSignInCodeRoute
   '/api/sign-out': typeof apiSignOutRoute
   '/api/status': typeof apiStatusRoute
+  '/api/visit-photos': typeof apiVisitPhotosRoute
   '/api/visit-requests': typeof apiVisitRequestsRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
@@ -159,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/api/panel/tour': typeof apiPanelTourRoute
   '/api/panel/visit-changes': typeof apiPanelVisitChangesRoute
   '/api/panel/visits': typeof apiPanelVisitsRoute
+  '/api/visit-photos/$id': typeof apiVisitPhotoRoute
 }
 export interface FileRoutesByTo {
   '/admin': typeof adminRoute
@@ -169,6 +183,7 @@ export interface FileRoutesByTo {
   '/api/sign-in-code': typeof apiSignInCodeRoute
   '/api/sign-out': typeof apiSignOutRoute
   '/api/status': typeof apiStatusRoute
+  '/api/visit-photos': typeof apiVisitPhotosRoute
   '/api/visit-requests': typeof apiVisitRequestsRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
@@ -181,6 +196,7 @@ export interface FileRoutesByTo {
   '/api/panel/tour': typeof apiPanelTourRoute
   '/api/panel/visit-changes': typeof apiPanelVisitChangesRoute
   '/api/panel/visits': typeof apiPanelVisitsRoute
+  '/api/visit-photos/$id': typeof apiVisitPhotoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -193,6 +209,7 @@ export interface FileRoutesById {
   '/api/sign-in-code': typeof apiSignInCodeRoute
   '/api/sign-out': typeof apiSignOutRoute
   '/api/status': typeof apiStatusRoute
+  '/api/visit-photos': typeof apiVisitPhotosRoute
   '/api/visit-requests': typeof apiVisitRequestsRoute
   '/{-$language}/pielegnacja': typeof nailCareRoute
   '/{-$language}/polityka-prywatnosci': typeof privacyRoute
@@ -205,6 +222,7 @@ export interface FileRoutesById {
   '/api/panel/tour': typeof apiPanelTourRoute
   '/api/panel/visit-changes': typeof apiPanelVisitChangesRoute
   '/api/panel/visits': typeof apiPanelVisitsRoute
+  '/api/visit-photos/$id': typeof apiVisitPhotoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -218,6 +236,7 @@ export interface FileRouteTypes {
     | '/api/sign-in-code'
     | '/api/sign-out'
     | '/api/status'
+    | '/api/visit-photos'
     | '/api/visit-requests'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/polityka-prywatnosci'
@@ -230,6 +249,7 @@ export interface FileRouteTypes {
     | '/api/panel/tour'
     | '/api/panel/visit-changes'
     | '/api/panel/visits'
+    | '/api/visit-photos/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/admin'
@@ -240,6 +260,7 @@ export interface FileRouteTypes {
     | '/api/sign-in-code'
     | '/api/sign-out'
     | '/api/status'
+    | '/api/visit-photos'
     | '/api/visit-requests'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/polityka-prywatnosci'
@@ -252,6 +273,7 @@ export interface FileRouteTypes {
     | '/api/panel/tour'
     | '/api/panel/visit-changes'
     | '/api/panel/visits'
+    | '/api/visit-photos/$id'
   id:
     | '__root__'
     | '/admin'
@@ -263,6 +285,7 @@ export interface FileRouteTypes {
     | '/api/sign-in-code'
     | '/api/sign-out'
     | '/api/status'
+    | '/api/visit-photos'
     | '/api/visit-requests'
     | '/{-$language}/pielegnacja'
     | '/{-$language}/polityka-prywatnosci'
@@ -275,6 +298,7 @@ export interface FileRouteTypes {
     | '/api/panel/tour'
     | '/api/panel/visit-changes'
     | '/api/panel/visits'
+    | '/api/visit-photos/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -286,6 +310,7 @@ export interface RootRouteChildren {
   apiSignInCodeRoute: typeof apiSignInCodeRoute
   apiSignOutRoute: typeof apiSignOutRoute
   apiStatusRoute: typeof apiStatusRoute
+  apiVisitPhotosRoute: typeof apiVisitPhotosRoute
   apiVisitRequestsRoute: typeof apiVisitRequestsRoute
   apiPanelBlocksRoute: typeof apiPanelBlocksRoute
   apiPanelClientRemovalsRoute: typeof apiPanelClientRemovalsRoute
@@ -294,6 +319,7 @@ export interface RootRouteChildren {
   apiPanelTourRoute: typeof apiPanelTourRoute
   apiPanelVisitChangesRoute: typeof apiPanelVisitChangesRoute
   apiPanelVisitsRoute: typeof apiPanelVisitsRoute
+  apiVisitPhotoRoute: typeof apiVisitPhotoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -352,6 +378,13 @@ declare module '@tanstack/react-router' {
       path: '/api/status'
       fullPath: '/api/status'
       preLoaderRoute: typeof apiStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/visit-photos': {
+      id: '/api/visit-photos'
+      path: '/api/visit-photos'
+      fullPath: '/api/visit-photos'
+      preLoaderRoute: typeof apiVisitPhotosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/visit-requests': {
@@ -445,6 +478,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof apiPanelVisitsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/visit-photos/$id': {
+      id: '/api/visit-photos/$id'
+      path: '/api/visit-photos/$id'
+      fullPath: '/api/visit-photos/$id'
+      preLoaderRoute: typeof apiVisitPhotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -477,6 +517,7 @@ const rootRouteChildren: RootRouteChildren = {
   apiSignInCodeRoute: apiSignInCodeRoute,
   apiSignOutRoute: apiSignOutRoute,
   apiStatusRoute: apiStatusRoute,
+  apiVisitPhotosRoute: apiVisitPhotosRoute,
   apiVisitRequestsRoute: apiVisitRequestsRoute,
   apiPanelBlocksRoute: apiPanelBlocksRoute,
   apiPanelClientRemovalsRoute: apiPanelClientRemovalsRoute,
@@ -485,6 +526,7 @@ const rootRouteChildren: RootRouteChildren = {
   apiPanelTourRoute: apiPanelTourRoute,
   apiPanelVisitChangesRoute: apiPanelVisitChangesRoute,
   apiPanelVisitsRoute: apiPanelVisitsRoute,
+  apiVisitPhotoRoute: apiVisitPhotoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

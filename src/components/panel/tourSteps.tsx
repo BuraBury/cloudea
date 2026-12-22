@@ -24,6 +24,7 @@ export const exampleCalendar = (now: number): PanelCalendar => ({
             phone: '512 345 678',
             email: 'ania@example.com',
             message: 'Poproszę o delikatny róż.',
+            photos: [],
             language: 'pl',
             inBooksy: false,
         },

@@ -58,6 +58,7 @@ Add dependencies with plain `npm install <package>`, which saves the exact versi
 | Routes                    | `src/routes`, matched to their addresses in `vite.config.ts`                              |
 | Klaudia's panel           | `src/pages/AdminPage.tsx`, with its rules in `src/lib/panelRules.ts`                      |
 | Tour of the panel         | `src/components/panel/tourSteps.tsx`, shown once per account                              |
+| Photos in a request       | `src/lib/photoRules.ts`, with the shrinking in `src/lib/shrinkPhoto.ts`                   |
 | Emails about a visit      | `src/lib/visitEmails.ts`, with the look in `src/lib/emailLayout.ts`                       |
 | Email with the code       | `supabase/templates/sign-in-code.html`                                                    |
 | Logo and fonts in emails  | `public/email`. Sent emails load them, so keep the file names                             |
@@ -85,6 +86,12 @@ Names, phone numbers and emails are kept only in `clients`, and every visit poin
 
 Whoever reads the calendar must ignore requests past `expires_at`, because nothing changes their status at that moment.
 
+## Photos in a request
+
+The browser shrinks the photos, which also removes the location, and uploads them straight to Supabase when the client sends the request. The server only gives out the upload links, so photos don't use up its CPU time. The files are in the private bucket `visit-photos`, which refuses files over 2 MB or not marked as JPEG, each named after its `id` in `visit_photos`. `/api/visit-photos/<id>` checks who is asking and leads to a link that works for 60 seconds.
+
+Never delete files with SQL, because that leaves them in storage. A row without `entry_id` belongs to no request: the hourly job removes its file and then the row after a day, or right away when `account_id` is empty too. A row younger than 3 hours stays until the next run, because its upload link may still work.
+
 ## Emails
 
 The database functions that save a request, an answer or a changed visit also record its emails in `visit_emails`, and the server sends them afterwards. What is left waits for the hourly job.
@@ -99,7 +106,7 @@ The database functions that save a request, an answer or a changed visit also re
 
 ## Hourly job
 
-`src/server.ts` runs `src/lib/hourlyJob.server.ts` every hour, by the cron trigger in `wrangler.jsonc`. It removes the data of clients whose last visit was 12 months ago, expires old requests, records the reminders that are due and sends two waiting emails, because more could exceed the free plan's 10 ms of CPU time. The others follow an hour later.
+`src/server.ts` runs `src/lib/hourlyJob.server.ts` every hour, by the cron trigger in `wrangler.jsonc`. It removes the data of clients whose last visit was 12 months ago, expires old requests, records the reminders that are due, sends two waiting emails and removes photos that were never sent. More emails could exceed the free plan's 10 ms of CPU time, so the others follow an hour later.
 
 - **Try it locally:** open `/cdn-cgi/local/scheduled` on the development server. It never runs there by itself. With Gmail set up in `.env`, it sends real emails about the visits in your local database.
 - **Find problems:** search the Worker's **Observability** in the Cloudflare dashboard for `hourly job` or `Email`. The number in the log is the `id` in `visit_emails`.
@@ -158,5 +165,6 @@ Preview addresses are public. Remove one with `npx wrangler preview delete --nam
 Work lands on `dev`. Every push to `main` goes live.
 
 1. On a branch from `dev`, run `npm version <number> --no-git-tag-version` and merge it back.
-2. Open a pull request from `dev` into `main` and merge it once its check has passed.
-3. Publish a GitHub release from `main`, tagged `vX.Y.Z`.
+2. If there are new migrations, run `npx supabase db push --remote=<ref>` with the live project's ref, before the merge puts the new code online. The code that is still live has to keep working with them.
+3. Open a pull request from `dev` into `main` and merge it once its check has passed.
+4. Publish a GitHub release from `main`, tagged `vX.Y.Z`.

@@ -24,6 +24,7 @@ type SavedEntry = Pick<PanelVisit, 'id' | 'status'> & {
     expires_at: string | null
     visits: Pick<PanelVisit, 'items' | 'price' | 'message' | 'language' | 'inBooksy'> & {
         clients: SavedClient
+        photos: { id: string; position: number }[]
     }
 }
 
@@ -32,7 +33,7 @@ async function readVisits(): Promise<PanelVisit[]> {
     const { data } = await createSupabaseClient()
         .from('calendar_entries')
         .select(
-            'id, status, starts_at, ends_at, expires_at, visits!inner(items, price, message, language, inBooksy:in_booksy, clients(name, phone, email))',
+            'id, status, starts_at, ends_at, expires_at, visits!inner(items, price, message, language, inBooksy:in_booksy, clients(name, phone, email), photos:visit_photos(id, position))',
         )
         .or(`status.eq.confirmed,and(status.eq.requested,expires_at.gt.${now})`)
         .gt('ends_at', now)
@@ -42,7 +43,7 @@ async function readVisits(): Promise<PanelVisit[]> {
         .throwOnError()
 
     return data.map(({ id, status, starts_at, ends_at, expires_at, visits }) => {
-        const { clients: client, ...visit } = visits
+        const { clients: client, photos, ...visit } = visits
         return {
             id,
             status,
@@ -50,6 +51,9 @@ async function readVisits(): Promise<PanelVisit[]> {
             minutes: minutesBetween(starts_at, ends_at),
             expiresAt: expires_at,
             ...visit,
+            photos: photos
+                .sort((one, other) => one.position - other.position)
+                .map((photo) => photo.id),
             ...client,
         }
     })

@@ -25,6 +25,7 @@ export const visitProblemStatuses = {
     invalidDetails: 400,
     timeTaken: 409,
     limitReached: 409,
+    photosMissing: 409,
     unavailable: 503,
 } as const
 
@@ -39,6 +40,7 @@ export type VisitRequest = {
     selection: Selection
     start: string
     details: ClientDetails
+    photos: string[]
     language: string
 }
 

@@ -106,6 +106,14 @@
         "name": "Vorname",
         "phone": "Telefonnummer",
         "message": "Nachricht (optional, bis {{longest}} Zeichen)",
+        "photo": "Foto {{number}}",
+        "addPhotos": "Fotos hinzufügen",
+        "preparingPhotos": "Fotos werden vorbereitet …",
+        "removePhoto": "Foto {{number}} entfernen",
+        "photoMistake": {
+            "tooMany": "Du kannst höchstens {{most}} Fotos hinzufügen.",
+            "unreadable": "Das Foto lässt sich nicht öffnen. Wähle ein anderes oder mach einen Screenshot davon."
+        },
         "sending": "Wird gesendet …",
         "requested": {
             "send": "Terminanfrage senden"
@@ -122,7 +130,9 @@
             "notOpen": "Die Buchung über die Website ist noch nicht geöffnet.",
             "invalidRequest": "Die Website hat sich geändert. Lade sie neu und wähle deine Leistungen noch einmal.",
             "limitReached": "Du hast schon zwei bevorstehende Termine.",
-            "unavailable": "Etwas ist schiefgelaufen. Sende es noch einmal, nichts wird doppelt gespeichert."
+            "unavailable": "Etwas ist schiefgelaufen. Sende es noch einmal, nichts wird doppelt gespeichert.",
+            "photosMissing": "Die Fotos wurden nicht gesendet. Versuche es noch einmal oder entferne sie.",
+            "tooManyPhotos": "Heute kannst du keine Fotos mehr hinzufügen. Entferne sie und sende die Anfrage ohne Fotos."
         }
     },
     "visitSent": {

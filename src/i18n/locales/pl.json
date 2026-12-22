@@ -106,6 +106,14 @@
         "name": "Imię",
         "phone": "Numer telefonu",
         "message": "Wiadomość (opcjonalnie, do {{longest}} znaków)",
+        "photo": "Zdjęcie {{number}}",
+        "addPhotos": "Dodaj zdjęcia",
+        "preparingPhotos": "Przygotowuję zdjęcia…",
+        "removePhoto": "Usuń zdjęcie {{number}}",
+        "photoMistake": {
+            "tooMany": "Możesz dodać najwyżej {{most}} zdjęcia.",
+            "unreadable": "Nie udało się otworzyć zdjęcia. Wybierz inne albo zrób jego zrzut ekranu."
+        },
         "sending": "Wysyłam…",
         "requested": {
             "send": "Wyślij prośbę o wizytę"
@@ -122,7 +130,9 @@
             "notOpen": "Rezerwacja przez stronę nie jest jeszcze otwarta.",
             "invalidRequest": "Strona się zmieniła. Odśwież ją i wybierz usługi ponownie.",
             "limitReached": "Masz już dwie nadchodzące wizyty.",
-            "unavailable": "Coś poszło nie tak. Wyślij jeszcze raz, nic nie zapisze się podwójnie."
+            "unavailable": "Coś poszło nie tak. Wyślij jeszcze raz, nic nie zapisze się podwójnie.",
+            "photosMissing": "Zdjęcia się nie wysłały. Spróbuj jeszcze raz albo je usuń.",
+            "tooManyPhotos": "Dziś nie możesz już dodać zdjęć. Usuń je i wyślij prośbę bez nich."
         }
     },
     "visitSent": {

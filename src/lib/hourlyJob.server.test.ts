@@ -4,6 +4,7 @@ import { panelVisitChangesPath, panelVisitsPath, siteUrl, visitRequestPath } fro
 import worker from '../server.ts'
 import { finishBackgroundWork } from '../test/backgroundWork.ts'
 import { query, removeEntries } from '../test/localDatabase.ts'
+import { askForLinks, storedFiles, upload, uploadPhotos } from '../test/photos.ts'
 import { newAddress, removeClients, signedInBrowser, type Browser } from '../test/serverBrowser.ts'
 import type { Delivery, Email } from './email.server.ts'
 import type { PanelCalendar } from './panelCalendar.ts'
@@ -49,12 +50,13 @@ async function post(browser: Browser, path: string, body: object) {
     return response.status
 }
 
-const request = (start: number, browser = ania) =>
+const request = (start: number, browser = ania, photos: string[] = []) =>
     post(browser, visitRequestPath, {
         key: randomBytes(16).toString('hex'),
         selection: { styling: 'refill', length: 'M' },
         start: iso(start),
         details: { ...client, message: 'Tajna wiadomość' },
+        photos,
         language: 'pl',
     })
 
@@ -356,16 +358,19 @@ describe('the data of a client', () => {
 
     it('is removed 12 months after the last visit, which stays without it', async () => {
         const { client: browser, email } = await signedInBrowser()
-        await request(at(0, 10), browser)
+        const [photo] = await uploadPhotos(browser, 1)
+        await request(at(0, 10), browser, [photo])
         const id = await visitId(email)
         await post(klaudia, panelVisitsPath, { id, answer: 'confirm', minutes: 60 })
 
         await runJob(oneYearAfter(visitEnd()) - 1)
         expect(await traces(email)).toMatchObject({ clients: 1, accounts: 1 })
         expect(await savedVisits()).toMatchObject([{ message: 'Tajna wiadomość' }])
+        expect(await storedFiles([photo])).toHaveLength(1)
 
         await runJob(oneYearAfter(visitEnd()))
         expect(await traces(email)).toEqual({ clients: 0, accounts: 0, log: 0 })
+        expect(await storedFiles([photo])).toEqual([])
         expect(await savedVisits()).toEqual([
             { client_id: null, message: null, price: 140, emails: 0 },
         ])
@@ -398,6 +403,30 @@ describe('the data of a client', () => {
         await runJob(oneYearAfter(requestedAt) + 1000)
         expect(await traces(email)).toMatchObject({ clients: 0 })
     })
+})
+
+it('removes photos that were not sent within a day', async () => {
+    const [sent, unsent] = await uploadPhotos(ania, 2)
+    await request(at(0, 10), ania, [sent])
+
+    await runJob(at(-3, 10) - 1)
+    expect(await storedFiles([sent, unsent])).toHaveLength(2)
+    await runJob(at(-3, 10))
+    expect(await storedFiles([sent, unsent])).toEqual([{ name: sent }])
+    expect(await query(`select id from visit_photos where id = '${unsent}'`)).toEqual([])
+})
+
+it('removes a forgotten photo again when it is uploaded late', async () => {
+    const { client: browser, email } = await signedInBrowser()
+    const { links } = await askForLinks(browser, 1)
+    const [link] = links!
+    await query(`delete from auth.users where email = '${email}' returning id`)
+
+    await runJob(at(-4, 11))
+    expect((await upload(link)).ok).toBe(true)
+    await runJob(at(-4, 13))
+    expect(await storedFiles([link.id])).toEqual([])
+    expect(await query(`select id from visit_photos where id = '${link.id}'`)).toEqual([])
 })
 
 it('logs that the database cannot be reached', async () => {

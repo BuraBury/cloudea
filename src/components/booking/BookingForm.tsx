@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Session } from '../../hooks/useSession.ts'
 import { useConfirmedChoice } from '../../hooks/useConfirmedChoice.ts'
+import { usePhotoChoice } from '../../hooks/usePhotoChoice.ts'
 import { useVisitTime } from '../../hooks/useVisitTime.ts'
 import { chosenItems, estimate, withoutImpossible, type Selection } from '../../lib/bookingRules.ts'
 import { createRequestKey } from '../../lib/visitRequest.ts'
@@ -33,6 +34,7 @@ export default function BookingForm({ preset, session, onSent }: Props) {
     const totals = estimate(selection)
     const start = totals && visitTime.start
     const [details, setDetails] = useState(noDetails)
+    const photoChoice = usePhotoChoice()
     const [requestKey] = useState(createRequestKey)
     const choice = useConfirmedChoice(requestKey)
     const isConfirmed = choice.isConfirmed && start !== undefined
@@ -123,6 +125,7 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                                 start={start}
                                 details={details}
                                 onDetailsChange={setDetails}
+                                photoChoice={photoChoice}
                                 onTimeTaken={askForAnotherTime}
                                 onSessionEnded={session.expire}
                                 onSent={onSent}
