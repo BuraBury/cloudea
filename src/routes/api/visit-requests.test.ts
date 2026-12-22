@@ -1,6 +1,4 @@
 import { randomBytes, randomInt } from 'node:crypto'
-import { createServer } from 'node:http'
-import type { AddressInfo } from 'node:net'
 import {
     afterAll,
     afterEach,
@@ -13,8 +11,11 @@ import {
     vi,
 } from 'vitest'
 import { freeTimesPath, visitRequestPath } from '../../data/links.ts'
+import { dayMs, hourMs } from '../../lib/calendarRules.ts'
 import type { VisitAnswer } from '../../lib/visitRules.ts'
+import { shortenTimeouts, startServer } from '../../test/fakeServer.ts'
 import { query, removeEntries } from '../../test/localDatabase.ts'
+import { salonWeekIn } from '../../test/salonWeek.ts'
 import {
     browser,
     newAddress,
@@ -41,9 +42,6 @@ vi.mock('../../lib/visitRules.ts', async (importOriginal) => ({
 
 vi.mock('../../lib/visitEmails.server', () => ({ sendVisitEmails: () => {} }))
 
-const hourMs = 60 * 60 * 1000
-const dayMs = 24 * hourMs
-
 // A random far year keeps test runs that share the database out of each other's way.
 let year = randomInt(2100, 8900)
 let friday: number
@@ -52,9 +50,7 @@ let monday: number
 // Every test gets a year of its own, so what the tests before it saved is in the past.
 function moveToNextYear() {
     year += 1
-    const january10 = Date.UTC(year, 0, 10)
-    friday = january10 + ((5 - new Date(january10).getUTCDay() + 7) % 7) * dayMs
-    monday = friday - 4 * dayMs
+    ;({ monday, friday } = salonWeekIn(year))
     vi.setSystemTime(monday)
 }
 
@@ -116,8 +112,7 @@ const savedVisits = () =>
 const decide = (status: string) =>
     query(`
         update calendar_entries set status = '${status}'
-        where id in (${ownEntries()}) and starts_at > '${new Date(monday).toISOString()}'
-        returning id`)
+        where id in (${ownEntries()}) and starts_at > '${new Date(monday).toISOString()}'`)
 
 beforeAll(async () => {
     const [first, second] = await Promise.all([signedInBrowser(), signedInBrowser()])
@@ -196,7 +191,7 @@ describe('a request', () => {
             returning id`)
         const itsVisit = `(select entry_id from visits where client_id = ${id})`
         onTestFinished(() => removeEntries(`id in ${itsVisit}`))
-        await query(`delete from auth.users where email = '${email}' returning id`)
+        await query(`delete from auth.users where email = '${email}'`)
 
         expect(await freeStarts()).not.toContain(onFriday(10))
         expect(
@@ -228,7 +223,7 @@ describe('a taken time', () => {
             values ('blocked', '${onFriday(9)}', '${onFriday(10.5)}')
             returning id`)
         onTestFinished(async () => {
-            await query(`delete from calendar_entries where id = ${id} returning id`)
+            await query(`delete from calendar_entries where id = ${id}`)
         })
         expect(await answerTo(ania, requestFor(onFriday(10)))).toEqual(timeTaken)
         expect(await answerTo(ania, requestFor(onFriday(10.5)))).toMatchObject(accepted)
@@ -486,7 +481,7 @@ describe('without a working database', () => {
 
     async function replaceDatabase(answer?: object) {
         const realUrl = process.env.SUPABASE_URL
-        const server = createServer(async ({ url = '', headers }, response) => {
+        const url = await startServer(async ({ url = '', headers }, response) => {
             if (answer && url.startsWith('/rest/v1/changed_days')) {
                 response.end('[]')
                 return
@@ -501,13 +496,7 @@ describe('without a working database', () => {
             })
             response.writeHead(real.status).end(await real.text())
         })
-        await new Promise<void>((resolve) => server.listen(0, resolve))
-        onTestFinished(() => {
-            server.closeAllConnections()
-            server.close()
-        })
-        const { port } = server.address() as AddressInfo
-        vi.stubEnv('SUPABASE_URL', `http://127.0.0.1:${port}`)
+        vi.stubEnv('SUPABASE_URL', url)
     }
 
     it('says so when the connection is refused', async () => {
@@ -515,7 +504,8 @@ describe('without a working database', () => {
         expect(await answerTo(ania, requestFor(onFriday(10)))).toEqual(unavailable)
     })
 
-    it('stops waiting for an answer that never comes', { timeout: 10_000 }, async () => {
+    it('stops waiting for an answer that never comes', async () => {
+        shortenTimeouts()
         await replaceDatabase()
         expect(await answerTo(ania, requestFor(onFriday(10)))).toEqual(unavailable)
     })

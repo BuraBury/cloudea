@@ -7,14 +7,13 @@ import {
     panelVisitsPath,
     visitRequestPath,
 } from '../../data/links.ts'
+import { dayMs, hourMs } from '../../lib/calendarRules.ts'
 import type { ChangeResult, HoursChange, PanelCalendar } from '../../lib/panelCalendar.ts'
 import { query, removeEntries } from '../../test/localDatabase.ts'
+import { salonWeekIn } from '../../test/salonWeek.ts'
 import { browser, removeClients, signedInBrowser, type Browser } from '../../test/serverBrowser.ts'
 
 vi.mock('../../lib/visitEmails.server', () => ({ sendVisitEmails: () => {} }))
-
-const hourMs = 60 * 60 * 1000
-const dayMs = 24 * hourMs
 
 // A random far year keeps test runs that share the database out of each other's way.
 const firstYear = randomInt(2100, 8900)
@@ -24,9 +23,7 @@ let monday: number
 
 function moveToNextYear() {
     year += 1
-    const january10 = Date.UTC(year, 0, 10)
-    friday = january10 + ((5 - new Date(january10).getUTCDay() + 7) % 7) * dayMs
-    monday = friday - 4 * dayMs
+    ;({ monday, friday } = salonWeekIn(year))
     vi.setSystemTime(monday)
 }
 
@@ -104,7 +101,7 @@ afterAll(async () => {
     vi.unstubAllEnvs()
     const years = `between '${firstYear}-12-31' and '${year}-12-31'`
     await removeEntries(`starts_at ${years}`)
-    await query(`delete from changed_days where day ${years} returning day`)
+    await query(`delete from changed_days where day ${years}`)
     await removeClients()
 })
 

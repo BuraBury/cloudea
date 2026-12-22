@@ -2,10 +2,12 @@ import { randomBytes, randomInt } from 'node:crypto'
 import { JSDOM } from 'jsdom'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { panelVisitsPath, siteUrl, visitRequestPath } from '../../data/links.ts'
+import { dayMs, hourMs } from '../../lib/calendarRules.ts'
 import type { Email } from '../../lib/email.server.ts'
 import type { VisitAnswer } from '../../lib/visitRules.ts'
 import { finishBackgroundWork } from '../../test/backgroundWork.ts'
 import { query, removeEntries } from '../../test/localDatabase.ts'
+import { salonWeekIn } from '../../test/salonWeek.ts'
 import { removeClients, signedInBrowser, type Browser } from '../../test/serverBrowser.ts'
 
 const mail = vi.hoisted(() => ({ sent: [] as Email[], works: true }))
@@ -25,8 +27,6 @@ vi.mock('../../lib/visitRules.ts', async (importOriginal) => ({
     },
 }))
 
-const hourMs = 60 * 60 * 1000
-const dayMs = 24 * hourMs
 const details = { name: 'Ania Testowa', phone: '+48 512 345 678', message: 'Proszę o róż.' }
 
 // A random far year keeps test runs that share the database out of each other's way.
@@ -93,8 +93,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
     year += 1
-    const january10 = Date.UTC(year, 0, 10)
-    friday = january10 + ((5 - new Date(january10).getUTCDay() + 7) % 7) * dayMs
+    ;({ friday } = salonWeekIn(year))
     vi.setSystemTime(friday - 4 * dayMs)
 })
 
