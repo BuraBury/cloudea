@@ -101,6 +101,23 @@ it('stays open and says so when signing out fails', async () => {
     expect(screen.getByText(email)).toBeVisible()
 })
 
+it('closes the menu with Escape and with a press outside it', async () => {
+    answers.set(sessionPath, signedIn)
+    await renderAt('/admin')
+    const menu = await screen.findByRole('button', { name: 'Menu' })
+
+    await userEvent.click(menu)
+    await userEvent.tab()
+    await userEvent.keyboard('{Escape}')
+    expect(menu).toHaveAttribute('aria-expanded', 'false')
+    expect(menu).toHaveFocus()
+
+    await userEvent.click(menu)
+    expect(menu).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.click(screen.getByRole('main'))
+    expect(menu).toHaveAttribute('aria-expanded', 'false')
+})
+
 it.each([
     [403, 'Ten adres nie ma dostępu do panelu.'],
     [503, 'Nie udało się wczytać panelu. Odśwież stronę.'],
