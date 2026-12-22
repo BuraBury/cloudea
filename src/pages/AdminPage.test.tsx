@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -101,7 +101,7 @@ it('stays open and says so when signing out fails', async () => {
     expect(screen.getByText(email)).toBeVisible()
 })
 
-it('closes the menu with Escape and with a press outside it', async () => {
+it('closes the menu with Escape and when the focus leaves it', async () => {
     answers.set(sessionPath, signedIn)
     await renderAt('/admin')
     const menu = await screen.findByRole('button', { name: 'Menu' })
@@ -114,7 +114,7 @@ it('closes the menu with Escape and with a press outside it', async () => {
 
     await userEvent.click(menu)
     expect(menu).toHaveAttribute('aria-expanded', 'true')
-    await userEvent.click(screen.getByRole('main'))
+    act(() => screen.getByRole('main').focus())
     expect(menu).toHaveAttribute('aria-expanded', 'false')
 })
 
@@ -198,7 +198,7 @@ describe('the tour', () => {
         await openPanel()
         await press('Dalej')
         await press('Zamknij')
-        await press('Jak działa panel?')
+        await press('Tutorial')
         expect(tour()).toHaveTextContent('Krok 1 z')
     })
 })
