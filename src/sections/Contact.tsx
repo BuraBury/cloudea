@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import leopard from '../assets/gallery/leopard.webp'
-import ButtonLink from '../components/ButtonLink.tsx'
+import { lightButton, outlinedButton } from '../components/buttonLooks.ts'
 import ExternalLink from '../components/ExternalLink.tsx'
 import HeaderLookArea from '../components/HeaderLookArea.tsx'
 import FacebookIcon from '../components/icons/FacebookIcon.tsx'
@@ -10,8 +10,9 @@ import WhatsAppIcon from '../components/icons/WhatsAppIcon.tsx'
 import PolicyLinks from '../components/PolicyLinks.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
 import SlidingArrow from '../components/SlidingArrow.tsx'
-import { address, facebookUrl, instagramUrl } from '../data/links.ts'
+import { address, bookingPath, facebookUrl, instagramUrl } from '../data/links.ts'
 import { useBookingLinks } from '../hooks/useBookingLinks.ts'
+import { useLocalizedPath } from '../hooks/useLocalizedPath.ts'
 
 type SocialLinkProps = { href: string; label: string; icon: ReactNode }
 
@@ -29,6 +30,7 @@ function SocialLink({ href, label, icon }: SocialLinkProps) {
 
 export default function Contact() {
     const { t } = useTranslation()
+    const bookingHref = useLocalizedPath(bookingPath)
     const bookingLinks = useBookingLinks()
 
     return (
@@ -53,14 +55,14 @@ export default function Contact() {
                         {address.city}
                     </address>
                     <div className="mt-10 grid w-fit gap-4">
-                        <ButtonLink href={bookingLinks.booksy} variant="filled">
+                        <a href={bookingHref} className={lightButton}>
+                            {t('booking.heading')}
+                            <SlidingArrow className="ml-auto" />
+                        </a>
+                        <ExternalLink href={bookingLinks.booksy} className={outlinedButton}>
                             {t('booking.booksy')}
-                            <SlidingArrow className="max-xs:hidden" />
-                        </ButtonLink>
-                        <ButtonLink href={bookingLinks.whatsapp} variant="outlined">
-                            <WhatsAppIcon />
-                            {t('booking.whatsapp')}
-                        </ButtonLink>
+                            <SlidingArrow className="ml-auto" />
+                        </ExternalLink>
                     </div>
                     <div className="mt-10 flex gap-4">
                         <SocialLink
@@ -72,6 +74,11 @@ export default function Contact() {
                             href={facebookUrl}
                             label={t('contact.facebook')}
                             icon={<FacebookIcon />}
+                        />
+                        <SocialLink
+                            href={bookingLinks.whatsapp}
+                            label={t('booking.whatsapp')}
+                            icon={<WhatsAppIcon />}
                         />
                     </div>
                     <p className="mt-6">
