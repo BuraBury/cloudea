@@ -189,7 +189,7 @@ it('explains wrong details at their fields and goes to the first one', async () 
     expect(name).toHaveFocus()
     expect(name).toHaveAttribute('aria-invalid', 'true')
     expect(name).toHaveAccessibleDescription('Wpisz swoje imię.')
-    expect(phone).toHaveAccessibleDescription(/^Wpisz pełny numer telefonu/)
+    expect(phone).toHaveAccessibleDescription('Wpisz numer telefonu.')
 
     await userEvent.type(name, 'Ania')
     expect(name).toHaveAttribute('aria-invalid', 'false')
@@ -219,7 +219,7 @@ it('shows what only the server found wrong at its field', async () => {
     await fillInAndSend()
     const phone = await field('Numer telefonu')
     await vi.waitFor(() => expect(phone).toHaveFocus())
-    expect(phone).toHaveAccessibleDescription(/^Wpisz pełny numer telefonu/)
+    expect(phone).toHaveAccessibleDescription('Wpisz numer telefonu.')
 })
 
 describe('the step after the choice', () => {
@@ -389,7 +389,7 @@ describe('in German', () => {
     it('explains wrong details, a taken time, the limit and an ended session', async () => {
         await fillInGerman('123')
         const phone = await field('Telefonnummer')
-        expect(phone).toHaveAccessibleDescription(/^Gib die ganze Telefonnummer ein/)
+        expect(phone).toHaveAccessibleDescription('Gib deine Telefonnummer ein.')
         await userEvent.clear(phone)
         await userEvent.type(phone, '+49 1512 3456789')
 
