@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
-import PanelHeader from '../components/PanelHeader.tsx'
-import PanelVisits from '../components/PanelVisits.tsx'
-import SignIn, { type SignInTexts } from '../components/SignIn.tsx'
+import PanelHeader from '../components/panel/PanelHeader.tsx'
+import PanelVisits from '../components/panel/PanelVisits.tsx'
+import SignIn from '../components/SignIn.tsx'
+import type { SignInTexts } from '../components/SignInSteps.tsx'
 import { usePanel } from '../hooks/usePanel.ts'
 import { useSession } from '../hooks/useSession.ts'
 

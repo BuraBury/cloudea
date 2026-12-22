@@ -9,8 +9,8 @@ import {
     signInPath,
     signOutPath,
     visitRequestPath,
-} from '../data/links.ts'
-import { renderAt } from '../test/renderAt.tsx'
+} from '../../data/links.ts'
+import { renderAt } from '../../test/renderAt.tsx'
 
 const email = 'ania@example.com'
 const eight = '2027-01-29T07:00:00.000Z'

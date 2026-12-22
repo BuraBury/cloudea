@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useDayFormat } from '../hooks/useDateFormat.ts'
-import { bookableDays, type VisitDay } from '../lib/calendarRules.ts'
-import { monthOf } from '../lib/monthGrid.ts'
-import MonthGrid from './MonthGrid.tsx'
+import { useDayFormat } from '../../hooks/useDateFormat.ts'
+import { bookableDays, type VisitDay } from '../../lib/calendarRules.ts'
+import { monthOf } from '../../lib/monthGrid.ts'
+import MonthGrid from '../MonthGrid.tsx'
 
 type DayProps = { day: number; isFree: boolean; isChosen: boolean; onPick: (day: number) => void }
 

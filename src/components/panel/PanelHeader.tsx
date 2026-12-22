@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { headerHeight } from '../hooks/useHeaderLook.ts'
-import type { Session } from '../hooks/useSession.ts'
-import { signOut } from '../lib/signIn.ts'
-import { textButton } from './buttonLooks.ts'
-import Emblem from './Emblem.tsx'
-import Logo from './Logo.tsx'
+import { headerHeight } from '../../hooks/useHeaderLook.ts'
+import type { Session } from '../../hooks/useSession.ts'
+import { signOut } from '../../lib/signIn.ts'
+import { textButton } from '../buttonLooks.ts'
+import Emblem from '../Emblem.tsx'
+import Logo from '../Logo.tsx'
 
 type Props = { session: Session; signedInAs: string }
 
