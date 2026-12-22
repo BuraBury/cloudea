@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useDayFormat } from '../../hooks/useDateFormat.ts'
 import { bookableDays, salonDay } from '../../lib/calendarRules.ts'
+import { fullDay } from '../../lib/formats.ts'
 import { monthOf } from '../../lib/monthGrid.ts'
 import {
     daysWithFreeTimes,
@@ -22,7 +23,7 @@ const freeTimesLabel = 'wolne terminy'
 type Props = { calendar: PanelCalendar; onPick: (day: number) => void }
 
 export default function PanelMonth({ calendar, onPick }: Props) {
-    const formatDay = useDayFormat({ weekday: 'long', day: 'numeric', month: 'long' })
+    const formatDay = useDayFormat(fullDay)
     const [now] = useState(Date.now)
     const [month, setMonth] = useState(monthOf(salonDay(now)))
     const days = panelDays(calendar)

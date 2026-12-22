@@ -2,6 +2,7 @@ import { useRef, useState, type SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBookingLinks } from '../hooks/useBookingLinks.ts'
 import { useLanguage } from '../hooks/useLanguage.ts'
+import { useSending } from '../hooks/useSending.ts'
 import { requestCode, signIn } from '../lib/signIn.ts'
 import { codeLength, digitsOf, isEmail, type SignInProblem } from '../lib/signInRules.ts'
 import Button from './Button.tsx'
@@ -53,7 +54,7 @@ function EmailStep({ intro, email, autoFocus, onEmailChange, onSent }: EmailStep
     const checkBox = useRef<HTMLDivElement>(null)
     const input = useRef<HTMLInputElement>(null)
     const [problem, setProblem] = useState<Problem>()
-    const [isSending, setIsSending] = useState(false)
+    const { isSending, sending } = useSending()
 
     const refuse = (found: Problem) => {
         setProblem(found)
@@ -64,10 +65,10 @@ function EmailStep({ intro, email, autoFocus, onEmailChange, onSent }: EmailStep
         if (isSending) return
         if (!isEmail(email.trim())) return refuse('invalidEmail')
 
-        setIsSending(true)
         setProblem(undefined)
-        const { problem: found } = await requestCode(email.trim(), checkBox.current!, language)
-        setIsSending(false)
+        const { problem: found } = await sending(
+            requestCode(email.trim(), checkBox.current!, language),
+        )
         // A code sent less than a minute ago still works.
         if (!found || found === 'tooSoon') onSent(found)
         else refuse(found)

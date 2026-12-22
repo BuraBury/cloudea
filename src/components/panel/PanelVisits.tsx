@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { useMediaQuery } from '../../hooks/useMediaQuery.ts'
 import { useNow } from '../../hooks/useNow.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
+import { showAndFocus } from '../../lib/focus.ts'
 import { sendAnswer } from '../../lib/panel.ts'
 import { nextOpenDay, type PanelCalendar } from '../../lib/panelCalendar.ts'
 import {
@@ -87,9 +88,7 @@ export default function PanelVisits({ ref, calendar, onAnswer, onReload }: Props
     )
 
     useEffect(() => {
-        if (answerCount === 0) return
-        noteArea.current?.scrollIntoView({ block: 'center' })
-        noteArea.current?.focus({ preventScroll: true })
+        if (answerCount > 0) showAndFocus(noteArea.current, 'center')
     }, [answerCount])
 
     const showOutcome = (kind: Note['kind'], oldVisit?: PanelVisit) => {
@@ -123,9 +122,7 @@ export default function PanelVisits({ ref, calendar, onAnswer, onReload }: Props
     useImperativeHandle(ref, () => ({
         showMonth: () => {
             flushSync(() => openTab('calendar'))
-            const month = document.getElementById(monthId)
-            month?.scrollIntoView({ block: 'start' })
-            month?.focus({ preventScroll: true })
+            showAndFocus(document.getElementById(monthId))
         },
         removeClient: () => {
             flushSync(() => {

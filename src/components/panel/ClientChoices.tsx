@@ -1,5 +1,6 @@
 import type { KnownClient } from '../../lib/panelRules.ts'
 import Button from '../Button.tsx'
+import ClientSummary from './ClientSummary.tsx'
 
 type Props = { clients: KnownClient[]; onChoose: (client: KnownClient) => void }
 
@@ -10,8 +11,7 @@ export default function ClientChoices({ clients, onChoose }: Props) {
                 <li key={client.id}>
                     <Button variant="secondary" onClick={() => onChoose(client)} className="w-full">
                         <span className="w-full text-left wrap-anywhere">
-                            <span className="block font-medium">{client.name}</span>
-                            {[client.phone, client.email].filter(Boolean).join(', ')}
+                            <ClientSummary client={client} />
                         </span>
                     </Button>
                 </li>

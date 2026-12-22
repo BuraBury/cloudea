@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useSalonTimeFormat } from '../../hooks/useDateFormat.ts'
 import { useDuration } from '../../hooks/useDuration.ts'
 import { estimate, findProblem, type Estimate, type Selection } from '../../lib/bookingRules.ts'
+import { hourAndMinute } from '../../lib/formats.ts'
 import Button from '../Button.tsx'
 import BookingColumn from './BookingColumn.tsx'
 import Price from '../Price.tsx'
@@ -12,8 +13,7 @@ function VisitStart({ start }: { start: number }) {
         weekday: 'short',
         day: 'numeric',
         month: 'short',
-        hour: 'numeric',
-        minute: '2-digit',
+        ...hourAndMinute,
     })
 
     return (

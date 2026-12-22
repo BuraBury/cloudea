@@ -1,30 +1,24 @@
-import { useState, type ReactNode, type SubmitEvent } from 'react'
+import { useState, type ReactNode } from 'react'
 import { longest } from '../../lib/visitRules.ts'
-import Button from '../Button.tsx'
 import { TextArea } from '../TextField.tsx'
+import PanelForm, { type PanelFormProps } from './PanelForm.tsx'
 
-type Props = {
+type Props = Omit<PanelFormProps, 'onSubmit'> & {
     question?: ReactNode
     canWrite?: boolean
-    submitLabel: string
-    sendingLabel?: string
-    backLabel: string
-    isSending: boolean
     onSubmit: (message: string) => void
-    onBack: () => void
 }
 
-export default function MessageForm(props: Props) {
-    const { question, canWrite = true, submitLabel, sendingLabel = 'Zapisuję…' } = props
-    const { backLabel, isSending, onSubmit, onBack } = props
+export default function MessageForm({ question, canWrite = true, onSubmit, ...form }: Props) {
     const [message, setMessage] = useState('')
-    const submit = (event: SubmitEvent) => {
-        event.preventDefault()
-        if (!isSending) onSubmit(message)
-    }
 
     return (
-        <form onSubmit={submit} className="grid gap-4">
+        <PanelForm
+            {...form}
+            focusesCancel={!canWrite}
+            onSubmit={() => onSubmit(message)}
+            className="grid gap-4"
+        >
             {question}
             {canWrite && (
                 <TextArea
@@ -37,17 +31,6 @@ export default function MessageForm(props: Props) {
                     onChange={(event) => setMessage(event.target.value)}
                 />
             )}
-            <Button type="submit" variant="primary" aria-disabled={isSending}>
-                {isSending ? sendingLabel : submitLabel}
-            </Button>
-            <Button
-                variant="text"
-                autoFocus={!canWrite}
-                onClick={onBack}
-                className="justify-self-center"
-            >
-                {backLabel}
-            </Button>
-        </form>
+        </PanelForm>
     )
 }
