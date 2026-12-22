@@ -22,9 +22,9 @@ afterEach(() => {
 
 it('adds up a styling with a pedicure, effects and decorations', async () => {
     await renderAt(bookingPath)
-    await choose('radio', /^Przedłużenie żelowe/)
+    await choose('checkbox', /^Przedłużenie żelowe/)
     await choose('radio', /^M 170/)
-    await choose('radio', /^Opracowanie podeszwy \+ hybryda/)
+    await choose('checkbox', /^Opracowanie podeszwy \+ hybryda/)
     await choose('checkbox', /^French/)
     await choose('checkbox', /^Princess/)
     await setCount(/^Proste/, '3')
@@ -37,7 +37,7 @@ it('says what to change until the choice is possible', async () => {
     await renderAt(bookingPath)
     expect(summary()).toHaveTextContent(/^Wybierz stylizację, pedicure/)
 
-    await choose('radio', /^Uzupełnienie/)
+    await choose('checkbox', /^Uzupełnienie/)
     expect(summary()).toHaveTextContent('Wybierz długość: S, M lub L.')
 
     await choose('radio', /^S 130/)
@@ -55,17 +55,17 @@ it('locks effects and decorations until there is a styling or pedicure', async (
     )
     expect(screen.getByRole('checkbox', { name: /^Zdjęcie stylizacji/ })).toBeEnabled()
 
-    await choose('radio', /^Hybryda/)
+    await choose('checkbox', /^Hybryda/)
     expect(aura).toBeEnabled()
     expect(simple).toBeEnabled()
 })
 
 it('takes effects and decorations away with the last styling or pedicure', async () => {
     await renderAt(`${bookingPath}?styling=strengthening&pedicure=soles&aura=true&simple=4`)
-    await choose('radio', /^Bez stylizacji/)
+    await choose('checkbox', /^Wzmocnienie/)
     expect(screen.getByRole('checkbox', { name: /^Aura/ })).toBeChecked()
 
-    await choose('radio', /^Bez pedicure/)
+    await choose('checkbox', /^Opracowanie podeszwy bez/)
     expect(screen.getByRole('checkbox', { name: /^Aura/ })).not.toBeChecked()
     expect(count(/^Proste/)).toHaveValue(0)
     expect(summary()).toHaveTextContent(/^Wybierz stylizację/)
@@ -77,28 +77,48 @@ it('offers a removal only without a new styling', async () => {
     await userEvent.click(removal)
     expect(summary()).toHaveTextContent(/cena: 50 zł/)
 
-    await choose('radio', /^Wzmocnienie/)
+    await choose('checkbox', /^Wzmocnienie/)
     expect(removal).toBeDisabled()
     expect(removal).not.toBeChecked()
     expect(removal).toHaveAccessibleDescription(/gdy nie robisz nowej/)
     expect(summary()).toHaveTextContent(/cena: 130 zł/)
 
-    await choose('radio', /^Bez stylizacji/)
-    await choose('radio', /^Hybryda bez/)
+    await choose('checkbox', /^Wzmocnienie/)
+    await choose('checkbox', /^Hybryda bez/)
     expect(removal).toBeEnabled()
+})
+
+it('allows one styling at most, which a second click or the space bar takes back', async () => {
+    await renderAt(bookingPath)
+    const checked = () =>
+        within(screen.getByRole('group', { name: 'Stylizacja' }))
+            .queryAllByRole('checkbox', { checked: true })
+            .map((box) => box.getAttribute('value'))
+    await choose('checkbox', /^Rekonstrukcja/)
+    await choose('checkbox', /^Wzmocnienie/)
+    expect(checked()).toEqual(['strengthening'])
+
+    await choose('checkbox', /^Wzmocnienie/)
+    expect(checked()).toEqual([])
+
+    await userEvent.keyboard(' ')
+    expect(checked()).toEqual(['strengthening'])
+    await userEvent.keyboard(' ')
+    expect(checked()).toEqual([])
+    expect(summary()).toHaveTextContent(/^Wybierz stylizację/)
 })
 
 it('asks for a length only where the price depends on it', async () => {
     await renderAt(bookingPath)
     expect(screen.queryByRole('group', { name: 'Długość' })).toBeNull()
 
-    await choose('radio', /^Uzupełnienie, korekta żelowa od 130\szł$/)
+    await choose('checkbox', /^Uzupełnienie, korekta żelowa od 130\szł$/)
     await choose('radio', /^L 160/)
-    await choose('radio', /^Przedłużenie/)
+    await choose('checkbox', /^Przedłużenie/)
     const extensionLengths = within(screen.getByRole('group', { name: 'Długość' }))
     expect(extensionLengths.getByRole('radio', { name: /^L 190/ })).toBeChecked()
 
-    await choose('radio', /^Wzmocnienie/)
+    await choose('checkbox', /^Wzmocnienie/)
     expect(screen.queryByRole('group', { name: 'Długość' })).toBeNull()
     expect(summary()).toHaveTextContent(/cena: 130 zł/)
 })
@@ -106,9 +126,9 @@ it('asks for a length only where the price depends on it', async () => {
 it('scrolls the lengths into view together with their styling', async () => {
     const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView')
     await renderAt(bookingPath)
-    await choose('radio', /^Przedłużenie/)
+    await choose('checkbox', /^Przedłużenie/)
 
-    const extension = screen.getByRole('radio', { name: /^Przedłużenie/ })
+    const extension = screen.getByRole('checkbox', { name: /^Przedłużenie/ })
     const lengths = screen.getByRole('group', { name: 'Długość' })
     expect(extension).toBeChecked()
     await vi.waitFor(() => {
@@ -120,7 +140,7 @@ it('scrolls the lengths into view together with their styling', async () => {
 
 it('lets every choice be taken back', async () => {
     await renderAt(`${bookingPath}?pedicure=soles&removal=true&repair=2`)
-    await choose('radio', /^Bez pedicure/)
+    await choose('checkbox', /^Opracowanie podeszwy bez/)
     await choose('checkbox', /^Zdjęcie stylizacji/)
     expect(summary()).toHaveTextContent(/cena: 40 zł.*czas: 30 min$/)
 
@@ -159,7 +179,7 @@ it('fills in a preset after the prerendered page has loaded', async () => {
         '?styling=strengthening&aura=true&simple=4',
     )
 
-    expect(screen.getByRole('radio', { name: /^Wzmocnienie/ })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /^Wzmocnienie/ })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: /^Aura/ })).toBeChecked()
     expect(count(/^Proste/)).toHaveValue(4)
     expect(summary()).toHaveTextContent(/cena: 160 zł/)
@@ -177,9 +197,7 @@ it('clears every choice at once and starts from the top', async () => {
     await renderAt(`${bookingPath}?styling=refill&length=M&pedicure=soles&aura=true&simple=4`)
     await userEvent.click(screen.getByRole('button', { name: 'Reset' }))
 
-    expect(screen.getByRole('radio', { name: 'Bez stylizacji' })).toBeChecked()
-    expect(screen.getByRole('radio', { name: 'Bez stylizacji' })).toHaveFocus()
-    expect(screen.getByRole('radio', { name: 'Bez pedicure' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /^Uzupełnienie/ })).toHaveFocus()
     expect(screen.queryAllByRole('checkbox', { checked: true })).toEqual([])
     expect(count(/^Proste/)).toHaveValue(0)
     expect(summary()).toHaveTextContent(/^Wybierz stylizację/)
@@ -191,7 +209,6 @@ it.each(['?styling=acrylic', '?styling=%E0%A4%A'])(
     async (search) => {
         await renderAt(bookingPath + search)
 
-        expect(screen.getByRole('radio', { name: 'Bez stylizacji' })).toBeChecked()
         expect(screen.queryAllByRole('checkbox', { checked: true })).toEqual([])
         expect(summary()).toHaveTextContent(/^Wybierz stylizację/)
     },
@@ -199,7 +216,7 @@ it.each(['?styling=acrylic', '?styling=%E0%A4%A'])(
 
 it('keeps the preset and later choices when the language changes', async () => {
     await renderAt(`${bookingPath}?styling=refill&length=M`)
-    await choose('radio', /^Hybryda/)
+    await choose('checkbox', /^Hybryda/)
     const german = screen.getByRole('link', { name: 'de' })
     expect(german).toHaveAttribute('href', `/de${bookingPath}?styling=refill&length=M`)
 
