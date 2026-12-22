@@ -260,3 +260,11 @@ it.each(['/', carePath, policyPath].flatMap((path) => [path, `/de${path}`]))(
         expect(addresses.join(' ')).not.toContain('/admin')
     },
 )
+
+it.each([bookingPath, `/de${bookingPath}`])(
+    'has no link on %s that would start the booking over',
+    async (path) => {
+        await renderAt(path)
+        expect(document.querySelector(`a[href="${path}"]:not([hreflang])`)).toBeNull()
+    },
+)
