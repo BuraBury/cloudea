@@ -22,19 +22,22 @@ export type PanelVisit = {
     phone: string | null
     message: string | null
     language: Language
+    inBooksy: boolean
 }
 
 export type RequestAnswer =
     | { id: number; answer: 'confirm'; minutes: number }
     | { id: number; answer: 'decline'; message: string }
 
-export function withAnswer(visits: PanelVisit[], answer: RequestAnswer): PanelVisit[] {
+export type PanelAnswer = RequestAnswer | { id: number; answer: 'blockedInBooksy' }
+
+export function withAnswer(visits: PanelVisit[], answer: PanelAnswer): PanelVisit[] {
     if (answer.answer === 'decline') return visits.filter(({ id }) => id !== answer.id)
-    return visits.map((visit) =>
-        visit.id === answer.id
-            ? { ...visit, status: 'confirmed', minutes: answer.minutes, expiresAt: null }
-            : visit,
-    )
+    const changes: Partial<PanelVisit> =
+        answer.answer === 'confirm'
+            ? { status: 'confirmed', minutes: answer.minutes, expiresAt: null }
+            : { inBooksy: true }
+    return visits.map((visit) => (visit.id === answer.id ? { ...visit, ...changes } : visit))
 }
 
 export const answerProblemStatuses = {
