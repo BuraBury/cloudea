@@ -97,8 +97,9 @@ function ClientRemoval({ client, onRemoved, onBack }: RemovalProps) {
                     </p>
                     <p className="font-medium text-red">Tego nie da się cofnąć.</p>
                     <p>
-                        Znikną imię, telefon, e-mail, wiadomości i konto do logowania. Jej dawne
-                        wizyty zostaną w systemie bez tych danych. E-maile w Gmailu usuń osobno.
+                        Znikną imię, telefon, e-mail, wiadomości, zdjęcia i konto do logowania. Jej
+                        dawne wizyty zostaną w systemie bez tych danych. E-maile w Gmailu usuń
+                        osobno.
                     </p>
                     <p aria-live="polite" className="text-red empty:-mt-3">
                         {refusal}

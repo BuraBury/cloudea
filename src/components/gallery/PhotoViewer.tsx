@@ -65,11 +65,13 @@ export default function PhotoViewer({ photos, index, onChange, onClose }: Props)
                     className="absolute inset-0 m-auto max-h-full max-w-full motion-safe:animate-[drift_0.45s_ease-out]"
                 />
             </div>
-            <PhotoArrows onMove={move}>
-                <p aria-live="polite" className="w-14 text-center">
-                    {index + 1} / {photos.length}
-                </p>
-            </PhotoArrows>
+            {photos.length > 1 && (
+                <PhotoArrows onMove={move}>
+                    <p aria-live="polite" className="w-14 text-center">
+                        {index + 1} / {photos.length}
+                    </p>
+                </PhotoArrows>
+            )}
         </dialog>
     )
 }

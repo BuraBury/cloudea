@@ -2,11 +2,12 @@ import type { PanelVisit } from '../../lib/panelRules.ts'
 import ChosenServices from '../ChosenServices.tsx'
 import DetailRow from '../DetailRow.tsx'
 import Price from '../Price.tsx'
+import VisitPhotos from './VisitPhotos.tsx'
 
 const callable = (phone: string) => phone.replace('(0)', '').replace(/[^\d+]/g, '')
 
 export default function PanelVisitRows({ visit }: { visit: PanelVisit }) {
-    const { items, price, phone, email, message, language } = visit
+    const { items, price, phone, email, message, photos, language } = visit
 
     return (
         <dl className="grid gap-4 leading-snug">
@@ -28,6 +29,11 @@ export default function PanelVisitRows({ visit }: { visit: PanelVisit }) {
             {message && (
                 <DetailRow label="Wiadomość">
                     <span className="wrap-anywhere whitespace-pre-line">{message}</span>
+                </DetailRow>
+            )}
+            {photos.length > 0 && (
+                <DetailRow label="Zdjęcia">
+                    <VisitPhotos ids={photos} />
                 </DetailRow>
             )}
             {language === 'de' && <DetailRow label="Język">niemiecki</DetailRow>}

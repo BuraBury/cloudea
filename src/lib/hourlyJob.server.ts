@@ -1,4 +1,5 @@
 import { salonTimeZone } from './calendarRules.ts'
+import { removeUnusedPhotos } from './photos.server'
 import { createSupabaseClient, databaseTimeout, errorCause, type Supabase } from './supabase.server'
 import { sendWaitingEmail } from './visitEmails.server'
 import { clientsKeptFor, reminderTime, unansweredFor } from './visitRules.ts'
@@ -42,10 +43,13 @@ export async function runHourlyJob() {
         const supabase = createSupabaseClient()
         await removeOldClients(supabase)
         const { waiting, lost } = await findWork(supabase)
+        // Started before the emails, which can use up the CPU time of a run.
+        const photoRemoval = removeUnusedPhotos(supabase)
         for (const { id, kind } of lost) {
             console.error(`Email ${id} (${kind}) may not have arrived and is not sent again`)
         }
         for (const id of waiting) await sendWaitingEmail(supabase, id)
+        await photoRemoval
     } catch (error) {
         console.error('The hourly job failed', errorCause(error))
     }
