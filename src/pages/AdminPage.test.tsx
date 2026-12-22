@@ -20,6 +20,7 @@ import type { PanelVisit } from '../lib/panelRules.ts'
 import { fakeTurnstile } from '../test/fakeTurnstile.ts'
 import { renderAt } from '../test/renderAt.tsx'
 
+const now = '2027-01-25T12:00Z'
 const email = 'ania@example.com'
 const empty = (status: number) => () => new Response(null, { status })
 const signedIn = () => Response.json({ email })
@@ -68,7 +69,7 @@ beforeEach(() => {
         .set(signOutPath, empty(204))
         .set(panelVisitsPath, listOf())
     answer.mockReset().mockImplementation(() => Response.json({}))
-    vi.setSystemTime('2027-01-25T12:00Z')
+    vi.setSystemTime(now)
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (path, init) =>
         String(path).startsWith('/api/panel/') && init?.method === 'POST'
             ? answer(JSON.parse(String(init.body ?? null)))
@@ -323,7 +324,10 @@ describe('requests', () => {
 
         await press('Krócej o 30 minut')
         expect(screen.queryByText(/termin jest już zajęty/)).toBeNull()
-        expect(screen.getByRole('button', { name: 'Potwierdź wizytę' })).toBeEnabled()
+        expect(screen.getByRole('button', { name: 'Potwierdź wizytę' })).toHaveAttribute(
+            'aria-disabled',
+            'false',
+        )
     })
 
     it('can be declined with a message, which survives a failure', async () => {
@@ -719,10 +723,13 @@ describe('the calendar', () => {
         expect(await screen.findByText(/^Masz już taką klientkę/)).toBeVisible()
         expect(lastRequest().path).toBe(panelClientsPath)
 
-        await userEvent.click(screen.getByRole('button', { name: /^Ola/ }))
-        expect(await field(emailLabel)).toHaveAttribute('readonly')
+        vi.useFakeTimers({ now: Date.now() })
+        fireEvent.click(screen.getByRole('button', { name: /^Ola/ }))
+        expect(screen.getByRole('textbox', { name: emailLabel })).toHaveAttribute('readonly')
         // Longer than the pause after which the form searches.
-        await new Promise((resolve) => setTimeout(resolve, 500))
+        await act(() => vi.advanceTimersByTimeAsync(500))
+        vi.useRealTimers()
+        vi.setSystemTime(now)
         await press('To inna klientka')
         await press('Zapisz wizytę')
         expect(lastRequest()).toMatchObject({ path: panelVisitChangesPath })

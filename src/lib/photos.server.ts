@@ -1,13 +1,14 @@
+import { dayMs, hourMs } from './calendarRules.ts'
+import { logError } from './errors.server'
 import type { PhotoLink } from './photoRules.ts'
-import { createSupabaseClient, databaseTimeout, errorCause, type Supabase } from './supabase.server'
+import { createSupabaseClient, databaseTimeout, type Supabase } from './supabase.server'
 
 const bucket = 'visit-photos'
 
 // Leaves room for retries and still limits what one client can store without sending a request.
 const mostUnsent = 30
 
-const hourMs = 60 * 60 * 1000
-const unsentKeptMs = 24 * hourMs
+const unsentKeptMs = dayMs
 
 // Supabase accepts uploads through a link for 2 hours, also again once the file is removed.
 const uploadsEndAfterMs = 3 * hourMs
@@ -74,7 +75,7 @@ async function removeUnused(supabase: Supabase, unsentSince?: string) {
             .abortSignal(databaseTimeout())
             .throwOnError()
     } catch (error) {
-        console.error('Unused photos could not be removed', errorCause(error))
+        logError('Unused photos could not be removed', error)
     }
 }
 

@@ -1,10 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { privateHeaders } from '../../lib/auth.server'
+import { answerEmpty, answerJson, readBody } from '../../lib/answers.server'
+import { logError } from '../../lib/errors.server'
 import { panelOnly } from '../../lib/panel.server'
 import { searchableContact, type KnownClient } from '../../lib/panelRules.ts'
 import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server'
 
-async function findClients(contact: { phone?: string; email?: string }) {
+async function findClients(contact: { phone?: string; email?: string }): Promise<KnownClient[]> {
     const { data } = await createSupabaseClient()
         .rpc('find_clients', {
             client_phone: contact.phone ?? null,
@@ -12,7 +13,6 @@ async function findClients(contact: { phone?: string; email?: string }) {
         })
         .select('id, name, phone, email, hasConfirmedEmail:has_confirmed_email')
         .abortSignal(databaseTimeout())
-        .overrideTypes<KnownClient[], { merge: false }>()
         .throwOnError()
     return data
 }
@@ -22,14 +22,13 @@ export const Route = createFileRoute('/api/panel/clients')({
         middleware: [panelOnly],
         handlers: {
             POST: async ({ request }) => {
-                const contact = searchableContact(Object(await request.json().catch(() => null)))
+                const contact = searchableContact(await readBody(request))
                 try {
                     const clients = contact ? await findClients(contact) : []
-                    return Response.json({ clients }, { headers: privateHeaders })
+                    return answerJson({ clients })
                 } catch (error) {
-                    // The other parts of the error can repeat the client's details.
-                    console.error('The clients could not be searched', Object(error).code)
-                    return new Response(null, { status: 503, headers: privateHeaders })
+                    logError('The clients could not be searched', error)
+                    return answerEmpty(503)
                 }
             },
         },

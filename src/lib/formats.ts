@@ -1,13 +1,18 @@
 import type { Language } from '../i18n/languages.ts'
-import { salonTimeZone } from './calendarRules.ts'
+import { salonTimeZone, type Hours } from './calendarRules.ts'
 
-export const dayAndHour = {
+export const fullDay = {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
+} as const satisfies Intl.DateTimeFormatOptions
+
+export const hourAndMinute = {
     hour: 'numeric',
     minute: '2-digit',
 } as const satisfies Intl.DateTimeFormatOptions
+
+export const dayAndHour = { ...fullDay, ...hourAndMinute }
 
 const salonFormat = (language: Language) =>
     new Intl.DateTimeFormat(language, { ...dayAndHour, timeZone: salonTimeZone })
@@ -45,3 +50,6 @@ export function formatDuration(language: string, minutes: number) {
 
 export const clockTime = (minutes: number) =>
     `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`
+
+export const formatHours = ({ opens, closes }: Hours) =>
+    `${clockTime(opens * 60)}–${clockTime(closes * 60)}`

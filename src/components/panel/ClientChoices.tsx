@@ -1,5 +1,6 @@
 import type { KnownClient } from '../../lib/panelRules.ts'
-import { secondaryButton } from '../buttonLooks.ts'
+import Button from '../Button.tsx'
+import ClientSummary from './ClientSummary.tsx'
 
 type Props = { clients: KnownClient[]; onChoose: (client: KnownClient) => void }
 
@@ -8,14 +9,11 @@ export default function ClientChoices({ clients, onChoose }: Props) {
         <ul className="mt-3 grid gap-2">
             {clients.map((client) => (
                 <li key={client.id}>
-                    <button
-                        type="button"
-                        onClick={() => onChoose(client)}
-                        className={`${secondaryButton} w-full py-2 text-left wrap-anywhere`}
-                    >
-                        <span className="block font-medium">{client.name}</span>
-                        {[client.phone, client.email].filter(Boolean).join(', ')}
-                    </button>
+                    <Button variant="secondary" onClick={() => onChoose(client)} className="w-full">
+                        <span className="w-full text-left wrap-anywhere">
+                            <ClientSummary client={client} />
+                        </span>
+                    </Button>
                 </li>
             ))}
         </ul>

@@ -1,8 +1,9 @@
 import { waitUntil } from 'cloudflare:workers'
 import { minutesBetween } from './calendarRules.ts'
 import { sendEmail, type Delivery, type Email } from './email.server'
+import { logError } from './errors.server'
 import { panelEmails } from './panel.server'
-import { createSupabaseClient, databaseTimeout, errorCause, type Supabase } from './supabase.server'
+import { createSupabaseClient, databaseTimeout, type Supabase } from './supabase.server'
 import {
     clientEmail,
     salonEmail,
@@ -32,14 +33,14 @@ const now = () => new Date().toISOString()
 
 type Which = { only_entry: number } | { only_email: number }
 
-async function claimEmails(supabase: Supabase, which: Which): Promise<RecordedEmail[]> {
+async function claimEmails(supabase: Supabase, which: Which) {
     const { data } = await supabase
         .rpc('claim_visit_emails', { seen_at: now(), ...which })
         .select(
             'id, kind, attempts, visit:visits(items, price, message, language, declineMessage:decline_message, cancelMessage:cancel_message, client:clients(name, phone, email), entry:calendar_entries(start:starts_at, end:ends_at, status, expiresAt:expires_at))',
         )
         .abortSignal(databaseTimeout())
-        .overrideTypes<any, { merge: false }>()
+        .overrideTypes<RecordedEmail[], { merge: false }>()
         .throwOnError()
     return data
 }
@@ -74,8 +75,8 @@ function logProblem({ id, kind, attempts }: RecordedEmail, delivery: Delivery) {
     }
 }
 
-const logError = (error: unknown) =>
-    console.error('The emails about a visit could not be processed', errorCause(error))
+const logFailure = (error: unknown) =>
+    logError('The emails about a visit could not be processed', error)
 
 async function sendClaimed(supabase: Supabase, recorded: RecordedEmail) {
     try {
@@ -89,7 +90,7 @@ async function sendClaimed(supabase: Supabase, recorded: RecordedEmail) {
             .abortSignal(databaseTimeout())
             .throwOnError()
     } catch (error) {
-        logError(error)
+        logFailure(error)
     }
 }
 
@@ -99,7 +100,7 @@ async function sendWaiting(supabase: Supabase, which: Which) {
             (await claimEmails(supabase, which)).map((email) => sendClaimed(supabase, email)),
         )
     } catch (error) {
-        logError(error)
+        logFailure(error)
     }
 }
 

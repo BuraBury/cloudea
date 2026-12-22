@@ -1,8 +1,7 @@
-import { createServer } from 'node:http'
-import type { AddressInfo } from 'node:net'
 import handler from '@tanstack/react-start/server-entry'
-import { afterAll, afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
+import { afterAll, afterEach, beforeEach, expect, it, vi } from 'vitest'
 import pkg from '../../../package.json' with { type: 'json' }
+import { silenceSupabase } from '../../test/fakeServer.ts'
 
 const available = { status: 200, body: { version: pkg.version, database: 'available' } }
 const unavailable = { status: 503, body: { version: pkg.version, database: 'unavailable' } }
@@ -41,11 +40,6 @@ it('reports a missing address', async () => {
 })
 
 it('stops waiting for a database that never answers', async () => {
-    const silentServer = createServer(() => {})
-    await new Promise<void>((resolve) => silentServer.listen(0, resolve))
-    onTestFinished(() => void silentServer.close())
-    const { port } = silentServer.address() as AddressInfo
-    vi.stubEnv('SUPABASE_URL', `http://127.0.0.1:${port}`)
-
+    await silenceSupabase()
     expect(await getStatus()).toEqual(unavailable)
 })

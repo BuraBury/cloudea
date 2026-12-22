@@ -9,11 +9,13 @@ import {
     panelVisitsPath,
     visitRequestPath,
 } from '../../data/links.ts'
+import { dayMs, hourMs } from '../../lib/calendarRules.ts'
 import type { Email } from '../../lib/email.server.ts'
 import type { ChangeResult, PanelCalendar } from '../../lib/panelCalendar.ts'
 import type { KnownClient } from '../../lib/panelRules.ts'
 import { finishBackgroundWork } from '../../test/backgroundWork.ts'
 import { query, removeEntries } from '../../test/localDatabase.ts'
+import { salonWeekIn } from '../../test/salonWeek.ts'
 import { browser, removeClients, signedInBrowser, type Browser } from '../../test/serverBrowser.ts'
 
 const mail = vi.hoisted(() => ({ sent: [] as Email[], works: true }))
@@ -25,8 +27,6 @@ vi.mock('../../lib/email.server', () => ({
     },
 }))
 
-const hourMs = 60 * 60 * 1000
-const dayMs = 24 * hourMs
 const email = 'ola@example.com'
 
 // A random far year keeps test runs that share the database out of each other's way.
@@ -72,14 +72,17 @@ async function addedVisit(hour: number, contact?: object) {
     return added!
 }
 
-const requestVisit = (hour: number, client = ania) =>
-    client.post(visitRequestPath, {
+async function requestVisit(hour: number, client = ania) {
+    const response = await client.post(visitRequestPath, {
         key: randomBytes(16).toString('hex'),
         selection: { styling: 'strengthening' },
         start: at(hour),
         details: { name: 'Ania', phone: '+48 512 345 678', message: '' },
         language: 'pl',
     })
+    await finishBackgroundWork()
+    return response
+}
 
 const saved = { status: 200 }
 const notFound = { status: 409, problem: 'notFound' }
@@ -94,9 +97,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
     year += 1
-    const january10 = Date.UTC(year, 0, 10)
-    friday = january10 + ((5 - new Date(january10).getUTCDay() + 7) % 7) * dayMs
-    monday = friday - 4 * dayMs
+    ;({ monday, friday } = salonWeekIn(year))
     vi.setSystemTime(monday)
 })
 

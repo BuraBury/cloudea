@@ -1,9 +1,8 @@
 import { randomInt } from 'node:crypto'
-import { createServer } from 'node:http'
-import type { AddressInfo } from 'node:net'
 import handler from '@tanstack/react-start/server-entry'
-import { afterAll, afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { weeklyHours } from '../../lib/calendarRules.ts'
+import { shortenTimeouts, silenceSupabase } from '../../test/fakeServer.ts'
 import { query } from '../../test/localDatabase.ts'
 
 const createdIds: number[] = []
@@ -23,7 +22,7 @@ async function fillCalendar(...entries: Entry[]) {
 
 async function clearCalendar() {
     if (createdIds.length === 0) return
-    await query(`delete from calendar_entries where id in (${createdIds.join()}) returning id`)
+    await query(`delete from calendar_entries where id in (${createdIds.join()})`)
     createdIds.length = 0
 }
 
@@ -201,9 +200,7 @@ describe('calendar', () => {
         for (const status of ['requested', 'confirmed', 'blocked']) {
             await expect(
                 fillCalendar([`${friday} 12:00`, `${friday} 13:00`, status]),
-            ).rejects.toMatchObject({
-                stdout: expect.stringContaining('calendar_entries_no_overlap'),
-            })
+            ).rejects.toMatchObject({ constraint: 'calendar_entries_no_overlap' })
         }
     })
 
@@ -243,16 +240,13 @@ describe('without a working database', () => {
     }
 
     it('reports a refused connection without details', async () => {
+        shortenTimeouts()
         vi.stubEnv('SUPABASE_URL', 'http://127.0.0.1:1')
         await expectUnavailable()
     })
 
     it('stops waiting for a database that never answers', async () => {
-        const silentServer = createServer(() => {})
-        await new Promise<void>((resolve) => silentServer.listen(0, resolve))
-        onTestFinished(() => void silentServer.close())
-        const { port } = silentServer.address() as AddressInfo
-        vi.stubEnv('SUPABASE_URL', `http://127.0.0.1:${port}`)
+        await silenceSupabase()
         await expectUnavailable()
     })
 })

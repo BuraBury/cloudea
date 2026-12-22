@@ -1,6 +1,7 @@
-import { useState, type RefObject } from 'react'
+import { useState, type ReactNode, type RefObject } from 'react'
 import { useDaySpan } from '../../hooks/useDaySpan.ts'
-import { salonDay, salonInstant, type Hours } from '../../lib/calendarRules.ts'
+import { useSending } from '../../hooks/useSending.ts'
+import { minuteMs, salonDay, salonInstant, type Hours } from '../../lib/calendarRules.ts'
 import { changeBlock } from '../../lib/panel.ts'
 import {
     entryEnd,
@@ -17,15 +18,15 @@ import {
     type ChangeResult,
     type PanelBlock,
 } from '../../lib/panelCalendar.ts'
+import ChoiceField from '../ChoiceField.tsx'
 import TextField from '../TextField.tsx'
 import CalendarForm from './CalendarForm.tsx'
 import DateField from './DateField.tsx'
+import { timePassed } from './panelTexts.ts'
 import { TimeField } from './TimeRange.tsx'
 import TimeTaken from './TimeTaken.tsx'
 
-const minuteMs = 60_000
-
-function Refusal({ problem, inTheWay }: ChangeResult) {
+function refusalFor({ problem, inTheWay }: ChangeResult) {
     if (problem === 'timeTaken') return <TimeTaken refusal="Nie zablokowano" inTheWay={inTheWay} />
     if (problem === 'notFound') return 'Tej blokady już nie ma. Dodaj nową.'
     return 'Nie wiadomo, czy blokada się zapisała. Sprawdź kalendarz i spróbuj ponownie.'
@@ -55,19 +56,15 @@ export default function BlockForm(props: Props) {
         block && blockLastDay !== day ? rangeOf(block).to : latest,
     )
     const [note, setNote] = useState(block?.note ?? '')
-    const [isSending, setIsSending] = useState(false)
-    const [failure, setFailure] = useState<ChangeResult>()
-    const [mistake, setMistake] = useState<string>()
+    const { isSending, sending } = useSending()
+    const [refusal, setRefusal] = useState<ReactNode>()
 
     const { from } = blocksWholeDay ? wholeDay : range
     const oneDayEnd = range.to > from ? range.to : Math.min(from + usualBlock, latest)
     const chosenEnd = span.isOneDay ? oneDayEnd : lastDayEnd
     const to = blocksWholeDay ? wholeDay.to : chosenEnd
 
-    const forgetRefusal = () => {
-        setFailure(undefined)
-        setMistake(undefined)
-    }
+    const forgetRefusal = () => setRefusal(undefined)
     const changeStart = (start: number) => {
         setRange(movedTo(start, { from, to: oneDayEnd }))
         forgetRefusal()
@@ -75,20 +72,20 @@ export default function BlockForm(props: Props) {
     const save = async () => {
         const start = salonInstant(span.start, from)
         const end = salonInstant(span.end, to)
-        if (end <= Date.now()) return setMistake('Ten czas już minął.')
-        if (end - start > longestSpan) return setMistake('Zablokuj najwyżej rok naraz.')
+        if (end <= Date.now()) return setRefusal(timePassed)
+        if (end - start > longestSpan) return setRefusal('Zablokuj najwyżej rok naraz.')
 
-        setIsSending(true)
-        const result = await changeBlock({
-            change: 'save',
-            id: block?.id,
-            start: new Date(start).toISOString(),
-            minutes: (end - start) / minuteMs,
-            note,
-        })
-        setIsSending(false)
+        const result = await sending(
+            changeBlock({
+                change: 'save',
+                id: block?.id,
+                start: new Date(start).toISOString(),
+                minutes: (end - start) / minuteMs,
+                note,
+            }),
+        )
         if (!result.problem) return onSaved()
-        setFailure(result)
+        setRefusal(refusalFor(result))
         onFailed()
     }
 
@@ -98,23 +95,23 @@ export default function BlockForm(props: Props) {
             heading={block ? 'Zmień blokadę' : 'Zablokuj dni'}
             submitLabel={block ? 'Zapisz' : 'Zablokuj'}
             isSending={isSending}
-            refusal={mistake ?? (failure && <Refusal {...failure} />)}
+            refusal={refusal}
             onSubmit={() => void save()}
             onCancel={onCancel}
         >
-            <label className="-my-2 flex min-h-12 w-fit cursor-pointer items-center gap-3">
-                <input
+            <div className="-my-2">
+                <ChoiceField
+                    look="cross-checkbox"
                     type="checkbox"
                     name="wholeDay"
+                    label="Cały dzień"
                     checked={blocksWholeDay}
                     onChange={(event) => {
                         setBlocksWholeDay(event.target.checked)
                         forgetRefusal()
                     }}
-                    className="cross-checkbox size-5 shrink-0 cursor-pointer"
                 />
-                Cały dzień
-            </label>
+            </div>
             <div className="grid gap-x-4 gap-y-5 min-[22rem]:grid-cols-2">
                 <DateField
                     label="Od dnia"

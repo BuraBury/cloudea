@@ -37,6 +37,7 @@ npm refuses to run on any Node version other than the one in `.nvmrc`. When upgr
 | `npm run preview`    | Serves the finished build locally                                                        |
 | `npm run cf-typegen` | Updates `worker-configuration.d.ts` after a change in `wrangler.jsonc` or `.env.example` |
 | `npm run db:start`   | Starts the local database and replaces `.env.local` with its address and keys            |
+| `npm run db:types`   | Updates `src/lib/database.types.ts` after a new migration is applied                     |
 | `npm run deploy`     | Builds and deploys straight to the live site                                             |
 
 Add dependencies with plain `npm install <package>`, which saves the exact version. Their install scripts are blocked: review a new one with `npm install-scripts ls`, then approve or deny it.
@@ -76,7 +77,7 @@ A new page needs its address, without `/de`, in both `routes` and `prerenderedPa
 
 ## Database
 
-Change the structure only with migrations. `npx supabase migration new <name>` creates one, `npx supabase migration up` applies it, and `npx supabase db reset` rebuilds the local database and deletes its data.
+Change the structure only with migrations. `npx supabase migration new <name>` creates one, `npx supabase migration up` applies it, and `npx supabase db reset` rebuilds the local database and deletes its data. Then update the types with `npm run db:types`.
 
 New tables and functions can't be reached until the migration grants `service_role` what the server code needs. Only `src/lib/supabase.server.ts` may use the secret key.
 

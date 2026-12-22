@@ -1,7 +1,7 @@
 export const salonTimeZone = 'Europe/Warsaw'
 
-const minuteMs = 60_000
-const hourMs = 60 * minuteMs
+export const minuteMs = 60_000
+export const hourMs = 60 * minuteMs
 export const dayMs = 24 * hourMs
 
 const startEvery = 30 * minuteMs
@@ -79,12 +79,16 @@ export const bookableDays = (now: number): Period => ({
 export const usualHours = (day: number): Hours | null =>
     weeklyHours[weekdays[new Date(day).getUTCDay()]] ?? null
 
+export function hoursOn(day: number, changedDays: ChangedDay[]) {
+    const change = changedDays.find((changed) => changed.day === day)
+    return change ? change.hours : usualHours(day)
+}
+
 export function openingHours(now: number, changedDays: ChangedDay[]): Period[] {
     const { start } = bookableDays(now)
-    const changes = new Map(changedDays.map(({ day, hours }) => [day, hours]))
 
     return Array.from({ length: daysAhead }, (_, index) => start + index * dayMs).flatMap((day) => {
-        const hours = changes.has(day) ? changes.get(day) : usualHours(day)
+        const hours = hoursOn(day, changedDays)
         if (!hours) return []
         return {
             start: toInstant(day + hours.opens * hourMs),

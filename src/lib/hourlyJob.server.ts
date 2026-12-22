@@ -1,15 +1,14 @@
 import { salonTimeZone } from './calendarRules.ts'
+import { logError } from './errors.server'
 import { removeUnusedPhotos } from './photos.server'
-import { createSupabaseClient, databaseTimeout, errorCause, type Supabase } from './supabase.server'
+import { createSupabaseClient, databaseTimeout, type Supabase } from './supabase.server'
 import { sendWaitingEmail } from './visitEmails.server'
 import { clientsKeptFor, reminderTime, unansweredFor } from './visitRules.ts'
-
-type Work = { waiting: number[]; lost: { id: number; kind: string }[] }
 
 // The free plan stops a run that takes over 10 ms of CPU time, and most of it goes into emails.
 const emailsPerRun = 2
 
-async function findWork(supabase: Supabase): Promise<Work> {
+async function findWork(supabase: Supabase) {
     const { data } = await supabase
         .rpc('start_hourly_job', {
             seen_at: new Date().toISOString(),
@@ -33,7 +32,7 @@ async function removeOldClients(supabase: Supabase) {
             .abortSignal(databaseTimeout())
             .throwOnError()
     } catch (error) {
-        console.error('Old client data could not be removed', errorCause(error))
+        logError('Old client data could not be removed', error)
     }
 }
 
@@ -51,6 +50,6 @@ export async function runHourlyJob() {
         for (const id of waiting) await sendWaitingEmail(supabase, id)
         await photoRemoval
     } catch (error) {
-        console.error('The hourly job failed', errorCause(error))
+        logError('The hourly job failed', error)
     }
 }

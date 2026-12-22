@@ -7,10 +7,12 @@ import {
     visitPhotosPath,
     visitRequestPath,
 } from '../../data/links.ts'
+import { dayMs, hourMs } from '../../lib/calendarRules.ts'
 import type { PanelCalendar } from '../../lib/panelCalendar.ts'
 import type { KnownClient } from '../../lib/panelRules.ts'
 import { finishBackgroundWork } from '../../test/backgroundWork.ts'
 import { query, removeEntries } from '../../test/localDatabase.ts'
+import { salonWeekIn } from '../../test/salonWeek.ts'
 import {
     askForLinks,
     jpeg,
@@ -28,9 +30,6 @@ import {
 } from '../../test/serverBrowser.ts'
 
 vi.mock('../../lib/visitEmails.server', () => ({ sendVisitEmails: () => {} }))
-
-const hourMs = 60 * 60 * 1000
-const dayMs = 24 * hourMs
 
 // A random far year keeps test runs that share the database out of each other's way.
 let year = randomInt(2100, 8900)
@@ -75,8 +74,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
     year += 1
-    const january10 = Date.UTC(year, 0, 10)
-    friday = january10 + ((5 - new Date(january10).getUTCDay() + 7) % 7) * dayMs
+    ;({ friday } = salonWeekIn(year))
     vi.setSystemTime(friday - 4 * dayMs)
 })
 
@@ -126,8 +124,7 @@ describe('uploading', () => {
         await query(`
             insert into visit_photos (id, account_id, added_at)
             select gen_random_uuid(), id, now() from auth.users, generate_series(1, 28)
-            where email = '${addresses[1]}'
-            returning id`)
+            where email = '${addresses[1]}'`)
         const answers = await Promise.all([askForLinks(ania, 2), askForLinks(ania, 2)])
         expect(answers.map(({ status }) => status).sort()).toEqual([200, 409])
         expect(await askForLinks(berta, 1)).toMatchObject({ status: 200 })
