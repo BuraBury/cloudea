@@ -48,7 +48,7 @@ export default function VisitSent({ visit }: { visit: SavedVisit }) {
                 >
                     {t(`visitSent.${kind}.heading`)}
                 </h1>
-                <p className="mt-4 max-w-2xl leading-relaxed">
+                <p className="mt-4 leading-relaxed text-pretty">
                     {t(`visitSent.${kind}.explanation`)}
                 </p>
             </BookingColumn>
