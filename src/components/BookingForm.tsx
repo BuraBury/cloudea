@@ -303,6 +303,7 @@ export default function BookingForm({ preset, session, onSent }: Props) {
     const choice = useConfirmedChoice(requestKey)
     const isConfirmed = choice.isConfirmed && start !== undefined
     const wasConfirmed = useRef(false)
+    const [isTimeTaken, setIsTimeTaken] = useState(false)
     const heading = useRef<HTMLHeadingElement>(null)
     const form = useRef<HTMLFormElement>(null)
     const timeSection = useRef<HTMLFieldSetElement>(null)
@@ -316,16 +317,21 @@ export default function BookingForm({ preset, session, onSent }: Props) {
     }
     const askForAnotherTime = () => {
         visitTime.refuseStart()
+        setIsTimeTaken(true)
         choice.change()
+    }
+    const confirm = () => {
+        setIsTimeTaken(false)
+        choice.confirm()
     }
 
     useEffect(() => {
         if (wasConfirmed.current === isConfirmed) return
         wasConfirmed.current = isConfirmed
-        const target = isConfirmed ? heading.current : timeSection.current
+        const target = !isConfirmed && isTimeTaken ? timeSection.current : heading.current
         target?.scrollIntoView()
         target?.focus({ preventScroll: true })
-    }, [isConfirmed])
+    }, [isConfirmed, isTimeTaken])
 
     const choicesFor = (category: Category) => (
         <CategoryChoices
@@ -366,13 +372,9 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                     </details>
                 )}
             </BookingColumn>
-            <div id="rezerwacja" className={slideIn}>
-                <BookingColumn className={isConfirmed ? '' : 'pb-section'}>
-                    <form
-                        ref={form}
-                        hidden={isConfirmed}
-                        onSubmit={(event) => event.preventDefault()}
-                    >
+            <div id="rezerwacja" hidden={isConfirmed} className={isTimeTaken ? undefined : slideIn}>
+                <BookingColumn className="pb-section">
+                    <form ref={form} onSubmit={(event) => event.preventDefault()}>
                         <div className="grid gap-x-16 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
                             {choicesFor(styling)}
                             <div className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1">
@@ -384,32 +386,32 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                         <VisitTimeChoice visitTime={visitTime} section={timeSection} />
                     </form>
                 </BookingColumn>
-                <div hidden={!isConfirmed} className={slideIn}>
-                    <BookingBand>
-                        <SignIn session={session} texts={t('signIn', { returnObjects: true })}>
-                            {start !== undefined && (
-                                <VisitDetails
-                                    requestKey={requestKey}
-                                    selection={selection}
-                                    start={start}
-                                    details={details}
-                                    onDetailsChange={setDetails}
-                                    onTimeTaken={askForAnotherTime}
-                                    onSessionEnded={session.expire}
-                                    onSent={onSent}
-                                />
-                            )}
-                        </SignIn>
-                    </BookingBand>
-                </div>
                 {!isConfirmed && (
                     <BookingSummary
                         selection={selection}
                         start={start}
                         onReset={reset}
-                        onConfirm={canConfirm ? choice.confirm : undefined}
+                        onConfirm={canConfirm ? confirm : undefined}
                     />
                 )}
+            </div>
+            <div hidden={!isConfirmed} className={slideIn}>
+                <BookingBand>
+                    <SignIn session={session} texts={t('signIn', { returnObjects: true })}>
+                        {start !== undefined && (
+                            <VisitDetails
+                                requestKey={requestKey}
+                                selection={selection}
+                                start={start}
+                                details={details}
+                                onDetailsChange={setDetails}
+                                onTimeTaken={askForAnotherTime}
+                                onSessionEnded={session.expire}
+                                onSent={onSent}
+                            />
+                        )}
+                    </SignIn>
+                </BookingBand>
             </div>
         </>
     )
