@@ -1,5 +1,5 @@
 import { useId, type ReactNode, type RefObject, type SubmitEvent } from 'react'
-import { textButton, wideButton } from '../buttonLooks.ts'
+import Button from '../Button.tsx'
 
 type Props = {
     title?: RefObject<HTMLHeadingElement | null>
@@ -37,16 +37,12 @@ export default function CalendarForm(props: Props) {
             <div aria-live="polite" className="leading-snug text-red empty:-mt-5">
                 {refusal}
             </div>
-            <button type="submit" disabled={isSending} className={wideButton}>
+            <Button type="submit" variant="primary" aria-disabled={isSending}>
                 {isSending ? sendingLabel : submitLabel}
-            </button>
-            <button
-                type="button"
-                onClick={onCancel}
-                className={`${textButton} justify-self-center`}
-            >
+            </Button>
+            <Button variant="text" onClick={onCancel} className="justify-self-center">
                 Anuluj
-            </button>
+            </Button>
         </form>
     )
 }

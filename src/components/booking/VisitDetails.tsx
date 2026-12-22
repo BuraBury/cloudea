@@ -18,7 +18,7 @@ import {
     type SavedVisit,
     type VisitProblem,
 } from '../../lib/visitRules.ts'
-import { wideButton } from '../buttonLooks.ts'
+import Button from '../Button.tsx'
 import ExternalLink from '../ExternalLink.tsx'
 import PhotoField from './PhotoField.tsx'
 import SlidingArrow from '../SlidingArrow.tsx'
@@ -189,14 +189,15 @@ export default function VisitDetails({
             <TextArea {...fieldProps('message')} rows={4} />
             <PhotoField choice={photoChoice} isLocked={isSending} />
             <div>
-                <button
+                <Button
                     type="submit"
-                    aria-disabled={isPreparing}
-                    className={`${wideButton} aria-disabled:cursor-default aria-disabled:opacity-50`}
+                    variant="primary"
+                    aria-disabled={isSending || isPreparing}
+                    className="w-full"
                 >
                     {t(isSending ? 'visitDetails.sending' : `visitDetails.${kind}.send`)}
                     <SlidingArrow className="max-xs:hidden" />
-                </button>
+                </Button>
                 <p aria-live="polite" className="leading-snug text-red not-empty:mt-3">
                     {problem && t(`visitDetails.problem.${problem}`)}
                 </p>

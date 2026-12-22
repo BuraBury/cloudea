@@ -7,7 +7,7 @@ import { useVisitTime } from '../../hooks/useVisitTime.ts'
 import { chosenItems, estimate, withoutImpossible, type Selection } from '../../lib/bookingRules.ts'
 import { createRequestKey } from '../../lib/visitRequest.ts'
 import type { ClientDetails, SavedVisit } from '../../lib/visitRules.ts'
-import { textButton } from '../buttonLooks.ts'
+import Button from '../Button.tsx'
 import BookingBand from './BookingBand.tsx'
 import BookingColumn from './BookingColumn.tsx'
 import BookingSummary from './BookingSummary.tsx'
@@ -93,9 +93,9 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                         <dl className="grid gap-x-16 gap-y-4 pt-2 pb-4 sm:flex sm:flex-wrap">
                             <VisitRows start={start} items={chosenItems(selection)} {...totals} />
                         </dl>
-                        <button type="button" onClick={choice.change} className={textButton}>
+                        <Button variant="text" onClick={choice.change}>
                             {t('bookingForm.change')}
-                        </button>
+                        </Button>
                     </details>
                 )}
             </BookingColumn>

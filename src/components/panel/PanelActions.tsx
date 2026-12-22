@@ -1,5 +1,5 @@
 import { actionButtonId, type PanelAction } from '../../lib/panelRules.ts'
-import { filledButton, secondaryButton } from '../buttonLooks.ts'
+import Button from '../Button.tsx'
 
 const actions: { id: PanelAction; label: string }[] = [
     { id: 'visit', label: 'Dodaj wizytę' },
@@ -11,15 +11,15 @@ export default function PanelActions({ onOpen }: { onOpen: (action: PanelAction)
     return (
         <div className="grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-3">
             {actions.map(({ id, label }) => (
-                <button
+                <Button
                     key={id}
-                    type="button"
+                    variant={id === 'visit' ? 'primary' : 'secondary'}
                     id={actionButtonId(id)}
                     onClick={() => onOpen(id)}
-                    className={`${id === 'visit' ? filledButton : secondaryButton} px-2! first:max-sm:col-span-2`}
+                    className="first:max-sm:col-span-2"
                 >
                     {label}
-                </button>
+                </Button>
             ))}
         </div>
     )

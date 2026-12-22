@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { headerHeight } from '../../hooks/useHeaderLook.ts'
 import type { Session } from '../../hooks/useSession.ts'
 import { signOut } from '../../lib/signIn.ts'
-import { textButton } from '../buttonLooks.ts'
+import Button from '../Button.tsx'
 import Emblem from '../Emblem.tsx'
 import CalendarIcon from '../icons/CalendarIcon.tsx'
 import CloseIcon from '../icons/CloseIcon.tsx'
@@ -11,9 +11,6 @@ import MenuIcon from '../icons/MenuIcon.tsx'
 import QuestionIcon from '../icons/QuestionIcon.tsx'
 import RemovePersonIcon from '../icons/RemovePersonIcon.tsx'
 import Logo from '../Logo.tsx'
-
-const menuLink =
-    'flex min-h-11 shrink-0 cursor-pointer items-center gap-2 transition-colors duration-300 hover:text-blue'
 
 type PanelLinks = { openTour: () => void; showMonth: () => void; removeClient: () => void }
 
@@ -91,43 +88,39 @@ export default function PanelHeader({ session, signedInAs, links, isInert }: Pro
                         >
                             {links && (
                                 <div className="grid w-full gap-4 border-b border-brown/30 pb-6 max-sm:mb-6 max-sm:pb-8">
-                                    <button
-                                        type="button"
+                                    <Button
+                                        variant="text"
                                         onClick={() => follow(links.openTour)}
-                                        className={menuLink}
+                                        className="justify-self-start"
                                     >
                                         <QuestionIcon className="size-6" />
                                         Tutorial
-                                    </button>
-                                    <button
-                                        type="button"
+                                    </Button>
+                                    <Button
+                                        variant="text"
                                         onClick={() => follow(links.showMonth)}
-                                        className={menuLink}
+                                        className="justify-self-start"
                                     >
                                         <CalendarIcon />
                                         Kalendarz
-                                    </button>
-                                    <button
-                                        type="button"
+                                    </Button>
+                                    <Button
+                                        variant="text"
                                         onClick={() => follow(links.removeClient)}
-                                        className={menuLink}
+                                        className="justify-self-start"
                                     >
                                         <RemovePersonIcon />
                                         Usuń dane klientki
-                                    </button>
+                                    </Button>
                                 </div>
                             )}
                             <p className="text-sm wrap-anywhere text-brown/70">
                                 <span className="sr-only">{signedInAs}</span>{' '}
                                 <span>{session.email}</span>
                             </p>
-                            <button
-                                type="button"
-                                onClick={leave}
-                                className={`${textButton} shrink-0 decoration-1 [text-decoration-skip-ink:none]`}
-                            >
+                            <Button variant="text" onClick={leave}>
                                 Wyloguj się
-                            </button>
+                            </Button>
                         </div>
                     </>
                 )}
