@@ -3,7 +3,7 @@ import { useDayFormat } from '../../hooks/useDateFormat.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { salonDay, type ChangedDay } from '../../lib/calendarRules.ts'
 import {
-    blockEnd,
+    entryEnd,
     isWholeDay,
     rangeOf,
     type PanelBlock,
@@ -162,7 +162,7 @@ type DayProps = Actions & { entry: PanelDay; startsOpen: boolean }
 function BlockedDays({ entry, block, startsOpen, ...actions }: DayProps & { block: PanelBlock }) {
     const { day, change } = entry
     const formatDate = useDayFormat({ day: 'numeric', month: 'long' })
-    const lastDay = salonDay(blockEnd(block))
+    const lastDay = salonDay(entryEnd(block))
     const span = [...new Set([day, lastDay])].map(formatDate).join(' – ')
 
     return (

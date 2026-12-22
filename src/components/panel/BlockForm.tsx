@@ -4,7 +4,7 @@ import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { salonDay, salonInstant, type Hours } from '../../lib/calendarRules.ts'
 import { changeBlock } from '../../lib/panel.ts'
 import {
-    blockEnd,
+    entryEnd,
     blockStep,
     earliest,
     isWholeDay,
@@ -73,7 +73,7 @@ type Props = {
 }
 
 export default function BlockForm({ block, day, hours, onSaved, onFailed, onCancel }: Props) {
-    const span = useDaySpan(day, block && salonDay(blockEnd(block)))
+    const span = useDaySpan(day, block && salonDay(entryEnd(block)))
     const [blocksWholeDay, setBlocksWholeDay] = useState(
         block !== undefined && isWholeDay(rangeOf(block)),
     )
