@@ -445,6 +445,10 @@ describe('without a working database', () => {
     async function replaceDatabase(answer?: object) {
         const realUrl = process.env.SUPABASE_URL
         const server = createServer(async ({ url = '', headers }, response) => {
+            if (answer && url.startsWith('/rest/v1/changed_days')) {
+                response.end('[]')
+                return
+            }
             if (url.startsWith('/rest/')) {
                 if (answer) response.writeHead(400).end(JSON.stringify(answer))
                 return

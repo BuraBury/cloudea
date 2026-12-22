@@ -34,3 +34,6 @@ export function formatDuration(language: string, minutes: number) {
         .filter(Boolean)
         .join(' ')
 }
+
+export const clockTime = (minutes: number) =>
+    `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`

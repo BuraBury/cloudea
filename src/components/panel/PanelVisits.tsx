@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useNow } from '../../hooks/useNow.ts'
 import { sendAnswer } from '../../lib/panel.ts'
+import type { PanelCalendar } from '../../lib/panelCalendar.ts'
 import {
     daySummaryId,
     type AnswerResult,
@@ -11,7 +12,7 @@ import {
 } from '../../lib/panelRules.ts'
 import BooksyTasks from './BooksyTasks.tsx'
 import { mainButton } from '../buttonLooks.ts'
-import PanelDays from './PanelDays.tsx'
+import PanelCalendarTab from './PanelCalendarTab.tsx'
 import PanelMonth from './PanelMonth.tsx'
 import PanelRequest from './PanelRequest.tsx'
 import PanelTabs, { type PanelTab } from './PanelTabs.tsx'
@@ -23,6 +24,10 @@ const noteTexts = {
     unknown:
         'Nie wiadomo, czy odpowiedź się zapisała. Jeśli prośba nadal czeka, odpowiedz jeszcze raz.',
     notBlocked: 'Nie udało się zapisać, że termin jest zablokowany w Booksy. Spróbuj ponownie.',
+    blocked: 'Czas jest zablokowany. Strona już go nie proponuje.',
+    unblocked: 'Blokada usunięta. Termin jest znowu wolny.',
+    notUnblocked: 'Nie wiadomo, czy blokada się usunęła. Sprawdź kalendarz i spróbuj ponownie.',
+    hoursChanged: 'Godziny otwarcia są zmienione.',
 }
 
 function noteAfter({ answer }: RequestAnswer, problem: AnswerResult['problem']) {
@@ -34,12 +39,13 @@ const byDeadline = (one: PanelVisit, other: PanelVisit) =>
     Date.parse(one.expiresAt!) - Date.parse(other.expiresAt!)
 
 type Props = {
-    visits: PanelVisit[]
+    calendar: PanelCalendar
     onAnswer: (answer: PanelAnswer) => void
     onReload: () => void
 }
 
-export default function PanelVisits({ visits, onAnswer, onReload }: Props) {
+export default function PanelVisits({ calendar, onAnswer, onReload }: Props) {
+    const { visits } = calendar
     const now = useNow()
     const noteArea = useRef<HTMLDivElement>(null)
     const [answerCount, setAnswerCount] = useState(0)
@@ -124,12 +130,9 @@ export default function PanelVisits({ visits, onAnswer, onReload }: Props) {
         {
             id: 'calendar',
             label: 'Kalendarz',
-            content:
-                visits.length === 0 ? (
-                    <p className="mt-3">Nie ma nadchodzących wizyt.</p>
-                ) : (
-                    <PanelDays visits={visits} />
-                ),
+            content: (
+                <PanelCalendarTab calendar={calendar} onOutcome={showOutcome} onReload={onReload} />
+            ),
         },
     ]
 
@@ -167,11 +170,8 @@ export default function PanelVisits({ visits, onAnswer, onReload }: Props) {
                 </div>
                 <PanelTabs tabs={tabs} selected={tab} onSelect={openTab} />
             </div>
-            <aside
-                aria-label="Dni z wizytami"
-                className="sticky top-28 max-w-sm self-start max-lg:hidden"
-            >
-                <PanelMonth visits={visits} onPick={openDay} />
+            <aside aria-label="Miesiąc" className="sticky top-28 max-w-sm self-start max-lg:hidden">
+                <PanelMonth calendar={calendar} onPick={openDay} />
             </aside>
         </div>
     )

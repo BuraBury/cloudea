@@ -22,9 +22,9 @@ const messages = {
 
 export default function AdminPage() {
     const session = useSession()
-    const { access, visits, reload, showAnswer } = usePanel(session)
+    const { access, calendar, reload, showAnswer } = usePanel(session)
     const isSignedIn = session.status === 'signedIn'
-    const openVisits = isSignedIn ? visits : undefined
+    const openCalendar = isSignedIn ? calendar : undefined
     const main = useRef<HTMLElement>(null)
 
     useEffect(() => {
@@ -37,7 +37,7 @@ export default function AdminPage() {
             <main ref={main} tabIndex={-1} className="px-gutter py-section outline-hidden">
                 <div className="page-width">
                     <h1 className="text-heading font-medium max-[22rem]:text-4xl">
-                        {openVisits ? (
+                        {openCalendar ? (
                             <>
                                 Witaj{' '}
                                 <em className="font-script text-[1.25em] leading-none font-normal text-blue not-italic">
@@ -51,8 +51,12 @@ export default function AdminPage() {
                     <p aria-live="polite" className="leading-snug not-empty:mt-4">
                         {isSignedIn && access !== 'allowed' && messages[access]}
                     </p>
-                    {openVisits && (
-                        <PanelVisits visits={openVisits} onAnswer={showAnswer} onReload={reload} />
+                    {openCalendar && (
+                        <PanelVisits
+                            calendar={openCalendar}
+                            onAnswer={showAnswer}
+                            onReload={reload}
+                        />
                     )}
                     {!isSignedIn && (
                         <div className="mt-section">

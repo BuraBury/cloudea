@@ -1,7 +1,17 @@
-import type { SyntheticEvent } from 'react'
+import type { ReactNode, SyntheticEvent } from 'react'
 import { useDayFormat } from '../../hooks/useDateFormat.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
-import { daySummaryId, dayOf, type PanelVisit } from '../../lib/panelRules.ts'
+import { salonDay, type ChangedDay } from '../../lib/calendarRules.ts'
+import {
+    entryEnd,
+    isWholeDay,
+    rangeOf,
+    type PanelBlock,
+    type PanelDay,
+} from '../../lib/panelCalendar.ts'
+import { clockTime } from '../../lib/formats.ts'
+import { daySummaryId, type PanelVisit } from '../../lib/panelRules.ts'
+import { textButton } from '../buttonLooks.ts'
 import CheckIcon from '../icons/CheckIcon.tsx'
 import ChevronIcon from '../icons/ChevronIcon.tsx'
 import PlusMinusIcon from '../icons/PlusMinusIcon.tsx'
@@ -45,16 +55,84 @@ function ConfirmedVisit({ visit }: { visit: PanelVisit }) {
     )
 }
 
+type BlockProps = { block: PanelBlock; onChange: () => void; onRemove: () => void }
+
+const BlockActions = ({ onChange, onRemove }: Omit<BlockProps, 'block'>) => (
+    <div className="flex flex-wrap gap-x-8">
+        <button type="button" onClick={onChange} className={textButton}>
+            Zmień blokadę
+        </button>
+        <button type="button" onClick={onRemove} className={textButton}>
+            Usuń blokadę
+        </button>
+    </div>
+)
+
+function BlockedTime({ block, ...actions }: BlockProps) {
+    const { hours } = useVisitPeriod(block)
+
+    return (
+        <details className="group">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 leading-snug [&::-webkit-details-marker]:hidden">
+                <span>
+                    {hours} zablokowane
+                    {block.note && <span className="block wrap-anywhere">{block.note}</span>}
+                </span>
+                <ChevronIcon className="shrink-0 transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
+            </summary>
+            <div className="pb-4">
+                <BlockActions {...actions} />
+            </div>
+        </details>
+    )
+}
+
+function changedHours({ hours }: ChangedDay) {
+    if (!hours) return 'zamknięte'
+    return `otwarte ${clockTime(hours.opens * 60)}–${clockTime(hours.closes * 60)}`
+}
+
+const Visit = ({ visit }: { visit: PanelVisit }) =>
+    visit.status === 'confirmed' ? <ConfirmedVisit visit={visit} /> : <WaitingVisit visit={visit} />
+
+const byStart = (one: { start: string }, other: { start: string }) =>
+    Date.parse(one.start) - Date.parse(other.start)
+
 // Closing the day above moves this one up, and not every browser corrects the scroll position.
 function keepInView({ currentTarget: day }: SyntheticEvent<HTMLDetailsElement>) {
     if (day.open && day.getBoundingClientRect().top < 0) day.scrollIntoView()
 }
 
-type DayProps = { day: number; visits: PanelVisit[]; startsOpen: boolean }
+type DayDetailsProps = {
+    day: number
+    heading: string
+    count?: number
+    change?: ChangedDay
+    startsOpen: boolean
+    children?: ReactNode
+}
 
-function Day({ day, visits, startsOpen }: DayProps) {
-    const formatDay = useDayFormat({ weekday: 'long', day: 'numeric', month: 'long' })
+const dayRow =
+    'flex min-h-12 items-center justify-between gap-4 border-b border-brown/30 font-medium'
 
+function DayDetails({ day, heading, count = 0, change, startsOpen, children }: DayDetailsProps) {
+    const title = (
+        <span className="py-2 leading-snug">
+            <span className="flex gap-1">
+                <h2 className="first-letter:uppercase">{heading}</h2>
+                {count > 0 && <span>({count})</span>}
+            </span>
+            {change && <span className="font-normal">{changedHours(change)}</span>}
+        </span>
+    )
+
+    if (!children) {
+        return (
+            <div id={daySummaryId(day)} tabIndex={-1} className={`mt-4 scroll-mt-28 ${dayRow}`}>
+                {title}
+            </div>
+        )
+    }
     return (
         <details
             name="day"
@@ -64,38 +142,80 @@ function Day({ day, visits, startsOpen }: DayProps) {
         >
             <summary
                 id={daySummaryId(day)}
-                className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 border-b border-brown/30 font-medium [&::-webkit-details-marker]:hidden"
+                className={`cursor-pointer list-none [&::-webkit-details-marker]:hidden ${dayRow}`}
             >
-                <span className="flex gap-1">
-                    <h2 className="first-letter:uppercase">{formatDay(day)}</h2>
-                    <span>({visits.length})</span>
-                </span>
+                {title}
                 <PlusMinusIcon className="shrink-0" plusClassName="group-open/day:hidden" />
             </summary>
-            <ul className="divide-y divide-brown/30 border-b border-brown/30">
-                {visits.map((visit) => (
-                    <li key={visit.id}>
-                        {visit.status === 'confirmed' ? (
-                            <ConfirmedVisit visit={visit} />
-                        ) : (
-                            <WaitingVisit visit={visit} />
-                        )}
-                    </li>
-                ))}
-            </ul>
+            {children}
         </details>
     )
 }
 
-export default function PanelDays({ visits }: { visits: PanelVisit[] }) {
-    const days = [...new Set(visits.map(dayOf))]
+type Actions = {
+    onChangeBlock: (day: number, block: PanelBlock) => void
+    onRemoveBlock: (id: number) => void
+}
 
-    return days.map((day, index) => (
-        <Day
-            key={day}
-            day={day}
-            visits={visits.filter((visit) => dayOf(visit) === day)}
-            startsOpen={index === 0}
-        />
-    ))
+type DayProps = Actions & { entry: PanelDay; startsOpen: boolean }
+
+function BlockedDays({ entry, block, startsOpen, ...actions }: DayProps & { block: PanelBlock }) {
+    const { day, change } = entry
+    const formatDate = useDayFormat({ day: 'numeric', month: 'long' })
+    const lastDay = salonDay(entryEnd(block))
+    const span = [...new Set([day, lastDay])].map(formatDate).join(' – ')
+
+    return (
+        <DayDetails {...{ day, change, startsOpen }} heading={`Zablokowane ${span}`}>
+            <div className="py-2 leading-snug">
+                {block.note && <p className="py-2 wrap-anywhere">{block.note}</p>}
+                <BlockActions
+                    onChange={() => actions.onChangeBlock(day, block)}
+                    onRemove={() => actions.onRemoveBlock(block.id)}
+                />
+            </div>
+        </DayDetails>
+    )
+}
+
+function Day({ entry, startsOpen, ...actions }: DayProps) {
+    const { day, visits, blocks, change } = entry
+    const entries = [...visits, ...blocks].sort(byStart)
+    const formatDay = useDayFormat({ weekday: 'long', day: 'numeric', month: 'long' })
+
+    return (
+        <DayDetails {...{ day, change, startsOpen }} heading={formatDay(day)} count={visits.length}>
+            {entries.length > 0 && (
+                <ul className="divide-y divide-brown/30 border-b border-brown/30">
+                    {entries.map((item) => (
+                        <li key={item.id}>
+                            {'status' in item ? (
+                                <Visit visit={item} />
+                            ) : (
+                                <BlockedTime
+                                    block={item}
+                                    onChange={() => actions.onChangeBlock(day, item)}
+                                    onRemove={() => actions.onRemoveBlock(item.id)}
+                                />
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </DayDetails>
+    )
+}
+
+type Props = Actions & { days: PanelDay[] }
+
+export default function PanelDays({ days, ...actions }: Props) {
+    return days.map((entry, index) => {
+        const block = entry.blocks.find((dayBlock) => isWholeDay(rangeOf(dayBlock)))
+        const shared = { entry, startsOpen: index === 0, ...actions }
+        return block ? (
+            <BlockedDays key={entry.day} block={block} {...shared} />
+        ) : (
+            <Day key={entry.day} {...shared} />
+        )
+    })
 }
