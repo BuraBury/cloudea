@@ -5,6 +5,7 @@ import type { PanelVisit } from '../lib/panelRules.ts'
 import CheckIcon from './icons/CheckIcon.tsx'
 import ChevronIcon from './icons/ChevronIcon.tsx'
 import QuestionIcon from './icons/QuestionIcon.tsx'
+import WarningIcon from './icons/WarningIcon.tsx'
 import PanelVisitRows from './PanelVisitRows.tsx'
 
 function WaitingVisit({ visit }: { visit: PanelVisit }) {
@@ -21,14 +22,18 @@ function WaitingVisit({ visit }: { visit: PanelVisit }) {
 
 function ConfirmedVisit({ visit }: { visit: PanelVisit }) {
     const { hours } = useVisitPeriod(visit)
+    const StatusIcon = visit.inBooksy ? CheckIcon : WarningIcon
 
     return (
         <details className="group">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 leading-snug [&::-webkit-details-marker]:hidden">
                 <span>
                     {hours} <span className="font-medium wrap-anywhere">{visit.name}</span>
-                    <CheckIcon className="ml-2 inline align-text-bottom text-green" />
+                    <StatusIcon
+                        className={`ml-2 inline align-text-bottom ${visit.inBooksy ? 'text-green' : 'text-yellow'}`}
+                    />
                     <span className="sr-only">, potwierdzona</span>
+                    {!visit.inBooksy && <span className="block">zablokuj ten czas w Booksy</span>}
                 </span>
                 <ChevronIcon className="shrink-0 transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
             </summary>
@@ -47,7 +52,7 @@ export default function PanelDays({ visits }: { visits: PanelVisit[] }) {
 
     return days.map((day) => (
         <section key={day} className="mt-6">
-            <h3 className="font-medium first-letter:uppercase">{formatDay(day)}</h3>
+            <h2 className="font-medium first-letter:uppercase">{formatDay(day)}</h2>
             <ul className="mt-1 divide-y divide-brown/30 border-y border-brown/30">
                 {visits
                     .filter((visit) => dayOf(visit) === day)

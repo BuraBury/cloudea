@@ -1,5 +1,5 @@
 import { panelVisitsPath } from '../data/links.ts'
-import type { AnswerResult, PanelVisit, RequestAnswer } from './panelRules.ts'
+import type { AnswerResult, PanelVisit, PanelAnswer } from './panelRules.ts'
 import { get, postJson } from './requests.ts'
 
 export type PanelAccess = 'allowed' | 'refused' | 'failed'
@@ -19,5 +19,5 @@ export async function fetchPanel(signal: AbortSignal): Promise<PanelContent> {
     }
 }
 
-export const answerRequest = (answer: RequestAnswer): Promise<AnswerResult> =>
+export const sendAnswer = (answer: PanelAnswer): Promise<AnswerResult> =>
     postJson<AnswerResult>(panelVisitsPath, answer)

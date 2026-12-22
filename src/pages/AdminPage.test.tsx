@@ -33,6 +33,7 @@ const ania: PanelVisit = {
     phone: '+49 (0)1512 3456789',
     message: 'Proszę o róż.',
     language: 'pl',
+    inBooksy: false,
 }
 const berta: PanelVisit = {
     ...ania,
@@ -122,6 +123,10 @@ it('stays Polish after German was chosen', async () => {
 
 describe('requests', () => {
     const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+    const openTab = async (name: string) => {
+        await userEvent.click(await screen.findByRole('tab', { name }))
+        return screen.getByRole('tabpanel')
+    }
     const cards = () =>
         [...document.querySelectorAll('details')].filter((card) =>
             card.textContent.includes('Czas na odpowiedź'),
@@ -159,10 +164,16 @@ describe('requests', () => {
         )
         await press('Potwierdź wizytę')
 
-        const note = await screen.findByText(/w Booksy: piątek, 29 stycznia, 8:00–11:00\./)
-        expect(note.closest('[role=group]')).toHaveFocus()
+        expect(await screen.findByText(/^Wizyta potwierdzona/)).toBeVisible()
+        expect(screen.getByRole('group', { name: 'Powiadomienia' })).toHaveFocus()
         expect(answer.mock.calls).toEqual([[{ id: 1, answer: 'confirm', minutes: 180 }]])
         expect(await screen.findByText('Nie ma nowych próśb.')).toBeVisible()
+
+        await press('Pokaż listę')
+        expect(screen.getByRole('tab', { name: 'Zablokuj w Booksy (1)' })).toHaveFocus()
+        expect(screen.getByRole('tabpanel')).toHaveTextContent(
+            'Aniapiątek, 29 stycznia, 8:00–11:00',
+        )
     })
 
     it('say from when a longer visit would be in the way of another', async () => {
@@ -207,9 +218,39 @@ describe('requests', () => {
             throw new TypeError()
         })
         await press('Potwierdź wizytę')
-        expect(await screen.findByText(/w Booksy: piątek, 29 stycznia, 8:00–10:30\./)).toBeVisible()
+        expect(await openTab('Zablokuj w Booksy (1)')).toHaveTextContent(
+            'Aniapiątek, 29 stycznia, 8:00–10:30',
+        )
+    })
+
+    it('stay on the Booksy list until the time is blocked there', async () => {
+        answers.set(sessionPath, signedIn)
+        answers.set(panelVisitsPath, listOf({ ...ania, status: 'confirmed', expiresAt: null }))
+        await renderAt('/admin')
+        await openTab('Zablokuj w Booksy (1)')
+
+        answer.mockImplementationOnce(() =>
+            Response.json({ problem: 'unavailable' }, { status: 503 }),
+        )
         await press('Zablokowane')
-        expect(screen.queryByText(/w Booksy/)).toBeNull()
+        expect(await screen.findByText(/^Nie udało się zapisać, że termin/)).toBeVisible()
+
+        await press('Zablokowane')
+        expect(await screen.findByText('Wszystkie wizyty są zablokowane w Booksy.')).toBeVisible()
+        expect(screen.queryByText(/^Nie udało się zapisać, że termin/)).toBeNull()
+        expect(answer).toHaveBeenLastCalledWith({ id: 1, answer: 'blockedInBooksy' })
+    })
+
+    it('keep a half-written message while the tabs are switched with the keyboard', async () => {
+        await openRequest(ania)
+        await press('Odrzuć')
+        await userEvent.keyboard('Urlop')
+        await userEvent.click(screen.getByRole('tab', { name: 'Do odpowiedzi (1)' }))
+        await userEvent.keyboard('{ArrowLeft}')
+        expect(screen.getByRole('tab', { name: 'Kalendarz' })).toHaveFocus()
+        expect(screen.getByRole('tabpanel')).toHaveTextContent('czeka na odpowiedź')
+        await userEvent.keyboard('{ArrowRight}')
+        expect(screen.getByRole('textbox')).toHaveValue('Urlop')
     })
 
     it('are answered on the page even when the list cannot be loaded again', async () => {
@@ -217,7 +258,7 @@ describe('requests', () => {
         answers.set(panelVisitsPath, empty(503))
         await press('Potwierdź wizytę')
         expect(await screen.findByText(/^Nie udało się wczytać panelu/)).toBeVisible()
-        expect(screen.getByText(/w Booksy: piątek, 29 stycznia/)).toBeVisible()
+        expect(screen.getByRole('tab', { name: 'Zablokuj w Booksy (1)' })).toBeVisible()
         expect(cards()).toEqual([])
     })
 
