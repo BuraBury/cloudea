@@ -1,4 +1,5 @@
 import { getRequestHeader } from '@tanstack/react-start/server'
+import { logError } from './errors.server'
 
 export const botCheckUrl = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 
@@ -23,7 +24,7 @@ export async function isHuman(token: unknown) {
         if (!verdict.success) console.warn('Turnstile refused a token', verdict['error-codes'])
         return verdict.success === true
     } catch (error) {
-        console.error('Turnstile did not answer as expected', error)
+        logError('Turnstile did not answer as expected', error)
         return false
     }
 }

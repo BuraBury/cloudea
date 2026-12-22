@@ -28,6 +28,7 @@
         "deploy": "npm run build && wrangler deploy",
         "cf-typegen": "wrangler types --env-file .env.example",
         "db:start": "supabase start && supabase status -o env --override-name api.url=SUPABASE_URL --override-name auth.secret_key=SUPABASE_SECRET_KEY | grep -E '^SUPABASE_(URL|SECRET_KEY)=' > .env.local && echo TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA >> .env.local",
+        "db:types": "supabase gen types --lang typescript --schema public > src/lib/database.types.ts && oxfmt src/lib/database.types.ts",
         "lint": "oxlint --deny-warnings",
         "typecheck": "tsc -b",
         "preview": "vite preview",

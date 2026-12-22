@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { privateHeaders } from '../../lib/auth.server'
+import { answerEmpty } from '../../lib/answers.server'
 import { signOut } from '../../lib/session.server'
 
 export const Route = createFileRoute('/api/sign-out')({
@@ -7,7 +7,7 @@ export const Route = createFileRoute('/api/sign-out')({
         handlers: {
             POST: async () => {
                 await signOut()
-                return new Response(null, { status: 204, headers: privateHeaders })
+                return answerEmpty(204)
             },
         },
     },

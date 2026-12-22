@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { hasSeenTour, privateHeaders } from '../../lib/auth.server'
+import { answerEmpty, answerJson, answerWith, readBody } from '../../lib/answers.server'
+import { hasSeenTour } from '../../lib/auth.server'
 import { minutesBetween, salonDay } from '../../lib/calendarRules.ts'
 import { readChangedDays } from '../../lib/changedDays.server'
+import { logError } from '../../lib/errors.server'
 import { panelOnly } from '../../lib/panel.server'
 import type { PanelBlock, PanelCalendar } from '../../lib/panelCalendar.ts'
 import {
@@ -59,8 +61,6 @@ async function readVisits(): Promise<PanelVisit[]> {
     })
 }
 
-type SavedBlock = { id: number; starts_at: string; ends_at: string; note: string | null }
-
 async function readBlocks(): Promise<PanelBlock[]> {
     const { data } = await createSupabaseClient()
         .from('calendar_entries')
@@ -69,7 +69,6 @@ async function readBlocks(): Promise<PanelBlock[]> {
         .gt('ends_at', new Date().toISOString())
         .order('starts_at')
         .abortSignal(databaseTimeout())
-        .overrideTypes<SavedBlock[], { merge: false }>()
         .throwOnError()
 
     return data.map(({ id, starts_at, ends_at, note }) => ({
@@ -90,18 +89,15 @@ async function readCalendar() {
 }
 
 async function readAnswer(request: Request): Promise<PanelAnswer | undefined> {
-    const body = await request
-        .json<{ id?: unknown; answer?: unknown; minutes?: unknown; message?: unknown } | null>()
-        .catch(() => null)
-    const id = body?.id
+    const { id, answer, minutes, message: messageInput } = await readBody(request)
     if (!isId(id)) return
 
-    if (body?.answer === 'blockedInBooksy') return { id, answer: 'blockedInBooksy' }
-    if (body?.answer === 'confirm' && isVisitLength(body.minutes)) {
-        return { id, answer: 'confirm', minutes: body.minutes }
+    if (answer === 'blockedInBooksy') return { id, answer: 'blockedInBooksy' }
+    if (answer === 'confirm' && isVisitLength(minutes)) {
+        return { id, answer: 'confirm', minutes }
     }
-    const message = tidy(body?.message)
-    if (body?.answer === 'decline' && message.length <= longest.message) {
+    const message = tidy(messageInput)
+    if (answer === 'decline' && message.length <= longest.message) {
         return { id, answer: 'decline', message }
     }
 }
@@ -130,8 +126,7 @@ async function saveAnswer(answer: PanelAnswer): Promise<AnswerResult> {
         if (!result.problem && answer.answer !== 'blockedInBooksy') sendVisitEmails(answer.id)
         return result
     }
-    // The other parts of the error can repeat the message to the client.
-    console.error('An answer from the panel could not be saved', error.code)
+    logError('An answer from the panel could not be saved', error)
     return { problem: 'unavailable' }
 }
 
@@ -145,10 +140,10 @@ export const Route = createFileRoute('/api/panel/visits')({
                         ...(await readCalendar()),
                         needsTour: !hasSeenTour(context.user),
                     }
-                    return Response.json(calendar, { headers: privateHeaders })
+                    return answerJson(calendar)
                 } catch (error) {
-                    console.error('The calendar could not be read', error)
-                    return new Response(null, { status: 503, headers: privateHeaders })
+                    logError('The calendar could not be read', error)
+                    return answerEmpty(503)
                 }
             },
             POST: async ({ request }) => {
@@ -156,10 +151,7 @@ export const Route = createFileRoute('/api/panel/visits')({
                 const result: AnswerResult = answer
                     ? await saveAnswer(answer)
                     : { problem: 'invalidAnswer' }
-                return Response.json(result, {
-                    status: result.problem ? answerProblemStatuses[result.problem] : 200,
-                    headers: privateHeaders,
-                })
+                return answerWith(result, answerProblemStatuses)
             },
         },
     },

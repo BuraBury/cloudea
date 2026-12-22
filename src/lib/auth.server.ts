@@ -1,5 +1,7 @@
 import { AuthClient, isAuthError, type AuthError, type User } from '@supabase/supabase-js'
 import { getRequestHeader } from '@tanstack/react-start/server'
+import { answerWith } from './answers.server'
+import { logError } from './errors.server'
 import { problemStatuses, type SignInProblem } from './signInRules.ts'
 
 type Answer = { data: unknown; error: AuthError | null }
@@ -7,8 +9,6 @@ type DataOf<A extends Answer> = Extract<A, { error: null }>['data']
 
 const answerTimeoutMs = 3_000
 const emailTimeoutMs = 15_000
-
-export const privateHeaders = { 'Cache-Control': 'private, no-store' }
 
 // Counts Supabase's limits per visitor instead of for all visitors of this server together.
 const visitorAddress = (): Record<string, string> => {
@@ -76,11 +76,10 @@ function problemIn(error: unknown): SignInProblem {
     return 'unavailable'
 }
 
-export const refuse = (problem: SignInProblem) =>
-    Response.json({ problem }, { status: problemStatuses[problem], headers: privateHeaders })
+export const refuse = (problem: SignInProblem) => answerWith({ problem }, problemStatuses)
 
 export function refuseBecauseOf(error: unknown) {
     const problem = problemIn(error)
-    if (problem === 'unavailable') console.error('Supabase Auth did not answer as expected', error)
+    if (problem === 'unavailable') logError('Supabase Auth did not answer as expected', error)
     return refuse(problem)
 }
