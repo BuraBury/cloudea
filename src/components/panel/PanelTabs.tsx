@@ -36,7 +36,7 @@ export default function PanelTabs({ tabs, selected, onSelect }: Props) {
                         aria-selected={id === selected}
                         tabIndex={id === selected ? 0 : -1}
                         onClick={() => onSelect(id)}
-                        className="-mb-px min-h-12 cursor-pointer rounded-t-md border border-brown bg-grey px-0.5 py-2 leading-tight hover:bg-grey/50 aria-selected:border-b-beige aria-selected:bg-beige aria-selected:font-medium"
+                        className="relative -mb-px min-h-12 cursor-pointer rounded-t-md border border-brown bg-grey px-0.5 py-2 leading-tight hover:bg-grey/50 aria-selected:border-b-beige aria-selected:bg-beige aria-selected:font-medium aria-selected:after:absolute aria-selected:after:inset-x-0 aria-selected:after:-bottom-0.5 aria-selected:after:h-0.75 aria-selected:after:bg-beige"
                     >
                         {label}
                         {count ? `\u00a0(${count})` : ''}
