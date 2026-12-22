@@ -90,6 +90,8 @@ export default defineConfig(({ mode }) => ({
                 test: {
                     name: 'server',
                     environment: 'node',
+                    // These tests use a real database, which is slow on GitHub's machines.
+                    testTimeout: 15_000,
                     setupFiles: './src/test/answerBotChecks.ts',
                     include: serverTests,
                     env: loadEnv(mode, process.cwd(), 'SUPABASE_'),
