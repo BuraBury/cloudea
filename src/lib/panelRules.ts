@@ -1,9 +1,13 @@
 import type { Language } from '../i18n/languages.ts'
-import type { ChosenItem } from './bookingRules.ts'
+import type { ChosenItem, Selection } from './bookingRules.ts'
 import { salonDay } from './calendarRules.ts'
+import { isEmail } from './signInRules.ts'
+import { findInvalidFields, tidy, tidyDetails } from './visitRules.ts'
 
 export const lengthStep = 30
 export const longestVisit = 12 * 60
+
+export const isId = (id: unknown): id is number => Number.isSafeInteger(id)
 
 export const isVisitLength = (minutes: unknown): minutes is number =>
     typeof minutes === 'number' &&
@@ -21,14 +25,46 @@ export type PanelVisit = {
     minutes: number
     name: string | null
     phone: string | null
+    email: string | null
     message: string | null
     language: Language
     inBooksy: boolean
 }
 
+export type ClientContact = { name: string; phone: string; email: string }
+
+export type ContactField = keyof ClientContact
+
+export type VisitChange =
+    | {
+          change: 'add'
+          start: string
+          minutes: number
+          selection: Selection
+          client: ClientContact & { language: Language }
+      }
+    | { change: 'move'; id: number; start: string }
+    | { change: 'cancel'; id: number; message: string }
+
+export function tidyClient(input: { [Field in ContactField]?: unknown }): ClientContact {
+    const { name, phone } = tidyDetails(input)
+    return { name, phone, email: tidy(input.email) }
+}
+
+export function findInvalidClientFields({ email, ...details }: ClientContact) {
+    const fields: ContactField[] = findInvalidFields({ ...details, message: '' }).filter(
+        (field) => field !== 'message',
+    )
+    return email && !isEmail(email) ? [...fields, 'email' as const] : fields
+}
+
 export const dayOf = ({ start }: Pick<PanelVisit, 'start'>) => salonDay(Date.parse(start))
 
 export const daySummaryId = (day: number) => `day-${day}`
+
+export type PanelAction = 'visit' | 'block' | 'hours'
+
+export const actionButtonId = (action: PanelAction) => `action-${action}`
 
 export type RequestAnswer =
     | { id: number; answer: 'confirm'; minutes: number }

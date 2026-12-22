@@ -6,6 +6,7 @@ import { panelOnly } from '../../lib/panel.server'
 import type { PanelBlock, PanelCalendar } from '../../lib/panelCalendar.ts'
 import {
     answerProblemStatuses,
+    isId,
     isVisitLength,
     type AnswerResult,
     type PanelAnswer,
@@ -26,7 +27,7 @@ async function readVisits(): Promise<PanelVisit[]> {
     const { data } = await createSupabaseClient()
         .from('calendar_entries')
         .select(
-            'id, status, starts_at, expires_at, visits!inner(items, price, minutes, name, phone, message, language, inBooksy:in_booksy)',
+            'id, status, starts_at, expires_at, visits!inner(items, price, minutes, name, phone, email, message, language, inBooksy:in_booksy)',
         )
         .or(`status.eq.confirmed,and(status.eq.requested,expires_at.gt.${now})`)
         .gt('ends_at', now)
@@ -79,7 +80,7 @@ async function readAnswer(request: Request): Promise<PanelAnswer | undefined> {
         .json<{ id?: unknown; answer?: unknown; minutes?: unknown; message?: unknown } | null>()
         .catch(() => null)
     const id = body?.id
-    if (typeof id !== 'number' || !Number.isSafeInteger(id)) return
+    if (!isId(id)) return
 
     if (body?.answer === 'blockedInBooksy') return { id, answer: 'blockedInBooksy' }
     if (body?.answer === 'confirm' && isVisitLength(body.minutes)) {

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
     panelBlocksPath,
     panelHoursPath,
+    panelVisitChangesPath,
     panelVisitsPath,
     sessionPath,
     signInCodePath,
@@ -34,6 +35,7 @@ const ania: PanelVisit = {
     minutes: 150,
     name: 'Ania',
     phone: '+49 (0)1512 3456789',
+    email: 'ania@example.com',
     message: 'Proszę o róż.',
     language: 'pl',
     inBooksy: false,
@@ -500,6 +502,86 @@ describe('the calendar', () => {
         await press('Zablokuj dni')
         await press('Anuluj')
         expect(screen.getByRole('button', { name: 'Zablokuj dni' })).toHaveFocus()
+    })
+
+    it('adds a visit with only a name and a phone number, from any tab', async () => {
+        await openCalendar()
+        await userEvent.click(screen.getByRole('tab', { name: 'Do odpowiedzi' }))
+        await press('Dodaj wizytę')
+        expect(screen.getByRole('heading', { name: 'Dodaj wizytę' })).toHaveFocus()
+        await choose('Godzina', '12:15')
+        await userEvent.click(screen.getByRole('radio', { name: /^Wzmocnienie/ }))
+        await press('Krócej o 30 minut')
+        await userEvent.type(await field('Imię klientki'), 'Ola')
+        await userEvent.type(await field('Numer telefonu'), '123')
+        await press('Zapisz wizytę')
+        expect(screen.getByText('Wpisz pełny numer telefonu.')).toBeVisible()
+        expect(await field('Numer telefonu')).toHaveFocus()
+        expect(answer).not.toHaveBeenCalled()
+
+        await userEvent.type(await field('Numer telefonu'), '456789')
+        await press('Zapisz wizytę')
+        expect(await screen.findByText(/^Wizyta dodana. Zablokuj/)).toBeVisible()
+        expect(lastRequest()).toEqual({
+            path: panelVisitChangesPath,
+            body: {
+                change: 'add',
+                start: '2027-01-29T11:15:00.000Z',
+                minutes: 120,
+                selection: { styling: 'strengthening' },
+                client: { name: 'Ola', phone: '123456789', email: '', language: 'pl' },
+            },
+        })
+    })
+
+    it('moves a visit and names the old time to free in Booksy', async () => {
+        await openCalendar({ visits: [{ ...ania, status: 'confirmed', inBooksy: true }] })
+        await userEvent.click(screen.getByText('Ania'))
+        await press('Przenieś wizytę')
+        pickDay('Dzień', '')
+        pickDay('Dzień', '2027-01-30')
+        await choose('Godzina', '9:00')
+        expect(screen.getByText('Nowy termin: sobota, 30 stycznia, 9:00–11:30')).toBeVisible()
+        await press('Przenieś')
+
+        expect(await screen.findByText(/^Wizyta przeniesiona. Zwolnij w Booksy/)).toBeVisible()
+        expect(screen.getByText('Ania, piątek, 29 stycznia, 8:00–10:30')).toBeVisible()
+        expect(lastRequest().body).toEqual({
+            change: 'move',
+            id: 1,
+            start: '2027-01-30T08:00:00.000Z',
+        })
+    })
+
+    it('cancels a visit only after a second yes, and keeps the message after a failure', async () => {
+        await openCalendar({ visits: [{ ...ania, status: 'confirmed', inBooksy: true }] })
+        await userEvent.click(screen.getByText('Ania'))
+        await press('Odwołaj wizytę')
+        await press('Nie, zostaw')
+        expect(screen.getByRole('button', { name: 'Odwołaj wizytę' })).toHaveFocus()
+
+        await press('Odwołaj wizytę')
+        expect(answer).not.toHaveBeenCalled()
+        await userEvent.keyboard('Urlop')
+        answer.mockImplementationOnce(() =>
+            Response.json({ problem: 'unavailable' }, { status: 503 }),
+        )
+        await press('Tak, odwołaj wizytę')
+        expect(await screen.findByText(/^Nie wiadomo, czy wizyta została odwołana/)).toBeVisible()
+
+        await press('Tak, odwołaj wizytę')
+        expect(await screen.findByText(/^Wizyta odwołana. Zwolnij .* w Booksy/)).toBeVisible()
+        expect(lastRequest().body).toEqual({ change: 'cancel', id: 1, message: 'Urlop' })
+    })
+
+    it('asks Klaudia to call a client without an address, instead of offering a message', async () => {
+        await openCalendar({
+            visits: [{ ...ania, status: 'confirmed', inBooksy: true, email: null }],
+        })
+        await userEvent.click(screen.getByText('Ania'))
+        await press('Odwołaj wizytę')
+        expect(screen.getByText(/Daj jej znać telefonicznie/)).toBeVisible()
+        expect(screen.queryByRole('textbox')).toBeNull()
     })
 
     it('marks the days that can still be booked, by the rules of the booking page', async () => {

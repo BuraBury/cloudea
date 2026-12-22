@@ -153,10 +153,20 @@
         "declined": {
             "subject": "Termin leider nicht möglich: {{start}}",
             "heading": "Ich kann den Termin nicht annehmen",
-            "text": "Hallo! Leider habe ich zu dieser Zeit keinen Platz für dich, der Termin findet also nicht statt.",
-            "message": "Nachricht von mir",
-            "chooseAgain": "Anderen Termin wählen"
+            "text": "Hallo! Leider habe ich zu dieser Zeit keinen Platz für dich, der Termin findet also nicht statt."
         },
+        "moved": {
+            "subject": "Neuer Termin: {{start}}",
+            "heading": "Neuer Termin",
+            "text": "Hallo! Dein Termin wurde verschoben. Falls dir die neue Zeit nicht passt, gib mir Bescheid."
+        },
+        "cancelled": {
+            "subject": "Termin abgesagt: {{start}}",
+            "heading": "Termin abgesagt",
+            "text": "Hallo! Dein Termin zu dieser Zeit ist abgesagt und findet nicht statt."
+        },
+        "message": "Nachricht von mir",
+        "chooseAgain": "Anderen Termin wählen",
         "cancel": "Möchtest du den Termin absagen? Gib mir spätestens 24 Stunden vorher Bescheid.",
         "contact": "Antworte einfach auf diese E-Mail oder schreib mir per WhatsApp."
     },

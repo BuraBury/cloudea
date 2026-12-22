@@ -27,7 +27,7 @@ async function claimEmails(entry: number) {
         .eq('entry_id', entry)
         .is('claimed_at', null)
         .select(
-            'id, kind, visit:visits(items, price, minutes, name, phone, email, message, language, declineMessage:decline_message, entry:calendar_entries(start:starts_at, status, expiresAt:expires_at))',
+            'id, kind, visit:visits(items, price, minutes, name, phone, email, message, language, declineMessage:decline_message, cancelMessage:cancel_message, entry:calendar_entries(start:starts_at, status, expiresAt:expires_at))',
         )
         .abortSignal(databaseTimeout())
         .overrideTypes<RecordedEmail[], { merge: false }>()
