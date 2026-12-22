@@ -13,11 +13,13 @@ import VisitLengthInput from './VisitLengthInput.tsx'
 const hourMinutes = 60
 
 function TimeLeft({ until, now }: { until: string; now: number }) {
-    const minutes = Math.max(0, Math.floor((Date.parse(until) - now) / 60_000))
+    const left = Date.parse(until) - now
+    const minutes = Math.floor(left / 60_000)
     const isLong = minutes >= hourMinutes
     const duration = useDuration(isLong ? minutes - (minutes % hourMinutes) : minutes)
 
-    return minutes > 0 ? `Czas na odpowiedź: ${duration}` : 'Czas na odpowiedź minął'
+    if (left <= 0) return 'Czas na odpowiedź minął'
+    return `Czas na odpowiedź: ${minutes > 0 ? duration : 'mniej niż minuta'}`
 }
 
 type Props = {
@@ -28,20 +30,25 @@ type Props = {
 
 export default function PanelRequest({ request, now, onAnswered }: Props) {
     const [minutes, setMinutes] = useState(request.minutes)
-    const [isDeclining, setIsDeclining] = useState(false)
+    const [isDeclining, setIsDeclining] = useState<boolean>()
     const [isSending, setIsSending] = useState(false)
-    const [takenFrom, setTakenFrom] = useState<string>()
+    const [refusal, setRefusal] = useState<string>()
     const formatHour = useSalonTimeFormat({ hour: 'numeric', minute: '2-digit' })
     const requested = useVisitPeriod(request)
     const chosen = useVisitPeriod({ ...request, minutes })
 
+    const refusalFor = (takenFrom?: string | null) =>
+        takenFrom
+            ? `Od ${formatHour(Date.parse(takenFrom))} termin jest już zajęty. Skróć wizytę.`
+            : 'Termin był przed chwilą zajęty. Spróbuj ponownie.'
+
     const send = async (answer: RequestAnswer) => {
         if (isSending) return
         setIsSending(true)
-        const result = await answerRequest(answer)
-        if (result.problem) setIsSending(false)
-        if ('takenFrom' in result) setTakenFrom(result.takenFrom)
-        else onAnswered(answer, result.problem)
+        const { problem, takenFrom } = await answerRequest(answer)
+        setIsSending(false)
+        if (problem === 'timeTaken') setRefusal(refusalFor(takenFrom))
+        onAnswered(answer, problem)
     }
 
     return (
@@ -75,12 +82,11 @@ export default function PanelRequest({ request, now, onAnswered }: Props) {
                             hours={chosen.hours}
                             onChange={(next) => {
                                 setMinutes(next)
-                                setTakenFrom(undefined)
+                                setRefusal(undefined)
                             }}
                         />
-                        <p aria-live="polite" className="leading-snug text-red empty:hidden">
-                            {takenFrom &&
-                                `Od ${formatHour(Date.parse(takenFrom))} termin jest już zajęty. Skróć wizytę.`}
+                        <p aria-live="polite" className="leading-snug text-red empty:-mt-4">
+                            {refusal}
                         </p>
                         <button
                             type="button"
@@ -94,6 +100,7 @@ export default function PanelRequest({ request, now, onAnswered }: Props) {
                         </button>
                         <button
                             type="button"
+                            autoFocus={isDeclining === false}
                             onClick={() => setIsDeclining(true)}
                             className={`${textButton} justify-self-center`}
                         >

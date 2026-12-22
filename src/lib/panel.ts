@@ -19,5 +19,5 @@ export async function fetchPanel(signal: AbortSignal): Promise<PanelContent> {
     }
 }
 
-export const answerRequest = (answer: RequestAnswer) =>
+export const answerRequest = (answer: RequestAnswer): Promise<AnswerResult> =>
     postJson<AnswerResult>(panelVisitsPath, answer)

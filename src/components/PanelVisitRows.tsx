@@ -26,7 +26,7 @@ export default function PanelVisitRows({ visit }: { visit: PanelVisit }) {
             </DetailRow>
             {message && (
                 <DetailRow label="Wiadomość">
-                    <span className="whitespace-pre-line">{message}</span>
+                    <span className="wrap-anywhere whitespace-pre-line">{message}</span>
                 </DetailRow>
             )}
             {language === 'de' && <DetailRow label="Język">niemiecki</DetailRow>}

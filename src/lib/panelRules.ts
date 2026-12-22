@@ -28,6 +28,15 @@ export type RequestAnswer =
     | { id: number; answer: 'confirm'; minutes: number }
     | { id: number; answer: 'decline'; message: string }
 
+export function withAnswer(visits: PanelVisit[], answer: RequestAnswer): PanelVisit[] {
+    if (answer.answer === 'decline') return visits.filter(({ id }) => id !== answer.id)
+    return visits.map((visit) =>
+        visit.id === answer.id
+            ? { ...visit, status: 'confirmed', minutes: answer.minutes, expiresAt: null }
+            : visit,
+    )
+}
+
 export const answerProblemStatuses = {
     invalidAnswer: 400,
     notWaiting: 409,
@@ -35,4 +44,7 @@ export const answerProblemStatuses = {
     unavailable: 503,
 } as const
 
-export type AnswerResult = { problem?: keyof typeof answerProblemStatuses; takenFrom?: string }
+export type AnswerResult = {
+    problem?: keyof typeof answerProblemStatuses
+    takenFrom?: string | null
+}

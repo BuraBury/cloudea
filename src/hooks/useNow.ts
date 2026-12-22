@@ -4,8 +4,13 @@ export function useNow() {
     const [now, setNow] = useState(Date.now)
 
     useEffect(() => {
-        const timer = setInterval(() => setNow(Date.now()), 60_000)
-        return () => clearInterval(timer)
+        const update = () => setNow(Date.now())
+        const timer = setInterval(update, 60_000)
+        document.addEventListener('visibilitychange', update)
+        return () => {
+            clearInterval(timer)
+            document.removeEventListener('visibilitychange', update)
+        }
     }, [])
 
     return now
