@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type RefObject } from 'react'
 import { useDaySpan } from '../../hooks/useDaySpan.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { salonDay, salonInstant, type Hours } from '../../lib/calendarRules.ts'
@@ -6,18 +6,18 @@ import { changeBlock } from '../../lib/panel.ts'
 import {
     entryEnd,
     blockStep,
-    earliest,
     isWholeDay,
     latest,
     longestNote,
     longestSpan,
     movedTo,
     rangeOf,
+    suggestedRange,
+    usualBlock,
     wholeDay,
     type ChangeResult,
     type InTheWay,
     type PanelBlock,
-    type TimeRangeValue,
 } from '../../lib/panelCalendar.ts'
 import TextField from '../TextField.tsx'
 import CalendarForm from './CalendarForm.tsx'
@@ -25,8 +25,6 @@ import DateField from './DateField.tsx'
 import { TimeField } from './TimeRange.tsx'
 
 const minuteMs = 60_000
-
-const usualLength = 150
 
 const kinds = { requested: 'prośba', confirmed: 'wizyta', blocked: 'blokada' }
 
@@ -41,6 +39,9 @@ function Obstacle({ entry }: { entry: InTheWay }) {
 }
 
 function Refusal({ problem, inTheWay = [] }: ChangeResult) {
+    if (problem === 'timeTaken' && inTheWay.length === 0) {
+        return 'Nie zablokowano, bo ten czas był jeszcze zajęty. Spróbuj ponownie.'
+    }
     if (problem === 'timeTaken') {
         return (
             <>
@@ -58,12 +59,8 @@ function Refusal({ problem, inTheWay = [] }: ChangeResult) {
     return 'Nie wiadomo, czy blokada się zapisała. Sprawdź kalendarz i spróbuj ponownie.'
 }
 
-function rangeFrom(hours: Hours | null): TimeRangeValue {
-    const from = hours ? Math.max(hours.opens * 60, earliest) : 8 * 60
-    return { from, to: Math.min(from + usualLength, latest) }
-}
-
 type Props = {
+    title: RefObject<HTMLHeadingElement | null>
     block?: PanelBlock
     day: number
     hours: Hours | null
@@ -72,27 +69,35 @@ type Props = {
     onCancel: () => void
 }
 
-export default function BlockForm({ block, day, hours, onSaved, onFailed, onCancel }: Props) {
-    const span = useDaySpan(day, block && salonDay(entryEnd(block)))
+export default function BlockForm(props: Props) {
+    const { title, block, day, hours, onSaved, onFailed, onCancel } = props
+    const blockLastDay = block && salonDay(entryEnd(block))
+    const span = useDaySpan(day, blockLastDay)
     const [blocksWholeDay, setBlocksWholeDay] = useState(
         block !== undefined && isWholeDay(rangeOf(block)),
     )
-    const [range, setRange] = useState(block && !blocksWholeDay ? rangeOf(block) : rangeFrom(hours))
+    const [range, setRange] = useState(() =>
+        block && !blocksWholeDay ? rangeOf(block) : suggestedRange(day, hours, Date.now()),
+    )
+    const [lastDayEnd, setLastDayEnd] = useState(
+        block && blockLastDay !== day ? rangeOf(block).to : latest,
+    )
     const [note, setNote] = useState(block?.note ?? '')
     const [isSending, setIsSending] = useState(false)
     const [failure, setFailure] = useState<ChangeResult>()
     const [mistake, setMistake] = useState<string>()
 
     const { from } = blocksWholeDay ? wholeDay : range
-    const chosenEnd = blocksWholeDay ? wholeDay.to : range.to
-    const to = span.isOneDay && chosenEnd <= from ? Math.min(from + usualLength, latest) : chosenEnd
+    const oneDayEnd = range.to > from ? range.to : Math.min(from + usualBlock, latest)
+    const chosenEnd = span.isOneDay ? oneDayEnd : lastDayEnd
+    const to = blocksWholeDay ? wholeDay.to : chosenEnd
 
     const forgetRefusal = () => {
         setFailure(undefined)
         setMistake(undefined)
     }
     const changeStart = (start: number) => {
-        setRange(span.isOneDay ? movedTo(start, { from, to }) : { from: start, to })
+        setRange(movedTo(start, { from, to: oneDayEnd }))
         forgetRefusal()
     }
     const save = async () => {
@@ -117,6 +122,7 @@ export default function BlockForm({ block, day, hours, onSaved, onFailed, onCanc
 
     return (
         <CalendarForm
+            title={title}
             heading={block ? 'Zmień blokadę' : 'Zablokuj dni'}
             submitLabel={block ? 'Zapisz' : 'Zablokuj'}
             isSending={isSending}
@@ -161,7 +167,6 @@ export default function BlockForm({ block, day, hours, onSaved, onFailed, onCanc
                     min={span.from}
                     onChange={(date) => {
                         span.changeTo(date)
-                        if (span.isOneDay && date > span.from) setRange({ ...range, to: latest })
                         forgetRefusal()
                     }}
                 />
@@ -172,7 +177,8 @@ export default function BlockForm({ block, day, hours, onSaved, onFailed, onCanc
                     first={span.isOneDay ? from + blockStep : undefined}
                     step={blockStep}
                     onChange={(end) => {
-                        setRange({ from, to: end })
+                        if (span.isOneDay) setRange({ from, to: end })
+                        else setLastDayEnd(end)
                         forgetRefusal()
                     }}
                 />

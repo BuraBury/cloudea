@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { usualHours } from '../../lib/calendarRules.ts'
 import { changeBlock } from '../../lib/panel.ts'
 import {
@@ -7,6 +8,7 @@ import {
     type PanelBlock,
     type PanelCalendar,
 } from '../../lib/panelCalendar.ts'
+import { daySummaryId } from '../../lib/panelRules.ts'
 import { filledButton } from '../buttonLooks.ts'
 import BlockForm from './BlockForm.tsx'
 import HoursForm from './HoursForm.tsx'
@@ -14,7 +16,7 @@ import PanelDays from './PanelDays.tsx'
 
 export type CalendarOutcome = 'blocked' | 'unblocked' | 'notUnblocked' | 'hoursChanged'
 
-type OpenForm = { kind: 'block'; day: number; block?: PanelBlock } | { kind: 'hours'; day: number }
+type OpenForm = { kind: 'block' | 'hours'; day: number; block?: PanelBlock }
 
 type Props = {
     calendar: PanelCalendar
@@ -25,12 +27,29 @@ type Props = {
 export default function PanelCalendarTab({ calendar, onOutcome, onReload }: Props) {
     const { visits, changedDays } = calendar
     const [form, setForm] = useState<OpenForm>()
+    const formTitle = useRef<HTMLHeadingElement>(null)
+    const addButtons = {
+        block: useRef<HTMLButtonElement>(null),
+        hours: useRef<HTMLButtonElement>(null),
+    }
     const days = panelDays(calendar)
     const hoursOn = (day: number) => {
         const change = changedDays.find((changed) => changed.day === day)
         return change ? change.hours : usualHours(day)
     }
     const firstDay = () => nextOpenDay(Date.now(), changedDays)
+
+    useEffect(() => {
+        if (!form) return
+        formTitle.current?.scrollIntoView({ block: 'start' })
+        formTitle.current?.focus({ preventScroll: true })
+    }, [form])
+
+    const cancel = ({ kind, day, block }: OpenForm) => {
+        flushSync(() => setForm(undefined))
+        if (block) document.getElementById(daySummaryId(day))?.focus()
+        else addButtons[kind].current?.focus()
+    }
     const finish = (outcome: CalendarOutcome) => {
         setForm(undefined)
         onReload()
@@ -38,9 +57,11 @@ export default function PanelCalendarTab({ calendar, onOutcome, onReload }: Prop
     }
     const removeBlock = async (id: number) => {
         const { problem } = await changeBlock({ change: 'remove', id })
-        finish(problem ? 'notUnblocked' : 'unblocked')
+        if (!problem) setForm((open) => (open?.block?.id === id ? undefined : open))
+        onReload()
+        onOutcome(problem ? 'notUnblocked' : 'unblocked')
     }
-    const formKey = form && `${form.kind} ${form.day} ${'block' in form && form.block?.id}`
+    const formKey = form && `${form.kind} ${form.day} ${form.block?.id}`
 
     return (
         <>
@@ -48,6 +69,7 @@ export default function PanelCalendarTab({ calendar, onOutcome, onReload }: Prop
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <button
                         type="button"
+                        ref={addButtons.block}
                         onClick={() => setForm({ kind: 'block', day: firstDay() })}
                         className={filledButton}
                     >
@@ -55,6 +77,7 @@ export default function PanelCalendarTab({ calendar, onOutcome, onReload }: Prop
                     </button>
                     <button
                         type="button"
+                        ref={addButtons.hours}
                         onClick={() => setForm({ kind: 'hours', day: firstDay() })}
                         className={filledButton}
                     >
@@ -65,22 +88,24 @@ export default function PanelCalendarTab({ calendar, onOutcome, onReload }: Prop
             {form?.kind === 'block' && (
                 <BlockForm
                     key={formKey}
+                    title={formTitle}
                     block={form.block}
                     day={form.day}
                     hours={hoursOn(form.day)}
                     onSaved={() => finish('blocked')}
                     onFailed={onReload}
-                    onCancel={() => setForm(undefined)}
+                    onCancel={() => cancel(form)}
                 />
             )}
             {form?.kind === 'hours' && (
                 <HoursForm
                     key={formKey}
+                    title={formTitle}
                     day={form.day}
                     visits={visits}
                     changedDays={changedDays}
                     onSaved={() => finish('hoursChanged')}
-                    onCancel={() => setForm(undefined)}
+                    onCancel={() => cancel(form)}
                 />
             )}
             {days.length === 0 ? (

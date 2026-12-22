@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type RefObject } from 'react'
 import { useDaySpan } from '../../hooks/useDaySpan.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { usualHours, type ChangedDay } from '../../lib/calendarRules.ts'
@@ -46,6 +46,7 @@ function VisitsWarning({ visits }: { visits: PanelVisit[] }) {
 }
 
 type Props = {
+    title: RefObject<HTMLHeadingElement | null>
     day: number
     visits: PanelVisit[]
     changedDays: ChangedDay[]
@@ -53,7 +54,8 @@ type Props = {
     onCancel: () => void
 }
 
-export default function HoursForm({ day, visits, changedDays, onSaved, onCancel }: Props) {
+export default function HoursForm(props: Props) {
+    const { title, day, visits, changedDays, onSaved, onCancel } = props
     const span = useDaySpan(day)
     const { from, to, isOneDay } = span
     const [chosenHours, setHours] = useState<DayHours>()
@@ -94,6 +96,7 @@ export default function HoursForm({ day, visits, changedDays, onSaved, onCancel 
 
     return (
         <CalendarForm
+            title={title}
             heading="Zmień godziny otwarcia"
             submitLabel="Zapisz"
             isSending={isSending}

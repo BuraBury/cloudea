@@ -16,6 +16,7 @@ export const blockStep = 15
 export const hoursStep = 30
 export const earliest = 6 * 60
 export const latest = 22 * 60
+export const usualBlock = 150
 export const longestNote = 200
 export const longestSpan = 366 * dayMs
 
@@ -126,11 +127,24 @@ export function panelDays({ visits, blocks, changedDays }: PanelCalendar): Panel
         }))
 }
 
+const nextStart = (now: number) => Math.ceil(salonMinutes(now) / blockStep) * blockStep
+
 export function nextOpenDay(now: number, changedDays: ChangedDay[]) {
     const changes = new Map(changedDays.map(({ day, hours }) => [day, hours]))
     const today = salonDay(now)
     const week = [0, 1, 2, 3, 4, 5, 6].map((days) => today + days * dayMs)
-    return week.find((day) => (changes.has(day) ? changes.get(day) : usualHours(day))) ?? today
+    const isStillOpen = (day: number) => {
+        const hours = changes.has(day) ? changes.get(day) : usualHours(day)
+        return hours && (day > today || nextStart(now) < hours.closes * 60)
+    }
+    return week.find(isStillOpen) ?? today + dayMs
+}
+
+export function suggestedRange(day: number, hours: Hours | null, now: number): TimeRangeValue {
+    const opening = hours ? Math.max(hours.opens * 60, earliest) : 8 * 60
+    const soonest = day === salonDay(now) ? Math.max(opening, nextStart(now)) : opening
+    const from = Math.min(soonest, latest - blockStep)
+    return { from, to: Math.min(from + usualBlock, latest) }
 }
 
 export function daysWithFreeTimes({ visits, blocks, changedDays }: PanelCalendar, now: number) {
