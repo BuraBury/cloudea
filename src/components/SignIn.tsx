@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Session } from '../hooks/useSession.ts'
-import { requestCode, signIn, signOut } from '../lib/signIn.ts'
+import { requestCode, signIn } from '../lib/signIn.ts'
 import { codeLength, digitsOf, isEmail, type SignInProblem } from '../lib/signInRules.ts'
 import { mainButton, textButton } from './buttonLooks.ts'
 import TextField from './TextField.tsx'
@@ -226,10 +226,8 @@ type Props = { session: Session; texts: SignInTexts; children?: ReactNode }
 export default function SignIn({ session, texts, children }: Props) {
     const { t } = useTranslation()
     const section = useRef<HTMLElement>(null)
-    const [hasSignedOut, setHasSignedOut] = useState(false)
-    const [signOutFailed, setSignOutFailed] = useState(false)
     const [wantsOtherEmail, setWantsOtherEmail] = useState(false)
-    const { status, email, hasExpired = false } = session
+    const { status, email, after } = session
     const isChangingEmail = status === 'signedIn' && wantsOtherEmail
 
     const begin = (signedInEmail: string) => {
@@ -240,13 +238,6 @@ export default function SignIn({ session, texts, children }: Props) {
     const keepEmail = () => {
         setWantsOtherEmail(false)
         section.current?.focus()
-    }
-    const end = async () => {
-        const { problem } = await signOut()
-        setSignOutFailed(Boolean(problem))
-        if (problem) return
-        setHasSignedOut(true)
-        session.end()
     }
     const retry = () => {
         session.check()
@@ -263,32 +254,22 @@ export default function SignIn({ session, texts, children }: Props) {
             <h2 className="spaced mb-4">{texts.heading}</h2>
             <p
                 aria-live="polite"
-                className={
-                    status === 'signedIn' && children ? 'sr-only' : 'leading-snug wrap-anywhere'
-                }
+                className={status === 'signedIn' ? 'sr-only' : 'leading-snug wrap-anywhere'}
             >
                 {status === 'signedIn' && `${texts.confirmed} ${email}`}
                 {(status === 'loading' || status === 'failed') && t(`signIn.${status}`)}
-                {hasExpired && texts.expired}
+                {after === 'expiry' && texts.expired}
             </p>
             {status === 'failed' && (
                 <button type="button" onClick={retry} className={textButton}>
                     {t('signIn.retry')}
                 </button>
             )}
-            {status === 'signedIn' && !children && (
-                <button type="button" onClick={end} className={textButton}>
-                    {t('signIn.signOut')}
-                </button>
-            )}
-            <p aria-live="polite" className="leading-snug">
-                {signOutFailed && t('signIn.problem.unavailable')}
-            </p>
             {(status === 'signedOut' || isChangingEmail) && (
                 <SignInSteps
                     texts={texts}
                     initialEmail={email}
-                    startsFocused={hasSignedOut || hasExpired || isChangingEmail}
+                    startsFocused={Boolean(after) || isChangingEmail}
                     onSignedIn={begin}
                 />
             )}

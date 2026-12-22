@@ -1,47 +1,33 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useNow } from '../hooks/useNow.ts'
-import { useVisitPeriod } from '../hooks/useVisitPeriod.ts'
-import type { AnswerResult, PanelVisit, RequestAnswer } from '../lib/panelRules.ts'
+import { sendAnswer } from '../lib/panel.ts'
+import {
+    daySummaryId,
+    type AnswerResult,
+    type PanelAnswer,
+    type PanelVisit,
+    type RequestAnswer,
+} from '../lib/panelRules.ts'
+import BooksyTasks from './BooksyTasks.tsx'
 import { mainButton } from './buttonLooks.ts'
 import PanelDays from './PanelDays.tsx'
+import PanelMonth from './PanelMonth.tsx'
 import PanelRequest from './PanelRequest.tsx'
-
-type NoteProps = { button: string; onClose: () => void; children: ReactNode }
-
-function Note({ button, onClose, children }: NoteProps) {
-    return (
-        <div className="rounded-xs bg-blue p-5">
-            <p className="mb-4 leading-snug">{children}</p>
-            <button type="button" onClick={onClose} className={mainButton}>
-                {button}
-            </button>
-        </div>
-    )
-}
-
-function BooksyReminder({ visit, onClose }: { visit: PanelVisit; onClose: () => void }) {
-    const { day, hours } = useVisitPeriod(visit)
-
-    return (
-        <Note button="Zablokowane" onClose={onClose}>
-            <span className="block font-medium wrap-anywhere">
-                Wizyta potwierdzona: {visit.name}
-            </span>
-            Zablokuj teraz ten czas w Booksy: {day}, {hours}.
-        </Note>
-    )
-}
+import PanelTabs, { type PanelTab } from './PanelTabs.tsx'
 
 const noteTexts = {
+    confirmed: 'Wizyta potwierdzona. Zablokuj teraz ten czas w Booksy.',
     declined: 'Prośba odrzucona. Termin jest znowu wolny.',
     notWaiting: 'Ta prośba nie czeka już na odpowiedź.',
     unknown:
         'Nie wiadomo, czy odpowiedź się zapisała. Jeśli prośba nadal czeka, odpowiedz jeszcze raz.',
+    notBlocked: 'Nie udało się zapisać, że termin jest zablokowany w Booksy. Spróbuj ponownie.',
 }
 
 function noteAfter({ answer }: RequestAnswer, problem: AnswerResult['problem']) {
     if (problem) return problem === 'notWaiting' ? problem : 'unknown'
-    return answer === 'decline' ? 'declined' : undefined
+    return answer === 'decline' ? 'declined' : 'confirmed'
 }
 
 const byDeadline = (one: PanelVisit, other: PanelVisit) =>
@@ -49,73 +35,144 @@ const byDeadline = (one: PanelVisit, other: PanelVisit) =>
 
 type Props = {
     visits: PanelVisit[]
-    onAnswer: (answer: RequestAnswer) => void
+    onAnswer: (answer: PanelAnswer) => void
     onReload: () => void
 }
 
 export default function PanelVisits({ visits, onAnswer, onReload }: Props) {
     const now = useNow()
-    const notes = useRef<HTMLDivElement>(null)
+    const noteArea = useRef<HTMLDivElement>(null)
     const [answerCount, setAnswerCount] = useState(0)
+    const [tab, setTab] = useState('requests')
     const [note, setNote] = useState<keyof typeof noteTexts>()
-    // Also the ones whose answer got lost: the calendar shows whether they were confirmed.
-    const [idsToBlock, setIdsToBlock] = useState<number[]>([])
     const requests = visits.filter(({ status }) => status === 'requested').sort(byDeadline)
     const visitsToBlock = visits.filter(
-        ({ id, status }) => status === 'confirmed' && idsToBlock.includes(id),
+        ({ status, inBooksy }) => status === 'confirmed' && !inBooksy,
     )
 
     useEffect(() => {
         if (answerCount === 0) return
-        notes.current?.scrollIntoView({ block: 'center' })
-        notes.current?.focus({ preventScroll: true })
+        noteArea.current?.scrollIntoView({ block: 'center' })
+        noteArea.current?.focus({ preventScroll: true })
     }, [answerCount])
 
+    const showOutcome = (next: keyof typeof noteTexts) => {
+        setNote(next)
+        setAnswerCount((count) => count + 1)
+    }
+    const closeNote = () => {
+        setNote(undefined)
+        noteArea.current?.focus({ preventScroll: true })
+    }
+    const openTab = (id: string) => {
+        setTab(id)
+        setNote(undefined)
+    }
+    const openDay = (day: number) => {
+        flushSync(() => openTab('calendar'))
+        const summary = document.getElementById(daySummaryId(day))
+        summary?.closest('details')?.setAttribute('open', '')
+        summary?.focus()
+    }
     const finish = (answer: RequestAnswer, problem: AnswerResult['problem']) => {
         onReload()
         if (problem === 'timeTaken') return
         if (!problem) onAnswer(answer)
-        if (answer.answer === 'confirm') setIdsToBlock((ids) => [...ids, answer.id])
-        setNote(noteAfter(answer, problem))
-        setAnswerCount((count) => count + 1)
+        showOutcome(noteAfter(answer, problem))
     }
-    const close = (change: () => void) => {
-        change()
-        notes.current?.focus({ preventScroll: true })
+    const markBlocked = async ({ id }: PanelVisit) => {
+        const answer: PanelAnswer = { id, answer: 'blockedInBooksy' }
+        const { problem } = await sendAnswer(answer)
+        if (problem) {
+            onReload()
+            return showOutcome('notBlocked')
+        }
+        onAnswer(answer)
+        closeNote()
     }
 
+    const tabs: PanelTab[] = [
+        {
+            id: 'requests',
+            label: 'Do odpowiedzi',
+            count: requests.length,
+            content:
+                requests.length === 0 ? (
+                    <p className="mt-3">Nie ma nowych próśb.</p>
+                ) : (
+                    requests.map((request) => (
+                        <PanelRequest
+                            key={request.id}
+                            request={request}
+                            now={now}
+                            onAnswered={finish}
+                        />
+                    ))
+                ),
+        },
+        {
+            id: 'booksy',
+            label: 'Zablokuj w Booksy',
+            count: visitsToBlock.length,
+            content: (
+                <BooksyTasks
+                    visits={visitsToBlock}
+                    onBlocked={(visit) => void markBlocked(visit)}
+                />
+            ),
+        },
+        {
+            id: 'calendar',
+            label: 'Kalendarz',
+            content:
+                visits.length === 0 ? (
+                    <p className="mt-3">Nie ma nadchodzących wizyt.</p>
+                ) : (
+                    <PanelDays visits={visits} />
+                ),
+        },
+    ]
+
     return (
-        <div className="mt-8 max-w-xl">
-            <div
-                ref={notes}
-                tabIndex={-1}
-                role="group"
-                aria-label="Powiadomienia"
-                className="grid gap-4 outline-hidden not-empty:mb-10"
-            >
-                {note && (
-                    <Note button="OK" onClose={() => close(() => setNote(undefined))}>
-                        {noteTexts[note]}
-                    </Note>
-                )}
-                {visitsToBlock.map((visit) => (
-                    <BooksyReminder
-                        key={visit.id}
-                        visit={visit}
-                        onClose={() =>
-                            close(() => setIdsToBlock((ids) => ids.filter((id) => id !== visit.id)))
-                        }
-                    />
-                ))}
+        <div className="mt-8 gap-x-16 lg:grid lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
+            <div className="max-w-xl min-w-0">
+                <div
+                    ref={noteArea}
+                    tabIndex={-1}
+                    role="group"
+                    aria-label="Powiadomienia"
+                    className="outline-hidden not-empty:mb-10"
+                >
+                    {note && (
+                        <div className="rounded-xs bg-blue p-5">
+                            <p className="mb-4 leading-snug">{noteTexts[note]}</p>
+                            {note === 'confirmed' ? (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        openTab('booksy')
+                                        document.getElementById('tab-booksy')?.focus()
+                                    }}
+                                    className={mainButton}
+                                >
+                                    Pokaż listę
+                                </button>
+                            ) : (
+                                <button type="button" onClick={closeNote} className={mainButton}>
+                                    OK
+                                </button>
+                            )}
+                        </div>
+                    )}
+                </div>
+                <PanelTabs tabs={tabs} selected={tab} onSelect={openTab} />
             </div>
-            <h2 className="spaced">Do odpowiedzi</h2>
-            {requests.length === 0 && <p className="mt-3">Nie ma nowych próśb.</p>}
-            {requests.map((request) => (
-                <PanelRequest key={request.id} request={request} now={now} onAnswered={finish} />
-            ))}
-            <h2 className="spaced mt-section">Kalendarz</h2>
-            {visits.length === 0 && <p className="mt-3">Nie ma nadchodzących wizyt.</p>}
-            <PanelDays visits={visits} />
+            <aside
+                aria-label="Dni z wizytami"
+                className="sticky top-28 max-w-sm self-start max-lg:hidden"
+            >
+                <PanelMonth visits={visits} onPick={openDay} />
+            </aside>
         </div>
     )
 }

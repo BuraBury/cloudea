@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSalonTimeFormat } from '../hooks/useDateFormat.ts'
 import { useDuration } from '../hooks/useDuration.ts'
 import { useVisitPeriod } from '../hooks/useVisitPeriod.ts'
-import { answerRequest } from '../lib/panel.ts'
+import { sendAnswer } from '../lib/panel.ts'
 import type { AnswerResult, PanelVisit, RequestAnswer } from '../lib/panelRules.ts'
 import { textButton, wideButton } from './buttonLooks.ts'
 import DeclineForm from './DeclineForm.tsx'
@@ -45,7 +45,7 @@ export default function PanelRequest({ request, now, onAnswered }: Props) {
     const send = async (answer: RequestAnswer) => {
         if (isSending) return
         setIsSending(true)
-        const { problem, takenFrom } = await answerRequest(answer)
+        const { problem, takenFrom } = await sendAnswer(answer)
         setIsSending(false)
         if (problem === 'timeTaken') setRefusal(refusalFor(takenFrom))
         onAnswered(answer, problem)

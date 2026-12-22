@@ -89,7 +89,7 @@ Visits and blocked times share the table `calendar_entries`, which refuses overl
 
 `POST /api/visit-requests` checks a request again and saves it with the database function `request_visit`. The function handles one request at a time, so the limit per client and double sending can't be raced. A request holds its time until `expires_at`. Nothing has to run at that moment: whoever reads the calendar ignores expired requests, and the function marks those in its way as `expired`. What the client chose and wrote is in `visits`, apart from the calendar, and the personal columns can be emptied while the visit stays.
 
-`/api/panel/visits` lists the upcoming visits for the panel and takes Klaudia's answers. The database functions `confirm_request` and `decline_request` answer only a request that still holds its time. Confirming can change the length, and a visit that would reach another one is refused.
+`/api/panel/visits` lists the upcoming visits for the panel and takes Klaudia's answers. The database functions `confirm_request` and `decline_request` answer only a request that still holds its time. Confirming can change the length, and a visit that would reach another one is refused. `visits.in_booksy` remembers which confirmed visits Klaudia has already blocked in Booksy.
 
 Tests of the API routes sit next to them and can set the clock with `vi.setSystemTime()`. That doesn't change `now()` in the database, so pass the time from the server code when it matters.
 

@@ -5,8 +5,8 @@ import {
     answerProblemStatuses,
     isVisitLength,
     type AnswerResult,
+    type PanelAnswer,
     type PanelVisit,
-    type RequestAnswer,
 } from '../../lib/panelRules.ts'
 import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server'
 import { longest, tidy } from '../../lib/visitRules.ts'
@@ -22,7 +22,7 @@ async function readVisits(): Promise<PanelVisit[]> {
     const { data } = await createSupabaseClient()
         .from('calendar_entries')
         .select(
-            'id, status, starts_at, expires_at, visits!inner(items, price, minutes, name, phone, message, language)',
+            'id, status, starts_at, expires_at, visits!inner(items, price, minutes, name, phone, message, language, inBooksy:in_booksy)',
         )
         .or(`status.eq.confirmed,and(status.eq.requested,expires_at.gt.${now})`)
         .gt('ends_at', now)
@@ -40,13 +40,14 @@ async function readVisits(): Promise<PanelVisit[]> {
     }))
 }
 
-async function readAnswer(request: Request): Promise<RequestAnswer | undefined> {
+async function readAnswer(request: Request): Promise<PanelAnswer | undefined> {
     const body = await request
         .json<{ id?: unknown; answer?: unknown; minutes?: unknown; message?: unknown } | null>()
         .catch(() => null)
     const id = body?.id
     if (typeof id !== 'number' || !Number.isSafeInteger(id)) return
 
+    if (body?.answer === 'blockedInBooksy') return { id, answer: 'blockedInBooksy' }
     if (body?.answer === 'confirm' && isVisitLength(body.minutes)) {
         return { id, answer: 'confirm', minutes: body.minutes }
     }
@@ -56,21 +57,28 @@ async function readAnswer(request: Request): Promise<RequestAnswer | undefined> 
     }
 }
 
-async function saveAnswer(answer: RequestAnswer): Promise<AnswerResult> {
-    const shared = { entry: answer.id, answered_at: new Date().toISOString() }
+function saving(answer: PanelAnswer) {
     const supabase = createSupabaseClient()
-    const saving =
-        answer.answer === 'confirm'
-            ? supabase.rpc('confirm_request', { ...shared, visit_minutes: answer.minutes })
-            : supabase.rpc('decline_request', {
-                  ...shared,
-                  message_to_client: answer.message || null,
-              })
-    const { data, error } = await saving.abortSignal(databaseTimeout())
+    const shared = { entry: answer.id, answered_at: new Date().toISOString() }
+    switch (answer.answer) {
+        case 'confirm':
+            return supabase.rpc('confirm_request', { ...shared, visit_minutes: answer.minutes })
+        case 'decline':
+            return supabase.rpc('decline_request', {
+                ...shared,
+                message_to_client: answer.message || null,
+            })
+        case 'blockedInBooksy':
+            return supabase.from('visits').update({ in_booksy: true }).eq('entry_id', answer.id)
+    }
+}
 
-    if (!error) return data
+async function saveAnswer(answer: PanelAnswer): Promise<AnswerResult> {
+    const { data, error } = await saving(answer).abortSignal(databaseTimeout())
+
+    if (!error) return data ?? {}
     // The other parts of the error can repeat the message to the client.
-    console.error('The answer to a request could not be saved', error.code)
+    console.error('An answer from the panel could not be saved', error.code)
     return { problem: 'unavailable' }
 }
 

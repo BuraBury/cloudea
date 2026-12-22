@@ -33,6 +33,7 @@ const ania: PanelVisit = {
     phone: '+49 (0)1512 3456789',
     message: 'Proszę o róż.',
     language: 'pl',
+    inBooksy: false,
 }
 const berta: PanelVisit = {
     ...ania,
@@ -74,8 +75,10 @@ it('opens after signing in and closes after signing out', async () => {
     expect(await heading('Logowanie')).toBeVisible()
     await userEvent.type(await field('Kod potwierdzający'), '12345678')
     await userEvent.click(screen.getByRole('button', { name: 'Zaloguj się' }))
-    expect(await heading('Panel')).toBeVisible()
-    expect(screen.getByText(`Zalogowano jako ${email}`)).toBeVisible()
+    expect(await heading('Witaj Klaudia')).toBeVisible()
+    expect(screen.getByRole('main')).toHaveFocus()
+    expect(screen.getByRole('banner')).toHaveTextContent(`Zalogowano jako ${email}`)
+    expect(screen.queryByRole('textbox')).toBeNull()
 
     await userEvent.click(screen.getByRole('button', { name: 'Wyloguj się' }))
     expect(await heading('Logowanie')).toBeVisible()
@@ -89,7 +92,7 @@ it('stays open and says so when signing out fails', async () => {
     await renderAt('/admin')
     await userEvent.click(await screen.findByRole('button', { name: 'Wyloguj się' }))
     expect(await screen.findByText(/^Coś poszło nie tak/)).toBeVisible()
-    expect(screen.getByText(`Zalogowano jako ${email}`)).toBeVisible()
+    expect(screen.getByText(email)).toBeVisible()
 })
 
 it.each([
@@ -120,6 +123,10 @@ it('stays Polish after German was chosen', async () => {
 
 describe('requests', () => {
     const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+    const openTab = async (name: string) => {
+        await userEvent.click(await screen.findByRole('tab', { name }))
+        return screen.getByRole('tabpanel')
+    }
     const cards = () =>
         [...document.querySelectorAll('details')].filter((card) =>
             card.textContent.includes('Czas na odpowiedź'),
@@ -128,7 +135,7 @@ describe('requests', () => {
     async function openRequest(...visits: PanelVisit[]) {
         answers.set(sessionPath, signedIn).set(panelVisitsPath, listOf(...visits))
         await renderAt('/admin')
-        await heading('Panel')
+        await heading('Witaj Klaudia')
         await userEvent.click(cards()[0].querySelector('summary')!)
     }
 
@@ -157,10 +164,16 @@ describe('requests', () => {
         )
         await press('Potwierdź wizytę')
 
-        const note = await screen.findByText(/w Booksy: piątek, 29 stycznia, 8:00–11:00\./)
-        expect(note.closest('[role=group]')).toHaveFocus()
+        expect(await screen.findByText(/^Wizyta potwierdzona/)).toBeVisible()
+        expect(screen.getByRole('group', { name: 'Powiadomienia' })).toHaveFocus()
         expect(answer.mock.calls).toEqual([[{ id: 1, answer: 'confirm', minutes: 180 }]])
         expect(await screen.findByText('Nie ma nowych próśb.')).toBeVisible()
+
+        await press('Pokaż listę')
+        expect(screen.getByRole('tab', { name: 'Zablokuj w Booksy\u00a0(1)' })).toHaveFocus()
+        expect(screen.getByRole('tabpanel')).toHaveTextContent(
+            'Aniapiątek, 29 stycznia, 8:00–11:00',
+        )
     })
 
     it('say from when a longer visit would be in the way of another', async () => {
@@ -205,9 +218,39 @@ describe('requests', () => {
             throw new TypeError()
         })
         await press('Potwierdź wizytę')
-        expect(await screen.findByText(/w Booksy: piątek, 29 stycznia, 8:00–10:30\./)).toBeVisible()
+        expect(await openTab('Zablokuj w Booksy\u00a0(1)')).toHaveTextContent(
+            'Aniapiątek, 29 stycznia, 8:00–10:30',
+        )
+    })
+
+    it('stay on the Booksy list until the time is blocked there', async () => {
+        answers.set(sessionPath, signedIn)
+        answers.set(panelVisitsPath, listOf({ ...ania, status: 'confirmed', expiresAt: null }))
+        await renderAt('/admin')
+        await openTab('Zablokuj w Booksy\u00a0(1)')
+
+        answer.mockImplementationOnce(() =>
+            Response.json({ problem: 'unavailable' }, { status: 503 }),
+        )
         await press('Zablokowane')
-        expect(screen.queryByText(/w Booksy/)).toBeNull()
+        expect(await screen.findByText(/^Nie udało się zapisać, że termin/)).toBeVisible()
+
+        await press('Zablokowane')
+        expect(await screen.findByText('Wszystkie wizyty są zablokowane w Booksy.')).toBeVisible()
+        expect(screen.queryByText(/^Nie udało się zapisać, że termin/)).toBeNull()
+        expect(answer).toHaveBeenLastCalledWith({ id: 1, answer: 'blockedInBooksy' })
+    })
+
+    it('keep a half-written message while the tabs are switched with the keyboard', async () => {
+        await openRequest(ania)
+        await press('Odrzuć')
+        await userEvent.keyboard('Urlop')
+        await userEvent.click(screen.getByRole('tab', { name: 'Do odpowiedzi\u00a0(1)' }))
+        await userEvent.keyboard('{ArrowLeft}')
+        expect(screen.getByRole('tab', { name: 'Kalendarz' })).toHaveFocus()
+        expect(screen.getByRole('tabpanel')).toHaveTextContent('czeka na odpowiedź')
+        await userEvent.keyboard('{ArrowRight}')
+        expect(screen.getByRole('textbox')).toHaveValue('Urlop')
     })
 
     it('are answered on the page even when the list cannot be loaded again', async () => {
@@ -215,7 +258,7 @@ describe('requests', () => {
         answers.set(panelVisitsPath, empty(503))
         await press('Potwierdź wizytę')
         expect(await screen.findByText(/^Nie udało się wczytać panelu/)).toBeVisible()
-        expect(screen.getByText(/w Booksy: piątek, 29 stycznia/)).toBeVisible()
+        expect(screen.getByRole('tab', { name: 'Zablokuj w Booksy\u00a0(1)' })).toBeVisible()
         expect(cards()).toEqual([])
     })
 
@@ -225,5 +268,20 @@ describe('requests', () => {
         document.dispatchEvent(new Event('visibilitychange'))
         expect(await screen.findByText(/^Nie udało się wczytać panelu/)).toBeVisible()
         expect(cards()).toHaveLength(1)
+    })
+
+    it('open on their day from the month calendar, even when the day is collapsed', async () => {
+        await openRequest(ania, { ...berta, start: ania.start })
+        const day = within(await openTab('Kalendarz')).getByRole('heading', {
+            name: 'piątek, 29 stycznia',
+        })
+        await userEvent.click(day)
+        expect(day.closest('details')).not.toHaveAttribute('open')
+
+        await userEvent.click(screen.getByRole('tab', { name: 'Do odpowiedzi\u00a0(2)' }))
+        await press('piątek, 29 stycznia, wizyty: 2')
+        expect(day).toBeVisible()
+        expect(day.closest('details')).toHaveAttribute('open')
+        expect(day.closest('summary')).toHaveFocus()
     })
 })
