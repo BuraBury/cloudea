@@ -102,7 +102,8 @@ it.each(languages)(
         booking.isPublic = true
         vi.stubEnv('DEV', false)
         await renderAt(prefix || '/')
-        const note = screen.getByRole('link', { name: policy }).closest('li')!
+        const services = document.getElementById('uslugi')!
+        const note = within(services).getByRole('link', { name: policy }).closest('li')!
 
         expect(within(note).getByRole('link', { name })).toHaveAttribute(
             'href',
