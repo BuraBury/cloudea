@@ -24,7 +24,7 @@ export default function PanelTabs({ tabs, selected, onSelect }: Props) {
                 role="tablist"
                 aria-label="Panel"
                 onKeyDown={moveWithArrows}
-                className="flex justify-between gap-3 border-b border-brown/30 text-sm sm:justify-start sm:gap-10 sm:text-base"
+                className="grid grid-cols-3 gap-1 border-b border-brown text-sm max-[22rem]:text-xs sm:text-base"
             >
                 {tabs.map(({ id, label, count }) => (
                     <button
@@ -36,10 +36,10 @@ export default function PanelTabs({ tabs, selected, onSelect }: Props) {
                         aria-selected={id === selected}
                         tabIndex={id === selected ? 0 : -1}
                         onClick={() => onSelect(id)}
-                        className="-mb-px min-h-12 cursor-pointer border-b-2 border-transparent text-left leading-snug hover:border-brown/30 aria-selected:border-brown aria-selected:font-medium"
+                        className="-mb-px min-h-12 cursor-pointer rounded-t-md border border-brown bg-grey px-0.5 py-2 leading-tight hover:bg-grey/50 aria-selected:border-b-beige aria-selected:bg-beige aria-selected:font-medium"
                     >
                         {label}
-                        {count ? ` (${count})` : ''}
+                        {count ? `\u00a0(${count})` : ''}
                     </button>
                 ))}
             </div>
