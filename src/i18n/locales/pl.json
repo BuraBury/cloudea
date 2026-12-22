@@ -36,7 +36,7 @@
     },
     "bookingForm": {
         "heading": "Umów wizytę",
-        "intro": "Wybierz usługi, a pokażę Ci orientacyjną cenę i czas wizyty.",
+        "headingAccent": "Wybierz usługi",
         "none": {
             "styling": "Bez stylizacji",
             "pedicure": "Bez pedicure"

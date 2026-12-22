@@ -45,8 +45,8 @@ it.each([
     [`/de${policyPath}`, 'de', 'policy', de.booking.heading],
     [privacyPath, 'pl', 'privacy', 'Administratorem Twoich danych osobowych jest'],
     [`/de${privacyPath}`, 'de', 'privacy', 'Verantwortlich für deine personenbezogenen Daten'],
-    [bookingPath, 'pl', 'booking', pl.bookingForm.intro],
-    [`/de${bookingPath}`, 'de', 'booking', de.bookingForm.intro],
+    [bookingPath, 'pl', 'booking', pl.bookingForm.headingAccent],
+    [`/de${bookingPath}`, 'de', 'booking', de.bookingForm.headingAccent],
 ] as const)(
     'serves %s as a complete page in the language %s',
     async (path, language, page, text) => {
@@ -69,6 +69,8 @@ it.each([
     ['/de', de.services.heading],
     [carePath, pl.care.habits.water.title],
     [`/de${carePath}`, de.care.habits.water.title],
+    [bookingPath, pl.bookingForm.heading],
+    [`/de${bookingPath}`, de.bookingForm.heading],
 ])('shows %s only once "%s" has arrived', async (path, text) => {
     const { document, href } = await openPage(path)
     const awaited = document.querySelector(href('[rel=expect][blocking=render]')!)!

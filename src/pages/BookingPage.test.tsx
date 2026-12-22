@@ -216,7 +216,9 @@ it('keeps the preset and later choices when the language changes', async () => {
     expect(german).toHaveAttribute('href', `/de${bookingPath}?styling=refill&length=M`)
 
     await userEvent.click(german)
-    expect(await screen.findByRole('heading', { name: 'Termin buchen' })).toBeVisible()
+    expect(
+        await screen.findByRole('heading', { name: 'Termin buchen Leistungen wählen' }),
+    ).toBeVisible()
     expect(summary()).toHaveTextContent(/Preis: 270 PLN.*Dauer: 5 Std\.$/)
 })
 
@@ -224,7 +226,9 @@ it('keeps the preset when it switches to the language chosen before', async () =
     chooseLanguage('de')
     await renderAt(`${bookingPath}?styling=strengthening`)
 
-    expect(await screen.findByRole('heading', { name: 'Termin buchen' })).toBeVisible()
+    expect(
+        await screen.findByRole('heading', { name: 'Termin buchen Leistungen wählen' }),
+    ).toBeVisible()
     expect(summary()).toHaveTextContent(/Preis: 130 PLN/)
     expect(screen.getByRole('link', { name: 'pl' })).toHaveAttribute(
         'href',
