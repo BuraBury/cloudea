@@ -26,6 +26,7 @@ export type PanelCalendar = {
     visits: PanelVisit[]
     blocks: PanelBlock[]
     changedDays: ChangedDay[]
+    needsTour: boolean
 }
 
 export type BlockChange =

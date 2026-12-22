@@ -96,6 +96,10 @@
         @apply text-label font-medium tracking-[0.42em] uppercase;
     }
 
+    [data-highlighted] {
+        @apply scroll-mt-28 rounded-xs outline-3 outline-offset-4 outline-blue!;
+    }
+
     .text-link {
         @apply text-brown/80 underline underline-offset-4 transition-colors duration-300 hover:text-brown;
     }

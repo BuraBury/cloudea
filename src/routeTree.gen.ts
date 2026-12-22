@@ -25,6 +25,7 @@ import { Route as policyRouteImport } from './routes/policy'
 import { Route as bookingRouteImport } from './routes/booking'
 import { Route as apiPanelBlocksRouteImport } from './routes/api/panel-blocks'
 import { Route as apiPanelHoursRouteImport } from './routes/api/panel-hours'
+import { Route as apiPanelTourRouteImport } from './routes/api/panel-tour'
 import { Route as apiPanelVisitChangesRouteImport } from './routes/api/panel-visit-changes'
 import { Route as apiPanelVisitsRouteImport } from './routes/api/panel-visits'
 
@@ -108,6 +109,11 @@ const apiPanelHoursRoute = apiPanelHoursRouteImport.update({
   path: '/api/panel/hours',
   getParentRoute: () => rootRouteImport,
 } as any)
+const apiPanelTourRoute = apiPanelTourRouteImport.update({
+  id: '/api/panel/tour',
+  path: '/api/panel/tour',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const apiPanelVisitChangesRoute = apiPanelVisitChangesRouteImport.update({
   id: '/api/panel/visit-changes',
   path: '/api/panel/visit-changes',
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/{-$language}/rezerwacja': typeof bookingRoute
   '/api/panel/blocks': typeof apiPanelBlocksRoute
   '/api/panel/hours': typeof apiPanelHoursRoute
+  '/api/panel/tour': typeof apiPanelTourRoute
   '/api/panel/visit-changes': typeof apiPanelVisitChangesRoute
   '/api/panel/visits': typeof apiPanelVisitsRoute
 }
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/{-$language}/rezerwacja': typeof bookingRoute
   '/api/panel/blocks': typeof apiPanelBlocksRoute
   '/api/panel/hours': typeof apiPanelHoursRoute
+  '/api/panel/tour': typeof apiPanelTourRoute
   '/api/panel/visit-changes': typeof apiPanelVisitChangesRoute
   '/api/panel/visits': typeof apiPanelVisitsRoute
 }
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/{-$language}/rezerwacja': typeof bookingRoute
   '/api/panel/blocks': typeof apiPanelBlocksRoute
   '/api/panel/hours': typeof apiPanelHoursRoute
+  '/api/panel/tour': typeof apiPanelTourRoute
   '/api/panel/visit-changes': typeof apiPanelVisitChangesRoute
   '/api/panel/visits': typeof apiPanelVisitsRoute
 }
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/{-$language}/rezerwacja'
     | '/api/panel/blocks'
     | '/api/panel/hours'
+    | '/api/panel/tour'
     | '/api/panel/visit-changes'
     | '/api/panel/visits'
   fileRoutesByTo: FileRoutesByTo
@@ -217,6 +227,7 @@ export interface FileRouteTypes {
     | '/{-$language}/rezerwacja'
     | '/api/panel/blocks'
     | '/api/panel/hours'
+    | '/api/panel/tour'
     | '/api/panel/visit-changes'
     | '/api/panel/visits'
   id:
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/{-$language}/rezerwacja'
     | '/api/panel/blocks'
     | '/api/panel/hours'
+    | '/api/panel/tour'
     | '/api/panel/visit-changes'
     | '/api/panel/visits'
   fileRoutesById: FileRoutesById
@@ -253,6 +265,7 @@ export interface RootRouteChildren {
   apiVisitRequestsRoute: typeof apiVisitRequestsRoute
   apiPanelBlocksRoute: typeof apiPanelBlocksRoute
   apiPanelHoursRoute: typeof apiPanelHoursRoute
+  apiPanelTourRoute: typeof apiPanelTourRoute
   apiPanelVisitChangesRoute: typeof apiPanelVisitChangesRoute
   apiPanelVisitsRoute: typeof apiPanelVisitsRoute
 }
@@ -371,6 +384,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof apiPanelHoursRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/panel/tour': {
+      id: '/api/panel/tour'
+      path: '/api/panel/tour'
+      fullPath: '/api/panel/tour'
+      preLoaderRoute: typeof apiPanelTourRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/panel/visit-changes': {
       id: '/api/panel/visit-changes'
       path: '/api/panel/visit-changes'
@@ -420,6 +440,7 @@ const rootRouteChildren: RootRouteChildren = {
   apiVisitRequestsRoute: apiVisitRequestsRoute,
   apiPanelBlocksRoute: apiPanelBlocksRoute,
   apiPanelHoursRoute: apiPanelHoursRoute,
+  apiPanelTourRoute: apiPanelTourRoute,
   apiPanelVisitChangesRoute: apiPanelVisitChangesRoute,
   apiPanelVisitsRoute: apiPanelVisitsRoute,
 }

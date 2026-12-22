@@ -4,12 +4,13 @@ import { headerHeight } from '../../hooks/useHeaderLook.ts'
 import type { Session } from '../../hooks/useSession.ts'
 import { signOut } from '../../lib/signIn.ts'
 import { textButton } from '../buttonLooks.ts'
+import QuestionIcon from '../icons/QuestionIcon.tsx'
 import Emblem from '../Emblem.tsx'
 import Logo from '../Logo.tsx'
 
-type Props = { session: Session; signedInAs: string }
+type Props = { session: Session; signedInAs: string; onHelp?: () => void }
 
-export default function PanelHeader({ session, signedInAs }: Props) {
+export default function PanelHeader({ session, signedInAs, onHelp }: Props) {
     const { t } = useTranslation()
     const [signOutFailed, setSignOutFailed] = useState(false)
 
@@ -32,6 +33,17 @@ export default function PanelHeader({ session, signedInAs }: Props) {
                             <span className="sr-only">{signedInAs}</span>{' '}
                             <span>{session.email}</span>
                         </p>
+                        {onHelp && (
+                            <button
+                                type="button"
+                                aria-label="Jak działa panel?"
+                                title="Jak działa panel?"
+                                onClick={onHelp}
+                                className="-mx-2 grid size-11 shrink-0 cursor-pointer place-items-center transition-colors duration-300 hover:text-blue"
+                            >
+                                <QuestionIcon className="size-6" />
+                            </button>
+                        )}
                         <button type="button" onClick={leave} className={`${textButton} shrink-0`}>
                             Wyloguj się
                         </button>

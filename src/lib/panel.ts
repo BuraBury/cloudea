@@ -1,5 +1,6 @@
 import {
     panelBlocksPath,
+    panelTourPath,
     panelHoursPath,
     panelVisitChangesPath,
     panelVisitsPath,
@@ -29,6 +30,8 @@ export const sendAnswer = (answer: PanelAnswer): Promise<AnswerResult> =>
 
 export const changeVisit = (change: VisitChange): Promise<ChangeResult> =>
     postJson<ChangeResult>(panelVisitChangesPath, change)
+
+export const finishTour = () => postJson(panelTourPath)
 
 export const changeBlock = (change: BlockChange): Promise<ChangeResult> =>
     postJson<ChangeResult>(panelBlocksPath, change)
