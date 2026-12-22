@@ -7,6 +7,7 @@ import { isBookable } from '../../lib/calendarRules.ts'
 import { isPanelEmail } from '../../lib/panel.server'
 import { readSession } from '../../lib/session.server'
 import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server'
+import { sendVisitEmails } from '../../lib/visitEmails.server'
 import {
     findInvalidFields,
     holdUntil,
@@ -49,15 +50,17 @@ async function readRequest(request: Request) {
 
 type CheckedRequest = NonNullable<Awaited<ReturnType<typeof readRequest>>>
 
+type Client = { id: string; email?: string }
+
 async function saveRequest(
-    client: string,
+    client: Client,
     request: CheckedRequest,
     now: number,
 ): Promise<VisitAnswer> {
     const { key, items, price, minutes, start, details, language } = request
     const { data, error } = await createSupabaseClient()
         .rpc('request_visit', {
-            client,
+            client: client.id,
             key,
             sent_at: new Date(now).toISOString(),
             visit_start: new Date(start).toISOString(),
@@ -70,18 +73,23 @@ async function saveRequest(
             total_price: price,
             client_name: details.name,
             client_phone: details.phone,
+            client_email: client.email || null,
             client_message: details.message || null,
             client_language: language,
         })
         .abortSignal(databaseTimeout())
 
-    if (!error) return data
+    if (!error) {
+        const { entry, ...answer } = data
+        if (entry) sendVisitEmails(entry)
+        return answer
+    }
     // The other parts of the error can repeat what the client wrote.
     console.error('The visit request could not be saved', error.code)
     return { problem: 'unavailable' }
 }
 
-async function handleRequest(client: string, request: Request): Promise<VisitAnswer> {
+async function handleRequest(client: Client, request: Request): Promise<VisitAnswer> {
     const now = Date.now()
     const checked = await readRequest(request)
     if (!checked) return { problem: 'invalidRequest' }
@@ -99,9 +107,9 @@ export const Route = createFileRoute('/api/visit-requests')({
                 try {
                     const session = await readSession()
                     if (!session) return answerWith({ problem: 'signedOut' })
-                    const { id, email } = session.user
-                    if (!isOpenFor(email)) return answerWith({ problem: 'notOpen' })
-                    return answerWith(await handleRequest(id, request))
+                    const { user } = session
+                    if (!isOpenFor(user.email)) return answerWith({ problem: 'notOpen' })
+                    return answerWith(await handleRequest(user, request))
                 } catch (error) {
                     return refuseBecauseOf(error)
                 }

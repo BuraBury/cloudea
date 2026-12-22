@@ -25,7 +25,8 @@ vi.mock('cloudflare:sockets', async () => {
 
 const sender = 'sender@example.com'
 const appPassword = 'abcdefghijklmnop'
-const client = { name: 'Małgorzata Groß-Żółkiewska', email: 'client@example.com' }
+const client = 'client@example.com'
+const refusedClient = 'refused@example.com'
 
 let delivered: { recipients: string[]; email: Email }[]
 
@@ -41,6 +42,8 @@ const server = new SMTPServer({
                       responseCode: 535,
                   }),
               ),
+    onRcptTo: ({ address }, _, callback) =>
+        callback(address === refusedClient ? new Error(`No such user: ${address}`) : null),
     onData: async (stream, { envelope }, callback) => {
         delivered.push({
             recipients: envelope.rcptTo.map(({ address }) => address),
@@ -71,9 +74,10 @@ afterEach(() => {
 
 const sendToClient = () =>
     sendEmail({
-        to: client,
+        to: [client],
         subject: 'Wizyta potwierdzona – Termin bestätigt: Größe, Grüße, żółć',
         text: 'Dzień dobry, zażółć gęślą jaźń.\nGuten Tag, Äpfel, Öl, Übermaß.',
+        html: '<p style="color: #352820">Zażółć gęślą jaźń, Übermaß</p>',
     })
 
 const errorLog = () => vi.mocked(console.error).mock.calls.flat().join('\n')
@@ -83,13 +87,14 @@ it('sends Polish and German text to the client from the Gmail account', async ()
 
     expect(delivered).toHaveLength(1)
     const [{ recipients, email }] = delivered
-    expect(recipients).toEqual([client.email])
-    expect(email.to).toEqual([{ name: client.name, address: client.email }])
+    expect(recipients).toEqual([client])
+    expect(email.to).toEqual([{ name: '', address: client }])
     expect(email.from).toEqual({ name: siteName, address: sender })
     expect(email.subject).toBe('Wizyta potwierdzona – Termin bestätigt: Größe, Grüße, żółć')
     expect(email.text?.trim()).toBe(
         'Dzień dobry, zażółć gęślą jaźń.\nGuten Tag, Äpfel, Öl, Übermaß.',
     )
+    expect(email.html?.trim()).toBe('<p style="color: #352820">Zażółć gęślą jaźń, Übermaß</p>')
 })
 
 it('logs a clear error without the password when the app password is wrong', async () => {
@@ -104,12 +109,21 @@ it('logs a clear error without the password when the app password is wrong', asy
     expect(errorLog()).not.toContain(btoa(`\0${sender}\0${wrongPassword}`))
 })
 
+it('logs why a recipient was refused without the address', async () => {
+    expect(await sendEmail({ to: [refusedClient], subject: 'Termin', text: 'Treść' })).toBe(false)
+
+    expect(delivered).toEqual([])
+    expect(errorLog()).toContain('No such user')
+    expect(errorLog()).not.toContain(refusedClient)
+})
+
 it.each([
     ['subject', { subject: 'Termin\r\nBcc: list@example.com' }],
-    ['recipient name', { to: { name: 'Anna\r\nBcc: list@example.com', email: client.email } }],
-    ['recipient address', { to: 'client@example.com>\r\nRCPT TO:<list@example.com' }],
+    ['recipient address', { to: ['client@example.com>\r\nRCPT TO:<list@example.com'] }],
 ])('refuses a line break in the %s, which could add headers or recipients', async (_, change) => {
-    expect(await sendEmail({ to: client, subject: 'Termin', text: 'Treść', ...change })).toBe(false)
+    expect(await sendEmail({ to: [client], subject: 'Termin', text: 'Treść', ...change })).toBe(
+        false,
+    )
 
     expect(delivered).toEqual([])
     expect(errorLog()).toContain('line break')

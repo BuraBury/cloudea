@@ -139,6 +139,25 @@
         },
         "care": "Mehr über Nagelpflege lesen"
     },
+    "emails": {
+        "greeting": "Hallo!",
+        "received": {
+            "subject": "Terminanfrage: {{start}}",
+            "text": "Danke, deine Terminanfrage ist angekommen. Der Termin ist noch nicht bestätigt. Sobald ich ihn geprüft habe, bekommst du eine weitere E-Mail von mir."
+        },
+        "confirmed": {
+            "subject": "Termin bestätigt: {{start}}",
+            "text": "Dein Termin ist bestätigt. Bis bald im Studio!"
+        },
+        "declined": {
+            "subject": "Termin leider nicht möglich: {{start}}",
+            "text": "Leider habe ich zu dieser Zeit keinen Platz für dich, der Termin findet also nicht statt.",
+            "message": "Nachricht von mir",
+            "chooseAgain": "Anderen Termin wählen"
+        },
+        "cancel": "Möchtest du den Termin absagen? Gib mir spätestens 24 Stunden vorher Bescheid.",
+        "contact": "Antworte einfach auf diese E-Mail oder schreib mir per WhatsApp."
+    },
     "opensInNewTab": "(öffnet in neuem Tab)",
     "close": "Schließen",
     "services": {

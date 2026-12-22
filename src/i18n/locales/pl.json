@@ -139,6 +139,25 @@
         },
         "care": "Przeczytaj o pielęgnacji paznokci"
     },
+    "emails": {
+        "greeting": "Cześć!",
+        "received": {
+            "subject": "Prośba o wizytę: {{start}}",
+            "text": "Dziękuję, Twoja prośba o wizytę dotarła. Wizyta nie jest jeszcze potwierdzona. Gdy ją sprawdzę, dostaniesz ode mnie kolejny e-mail."
+        },
+        "confirmed": {
+            "subject": "Wizyta potwierdzona: {{start}}",
+            "text": "Twoja wizyta jest potwierdzona. Do zobaczenia w studiu!"
+        },
+        "declined": {
+            "subject": "Nie mogę przyjąć wizyty: {{start}}",
+            "text": "Niestety nie mogę Cię przyjąć w tym terminie, więc ta wizyta się nie odbędzie.",
+            "message": "Wiadomość ode mnie",
+            "chooseAgain": "Wybierz inny termin"
+        },
+        "cancel": "Chcesz odwołać wizytę? Daj mi znać najpóźniej 24 godziny przed terminem.",
+        "contact": "Odpowiedz na tę wiadomość albo napisz do mnie na WhatsApp."
+    },
     "opensInNewTab": "(otwiera się w nowej karcie)",
     "close": "Zamknij",
     "services": {
