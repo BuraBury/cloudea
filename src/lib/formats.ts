@@ -51,5 +51,5 @@ export function formatDuration(language: string, minutes: number) {
 export const clockTime = (minutes: number) =>
     `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`
 
-export const openingHours = ({ opens, closes }: Hours) =>
+export const formatHours = ({ opens, closes }: Hours) =>
     `${clockTime(opens * 60)}–${clockTime(closes * 60)}`
