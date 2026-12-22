@@ -28,7 +28,7 @@ export type PanelVisit = {
 
 export const dayOf = ({ start }: PanelVisit) => salonDay(Date.parse(start))
 
-export const dayHeadingId = (day: number) => `day-${day}`
+export const daySummaryId = (day: number) => `day-${day}`
 
 export type RequestAnswer =
     | { id: number; answer: 'confirm'; minutes: number }

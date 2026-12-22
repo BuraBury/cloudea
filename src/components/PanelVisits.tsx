@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom'
 import { useNow } from '../hooks/useNow.ts'
 import { sendAnswer } from '../lib/panel.ts'
 import {
-    dayHeadingId,
+    daySummaryId,
     type AnswerResult,
     type PanelAnswer,
     type PanelVisit,
@@ -70,7 +70,9 @@ export default function PanelVisits({ visits, onAnswer, onReload }: Props) {
     }
     const openDay = (day: number) => {
         flushSync(() => openTab('calendar'))
-        document.getElementById(dayHeadingId(day))?.focus()
+        const summary = document.getElementById(daySummaryId(day))
+        summary?.closest('details')?.setAttribute('open', '')
+        summary?.focus()
     }
     const finish = (answer: RequestAnswer, problem: AnswerResult['problem']) => {
         onReload()

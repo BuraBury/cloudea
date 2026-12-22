@@ -270,13 +270,18 @@ describe('requests', () => {
         expect(cards()).toHaveLength(1)
     })
 
-    it('open on their day from the month calendar', async () => {
+    it('open on their day from the month calendar, even when the day is collapsed', async () => {
         await openRequest(ania, { ...berta, start: ania.start })
+        const day = within(await openTab('Kalendarz')).getByRole('heading', {
+            name: 'piątek, 29 stycznia',
+        })
+        await userEvent.click(day)
+        expect(day.closest('details')).not.toHaveAttribute('open')
+
+        await userEvent.click(screen.getByRole('tab', { name: 'Do odpowiedzi\u00a0(2)' }))
         await press('piątek, 29 stycznia, wizyty: 2')
-        expect(screen.getByRole('tab', { name: 'Kalendarz' })).toHaveAttribute(
-            'aria-selected',
-            'true',
-        )
-        expect(screen.getByRole('heading', { name: 'piątek, 29 stycznia' })).toHaveFocus()
+        expect(day).toBeVisible()
+        expect(day.closest('details')).toHaveAttribute('open')
+        expect(day.closest('summary')).toHaveFocus()
     })
 })
