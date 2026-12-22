@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, type ReactNode, type SubmitEvent } from 'react'
+import { useId, type ReactNode, type RefObject, type SubmitEvent } from 'react'
 import { textButton, wideButton } from '../buttonLooks.ts'
 
 type Props = {
+    title: RefObject<HTMLHeadingElement | null>
     heading: string
     submitLabel: string
     isSending: boolean
@@ -12,14 +13,8 @@ type Props = {
 }
 
 export default function CalendarForm(props: Props) {
-    const { heading, submitLabel, isSending, refusal, onSubmit, onCancel, children } = props
+    const { title, heading, submitLabel, isSending, refusal, onSubmit, onCancel, children } = props
     const headingId = useId()
-    const title = useRef<HTMLHeadingElement>(null)
-
-    useEffect(() => {
-        title.current?.scrollIntoView({ block: 'start' })
-        title.current?.focus({ preventScroll: true })
-    }, [])
 
     const submit = (event: SubmitEvent) => {
         event.preventDefault()
