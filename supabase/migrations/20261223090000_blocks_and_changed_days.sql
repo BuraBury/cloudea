@@ -56,7 +56,7 @@ begin
 exception
     when exclusion_violation then
         return jsonb_build_object('problem', 'timeTaken', 'inTheWay', (
-            select jsonb_agg(
+            select coalesce(jsonb_agg(
                 jsonb_build_object(
                     'status', entries.status,
                     'name', visits.name,
@@ -64,7 +64,7 @@ exception
                     'minutes', extract(epoch from entries.ends_at - entries.starts_at) / 60
                 )
                 order by entries.starts_at
-            )
+            ), '[]')
             from public.calendar_entries as entries
             left join public.visits on visits.entry_id = entries.id
             where entries.id is distinct from entry
