@@ -454,6 +454,54 @@ describe('the calendar', () => {
         })
     })
 
+    it('blocks the last day until the evening when its date arrives digit by digit', async () => {
+        await openCalendar()
+        await press('Zablokuj dni')
+        pickDay('Do dnia', '')
+        expect(screen.getByLabelText('Do dnia')).toHaveValue('')
+        pickDay('Do dnia', '2027-01-05')
+        pickDay('Do dnia', '2027-02-05')
+        expect(screen.getByLabelText('Do godziny')).toHaveDisplayValue('22:00')
+        pickDay('Do dnia', '2027-01-29')
+        expect(screen.getByLabelText('Do godziny')).toHaveDisplayValue('10:30')
+    })
+
+    it.each([
+        ['during opening hours', '2027-01-29T14:05Z', '2027-01-29', '15:15'],
+        ['after closing', '2027-01-29T19:30Z', '2027-01-30', '8:00'],
+    ])('suggests a time that is not over yet %s', async (_, now, day, start) => {
+        vi.setSystemTime(now)
+        await openCalendar()
+        await press('Zablokuj dni')
+        expect(screen.getByLabelText('Od dnia')).toHaveValue(day)
+        expect(screen.getByLabelText('Od godziny')).toHaveDisplayValue(start)
+    })
+
+    it('keeps the form while another block is removed, and gives the focus back', async () => {
+        const block = { id: 7, start: '2027-01-29T05:00:00Z', minutes: 16 * 60, note: null }
+        const other = { ...block, id: 8, start: '2027-01-30T05:00:00Z' }
+        await openCalendar({ blocks: [block, other] })
+        const pressIn = (entry: string, name: string) =>
+            userEvent.click(within(screen.getByText(entry).closest('details')!).getByText(name))
+        const note = () => field('Notatka dla Ciebie (opcjonalnie, bez danych klientek)')
+
+        await pressIn('Zablokowane 29 stycznia', 'Zmień blokadę')
+        await userEvent.type(await note(), 'Urlop')
+        await pressIn('Zablokowane 30 stycznia', 'Usuń blokadę')
+        expect(await screen.findByText(/^Blokada usunięta/)).toBeVisible()
+        expect(await note()).toHaveValue('Urlop')
+
+        await pressIn('Zablokowane 29 stycznia', 'Zmień blokadę')
+        expect(screen.getByRole('heading', { name: 'Zmień blokadę' })).toHaveFocus()
+        expect(await note()).toHaveValue('Urlop')
+        await press('Anuluj')
+        expect(screen.getByText('Zablokowane 29 stycznia').closest('summary')).toHaveFocus()
+
+        await press('Zablokuj dni')
+        await press('Anuluj')
+        expect(screen.getByRole('button', { name: 'Zablokuj dni' })).toHaveFocus()
+    })
+
     it('marks the days that can still be booked, by the rules of the booking page', async () => {
         const wholeDay = { id: 7, start: '2027-01-30T05:00:00Z', minutes: 16 * 60, note: null }
         const morning = { ...wholeDay, id: 8, start: '2027-02-05T05:00:00Z', minutes: 6 * 60 }
