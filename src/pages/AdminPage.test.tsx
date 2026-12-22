@@ -41,6 +41,7 @@ const ania: PanelVisit = {
     phone: '+49 (0)1512 3456789',
     email: 'ania@example.com',
     message: 'Proszę o róż.',
+    photos: [],
     language: 'pl',
     inBooksy: false,
 }
@@ -275,6 +276,16 @@ describe('requests', () => {
             'href',
             'tel:+4915123456789',
         )
+    })
+
+    it('shows the photos of the client large, and closes them again', async () => {
+        await openRequest({ ...ania, photos: ['photo-1', 'photo-2'] })
+        await press('Zdjęcie 2, powiększ')
+        const viewer = within(screen.getByRole('dialog'))
+        expect(viewer.getByRole('img')).toHaveAttribute('src', '/api/visit-photos/photo-2')
+
+        await press('Zamknij')
+        expect(screen.queryByRole('dialog')).toBeNull()
     })
 
     it('can be confirmed with another length, with a reminder about Booksy', async () => {

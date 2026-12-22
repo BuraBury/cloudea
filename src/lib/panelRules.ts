@@ -27,6 +27,7 @@ export type PanelVisit = {
     phone: string | null
     email: string | null
     message: string | null
+    photos: string[]
     language: Language
     inBooksy: boolean
 }
