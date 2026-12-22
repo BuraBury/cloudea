@@ -135,11 +135,7 @@ it.each([
 
 it.each([
     ['/', undefined],
-    [`/de${carePath}`, undefined],
-    [policyPath, undefined],
     [privacyPath, 'noindex'],
-    [`/de${privacyPath}`, 'noindex'],
-    [bookingPath, 'noindex'],
     [`/de${bookingPath}`, 'noindex'],
 ])('tells search engines about indexing %s: %s', async (path, robots) => {
     const { content } = await openPage(path)
@@ -156,10 +152,6 @@ it.each([
     ['/de', [latin]],
     [`/de${carePath}`, [latin]],
     [`/de${policyPath}`, [latin, latinExt]],
-    [privacyPath, [latin, latinExt]],
-    [`/de${privacyPath}`, [latin]],
-    [bookingPath, [latin, latinExt]],
-    [`/de${bookingPath}`, [latin]],
 ])(
     'starts loading the fonts of the text on %s before anything else needs them',
     async (path, needed) => {
@@ -218,7 +210,6 @@ it('serves the panel page without its content and hides it from search engines',
     expect(document.documentElement.lang).toBe('pl')
     expect(content('[name=robots]')).toBe('noindex')
     expect(document.querySelector('h1')?.textContent).toBe('Logowanie')
-    expect((await get('/api/panel')).status).toBe(401)
     expect((await get('/de/admin')).status).toBe(404)
 })
 

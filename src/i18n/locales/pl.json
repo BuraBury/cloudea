@@ -89,6 +89,8 @@
         "checkingCode": "Sprawdzam…",
         "resend": "Wyślij nowy kod",
         "changeEmail": "Zmień adres",
+        "change": "Zmień",
+        "cancel": "Anuluj",
         "loading": "Chwileczkę…",
         "failed": "Nie udało się sprawdzić Twojego adresu e-mail.",
         "retry": "Spróbuj ponownie",
@@ -117,13 +119,13 @@
         },
         "invalid": {
             "name": "Wpisz swoje imię.",
-            "phone": "Wpisz pełny numer telefonu, na przykład 512 345 678 albo +49 1512 3456789.",
+            "phone": "Wpisz numer telefonu.",
             "message": "Wiadomość jest za długa. Może mieć najwyżej {{longest}} znaków."
         },
         "problem": {
             "notOpen": "Rezerwacja przez stronę nie jest jeszcze otwarta.",
             "invalidRequest": "Strona się zmieniła. Odśwież ją i wybierz usługi ponownie.",
-            "limitReached": "Masz już dwie nadchodzące wizyty lub prośby. Więcej naraz nie można mieć.",
+            "limitReached": "Masz już dwie nadchodzące wizyty.",
             "unavailable": "Coś poszło nie tak. Wyślij jeszcze raz, nic nie zapisze się podwójnie."
         }
     },

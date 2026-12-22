@@ -133,7 +133,7 @@ Clients and the salon confirm their email address with a one-time code from [Sup
 
 `/admin` opens only for the addresses in `PANEL_EMAILS`, separated by commas. Every panel route needs `middleware: [panelOnly]`. To open the panel locally, add `PANEL_EMAILS` to `.env` and restart `npm run dev`. Never commit the real addresses.
 
-Locally no email leaves your computer: read the codes at [127.0.0.1:54324](http://127.0.0.1:54324). After a change in `supabase/config.jsonc` or the template, run `npx supabase stop` and `npm run db:start`.
+Locally no email leaves your computer: read the codes at [127.0.0.1:54324](http://127.0.0.1:54324). Every address can send a booking request there, even before booking opens. After a change in `supabase/config.jsonc` or the template, run `npx supabase stop` and `npm run db:start`.
 
 Set up an online project by hand in the Supabase dashboard, under **Authentication**. The settings match `supabase/config.jsonc`:
 

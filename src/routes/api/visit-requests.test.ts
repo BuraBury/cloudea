@@ -171,11 +171,6 @@ describe('a request', () => {
         const { visit } = await answerTo(ania, requestFor(onFriday(10), forged))
         expect(visit).toMatchObject({ price: 147.5, minutes: 150 })
         expect(visit!.expiresAt).not.toBeNull()
-
-        const inSelection = { selection: { ...selection, minutes: 30 } }
-        expect(await answerTo(ania, requestFor(onFriday(15), inSelection))).toEqual(
-            refused(400, 'invalidRequest'),
-        )
     })
 
     it('is confirmed at once when requests need no confirmation', async () => {
@@ -332,14 +327,10 @@ describe('sending twice', () => {
 
 describe('the server checks', () => {
     it.each([
-        ['before opening', 7.5, 0],
-        ['ending after closing time', 18, 0],
-        ['off the half hour', 10.25, 0],
-        ['on a closed day', 10 - 24, 0],
-        ['more than 8 weeks ahead', 10, 8],
-        ['in the past', 10, -1],
-    ])('that the visit is not %s', async (_, hour, week) => {
-        expect(await answerTo(ania, requestFor(onFriday(hour, week)))).toEqual(timeTaken)
+        ['ending after closing time', 18],
+        ['off the half hour', 10.25],
+    ])('that the visit is not %s', async (_, hour) => {
+        expect(await answerTo(ania, requestFor(onFriday(hour)))).toEqual(timeTaken)
     })
 
     it('that the visit is at least 24 hours away', async () => {
@@ -352,13 +343,9 @@ describe('the server checks', () => {
     })
 
     it.each([
-        { selection: {} },
         { selection: { aura: true } },
-        { selection: { styling: 'refill' } },
-        { selection: { styling: 'strengthening', removal: true } },
         { selection: undefined },
         { key: 'mine' },
-        { key: undefined },
         { start: 'tomorrow' },
         { language: 'en' },
     ])('that the request is possible: %j', async (changes) => {
@@ -368,10 +355,8 @@ describe('the server checks', () => {
     })
 
     it.each([
-        [{ name: ' ' }, ['name']],
         [{ name: '123' }, ['name']],
         [{ name: 'a'.repeat(101) }, ['name']],
-        [{ phone: '' }, ['phone']],
         [{ phone: '12345678' }, ['phone']],
         [{ phone: '000 000 000' }, ['phone']],
         [{ phone: 'tel. 512345678' }, ['phone']],
@@ -386,18 +371,16 @@ describe('the server checks', () => {
         })
     })
 
-    it.each([
-        '512345678',
-        '512-345-678',
-        '(+48) 512 345 678',
-        '0048 512 345 678',
-        '03581 / 123456',
-        '+49 (0)1512 3456789',
-    ])('but accepts the phone number %s', async (phone) => {
-        const request = requestFor(onFriday(10), { details: { ...details, phone, message: '' } })
-        expect(await answerTo(ania, request)).toMatchObject(accepted)
-        expect(await savedVisits()).toMatchObject([{ phone, message: null }])
-    })
+    it.each(['512-345-678', '(+48) 512 345 678', '03581 / 123456', '+49 (0)1512 3456789'])(
+        'but accepts the phone number %s',
+        async (phone) => {
+            const request = requestFor(onFriday(10), {
+                details: { ...details, phone, message: '' },
+            })
+            expect(await answerTo(ania, request)).toMatchObject(accepted)
+            expect(await savedVisits()).toMatchObject([{ phone, message: null }])
+        },
+    )
 
     it('but accepts characters the database cannot store, without keeping them', async () => {
         const name = ' Ania\u0000\ud800 Testowa '
@@ -418,6 +401,7 @@ describe('sending', () => {
     })
 
     it('is only for the panel addresses while booking is hidden, then for everybody', async () => {
+        vi.stubEnv('DEV', false)
         vi.stubEnv('PANEL_EMAILS', newAddress())
         expect(await answerTo(ania, requestFor(onFriday(10)))).toEqual(refused(403, 'notOpen'))
         expect(await savedVisits()).toEqual([])

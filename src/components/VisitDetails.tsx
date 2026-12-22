@@ -168,7 +168,7 @@ export default function VisitDetails({
                     {t(isSending ? 'visitDetails.sending' : `visitDetails.${kind}.send`)}
                     <SlidingArrow className="max-xs:hidden" />
                 </button>
-                <p aria-live="polite" className="leading-snug not-empty:mt-3">
+                <p aria-live="polite" className="leading-snug text-red not-empty:mt-3">
                     {problem && t(`visitDetails.problem.${problem}`)}
                 </p>
             </div>

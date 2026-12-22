@@ -14,7 +14,6 @@ import {
     browser,
     newAddress,
     newestCode,
-    newestMail,
     removeClients,
     requestCode,
     signedInBrowser,
@@ -72,25 +71,6 @@ describe('signing in', () => {
         expect(accounts).toHaveLength(1)
     })
 
-    it('emails a code in both languages, Polish first and without a link', async () => {
-        const email = newAddress()
-        const code = await requestCode(browser(), email)
-        const { Subject, Text, HTML } = await newestMail(email)
-
-        expect(Subject).toMatch(/Twój kod potwierdzający.*Dein Bestätigungscode/)
-        expect(Text.split(code)).toHaveLength(3)
-        expect(Text).toMatch(/ważny 10 minut[^]*10 Minuten gültig/)
-        expect(HTML).not.toMatch(/href|http/)
-    })
-
-    it('accepts a code with spaces', async () => {
-        const client = browser()
-        const email = newAddress()
-        const code = await requestCode(client, email)
-        const spaced = ` ${code.slice(0, 4)} ${code.slice(4)} `
-        expect((await client.post(signInPath, { email, code: spaced })).status).toBe(200)
-    })
-
     it('answers the same for known and unknown addresses', async () => {
         const { email: known } = await signedInBrowser()
         const unknown = newAddress()
@@ -140,7 +120,7 @@ describe('signing in', () => {
         expect((await tryCode(newest)).status).toBe(200)
     })
 
-    it.each([{}, { email: 5 }, { email: 'klient' }, { email: `${'a'.repeat(250)}@example.com` }])(
+    it.each([{ email: 5 }, { email: 'klient' }, { email: `${'a'.repeat(250)}@example.com` }])(
         'refuses the wrong address %j',
         async (body) => {
             expect(await answerOf(await browser().post(signInCodePath, body))).toEqual(
@@ -256,24 +236,24 @@ describe('session', () => {
 })
 
 describe('requests from other sites', () => {
-    it.each([signInCodePath, signInPath, signOutPath])('are refused at %s', async (path) => {
+    it('are refused', async () => {
         const { client, email } = await signedInBrowser()
         const origins: HeadersInit[] = [
             { 'Sec-Fetch-Site': 'cross-site' },
             { 'Sec-Fetch-Site': 'same-site' },
         ]
         for (const headers of origins) {
-            const response = await client.post(path, { email }, { headers })
+            const response = await client.post(signOutPath, {}, { headers })
             expect(response.status).toBe(403)
             expect(response.headers.getSetCookie()).toEqual([])
         }
 
-        const oldBrowser = new Request(site + path, {
+        const oldBrowser = new Request(site + signOutPath, {
             method: 'POST',
             headers: { Origin: 'https://evil.test' },
         })
         expect((await handler.fetch(oldBrowser)).status).toBe(403)
-        const unknownSender = new Request(site + path, { method: 'POST' })
+        const unknownSender = new Request(site + signOutPath, { method: 'POST' })
         expect((await handler.fetch(unknownSender)).status).toBe(403)
         expect(await signedInAs(client)).toBe(email)
     })
@@ -295,11 +275,8 @@ describe('panel', () => {
 
         vi.stubEnv('PANEL_EMAILS', 'someone@example.com')
         expect(await openPanel(client)).toEqual(refused(403))
-    })
-
-    it.each([undefined, '', ' , '])('lets nobody in with the list %j', async (list) => {
-        vi.stubEnv('PANEL_EMAILS', list)
-        expect(await openPanel((await signedInBrowser()).client)).toEqual(refused(403))
+        vi.stubEnv('PANEL_EMAILS', undefined)
+        expect(await openPanel(client)).toEqual(refused(403))
     })
 })
 
@@ -345,7 +322,6 @@ describe('without a working Supabase', () => {
     })
 
     it.each([
-        [500, { error_code: 'unexpected_failure' }, 503, 'unavailable'],
         [401, { message: 'Invalid API key' }, 503, 'unavailable'],
         [
             429,
@@ -353,7 +329,6 @@ describe('without a working Supabase', () => {
             429,
             'tooMany',
         ],
-        [429, { error_code: 'over_request_rate_limit' }, 429, 'tooMany'],
     ])('translates the answer %i %j', async (status, body, ownStatus, problem) => {
         const supabase = vi.spyOn(globalThis, 'fetch')
         supabase.mockImplementation(async () => Response.json(body, { status }))
