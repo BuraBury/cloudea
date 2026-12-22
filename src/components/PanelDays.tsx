@@ -4,6 +4,7 @@ import { salonDay } from '../lib/calendarRules.ts'
 import type { PanelVisit } from '../lib/panelRules.ts'
 import CheckIcon from './icons/CheckIcon.tsx'
 import ChevronIcon from './icons/ChevronIcon.tsx'
+import QuestionIcon from './icons/QuestionIcon.tsx'
 import PanelVisitRows from './PanelVisitRows.tsx'
 
 function WaitingVisit({ visit }: { visit: PanelVisit }) {
@@ -12,6 +13,7 @@ function WaitingVisit({ visit }: { visit: PanelVisit }) {
     return (
         <p className="py-3 leading-snug">
             {hours} <span className="wrap-anywhere">{visit.name}</span>
+            <QuestionIcon className="ml-2 inline align-text-bottom text-red" />
             <span className="block text-red">czeka na odpowiedź</span>
         </p>
     )
