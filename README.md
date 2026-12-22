@@ -57,6 +57,7 @@ Add dependencies with plain `npm install <package>`, which saves the exact versi
 | Colours, spacing and type | `src/index.css`                                                                           |
 | Routes                    | `src/routes`, matched to their addresses in `vite.config.ts`                              |
 | Klaudia's panel           | `src/pages/AdminPage.tsx`, with its rules in `src/lib/panelRules.ts`                      |
+| Tour of the panel         | `src/components/panel/tourSteps.tsx`, shown once per account                              |
 | Emails about a visit      | `src/lib/visitEmails.ts`, with the look in `src/lib/emailLayout.ts`                       |
 | Email with the code       | `supabase/templates/sign-in-code.html`                                                    |
 | Logo and fonts in emails  | `public/email`. Sent emails load them, so keep the file names                             |
@@ -81,7 +82,7 @@ Whoever reads the calendar must ignore requests past `expires_at`, because nothi
 
 ## Emails
 
-The database functions that save a request or an answer also record its emails in `visit_emails`, and the server sends them afterwards. A row without `claimed_at` waits for a retry. One with an old `claimed_at` but no `sent_at` may have arrived, so don't resend it blindly.
+The database functions that save a request, an answer or a changed visit also record its emails in `visit_emails`, and the server sends them afterwards. A row without `claimed_at` waits for a retry. One with an old `claimed_at` but no `sent_at` may have arrived, so don't resend it blindly.
 
 ## Online setup
 

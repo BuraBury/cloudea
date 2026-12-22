@@ -7,14 +7,13 @@ import {
     type ChangeResult,
 } from '../../lib/panelCalendar.ts'
 import { answerChange } from '../../lib/panelChanges.server'
+import { isId } from '../../lib/panelRules.ts'
 import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server'
 import { tidy } from '../../lib/visitRules.ts'
 
 const minuteMs = 60_000
 
 type Body = { [Key in 'change' | 'id' | 'start' | 'minutes' | 'note']?: unknown }
-
-const isId = (id: unknown): id is number => Number.isSafeInteger(id)
 
 async function readChange(request: Request): Promise<BlockChange | undefined> {
     const body = await request.json<Body | null>().catch(() => null)

@@ -5,5 +5,6 @@ export const lightButton = `${largeButton} gap-4 bg-beige text-dark-brown outlin
 const borderedButton =
     'min-h-12 cursor-pointer rounded-xs border border-brown px-7 outline-brown transition-colors duration-300'
 export const mainButton = `${borderedButton} hover:bg-brown hover:text-beige`
+export const secondaryButton = `${borderedButton} hover:bg-blue`
 export const filledButton = `${borderedButton} bg-brown text-beige hover:bg-beige hover:text-brown`
 export const textButton = 'min-h-11 cursor-pointer underline underline-offset-4 hover:decoration-2'

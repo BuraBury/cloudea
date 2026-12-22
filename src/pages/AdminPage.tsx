@@ -1,10 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import PanelHeader from '../components/panel/PanelHeader.tsx'
-import PanelVisits from '../components/panel/PanelVisits.tsx'
+import PanelTour from '../components/panel/PanelTour.tsx'
+import PanelVisits, { type PanelHandle } from '../components/panel/PanelVisits.tsx'
 import SignIn from '../components/SignIn.tsx'
 import type { SignInTexts } from '../components/SignInSteps.tsx'
 import { usePanel } from '../hooks/usePanel.ts'
 import { useSession } from '../hooks/useSession.ts'
+import { finishTour } from '../lib/panel.ts'
 
 const signInTexts: SignInTexts = {
     heading: 'Twój e-mail',
@@ -25,7 +27,16 @@ export default function AdminPage() {
     const { access, calendar, reload, showAnswer } = usePanel(session)
     const isSignedIn = session.status === 'signedIn'
     const openCalendar = isSignedIn ? calendar : undefined
+    const [tourChoice, setTourChoice] = useState<'open' | 'closed'>()
     const main = useRef<HTMLElement>(null)
+    const panel = useRef<PanelHandle>(null)
+    const isTourOpen = openCalendar && (tourChoice ? tourChoice === 'open' : openCalendar.needsTour)
+
+    const closeTour = () => {
+        setTourChoice('closed')
+        main.current?.focus({ preventScroll: true })
+        scrollTo({ top: 0 })
+    }
 
     useEffect(() => {
         if (session.after === 'signingIn') main.current?.focus({ preventScroll: true })
@@ -33,7 +44,19 @@ export default function AdminPage() {
 
     return (
         <>
-            <PanelHeader session={session} signedInAs={signInTexts.confirmed} />
+            <PanelHeader
+                session={session}
+                signedInAs={signInTexts.confirmed}
+                isInert={isTourOpen}
+                links={
+                    openCalendar && !isTourOpen
+                        ? {
+                              openTour: () => setTourChoice('open'),
+                              showMonth: () => panel.current?.showMonth(),
+                          }
+                        : undefined
+                }
+            />
             <main ref={main} tabIndex={-1} className="px-gutter py-section outline-hidden">
                 <div className="page-width">
                     <h1 className="text-heading font-medium max-[22rem]:text-4xl">
@@ -51,12 +74,23 @@ export default function AdminPage() {
                     <p aria-live="polite" className="leading-snug not-empty:mt-4">
                         {isSignedIn && access !== 'allowed' && messages[access]}
                     </p>
-                    {openCalendar && (
-                        <PanelVisits
-                            calendar={openCalendar}
-                            onAnswer={showAnswer}
-                            onReload={reload}
+                    {isTourOpen ? (
+                        <PanelTour
+                            onClose={closeTour}
+                            onFinish={() => {
+                                closeTour()
+                                void finishTour()
+                            }}
                         />
+                    ) : (
+                        openCalendar && (
+                            <PanelVisits
+                                ref={panel}
+                                calendar={openCalendar}
+                                onAnswer={showAnswer}
+                                onReload={reload}
+                            />
+                        )
                     )}
                     {!isSignedIn && (
                         <div className="mt-section">

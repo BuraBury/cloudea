@@ -1,9 +1,11 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
     panelBlocksPath,
+    panelTourPath,
     panelHoursPath,
+    panelVisitChangesPath,
     panelVisitsPath,
     sessionPath,
     signInCodePath,
@@ -34,6 +36,7 @@ const ania: PanelVisit = {
     minutes: 150,
     name: 'Ania',
     phone: '+49 (0)1512 3456789',
+    email: 'ania@example.com',
     message: 'Proszę o róż.',
     language: 'pl',
     inBooksy: false,
@@ -62,7 +65,7 @@ beforeEach(() => {
     vi.setSystemTime('2027-01-25T12:00Z')
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (path, init) =>
         String(path).startsWith('/api/panel/') && init?.method === 'POST'
-            ? answer(JSON.parse(String(init.body)))
+            ? answer(JSON.parse(String(init.body ?? null)))
             : answers.get(String(path))!(),
     )
 })
@@ -98,6 +101,32 @@ it('stays open and says so when signing out fails', async () => {
     expect(screen.getByText(email)).toBeVisible()
 })
 
+it('leads from the menu to the month', async () => {
+    answers.set(sessionPath, signedIn)
+    await renderAt('/admin')
+    await heading('Witaj Klaudia')
+    await userEvent.click(screen.getByRole('button', { name: 'Kalendarz' }))
+    expect(screen.getByRole('tab', { selected: true })).toHaveTextContent('Kalendarz')
+    expect(screen.getByRole('region', { name: 'Miesiąc' })).toHaveFocus()
+})
+
+it('closes the menu with Escape and when the focus leaves it', async () => {
+    answers.set(sessionPath, signedIn)
+    await renderAt('/admin')
+    const menu = await screen.findByRole('button', { name: 'Menu' })
+
+    await userEvent.click(menu)
+    await userEvent.tab()
+    await userEvent.keyboard('{Escape}')
+    expect(menu).toHaveAttribute('aria-expanded', 'false')
+    expect(menu).toHaveFocus()
+
+    await userEvent.click(menu)
+    expect(menu).toHaveAttribute('aria-expanded', 'true')
+    act(() => screen.getByRole('main').focus())
+    expect(menu).toHaveAttribute('aria-expanded', 'false')
+})
+
 it.each([
     [403, 'Ten adres nie ma dostępu do panelu.'],
     [503, 'Nie udało się wczytać panelu. Odśwież stronę.'],
@@ -122,6 +151,91 @@ it('stays Polish after German was chosen', async () => {
     await renderAt('/admin')
     expect(await field('Adres e-mail')).toBeVisible()
     expect(document.documentElement).toHaveAttribute('lang', 'pl')
+})
+
+describe('the tour', () => {
+    const press = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
+    const tour = () => screen.queryByRole('dialog')
+    const openPanel = async () => {
+        vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+        const calendar = { visits: [], blocks: [], changedDays: [], needsTour: true }
+        answers.set(sessionPath, signedIn).set(panelVisitsPath, () => Response.json(calendar))
+        await renderAt('/admin')
+        await screen.findByRole('dialog')
+    }
+    const pressHighlighted = () => {
+        const target = document.querySelector('[data-highlighted]')
+        expect(target).toBeVisible()
+        return userEvent.click(target!)
+    }
+
+    it('leads through an example visit and sends nothing until it is finished', async () => {
+        await openPanel()
+        while (!screen.queryByRole('button', { name: 'Gotowe' })) {
+            const step = tour()!.textContent
+            if (screen.queryByRole('button', { name: 'Dalej' })) await press('Dalej')
+            else await pressHighlighted()
+            expect(tour()!.textContent).not.toBe(step)
+        }
+        expect(answer).not.toHaveBeenCalled()
+
+        await press('Gotowe')
+        expect(tour()).toBeNull()
+        expect(screen.queryByText(/przykład/)).toBeNull()
+        expect(answer).toHaveBeenCalledOnce()
+        expect(fetch).toHaveBeenCalledWith(panelTourPath, expect.anything())
+    })
+
+    it('goes back through every step and forward again', async () => {
+        await openPanel()
+        const title = () => within(tour()!).getByRole('heading').textContent
+        const forward = async () => {
+            const titles = [title()]
+            while (!screen.queryByRole('button', { name: 'Gotowe' })) {
+                if (screen.queryByRole('button', { name: 'Dalej' })) await press('Dalej')
+                else await pressHighlighted()
+                titles.push(title())
+            }
+            return titles
+        }
+
+        const titles = await forward()
+        for (const earlier of titles.slice(0, -1).reverse()) {
+            await press('Wstecz')
+            expect(title()).toBe(earlier)
+            if (earlier !== titles[0]) {
+                expect(document.querySelector('[data-highlighted]')).toBeVisible()
+            }
+        }
+        expect(screen.queryByRole('button', { name: 'Wstecz' })).toBeNull()
+        expect(await forward()).toEqual(titles)
+        expect(answer).not.toHaveBeenCalled()
+    })
+
+    it('ignores every control except the highlighted one', async () => {
+        await openPanel()
+        await press('Dalej')
+        const step = tour()!.textContent
+        await press('Dodaj wizytę')
+        await userEvent.click(screen.getByRole('tab', { name: 'Kalendarz' }))
+        expect(tour()!.textContent).toBe(step)
+        expect(screen.getByRole('tab', { selected: true })).toHaveTextContent('Do odpowiedzi')
+    })
+
+    it('closed early is not saved as seen', async () => {
+        await openPanel()
+        await press('Zamknij')
+        expect(tour()).toBeNull()
+        expect(answer).not.toHaveBeenCalled()
+    })
+
+    it('opens again from the header', async () => {
+        await openPanel()
+        await press('Dalej')
+        await press('Zamknij')
+        await press('Tutorial')
+        expect(tour()).toHaveTextContent('Krok 1 z')
+    })
 })
 
 describe('requests', () => {
@@ -274,6 +388,8 @@ describe('requests', () => {
     })
 
     it('open on their day from the month calendar, even when the day is collapsed', async () => {
+        const wideScreen = { matches: true, addEventListener() {}, removeEventListener() {} }
+        vi.spyOn(globalThis, 'matchMedia').mockReturnValue(wideScreen as unknown as MediaQueryList)
         await openRequest(ania, { ...berta, start: ania.start })
         const day = within(await openTab('Kalendarz')).getByRole('heading', {
             name: 'piątek, 29 stycznia',
@@ -502,6 +618,86 @@ describe('the calendar', () => {
         expect(screen.getByRole('button', { name: 'Zablokuj dni' })).toHaveFocus()
     })
 
+    it('adds a visit with only a name and a phone number, from any tab', async () => {
+        await openCalendar()
+        await userEvent.click(screen.getByRole('tab', { name: 'Do odpowiedzi' }))
+        await press('Dodaj wizytę')
+        expect(screen.getByRole('heading', { name: 'Dodaj wizytę' })).toHaveFocus()
+        await choose('Godzina', '12:15')
+        await userEvent.click(screen.getByRole('radio', { name: /^Wzmocnienie/ }))
+        await press('Krócej o 30 minut')
+        await userEvent.type(await field('Imię klientki'), 'Ola')
+        await userEvent.type(await field('Numer telefonu'), '123')
+        await press('Zapisz wizytę')
+        expect(screen.getByText('Wpisz pełny numer telefonu.')).toBeVisible()
+        expect(await field('Numer telefonu')).toHaveFocus()
+        expect(answer).not.toHaveBeenCalled()
+
+        await userEvent.type(await field('Numer telefonu'), '456789')
+        await press('Zapisz wizytę')
+        expect(await screen.findByText(/^Wizyta dodana. Zablokuj/)).toBeVisible()
+        expect(lastRequest()).toEqual({
+            path: panelVisitChangesPath,
+            body: {
+                change: 'add',
+                start: '2027-01-29T11:15:00.000Z',
+                minutes: 120,
+                selection: { styling: 'strengthening' },
+                client: { name: 'Ola', phone: '123456789', email: '', language: 'pl' },
+            },
+        })
+    })
+
+    it('moves a visit and names the old time to free in Booksy', async () => {
+        await openCalendar({ visits: [{ ...ania, status: 'confirmed', inBooksy: true }] })
+        await userEvent.click(screen.getByText('Ania'))
+        await press('Przenieś wizytę')
+        pickDay('Dzień', '')
+        pickDay('Dzień', '2027-01-30')
+        await choose('Godzina', '9:00')
+        expect(screen.getByText('Nowy termin: sobota, 30 stycznia, 9:00–11:30')).toBeVisible()
+        await press('Przenieś')
+
+        expect(await screen.findByText(/^Wizyta przeniesiona. Zwolnij w Booksy/)).toBeVisible()
+        expect(screen.getByText('Ania, piątek, 29 stycznia, 8:00–10:30')).toBeVisible()
+        expect(lastRequest().body).toEqual({
+            change: 'move',
+            id: 1,
+            start: '2027-01-30T08:00:00.000Z',
+        })
+    })
+
+    it('cancels a visit only after a second yes, and keeps the message after a failure', async () => {
+        await openCalendar({ visits: [{ ...ania, status: 'confirmed', inBooksy: true }] })
+        await userEvent.click(screen.getByText('Ania'))
+        await press('Odwołaj wizytę')
+        await press('Nie, zostaw')
+        expect(screen.getByRole('button', { name: 'Odwołaj wizytę' })).toHaveFocus()
+
+        await press('Odwołaj wizytę')
+        expect(answer).not.toHaveBeenCalled()
+        await userEvent.keyboard('Urlop')
+        answer.mockImplementationOnce(() =>
+            Response.json({ problem: 'unavailable' }, { status: 503 }),
+        )
+        await press('Tak, odwołaj wizytę')
+        expect(await screen.findByText(/^Nie wiadomo, czy wizyta została odwołana/)).toBeVisible()
+
+        await press('Tak, odwołaj wizytę')
+        expect(await screen.findByText(/^Wizyta odwołana. Zwolnij .* w Booksy/)).toBeVisible()
+        expect(lastRequest().body).toEqual({ change: 'cancel', id: 1, message: 'Urlop' })
+    })
+
+    it('asks Klaudia to call a client without an address, instead of offering a message', async () => {
+        await openCalendar({
+            visits: [{ ...ania, status: 'confirmed', inBooksy: true, email: null }],
+        })
+        await userEvent.click(screen.getByText('Ania'))
+        await press('Odwołaj wizytę')
+        expect(screen.getByText(/Daj jej znać telefonicznie/)).toBeVisible()
+        expect(screen.queryByRole('textbox')).toBeNull()
+    })
+
     it('marks the days that can still be booked, by the rules of the booking page', async () => {
         const wholeDay = { id: 7, start: '2027-01-30T05:00:00Z', minutes: 16 * 60, note: null }
         const morning = { ...wholeDay, id: 8, start: '2027-02-05T05:00:00Z', minutes: 6 * 60 }
@@ -513,7 +709,7 @@ describe('the calendar', () => {
                 { day: Date.UTC(2027, 1, 6), hours: null },
             ],
         })
-        const month = within(screen.getByRole('complementary', { name: 'Miesiąc' }))
+        const month = within(screen.getByRole('region', { name: 'Miesiąc' }))
         const nameOf = (day: RegExp) => month.getByRole('button', { name: day }).ariaLabel
         expect(nameOf(/^sobota, 30 stycznia/)).toBe('sobota, 30 stycznia, blokady: 1')
         expect(month.queryAllByText(/wolne terminy/)).toHaveLength(0)

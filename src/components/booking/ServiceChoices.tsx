@@ -268,13 +268,15 @@ export default function ServiceChoices(form: Props) {
     )
 
     return (
-        <div className="grid gap-x-16 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
-            {choicesFor(styling)}
-            <div className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1">
-                {[effects, decorations].map(choicesFor)}
+        <div className="@container">
+            <div className="grid gap-x-16 @4xl:grid-cols-2 @4xl:grid-rows-[auto_auto_1fr]">
+                {choicesFor(styling)}
+                <div className="min-w-0 @4xl:col-start-2 @4xl:row-span-3 @4xl:row-start-1">
+                    {[effects, decorations].map(choicesFor)}
+                </div>
+                <div className="min-w-0 @4xl:row-start-3">{choicesFor(services)}</div>
+                {choicesFor(pedicure)}
             </div>
-            <div className="min-w-0 lg:row-start-3">{choicesFor(services)}</div>
-            {choicesFor(pedicure)}
         </div>
     )
 }

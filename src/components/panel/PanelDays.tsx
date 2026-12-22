@@ -1,5 +1,6 @@
-import type { ReactNode, SyntheticEvent } from 'react'
+import { useState, type ReactNode, type SyntheticEvent } from 'react'
 import { useDayFormat } from '../../hooks/useDateFormat.ts'
+import { useNow } from '../../hooks/useNow.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { salonDay, type ChangedDay } from '../../lib/calendarRules.ts'
 import {
@@ -17,6 +18,7 @@ import ChevronIcon from '../icons/ChevronIcon.tsx'
 import PlusMinusIcon from '../icons/PlusMinusIcon.tsx'
 import QuestionIcon from '../icons/QuestionIcon.tsx'
 import WarningIcon from '../icons/WarningIcon.tsx'
+import MessageForm from './MessageForm.tsx'
 import PanelVisitRows from './PanelVisitRows.tsx'
 
 function WaitingVisit({ visit }: { visit: PanelVisit }) {
@@ -31,7 +33,62 @@ function WaitingVisit({ visit }: { visit: PanelVisit }) {
     )
 }
 
-function ConfirmedVisit({ visit }: { visit: PanelVisit }) {
+type VisitProps = {
+    visit: PanelVisit
+    onMove: () => void
+    onCancel: (message: string) => Promise<void>
+}
+
+function VisitActions({ visit, onMove, onCancel }: VisitProps) {
+    const [isCancelling, setIsCancelling] = useState<boolean>()
+    const [isSending, setIsSending] = useState(false)
+
+    const cancel = async (message: string) => {
+        setIsSending(true)
+        await onCancel(message)
+        setIsSending(false)
+    }
+
+    if (isCancelling) {
+        return (
+            <MessageForm
+                question={
+                    <p className="leading-snug">
+                        <span className="block font-medium">Na pewno odwołać tę wizytę?</span>
+                        {visit.email
+                            ? 'Klientka dostanie e-mail.'
+                            : 'Klientka nie podała adresu e-mail. Daj jej znać telefonicznie.'}
+                    </p>
+                }
+                canWrite={visit.email !== null}
+                submitLabel="Tak, odwołaj wizytę"
+                backLabel="Nie, zostaw"
+                isSending={isSending}
+                onSubmit={(message) => void cancel(message)}
+                onBack={() => setIsCancelling(false)}
+            />
+        )
+    }
+    return (
+        <div data-tour="visit-actions" className="flex flex-wrap gap-x-8">
+            <button type="button" onClick={onMove} className={textButton}>
+                Przenieś wizytę
+            </button>
+            <button
+                type="button"
+                autoFocus={isCancelling === false}
+                onClick={() => setIsCancelling(true)}
+                className={textButton}
+            >
+                Odwołaj wizytę
+            </button>
+        </div>
+    )
+}
+
+function ConfirmedVisit(props: VisitProps) {
+    const { visit } = props
+    const isUpcoming = Date.parse(visit.start) > useNow()
     const { hours } = useVisitPeriod(visit)
     const StatusIcon = visit.inBooksy ? CheckIcon : WarningIcon
 
@@ -48,8 +105,9 @@ function ConfirmedVisit({ visit }: { visit: PanelVisit }) {
                 </span>
                 <ChevronIcon className="shrink-0 transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
             </summary>
-            <div className="pt-1 pb-5">
+            <div className="grid gap-4 pt-1 pb-5">
                 <PanelVisitRows visit={visit} />
+                {isUpcoming && <VisitActions {...props} />}
             </div>
         </details>
     )
@@ -92,8 +150,12 @@ function changedHours({ hours }: ChangedDay) {
     return `otwarte ${clockTime(hours.opens * 60)}–${clockTime(hours.closes * 60)}`
 }
 
-const Visit = ({ visit }: { visit: PanelVisit }) =>
-    visit.status === 'confirmed' ? <ConfirmedVisit visit={visit} /> : <WaitingVisit visit={visit} />
+const Visit = (props: VisitProps) =>
+    props.visit.status === 'confirmed' ? (
+        <ConfirmedVisit {...props} />
+    ) : (
+        <WaitingVisit visit={props.visit} />
+    )
 
 const byStart = (one: { start: string }, other: { start: string }) =>
     Date.parse(one.start) - Date.parse(other.start)
@@ -155,6 +217,8 @@ function DayDetails({ day, heading, count = 0, change, startsOpen, children }: D
 type Actions = {
     onChangeBlock: (day: number, block: PanelBlock) => void
     onRemoveBlock: (id: number) => void
+    onMoveVisit: (day: number, visit: PanelVisit) => void
+    onCancelVisit: (visit: PanelVisit, message: string) => Promise<void>
 }
 
 type DayProps = Actions & { entry: PanelDay; startsOpen: boolean }
@@ -190,7 +254,11 @@ function Day({ entry, startsOpen, ...actions }: DayProps) {
                     {entries.map((item) => (
                         <li key={item.id}>
                             {'status' in item ? (
-                                <Visit visit={item} />
+                                <Visit
+                                    visit={item}
+                                    onMove={() => actions.onMoveVisit(day, item)}
+                                    onCancel={(message) => actions.onCancelVisit(item, message)}
+                                />
                             ) : (
                                 <BlockedTime
                                     block={item}

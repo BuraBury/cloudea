@@ -20,9 +20,10 @@ export type EmailedVisit = {
     message: string | null
     language: Language
     declineMessage: string | null
+    cancelMessage: string | null
 }
 
-export type ClientEmailKind = 'received' | 'confirmed' | 'declined'
+export type ClientEmailKind = 'received' | 'confirmed' | 'declined' | 'moved' | 'cancelled'
 
 function visitRows(language: Language, { start, items, price, minutes }: EmailedVisit): EmailRow[] {
     const { t } = i18nFor[language]
@@ -46,22 +47,22 @@ const quote = (label: string, text: string | null): EmailBlock[] =>
     text ? [{ kind: 'quote', label, text }] : []
 
 export function clientEmail(kind: ClientEmailKind, visit: EmailedVisit) {
-    const { language, start, declineMessage } = visit
+    const { language, start, declineMessage, cancelMessage } = visit
     const { t } = i18nFor[language]
-    const isDeclined = kind === 'declined'
+    const isOff = kind === 'declined' || kind === 'cancelled'
 
     return layOutEmail({
         language,
         subject: t(`emails.${kind}.subject`, { start: formatSalonDayAndHour(language, start) }),
-        heading: { text: t(`emails.${kind}.heading`), isScript: !isDeclined },
+        heading: { text: t(`emails.${kind}.heading`), isScript: !isOff },
         blocks: [
             { kind: 'text', text: t(`emails.${kind}.text`) },
-            ...(isDeclined ? quote(t('emails.declined.message'), declineMessage) : []),
+            ...(isOff ? quote(t('emails.message'), declineMessage ?? cancelMessage) : []),
             { kind: 'rows', rows: visitRows(language, visit) },
-            isDeclined
+            isOff
                 ? {
                       kind: 'link',
-                      label: t('emails.declined.chooseAgain'),
+                      label: t('emails.chooseAgain'),
                       url: siteUrl + pathIn(language, bookingPath),
                   }
                 : { kind: 'text', text: t('emails.cancel') },
