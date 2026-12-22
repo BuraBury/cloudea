@@ -75,7 +75,7 @@ it('opens after signing in and closes after signing out', async () => {
     expect(await heading('Logowanie')).toBeVisible()
     await userEvent.type(await field('Kod potwierdzający'), '12345678')
     await userEvent.click(screen.getByRole('button', { name: 'Zaloguj się' }))
-    expect(await heading('Panel')).toBeVisible()
+    expect(await heading('Panel Admina')).toBeVisible()
     expect(screen.getByRole('main')).toHaveFocus()
     expect(screen.getByRole('banner')).toHaveTextContent(`Zalogowano jako ${email}`)
     expect(screen.queryByRole('textbox')).toBeNull()
@@ -135,7 +135,7 @@ describe('requests', () => {
     async function openRequest(...visits: PanelVisit[]) {
         answers.set(sessionPath, signedIn).set(panelVisitsPath, listOf(...visits))
         await renderAt('/admin')
-        await heading('Panel')
+        await heading('Panel Admina')
         await userEvent.click(cards()[0].querySelector('summary')!)
     }
 
