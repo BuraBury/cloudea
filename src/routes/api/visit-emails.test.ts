@@ -5,7 +5,7 @@ import { panelVisitsPath, siteUrl, visitRequestPath } from '../../data/links.ts'
 import type { Email } from '../../lib/email.server.ts'
 import type { VisitAnswer } from '../../lib/visitRules.ts'
 import { finishBackgroundWork } from '../../test/backgroundWork.ts'
-import { query } from '../../test/localDatabase.ts'
+import { query, removeEntries } from '../../test/localDatabase.ts'
 import { removeClients, signedInBrowser, type Browser } from '../../test/serverBrowser.ts'
 
 const mail = vi.hoisted(() => ({ sent: [] as Email[], works: true }))
@@ -39,7 +39,7 @@ let aniaEmail: string
 
 const ownVisits = () => `
     select entry_id from visits
-    where client_id = (select id from auth.users where email = '${aniaEmail}')`
+    where client_id = (select id from clients where email = '${aniaEmail}')`
 
 // In winter the salon is an hour ahead of UTC.
 const tenOnFriday = () => new Date(friday + 9 * hourMs).toISOString()
@@ -98,8 +98,7 @@ beforeEach(() => {
     vi.setSystemTime(friday - 4 * dayMs)
 })
 
-const removeVisits = () =>
-    query(`delete from calendar_entries where id in (${ownVisits()}) returning id`)
+const removeVisits = () => removeEntries(`id in (${ownVisits()})`)
 
 afterEach(async () => {
     await removeVisits()

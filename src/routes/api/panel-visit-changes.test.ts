@@ -2,14 +2,16 @@ import { randomBytes, randomInt } from 'node:crypto'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
     panelBlocksPath,
+    panelClientsPath,
     panelVisitChangesPath,
     panelVisitsPath,
     visitRequestPath,
 } from '../../data/links.ts'
 import type { Email } from '../../lib/email.server.ts'
 import type { ChangeResult, PanelCalendar } from '../../lib/panelCalendar.ts'
+import type { KnownClient } from '../../lib/panelRules.ts'
 import { finishBackgroundWork } from '../../test/backgroundWork.ts'
-import { query } from '../../test/localDatabase.ts'
+import { query, removeEntries } from '../../test/localDatabase.ts'
 import { browser, removeClients, signedInBrowser, type Browser } from '../../test/serverBrowser.ts'
 
 const mail = vi.hoisted(() => ({ sent: [] as Email[], works: true }))
@@ -68,8 +70,8 @@ async function addedVisit(hour: number, contact?: object) {
     return added!
 }
 
-const requestVisit = (hour: number) =>
-    ania.post(visitRequestPath, {
+const requestVisit = (hour: number, client = ania) =>
+    client.post(visitRequestPath, {
         key: randomBytes(16).toString('hex'),
         selection: { styling: 'strengthening' },
         start: at(hour),
@@ -103,10 +105,7 @@ afterEach(() => {
 afterAll(async () => {
     vi.useRealTimers()
     vi.unstubAllEnvs()
-    await query(`
-        delete from calendar_entries
-        where starts_at between '${firstYear}-12-31' and '${year}-12-31'
-        returning id`)
+    await removeEntries(`starts_at between '${firstYear}-12-31' and '${year}-12-31'`)
     await removeClients()
 })
 
@@ -160,6 +159,7 @@ describe('adding a visit', () => {
         { start: 'tomorrow' },
         { minutes: 45 },
         { selection: {} },
+        { clientId: '1' },
         { client: { name: 'Ola', phone: '', language: 'pl' } },
         { client: { name: 'Ola', phone: '512 345 678', email: 'ola@', language: 'pl' } },
         { client: { name: 'Ola', phone: '512 345 678' } },
@@ -168,6 +168,95 @@ describe('adding a visit', () => {
             status: 400,
             problem: 'invalidChange',
         })
+    })
+})
+
+describe('the clients of visits', () => {
+    const newPhone = () => `+48 ${randomInt(100_000_000, 999_999_999)}`
+    const add = (hour: number, contact: object, clientId?: number) =>
+        change({ ...newVisit(hour, contact), clientId })
+
+    async function find(contact: object) {
+        const response = await klaudia.post(panelClientsPath, contact)
+        const { clients }: { clients: KnownClient[] } = await response.json()
+        return clients
+    }
+
+    const linkedClients = async () =>
+        (
+            await query<{ client_id: number }>(`
+                select client_id from visits
+                join calendar_entries on id = entry_id
+                where starts_at between '${year}-01-01' and '${year}-12-31'
+                order by starts_at`)
+        ).map(({ client_id }) => client_id)
+
+    it('are found by phone, with or without the country code, and by email', async () => {
+        const phone = newPhone()
+        const address = `Ewa-${randomBytes(4).toString('hex')}@example.com`
+        await add(10, { name: 'Ewa', phone, email: address })
+        const ewa = {
+            id: expect.any(Number),
+            name: 'Ewa',
+            phone,
+            email: address,
+            hasConfirmedEmail: false,
+        }
+
+        expect(await find({ phone: phone.replace('+48 ', '') })).toEqual([ewa])
+        expect(await find({ phone: '', email: address.toLowerCase() })).toEqual([ewa])
+        expect(await find({ phone: phone.slice(0, 8), email: 'ewa' })).toEqual([])
+    })
+
+    it('are linked only when Klaudia picks them, and then keep the newest details', async () => {
+        const phone = newPhone()
+        await add(8, { name: 'Ewa', phone })
+        await add(11, { name: 'Iza', phone })
+        const [ewa, iza] = await linkedClients()
+        expect(iza).not.toBe(ewa)
+
+        expect(await add(14, { name: 'Ewa Nowa', phone }, ewa)).toEqual(saved)
+        expect(await linkedClients()).toEqual([ewa, iza, ewa])
+        expect((await visits()).map(({ name }) => name)).toEqual(['Ewa Nowa', 'Iza', 'Ewa Nowa'])
+    })
+
+    it('stay as they were when the time is taken', async () => {
+        const phone = newPhone()
+        await add(10, { name: 'Ewa', phone })
+        const [ewa] = await linkedClients()
+        expect(await add(10, { name: 'Iza', phone }, ewa)).toMatchObject(timeTaken)
+        expect(await add(10, { name: 'Iza', phone })).toMatchObject(timeTaken)
+        expect(await find({ phone })).toMatchObject([{ id: ewa, name: 'Ewa' }])
+    })
+
+    it('are recognised by their confirmed email, and added visits do not use up the limit', async () => {
+        const { client, email } = await signedInBrowser()
+        await add(8, { email: email.toUpperCase() })
+        for (const hour of [10.5, 13]) {
+            expect((await requestVisit(hour, client)).status).toBe(200)
+        }
+        expect(new Set(await linkedClients()).size).toBe(1)
+        expect((await requestVisit(16, client)).status).toBe(409)
+    })
+
+    it('keep the email they confirmed, whatever Klaudia writes', async () => {
+        const { client, email } = await signedInBrowser()
+        await requestVisit(8, client)
+        const [ania] = await linkedClients()
+        mail.sent = []
+        for (const [hour, written] of [
+            [11, 'pomylka@example.com'],
+            [14, ''],
+        ] as const) {
+            expect(await add(hour, { name: 'Ania', email: written }, ania)).toEqual(saved)
+        }
+        expect(mail.sent).toMatchObject([{ to: [email] }, { to: [email] }])
+        expect((await visits()).map((visit) => visit.email)).toEqual([email, email, email])
+    })
+
+    it('are not shown to a client', async () => {
+        expect((await ania.post(panelClientsPath, { phone: '512 345 678' })).status).toBe(403)
+        expect((await browser().post(panelClientsPath, { phone: '512 345 678' })).status).toBe(401)
     })
 })
 

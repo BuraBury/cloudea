@@ -1,5 +1,6 @@
 import { useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useKnownClients } from '../../hooks/useKnownClients.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { useVisitStart } from '../../hooks/useVisitStart.ts'
 import { languageCodes, type Language } from '../../i18n/languages.ts'
@@ -12,11 +13,13 @@ import {
     tidyClient,
     type ClientContact,
     type ContactField,
+    type KnownClient,
 } from '../../lib/panelRules.ts'
 import { longest } from '../../lib/visitRules.ts'
 import ServiceChoices from '../booking/ServiceChoices.tsx'
 import TextField, { SelectField } from '../TextField.tsx'
 import CalendarForm from './CalendarForm.tsx'
+import KnownClients from './KnownClients.tsx'
 import TimeTaken from './TimeTaken.tsx'
 import VisitLengthInput from './VisitLengthInput.tsx'
 import VisitStartFields from './VisitStartFields.tsx'
@@ -70,6 +73,9 @@ export default function AddVisitForm({ title, day, hours, onSaved, onFailed, onC
     const minutes = chosenMinutes ?? estimate(selection)?.minutes ?? usualBlock
     const period = useVisitPeriod({ start, minutes })
     const [client, setClient] = useState<ClientContact>({ name: '', phone: '', email: '' })
+    const [typedClient, setTypedClient] = useState(client)
+    const [chosenClient, setChosenClient] = useState<KnownClient>()
+    const { knownClients, findUnseen } = useKnownClients(client)
     const [language, setLanguage] = useState<Language>('pl')
     const [invalidFields, setInvalidFields] = useState<ContactField[]>([])
     const [isSending, setIsSending] = useState(false)
@@ -89,6 +95,24 @@ export default function AddVisitForm({ title, day, hours, onSaved, onFailed, onC
         setClient({ ...client, [field]: value })
         setInvalidFields(invalidFields.filter((invalid) => invalid !== field))
     }
+    const focusContact = (field: ContactField) =>
+        contactArea.current?.querySelector<HTMLElement>(`[name="${field}"]`)?.focus()
+    const forgetClient = () => {
+        setChosenClient(undefined)
+        setClient(typedClient)
+        focusContact('name')
+    }
+    const chooseClient = (known: KnownClient) => {
+        setTypedClient(client)
+        setChosenClient(known)
+        setClient({
+            name: known.name,
+            phone: known.phone ?? client.phone,
+            email: known.email ?? client.email,
+        })
+        setInvalidFields([])
+        forgetRefusal()
+    }
     const save = async () => {
         const contact = tidyClient(client)
         const invalid = findInvalidClientFields(contact)
@@ -98,17 +122,22 @@ export default function AddVisitForm({ title, day, hours, onSaved, onFailed, onC
         if (problem) return setMistake(t(`bookingForm.problem.${problem}`))
         if (Date.parse(start) <= Date.now()) return setMistake('Ten czas już minął.')
         if (invalid.length > 0) {
-            return contactArea.current
-                ?.querySelector<HTMLElement>(`[name="${invalid[0]}"]`)
-                ?.focus()
+            return focusContact(invalid[0])
         }
 
         setIsSending(true)
+        if (!chosenClient && (await findUnseen()).length > 0) {
+            setIsSending(false)
+            return setMistake(
+                'Masz już taką klientkę. Wybierz ją z listy albo zapisz jeszcze raz, żeby dodać nową.',
+            )
+        }
         const result = await changeVisit({
             change: 'add',
             start,
             minutes,
             selection,
+            clientId: chosenClient?.id,
             client: { ...contact, language },
         })
         setIsSending(false)
@@ -147,12 +176,19 @@ export default function AddVisitForm({ title, day, hours, onSaved, onFailed, onC
                         name={field}
                         label={fields[field].label}
                         autoComplete="off"
+                        readOnly={field === 'email' && chosenClient?.hasConfirmedEmail}
                         value={client[field]}
                         onChange={(event) => changeContact(field, event.target.value)}
                         message={invalidFields.includes(field) ? fields[field].invalid : undefined}
                         isInvalid={invalidFields.includes(field)}
                     />
                 ))}
+                <KnownClients
+                    clients={knownClients}
+                    chosen={chosenClient}
+                    onChoose={chooseClient}
+                    onForget={forgetClient}
+                />
                 <SelectField
                     label={t('language')}
                     name="language"
