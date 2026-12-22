@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import leopard from '../assets/gallery/leopard.webp'
-import { lightButton, outlinedButton } from '../components/buttonLooks.ts'
+import { lightButton } from '../components/buttonLooks.ts'
 import ExternalLink from '../components/ExternalLink.tsx'
 import HeaderLookArea from '../components/HeaderLookArea.tsx'
+import BooksyIcon from '../components/icons/BooksyIcon.tsx'
 import FacebookIcon from '../components/icons/FacebookIcon.tsx'
 import InstagramIcon from '../components/icons/InstagramIcon.tsx'
 import WhatsAppIcon from '../components/icons/WhatsAppIcon.tsx'
@@ -54,16 +55,10 @@ export default function Contact() {
                         <br />
                         {address.city}
                     </address>
-                    <div className="mt-10 grid w-fit gap-4">
-                        <a href={bookingHref} className={lightButton}>
-                            {t('booking.heading')}
-                            <SlidingArrow className="ml-auto" />
-                        </a>
-                        <ExternalLink href={bookingLinks.booksy} className={outlinedButton}>
-                            {t('booking.booksy')}
-                            <SlidingArrow className="ml-auto" />
-                        </ExternalLink>
-                    </div>
+                    <a href={bookingHref} className={`mt-10 ${lightButton}`}>
+                        {t('booking.heading')}
+                        <SlidingArrow />
+                    </a>
                     <div className="mt-10 flex gap-4">
                         <SocialLink
                             href={instagramUrl}
@@ -79,6 +74,11 @@ export default function Contact() {
                             href={bookingLinks.whatsapp}
                             label={t('booking.whatsapp')}
                             icon={<WhatsAppIcon />}
+                        />
+                        <SocialLink
+                            href={bookingLinks.booksy}
+                            label={t('booking.booksy')}
+                            icon={<BooksyIcon />}
                         />
                     </div>
                     <p className="mt-6">
