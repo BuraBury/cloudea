@@ -92,6 +92,7 @@ export default function PanelRequest({ request, now, onAnswered }: Props) {
                         </p>
                         <button
                             type="button"
+                            data-tour="confirm"
                             disabled={isSending}
                             onClick={() =>
                                 void send({ id: request.id, answer: 'confirm', minutes })
@@ -102,6 +103,7 @@ export default function PanelRequest({ request, now, onAnswered }: Props) {
                         </button>
                         <button
                             type="button"
+                            data-tour="decline"
                             autoFocus={isDeclining === false}
                             onClick={() => setIsDeclining(true)}
                             className={`${textButton} justify-self-center`}

@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { privateHeaders } from '../../lib/auth.server'
+import { hasSeenTour, privateHeaders } from '../../lib/auth.server'
 import { salonDay } from '../../lib/calendarRules.ts'
 import { readChangedDays } from '../../lib/changedDays.server'
 import { panelOnly } from '../../lib/panel.server'
@@ -66,7 +66,7 @@ async function readBlocks(): Promise<PanelBlock[]> {
     }))
 }
 
-async function readCalendar(): Promise<PanelCalendar> {
+async function readCalendar() {
     const [visits, blocks, changedDays] = await Promise.all([
         readVisits(),
         readBlocks(),
@@ -125,9 +125,13 @@ export const Route = createFileRoute('/api/panel/visits')({
     server: {
         middleware: [panelOnly],
         handlers: {
-            GET: async () => {
+            GET: async ({ context }) => {
                 try {
-                    return Response.json(await readCalendar(), { headers: privateHeaders })
+                    const calendar: PanelCalendar = {
+                        ...(await readCalendar()),
+                        needsTour: !hasSeenTour(context.user),
+                    }
+                    return Response.json(calendar, { headers: privateHeaders })
                 } catch (error) {
                     console.error('The calendar could not be read', error)
                     return new Response(null, { status: 503, headers: privateHeaders })

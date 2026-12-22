@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
     panelBlocksPath,
+    panelTourPath,
     panelHoursPath,
     panelVisitChangesPath,
     panelVisitsPath,
@@ -64,7 +65,7 @@ beforeEach(() => {
     vi.setSystemTime('2027-01-25T12:00Z')
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (path, init) =>
         String(path).startsWith('/api/panel/') && init?.method === 'POST'
-            ? answer(JSON.parse(String(init.body)))
+            ? answer(JSON.parse(String(init.body ?? null)))
             : answers.get(String(path))!(),
     )
 })
@@ -124,6 +125,65 @@ it('stays Polish after German was chosen', async () => {
     await renderAt('/admin')
     expect(await field('Adres e-mail')).toBeVisible()
     expect(document.documentElement).toHaveAttribute('lang', 'pl')
+})
+
+describe('the tour', () => {
+    const press = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
+    const tour = () => screen.queryByRole('dialog')
+    const openPanel = async () => {
+        vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+        const calendar = { visits: [], blocks: [], changedDays: [], needsTour: true }
+        answers.set(sessionPath, signedIn).set(panelVisitsPath, () => Response.json(calendar))
+        await renderAt('/admin')
+        await screen.findByRole('dialog')
+    }
+    const pressHighlighted = () => {
+        const target = document.querySelector('[data-highlighted]')
+        expect(target).toBeVisible()
+        return userEvent.click(target!)
+    }
+
+    it('leads through an example visit and sends nothing until it is finished', async () => {
+        await openPanel()
+        while (!screen.queryByRole('button', { name: 'Gotowe' })) {
+            const step = tour()!.textContent
+            if (screen.queryByRole('button', { name: 'Dalej' })) await press('Dalej')
+            else await pressHighlighted()
+            expect(tour()!.textContent).not.toBe(step)
+        }
+        expect(answer).not.toHaveBeenCalled()
+
+        await press('Gotowe')
+        expect(tour()).toBeNull()
+        expect(screen.queryByText(/przykład/)).toBeNull()
+        expect(answer).toHaveBeenCalledOnce()
+        expect(fetch).toHaveBeenCalledWith(panelTourPath, expect.anything())
+    })
+
+    it('ignores every control except the highlighted one', async () => {
+        await openPanel()
+        await press('Dalej')
+        const step = tour()!.textContent
+        await press('Dodaj wizytę')
+        await userEvent.click(screen.getByRole('tab', { name: 'Kalendarz' }))
+        expect(tour()!.textContent).toBe(step)
+        expect(screen.getByRole('tab', { selected: true })).toHaveTextContent('Do odpowiedzi')
+    })
+
+    it('closed early is not saved as seen', async () => {
+        await openPanel()
+        await press('Zamknij')
+        expect(tour()).toBeNull()
+        expect(answer).not.toHaveBeenCalled()
+    })
+
+    it('opens again from the header', async () => {
+        await openPanel()
+        await press('Dalej')
+        await press('Zamknij')
+        await press('Jak działa panel?')
+        expect(tour()).toHaveTextContent('Krok 1 z')
+    })
 })
 
 describe('requests', () => {

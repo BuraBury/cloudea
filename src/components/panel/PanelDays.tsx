@@ -70,7 +70,7 @@ function VisitActions({ visit, onMove, onCancel }: VisitProps) {
         )
     }
     return (
-        <div className="flex flex-wrap gap-x-8">
+        <div data-tour="visit-actions" className="flex flex-wrap gap-x-8">
             <button type="button" onClick={onMove} className={textButton}>
                 Przenieś wizytę
             </button>
