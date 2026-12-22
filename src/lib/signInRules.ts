@@ -5,6 +5,7 @@ const longestEmail = 254
 export const problemStatuses = {
     invalidEmail: 400,
     wrongCode: 400,
+    notVerified: 403,
     tooSoon: 429,
     tooMany: 429,
     unavailable: 503,

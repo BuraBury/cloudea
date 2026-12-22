@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -8,6 +8,7 @@ import {
     signInCodePath,
     signInPath,
 } from '../data/links.ts'
+import { fakeTurnstile } from '../test/fakeTurnstile.ts'
 import { renderAt } from '../test/renderAt.tsx'
 
 const email = 'ania@example.com'
@@ -18,6 +19,7 @@ const refused = (problem: string) => () => Response.json({ problem }, { status: 
 
 const answers = new Map<string, () => Response>()
 const server = vi.fn<typeof fetch>()
+let turnstile: ReturnType<typeof fakeTurnstile>
 
 const sentTo = (path: string) =>
     server.mock.calls
@@ -40,6 +42,7 @@ async function askForCode() {
 }
 
 beforeEach(() => {
+    turnstile = fakeTurnstile()
     answers.set(sessionPath, signedOut).set(signInCodePath, done).set(signInPath, signedIn)
     server.mockReset().mockImplementation(async (input) => {
         const path = String(input)
@@ -63,7 +66,7 @@ it('confirms the email with the keyboard and keeps the services and time', async
     expect(await emailField()).not.toHaveFocus()
 
     const code = await askForCode()
-    expect(sentTo(signInCodePath)).toEqual([{ email }])
+    expect(sentTo(signInCodePath)).toEqual([{ email, token: 'token-1' }])
     expect(code).toHaveFocus()
 
     await userEvent.paste(' 1234 5678 ')
@@ -114,6 +117,47 @@ it('says why no code was sent and keeps the address', async () => {
     expect(await emailField()).toHaveAttribute('aria-invalid', 'false')
 })
 
+describe('when the bot check fails', () => {
+    const expectExplained = async () => {
+        const address = await emailField()
+        await vi.waitFor(() =>
+            expect(address).toHaveAccessibleDescription(/^Nie udało się sprawdzić/),
+        )
+        expect(address).toHaveAttribute('aria-invalid', 'false')
+        expect(screen.getByRole('link', { name: /^Napisz na WhatsApp/ })).toHaveAttribute(
+            'href',
+            expect.stringContaining('https://wa.me/'),
+        )
+        expect(sentTo(signInCodePath)).toEqual([])
+    }
+
+    it('offers to write to the salon and lets the client try again', async () => {
+        turnstile.render.mockImplementationOnce((_, options) => {
+            queueMicrotask(options['error-callback'])
+            return 'widget'
+        })
+        await openSignIn()
+        await userEvent.type(await emailField(), `${email}{Enter}`)
+        await expectExplained()
+        expect(turnstile.remove).toHaveBeenCalledWith('widget')
+
+        await userEvent.keyboard('{Enter}')
+        expect(await codeField()).toHaveFocus()
+    })
+
+    it('does the same when the browser blocks the check', async () => {
+        vi.stubGlobal('turnstile', undefined)
+        const append = vi.spyOn(document.head, 'appendChild').mockImplementation((script) => {
+            queueMicrotask(() => fireEvent.error(script))
+            return script
+        })
+        await openSignIn()
+        await userEvent.type(await emailField(), `${email}{Enter}`)
+        await expectExplained()
+        expect(append).toHaveBeenCalledOnce()
+    })
+})
+
 it('explains an incomplete and a wrong code and lets it be corrected', async () => {
     answers.set(signInPath, refused('wrongCode'))
     await openSignIn()
@@ -141,7 +185,10 @@ it('sends another code, and says when it is too soon', async () => {
     await press('Wyślij nowy kod')
 
     expect(await screen.findByText(/^Wysłałam nowy kod/)).toBeVisible()
-    expect(sentTo(signInCodePath)).toEqual([{ email }, { email }])
+    expect(sentTo(signInCodePath)).toEqual([
+        { email, token: 'token-1' },
+        { email, token: 'token-2' },
+    ])
     expect(code).toHaveValue('')
     expect(code).toHaveFocus()
 

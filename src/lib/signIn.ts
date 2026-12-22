@@ -1,12 +1,21 @@
 import { sessionPath, signInCodePath, signInPath, signOutPath } from '../data/links.ts'
+import type { Language } from '../i18n/languages.ts'
 import { get, postJson } from './requests.ts'
 import type { SignInProblem } from './signInRules.ts'
+import { getHumanToken } from './turnstile.ts'
 
 type Answer = { problem?: SignInProblem; email?: string }
 
 const post = (path: string, body?: object): Promise<Answer> => postJson<Answer>(path, body)
 
-export const requestCode = (email: string) => post(signInCodePath, { email })
+export async function requestCode(
+    email: string,
+    checkBox: HTMLElement,
+    language: Language,
+): Promise<Answer> {
+    const token = await getHumanToken(checkBox, language)
+    return token ? post(signInCodePath, { email, token }) : { problem: 'notVerified' }
+}
 
 export const signIn = (email: string, code: string) => post(signInPath, { email, code })
 
