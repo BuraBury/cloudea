@@ -1,7 +1,6 @@
 import { useDayFormat } from '../hooks/useDateFormat.ts'
 import { useVisitPeriod } from '../hooks/useVisitPeriod.ts'
-import { salonDay } from '../lib/calendarRules.ts'
-import type { PanelVisit } from '../lib/panelRules.ts'
+import { dayHeadingId, dayOf, type PanelVisit } from '../lib/panelRules.ts'
 import CheckIcon from './icons/CheckIcon.tsx'
 import ChevronIcon from './icons/ChevronIcon.tsx'
 import QuestionIcon from './icons/QuestionIcon.tsx'
@@ -44,15 +43,19 @@ function ConfirmedVisit({ visit }: { visit: PanelVisit }) {
     )
 }
 
-const dayOf = ({ start }: PanelVisit) => salonDay(Date.parse(start))
-
 export default function PanelDays({ visits }: { visits: PanelVisit[] }) {
     const formatDay = useDayFormat({ weekday: 'long', day: 'numeric', month: 'long' })
     const days = [...new Set(visits.map(dayOf))]
 
     return days.map((day) => (
         <section key={day} className="mt-6">
-            <h2 className="font-medium first-letter:uppercase">{formatDay(day)}</h2>
+            <h2
+                id={dayHeadingId(day)}
+                tabIndex={-1}
+                className="font-medium outline-hidden first-letter:uppercase"
+            >
+                {formatDay(day)}
+            </h2>
             <ul className="mt-1 divide-y divide-brown/30 border-y border-brown/30">
                 {visits
                     .filter((visit) => dayOf(visit) === day)

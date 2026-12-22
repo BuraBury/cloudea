@@ -1,5 +1,6 @@
 import type { Language } from '../i18n/languages.ts'
 import type { ChosenItem } from './bookingRules.ts'
+import { salonDay } from './calendarRules.ts'
 
 export const lengthStep = 30
 export const longestVisit = 12 * 60
@@ -24,6 +25,10 @@ export type PanelVisit = {
     language: Language
     inBooksy: boolean
 }
+
+export const dayOf = ({ start }: PanelVisit) => salonDay(Date.parse(start))
+
+export const dayHeadingId = (day: number) => `day-${day}`
 
 export type RequestAnswer =
     | { id: number; answer: 'confirm'; minutes: number }

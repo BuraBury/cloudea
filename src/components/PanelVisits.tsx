@@ -1,10 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useNow } from '../hooks/useNow.ts'
 import { sendAnswer } from '../lib/panel.ts'
-import type { AnswerResult, PanelAnswer, PanelVisit, RequestAnswer } from '../lib/panelRules.ts'
+import {
+    dayHeadingId,
+    type AnswerResult,
+    type PanelAnswer,
+    type PanelVisit,
+    type RequestAnswer,
+} from '../lib/panelRules.ts'
 import BooksyTasks from './BooksyTasks.tsx'
 import { mainButton } from './buttonLooks.ts'
 import PanelDays from './PanelDays.tsx'
+import PanelMonth from './PanelMonth.tsx'
 import PanelRequest from './PanelRequest.tsx'
 import PanelTabs, { type PanelTab } from './PanelTabs.tsx'
 
@@ -59,6 +67,10 @@ export default function PanelVisits({ visits, onAnswer, onReload }: Props) {
     const openTab = (id: string) => {
         setTab(id)
         setNote(undefined)
+    }
+    const openDay = (day: number) => {
+        flushSync(() => openTab('calendar'))
+        document.getElementById(dayHeadingId(day))?.focus()
     }
     const finish = (answer: RequestAnswer, problem: AnswerResult['problem']) => {
         onReload()
@@ -120,37 +132,45 @@ export default function PanelVisits({ visits, onAnswer, onReload }: Props) {
     ]
 
     return (
-        <div className="mt-8 max-w-xl">
-            <div
-                ref={noteArea}
-                tabIndex={-1}
-                role="group"
-                aria-label="Powiadomienia"
-                className="outline-hidden not-empty:mb-10"
-            >
-                {note && (
-                    <div className="rounded-xs bg-blue p-5">
-                        <p className="mb-4 leading-snug">{noteTexts[note]}</p>
-                        {note === 'confirmed' ? (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    openTab('booksy')
-                                    document.getElementById('tab-booksy')?.focus()
-                                }}
-                                className={mainButton}
-                            >
-                                Pokaż listę
-                            </button>
-                        ) : (
-                            <button type="button" onClick={closeNote} className={mainButton}>
-                                OK
-                            </button>
-                        )}
-                    </div>
-                )}
+        <div className="mt-8 gap-x-16 lg:grid lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
+            <div className="max-w-xl min-w-0">
+                <div
+                    ref={noteArea}
+                    tabIndex={-1}
+                    role="group"
+                    aria-label="Powiadomienia"
+                    className="outline-hidden not-empty:mb-10"
+                >
+                    {note && (
+                        <div className="rounded-xs bg-blue p-5">
+                            <p className="mb-4 leading-snug">{noteTexts[note]}</p>
+                            {note === 'confirmed' ? (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        openTab('booksy')
+                                        document.getElementById('tab-booksy')?.focus()
+                                    }}
+                                    className={mainButton}
+                                >
+                                    Pokaż listę
+                                </button>
+                            ) : (
+                                <button type="button" onClick={closeNote} className={mainButton}>
+                                    OK
+                                </button>
+                            )}
+                        </div>
+                    )}
+                </div>
+                <PanelTabs tabs={tabs} selected={tab} onSelect={openTab} />
             </div>
-            <PanelTabs tabs={tabs} selected={tab} onSelect={openTab} />
+            <aside
+                aria-label="Dni z wizytami"
+                className="sticky top-28 max-w-sm self-start max-lg:hidden"
+            >
+                <PanelMonth visits={visits} onPick={openDay} />
+            </aside>
         </div>
     )
 }
