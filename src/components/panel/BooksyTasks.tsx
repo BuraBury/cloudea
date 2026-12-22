@@ -1,7 +1,7 @@
-import { useVisitPeriod } from '../hooks/useVisitPeriod.ts'
-import type { PanelVisit } from '../lib/panelRules.ts'
-import { mainButton } from './buttonLooks.ts'
-import WarningIcon from './icons/WarningIcon.tsx'
+import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
+import type { PanelVisit } from '../../lib/panelRules.ts'
+import { mainButton } from '../buttonLooks.ts'
+import WarningIcon from '../icons/WarningIcon.tsx'
 
 type OnBlocked = (visit: PanelVisit) => void
 

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { maxCount } from '../lib/bookingRules.ts'
-import ChevronIcon from './icons/ChevronIcon.tsx'
+import { maxCount } from '../../lib/bookingRules.ts'
+import ChevronIcon from '../icons/ChevronIcon.tsx'
 
 type Props = {
     id: string

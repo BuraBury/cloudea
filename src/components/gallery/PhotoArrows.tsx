@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import IconButton from './IconButton.tsx'
-import ArrowIcon from './icons/ArrowIcon.tsx'
+import IconButton from '../IconButton.tsx'
+import ArrowIcon from '../icons/ArrowIcon.tsx'
 
 type Props = {
     onMove: (step: 1 | -1) => void

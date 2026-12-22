@@ -1,7 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
-import { longest } from '../lib/visitRules.ts'
-import { textButton, wideButton } from './buttonLooks.ts'
-import { TextArea } from './TextField.tsx'
+import { longest } from '../../lib/visitRules.ts'
+import { textButton, wideButton } from '../buttonLooks.ts'
+import { TextArea } from '../TextField.tsx'
 
 type Props = { isSending: boolean; onDecline: (message: string) => void; onCancel: () => void }
 

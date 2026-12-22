@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { carePath } from '../data/links.ts'
-import { useLocalizedPath } from '../hooks/useLocalizedPath.ts'
-import type { SavedVisit } from '../lib/visitRules.ts'
-import { wideButton } from './buttonLooks.ts'
+import { carePath } from '../../data/links.ts'
+import { useLocalizedPath } from '../../hooks/useLocalizedPath.ts'
+import type { SavedVisit } from '../../lib/visitRules.ts'
+import { wideButton } from '../buttonLooks.ts'
 import BookingBand from './BookingBand.tsx'
 import BookingColumn from './BookingColumn.tsx'
-import SlidingArrow from './SlidingArrow.tsx'
+import SlidingArrow from '../SlidingArrow.tsx'
 import VisitRows from './VisitRows.tsx'
 
 function NextSteps() {

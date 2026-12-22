@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { useSalonTimeFormat } from '../hooks/useDateFormat.ts'
-import { useDuration } from '../hooks/useDuration.ts'
-import { estimate, findProblem, type Estimate, type Selection } from '../lib/bookingRules.ts'
-import { filledButton } from './buttonLooks.ts'
+import { useSalonTimeFormat } from '../../hooks/useDateFormat.ts'
+import { useDuration } from '../../hooks/useDuration.ts'
+import { estimate, findProblem, type Estimate, type Selection } from '../../lib/bookingRules.ts'
+import { filledButton } from '../buttonLooks.ts'
 import BookingColumn from './BookingColumn.tsx'
-import Price from './Price.tsx'
+import Price from '../Price.tsx'
 
 function VisitStart({ start }: { start: number }) {
     const { t } = useTranslation()

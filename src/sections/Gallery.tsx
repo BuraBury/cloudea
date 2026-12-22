@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import PhotoRow from '../components/PhotoRow.tsx'
-import PhotoViewer from '../components/PhotoViewer.tsx'
+import PhotoRow from '../components/gallery/PhotoRow.tsx'
+import PhotoViewer from '../components/gallery/PhotoViewer.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
 import { galleryPhotos } from '../data/gallery.ts'
 

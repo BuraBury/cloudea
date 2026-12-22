@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { useNow } from '../hooks/useNow.ts'
-import { sendAnswer } from '../lib/panel.ts'
+import { useNow } from '../../hooks/useNow.ts'
+import { sendAnswer } from '../../lib/panel.ts'
 import {
     daySummaryId,
     type AnswerResult,
     type PanelAnswer,
     type PanelVisit,
     type RequestAnswer,
-} from '../lib/panelRules.ts'
+} from '../../lib/panelRules.ts'
 import BooksyTasks from './BooksyTasks.tsx'
-import { mainButton } from './buttonLooks.ts'
+import { mainButton } from '../buttonLooks.ts'
 import PanelDays from './PanelDays.tsx'
 import PanelMonth from './PanelMonth.tsx'
 import PanelRequest from './PanelRequest.tsx'
