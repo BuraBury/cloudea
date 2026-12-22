@@ -284,6 +284,9 @@ function CategoryChoices({ category, ...form }: FormProps & { category: Category
 
 const [styling, effects, decorations, services, pedicure] = serviceCategories
 
+const slideIn =
+    'entrance [--from:0_100vh] motion-safe:animate-[slide-in_0.6s_var(--ease-settle)_backwards]'
+
 const noDetails: ClientDetails = { name: '', phone: '', message: '' }
 
 type Props = { preset: Selection; session: Session; onSent: (visit: SavedVisit) => void }
@@ -337,6 +340,7 @@ export default function BookingForm({ preset, session, onSent }: Props) {
         <>
             <BookingColumn className={`overflow-x-clip ${isConfirmed ? 'pb-6' : ''}`}>
                 <PageTitle
+                    key={isConfirmed ? 'details' : 'services'}
                     ref={heading}
                     tabIndex={-1}
                     title={t('bookingForm.heading')}
@@ -348,7 +352,7 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                     className="scroll-mt-32 text-[clamp(2.5rem,13vw,3.5rem)] outline-hidden md:text-[clamp(3.5rem,8.5vw,6.5rem)]"
                 />
                 {isConfirmed && totals && (
-                    <details className="group mt-4 leading-snug">
+                    <details className="entrance group mt-4 leading-snug [--from:2rem] motion-safe:animate-[drift_0.8s_ease-out_backwards]">
                         <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-x-2 font-medium [&::-webkit-details-marker]:hidden">
                             {t('bookingForm.chosen')}
                             <ChevronIcon className="transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
@@ -362,10 +366,7 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                     </details>
                 )}
             </BookingColumn>
-            <div
-                id="rezerwacja"
-                className="entrance [--from:0_100vh] motion-safe:animate-[slide-in_0.6s_var(--ease-settle)_backwards]"
-            >
+            <div id="rezerwacja" className={slideIn}>
                 <BookingColumn className={isConfirmed ? '' : 'pb-section'}>
                     <form
                         ref={form}
@@ -383,22 +384,24 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                         <VisitTimeChoice visitTime={visitTime} section={timeSection} />
                     </form>
                 </BookingColumn>
-                <BookingBand isHidden={!isConfirmed}>
-                    <SignIn session={session} texts={t('signIn', { returnObjects: true })}>
-                        {start !== undefined && (
-                            <VisitDetails
-                                requestKey={requestKey}
-                                selection={selection}
-                                start={start}
-                                details={details}
-                                onDetailsChange={setDetails}
-                                onTimeTaken={askForAnotherTime}
-                                onSessionEnded={session.expire}
-                                onSent={onSent}
-                            />
-                        )}
-                    </SignIn>
-                </BookingBand>
+                <div hidden={!isConfirmed} className={slideIn}>
+                    <BookingBand>
+                        <SignIn session={session} texts={t('signIn', { returnObjects: true })}>
+                            {start !== undefined && (
+                                <VisitDetails
+                                    requestKey={requestKey}
+                                    selection={selection}
+                                    start={start}
+                                    details={details}
+                                    onDetailsChange={setDetails}
+                                    onTimeTaken={askForAnotherTime}
+                                    onSessionEnded={session.expire}
+                                    onSent={onSent}
+                                />
+                            )}
+                        </SignIn>
+                    </BookingBand>
+                </div>
                 {!isConfirmed && (
                     <BookingSummary
                         selection={selection}
