@@ -21,6 +21,8 @@ const routes = rootRoute('__root.tsx', [
     route('/api/status', 'api/status.ts'),
     route('/api/free-times', 'api/free-times.ts'),
     route('/api/visit-requests', 'api/visit-requests.ts'),
+    route('/api/visit-photos', 'api/visit-photos.ts'),
+    route('/api/visit-photos/$id', 'api/visit-photo.ts'),
     route('/api/sign-in-code', 'api/sign-in-code.ts'),
     route('/api/sign-in', 'api/sign-in.ts'),
     route('/api/sign-out', 'api/sign-out.ts'),
@@ -88,6 +90,8 @@ export default defineConfig(({ mode }) => ({
                 test: {
                     name: 'server',
                     environment: 'node',
+                    // These tests use a real database, which is slow on GitHub's machines.
+                    testTimeout: 15_000,
                     setupFiles: './src/test/answerBotChecks.ts',
                     include: serverTests,
                     env: loadEnv(mode, process.cwd(), 'SUPABASE_'),

@@ -8,10 +8,18 @@ import {
     signInCodePath,
     signInPath,
     signOutPath,
+    visitPhotosPath,
     visitRequestPath,
 } from '../../data/links.ts'
 import { fakeTurnstile } from '../../test/fakeTurnstile.ts'
 import { renderAt } from '../../test/renderAt.tsx'
+
+vi.mock('../../lib/shrinkPhoto.ts', () => ({
+    shrinkPhoto: async (file: File) => {
+        if (file.name === 'broken.jpg') throw new Error()
+        return file
+    },
+}))
 
 const email = 'ania@example.com'
 const eight = '2027-01-29T07:00:00.000Z'
@@ -35,6 +43,7 @@ const accepted = async () => Response.json({ visit: requested })
 
 let freeStarts: string[]
 const send = vi.fn<() => Promise<Response>>()
+const upload = vi.fn<() => Promise<Response>>()
 const server = vi.fn<typeof fetch>()
 
 const sentRequests = () =>
@@ -75,12 +84,25 @@ beforeEach(() => {
     fakeTurnstile()
     freeStarts = [eight, noon]
     send.mockReset().mockImplementation(accepted)
-    server.mockReset().mockImplementation(async (input) => {
+    let photoCount = 0
+    upload.mockReset().mockImplementation(async () => Response.json({}))
+    URL.createObjectURL = () => 'blob:preview'
+    URL.revokeObjectURL = () => {}
+    server.mockReset().mockImplementation(async (input, init) => {
         const path = String(input)
         if (path.startsWith(freeTimesPath)) return Response.json({ starts: freeStarts })
         if (path === sessionPath) return Response.json({ email })
         if (path === signInCodePath) return new Response(null, { status: 204 })
         if (path === signInPath) return Response.json({ email })
+        if (path === visitPhotosPath) {
+            const { count } = JSON.parse(String(init!.body))
+            const links = Array.from({ length: count }, () => {
+                const id = `photo-${++photoCount}`
+                return { id, uploadUrl: `https://storage.test/${id}` }
+            })
+            return Response.json({ links })
+        }
+        if (path.startsWith('https://storage.test/')) return upload()
         if (path === signOutPath) return new Response(null, { status: 204 })
         return send()
     })
@@ -107,6 +129,7 @@ it('sends the request with the keyboard and says that it still has to be confirm
             selection: { styling: 'refill', length: 'M', simple: 3 },
             start: eight,
             details: { name: 'Ania Testowa', phone: '512 345 678', message: 'Proszę o róż.' },
+            photos: [],
             language: 'pl',
         },
     ])
@@ -296,4 +319,81 @@ it('sends once on a double click', async () => {
     expect(sentRequests()).toHaveLength(1)
     answer(await accepted())
     expect(await screen.findByRole('heading', { name: 'Dziękuję za zaufanie' })).toBeVisible()
+})
+
+describe('photos', () => {
+    const photo = (name = 'nails.jpg') => new File([name], name, { type: 'image/jpeg' })
+    const previews = () => screen.queryAllByRole('img', { name: /^Zdjęcie \d$/ })
+    const sentPhotos = () => sentRequests().map(({ photos }) => photos)
+    const pick = (...photos: File[]) =>
+        userEvent.upload(screen.getByLabelText('Dodaj zdjęcia', { selector: 'input' }), photos)
+
+    beforeEach(async () => {
+        await renderAt(refill)
+        await confirmTime('8:00')
+        await fillIn()
+    })
+
+    it('can be added and removed, and leave the phone only with the request', async () => {
+        await pick(photo(), photo(), photo())
+        await vi.waitFor(() => expect(previews()).toHaveLength(3))
+        await press('Usuń zdjęcie 2')
+        expect(previews()).toHaveLength(2)
+        expect(upload).not.toHaveBeenCalled()
+
+        await press('Wyślij prośbę o wizytę')
+        await screen.findByRole('heading', { name: 'Dziękuję za zaufanie' })
+        expect(sentPhotos()).toEqual([['photo-1', 'photo-2']])
+    })
+
+    it('are limited to three, and unreadable ones are explained', async () => {
+        await pick(photo('broken.jpg'))
+        expect(await screen.findByText(/^Nie udało się otworzyć zdjęcia/)).toBeVisible()
+        await pick(photo(), photo(), photo(), photo())
+        expect(await screen.findByText('Możesz dodać najwyżej 3 zdjęcia.')).toBeVisible()
+        await vi.waitFor(() => expect(previews()).toHaveLength(3))
+    })
+
+    it('that failed are sent again without the others, and the form stays', async () => {
+        await pick(photo(), photo())
+        await vi.waitFor(() => expect(previews()).toHaveLength(2))
+        upload.mockRejectedValueOnce(new TypeError())
+        await press('Wyślij prośbę o wizytę')
+        expect(await screen.findByText(/^Zdjęcia się nie wysłały/)).toBeVisible()
+        await expectFilledIn()
+        expect(previews()).toHaveLength(2)
+        expect(sentRequests()).toEqual([])
+
+        await press('Wyślij prośbę o wizytę')
+        await screen.findByRole('heading', { name: 'Dziękuję za zaufanie' })
+        expect(upload).toHaveBeenCalledTimes(3)
+        expect(sentPhotos()).toEqual([['photo-1', 'photo-2']])
+    })
+
+    it('that arrived although the answer was lost are not sent twice', async () => {
+        await pick(photo())
+        await vi.waitFor(() => expect(previews()).toHaveLength(1))
+        upload
+            .mockRejectedValueOnce(new TypeError())
+            .mockImplementationOnce(async () =>
+                Response.json({ code: 'KeyAlreadyExists' }, { status: 400 }),
+            )
+        await press('Wyślij prośbę o wizytę')
+        await screen.findByText(/^Zdjęcia się nie wysłały/)
+        await press('Wyślij prośbę o wizytę')
+        await screen.findByRole('heading', { name: 'Dziękuję za zaufanie' })
+        expect(sentPhotos()).toEqual([['photo-1']])
+    })
+
+    it('that the server no longer has are uploaded again', async () => {
+        await pick(photo())
+        await vi.waitFor(() => expect(previews()).toHaveLength(1))
+        send.mockImplementationOnce(refused(409, 'photosMissing'))
+        await press('Wyślij prośbę o wizytę')
+        await screen.findByText(/^Zdjęcia się nie wysłały/)
+
+        await press('Wyślij prośbę o wizytę')
+        await screen.findByRole('heading', { name: 'Dziękuję za zaufanie' })
+        expect(sentPhotos()).toEqual([['photo-1'], ['photo-2']])
+    })
 })
