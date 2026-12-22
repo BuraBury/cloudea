@@ -3,9 +3,10 @@ import LengthGuide from '../components/LengthGuide.tsx'
 import PrivacyLink from '../components/PrivacyLink.tsx'
 import Price from '../components/Price.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
-import { bookingIsPublic, policyPath } from '../data/links.ts'
+import { policyPath } from '../data/links.ts'
 import { serviceCategories } from '../data/services.ts'
 import { useLocalizedPath } from '../hooks/useLocalizedPath.ts'
+import { isPrivacyLinkShown } from '../lib/privacyLink.ts'
 
 type Category = (typeof serviceCategories)[number]
 
@@ -57,7 +58,7 @@ function DocumentLinks() {
     return (
         <>
             <PolicyLink />
-            {bookingIsPublic && (
+            {isPrivacyLinkShown() && (
                 <>
                     {' · '}
                     <PrivacyLink className="text-link" />
