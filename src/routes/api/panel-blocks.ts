@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { readBody } from '../../lib/answers.server'
+import { readBody, readTime } from '../../lib/answers.server'
 import { minuteMs } from '../../lib/calendarRules.ts'
 import { logError } from '../../lib/errors.server'
 import { panelOnly } from '../../lib/panel.server'
@@ -20,7 +20,7 @@ async function readChange(request: Request): Promise<BlockChange | undefined> {
     if (id !== undefined && !isId(id)) return
     if (change === 'remove' && id !== undefined) return { change: 'remove', id }
 
-    const start = Date.parse(String(startInput))
+    const start = readTime(startInput)
     const note = tidy(noteInput)
     if (change !== 'save' || !isBlockLength(minutes) || note.length > longestNote) return
     if (!(start + minutes * minuteMs > Date.now())) return
@@ -46,10 +46,13 @@ function saving(change: BlockChange) {
 }
 
 async function saveChange(change: BlockChange): Promise<ChangeResult> {
-    const { data, error } = await saving(change).abortSignal(databaseTimeout())
-    if (!error) return data ?? {}
-    logError('A block could not be changed', error)
-    return { problem: 'unavailable' }
+    try {
+        const { data } = await saving(change).abortSignal(databaseTimeout()).throwOnError()
+        return data ?? {}
+    } catch (error) {
+        logError('A block could not be changed', error)
+        return { problem: 'unavailable' }
+    }
 }
 
 export const Route = createFileRoute('/api/panel/blocks')({

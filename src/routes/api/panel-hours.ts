@@ -48,10 +48,13 @@ function saving({ from, to, hours }: HoursChange) {
 }
 
 async function saveChange(change: HoursChange): Promise<ChangeResult> {
-    const { error } = await saving(change).abortSignal(databaseTimeout())
-    if (!error) return {}
-    logError('The opening hours could not be changed', error)
-    return { problem: 'unavailable' }
+    try {
+        await saving(change).abortSignal(databaseTimeout()).throwOnError()
+        return {}
+    } catch (error) {
+        logError('The opening hours could not be changed', error)
+        return { problem: 'unavailable' }
+    }
 }
 
 export const Route = createFileRoute('/api/panel/hours')({

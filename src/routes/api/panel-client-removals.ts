@@ -10,15 +10,17 @@ import { removeForgottenPhotos } from '../../lib/photos.server'
 import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server'
 
 async function removeClient(id: number): Promise<ChangeResult> {
-    const { data, error } = await createSupabaseClient()
-        .rpc('remove_client', { client: id, removed_at: new Date().toISOString() })
-        .abortSignal(databaseTimeout())
-    if (!error) {
+    try {
+        const { data } = await createSupabaseClient()
+            .rpc('remove_client', { client: id, removed_at: new Date().toISOString() })
+            .abortSignal(databaseTimeout())
+            .throwOnError()
         waitUntil(removeForgottenPhotos())
         return data
+    } catch (error) {
+        logError('The data of a client could not be removed', error)
+        return { problem: 'unavailable' }
     }
-    logError('The data of a client could not be removed', error)
-    return { problem: 'unavailable' }
 }
 
 export const Route = createFileRoute('/api/panel/client-removals')({
