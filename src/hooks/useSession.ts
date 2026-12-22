@@ -19,9 +19,9 @@ export function useSession() {
             setState({ status: 'loading' })
             setAttempt(attempt + 1)
         },
-        begin: (email: string) => setState({ status: 'signedIn', email }),
-        end: () => setState({ status: 'signedOut' }),
-        expire: () => setState({ status: 'signedOut', hasExpired: true }),
+        begin: (email: string) => setState({ status: 'signedIn', email, after: 'signingIn' }),
+        end: () => setState({ status: 'signedOut', after: 'signingOut' }),
+        expire: () => setState({ status: 'signedOut', after: 'expiry' }),
     }
 }
 

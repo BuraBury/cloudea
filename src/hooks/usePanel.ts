@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { fetchPanel, type PanelAccess, type PanelContent } from '../lib/panel.ts'
-import { withAnswer, type PanelVisit, type RequestAnswer } from '../lib/panelRules.ts'
+import { withAnswer, type PanelVisit, type PanelAnswer } from '../lib/panelRules.ts'
 import type { Session } from './useSession.ts'
 
 type Loaded = { email: string; access: PanelAccess; visits?: PanelVisit[] }
@@ -10,7 +10,7 @@ export function usePanel({ email, expire }: Session) {
     const [attempt, setAttempt] = useState(0)
     const current = loaded?.email === email ? loaded : undefined
     const reload = () => setAttempt((last) => last + 1)
-    const showAnswer = (answer: RequestAnswer) =>
+    const showAnswer = (answer: PanelAnswer) =>
         setLoaded((last) => last?.visits && { ...last, visits: withAnswer(last.visits, answer) })
 
     const receive = useEffectEvent((signedInEmail: string, content: PanelContent) => {

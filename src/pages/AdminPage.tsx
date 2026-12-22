@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+import PanelHeader from '../components/PanelHeader.tsx'
 import PanelVisits from '../components/PanelVisits.tsx'
 import SignIn, { type SignInTexts } from '../components/SignIn.tsx'
 import { usePanel } from '../hooks/usePanel.ts'
@@ -22,21 +24,42 @@ export default function AdminPage() {
     const { access, visits, reload, showAnswer } = usePanel(session)
     const isSignedIn = session.status === 'signedIn'
     const openVisits = isSignedIn ? visits : undefined
+    const main = useRef<HTMLElement>(null)
+
+    useEffect(() => {
+        if (session.after === 'signingIn') main.current?.focus({ preventScroll: true })
+    }, [session.after])
 
     return (
-        <main className="px-gutter py-section">
-            <div className="page-width">
-                <h1 className="text-heading font-medium">{openVisits ? 'Panel' : 'Logowanie'}</h1>
-                <p aria-live="polite" className="leading-snug not-empty:mt-4">
-                    {isSignedIn && access !== 'allowed' && messages[access]}
-                </p>
-                {openVisits && (
-                    <PanelVisits visits={openVisits} onAnswer={showAnswer} onReload={reload} />
-                )}
-                <div className="mt-section">
-                    <SignIn session={session} texts={signInTexts} />
+        <>
+            <PanelHeader session={session} signedInAs={signInTexts.confirmed} />
+            <main ref={main} tabIndex={-1} className="px-gutter py-section outline-hidden">
+                <div className="page-width">
+                    <h1 className="text-heading font-medium max-[22rem]:text-4xl">
+                        {openVisits ? (
+                            <>
+                                Witaj{' '}
+                                <em className="font-script text-[1.25em] leading-none font-normal text-blue not-italic">
+                                    Klaudia
+                                </em>
+                            </>
+                        ) : (
+                            'Logowanie'
+                        )}
+                    </h1>
+                    <p aria-live="polite" className="leading-snug not-empty:mt-4">
+                        {isSignedIn && access !== 'allowed' && messages[access]}
+                    </p>
+                    {openVisits && (
+                        <PanelVisits visits={openVisits} onAnswer={showAnswer} onReload={reload} />
+                    )}
+                    {!isSignedIn && (
+                        <div className="mt-section">
+                            <SignIn session={session} texts={signInTexts} />
+                        </div>
+                    )}
                 </div>
-            </div>
-        </main>
+            </main>
+        </>
     )
 }

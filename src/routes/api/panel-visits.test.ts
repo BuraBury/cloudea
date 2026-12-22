@@ -140,6 +140,17 @@ describe('confirming', () => {
     })
 })
 
+it('remembers which visits are blocked in Booksy', async () => {
+    const [first, second] = [await request(10), await request(13)]
+    await confirm(first.id)
+    await confirm(second.id)
+    expect(await answer({ id: first.id, answer: 'blockedInBooksy' })).toEqual(saved)
+    expect(await visits()).toMatchObject([
+        { id: first.id, inBooksy: true },
+        { id: second.id, inBooksy: false },
+    ])
+})
+
 describe('declining', () => {
     it('frees the time and keeps the message for the client', async () => {
         const { id } = await request(10)
