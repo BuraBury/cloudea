@@ -418,11 +418,17 @@ describe('sending', () => {
     })
 
     it('is only for the panel addresses while booking is hidden, then for everybody', async () => {
+        vi.stubEnv('DEV', false)
         vi.stubEnv('PANEL_EMAILS', newAddress())
         expect(await answerTo(ania, requestFor(onFriday(10)))).toEqual(refused(403, 'notOpen'))
         expect(await savedVisits()).toEqual([])
 
         rules.isPublic = true
+        expect(await answerTo(ania, requestFor(onFriday(10)))).toMatchObject(accepted)
+    })
+
+    it('is open to every address on the development server', async () => {
+        vi.stubEnv('PANEL_EMAILS', newAddress())
         expect(await answerTo(ania, requestFor(onFriday(10)))).toMatchObject(accepted)
     })
 
