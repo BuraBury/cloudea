@@ -681,6 +681,17 @@ describe('the calendar', () => {
         })
     })
 
+    it('says that a visit with a known email goes to that client', async () => {
+        const ola = { id: 7, name: 'Ola', phone: '512345678', email: 'ola@example.com' }
+        answer.mockImplementation(() =>
+            Response.json({ clients: [{ ...ola, hasConfirmedEmail: false }] }),
+        )
+        await openCalendar()
+        await press('Dodaj wizytę')
+        await userEvent.type(await field(emailLabel), 'Ola@example.com')
+        expect(await screen.findByText(/^Ten adres e-mail ma już Ola\./)).toBeVisible()
+    })
+
     it('stops a quick save once when the client is already known', async () => {
         const ola = { id: 7, name: 'Ola', phone: '512345678', email: 'ola@example.com' }
         answer.mockImplementation(() =>
