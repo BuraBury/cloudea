@@ -9,6 +9,8 @@ import {
     signInPath,
     signOutPath,
 } from '../../data/links.ts'
+import { botCheckUrl } from '../../lib/turnstile.server'
+import { answerBotCheck, humanToken } from '../../test/answerBotChecks.ts'
 import { query } from '../../test/localDatabase.ts'
 import {
     browser,
@@ -76,8 +78,8 @@ describe('signing in', () => {
         const unknown = newAddress()
         const client = browser()
         const answersFor = async (email: string) => [
-            await answerOf(await client.post(signInCodePath, { email })),
-            await answerOf(await client.post(signInCodePath, { email })),
+            await answerOf(await client.post(signInCodePath, { email, token: humanToken })),
+            await answerOf(await client.post(signInCodePath, { email, token: humanToken })),
             await answerOf(await client.post(signInPath, { email, code: '12' })),
             await answerOf(
                 await client.post(signInPath, {
@@ -128,6 +130,43 @@ describe('signing in', () => {
             )
         },
     )
+})
+
+describe('the bot check', () => {
+    beforeEach(() => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {})
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+    })
+
+    const askForCode = async (token?: unknown) =>
+        answerOf(await browser().post(signInCodePath, { email: newAddress(), token }))
+
+    it.each([undefined, 5, 'robot'])('sends no code with the token %j', async (token) => {
+        const asked = vi.spyOn(globalThis, 'fetch')
+
+        expect(await askForCode(token)).toEqual(refusal(403, 'notVerified'))
+        expect(asked.mock.calls.filter(([url]) => url !== botCheckUrl)).toEqual([])
+    })
+
+    it('sends no code while Cloudflare does not answer', async () => {
+        const asked = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('offline'))
+
+        expect(await askForCode(humanToken)).toEqual(refusal(403, 'notVerified'))
+        expect(asked).toHaveBeenCalledOnce()
+    })
+
+    it('asks Cloudflare about the visitor with the secret key', async () => {
+        vi.stubEnv('TURNSTILE_SECRET_KEY', 'secret')
+        const asked = vi.spyOn(globalThis, 'fetch')
+        const headers = { 'CF-Connecting-IP': '203.0.113.7' }
+        await browser().post(signInCodePath, { email: newAddress(), token: 'robot' }, { headers })
+
+        expect(JSON.parse(String(asked.mock.lastCall![1]!.body))).toEqual({
+            secret: 'secret',
+            response: 'robot',
+            remoteip: '203.0.113.7',
+        })
+    })
 })
 
 describe('session', () => {
@@ -301,7 +340,7 @@ describe('without a working Supabase', () => {
         const { client, email } = await signedInBrowser()
         vi.stubEnv('SUPABASE_URL', 'http://127.0.0.1:1')
         await expectUnavailable(client)
-        expect((await client.post(signInCodePath, { email })).status).toBe(503)
+        expect((await client.post(signInCodePath, { email, token: humanToken })).status).toBe(503)
 
         vi.unstubAllEnvs()
         expect(await signedInAs(client)).toBe(email)
@@ -331,9 +370,12 @@ describe('without a working Supabase', () => {
         ],
     ])('translates the answer %i %j', async (status, body, ownStatus, problem) => {
         const supabase = vi.spyOn(globalThis, 'fetch')
-        supabase.mockImplementation(async () => Response.json(body, { status }))
+        supabase.mockImplementation(async (input, init) =>
+            input === botCheckUrl ? answerBotCheck(init) : Response.json(body, { status }),
+        )
         const headers = { 'CF-Connecting-IP': '203.0.113.7' }
-        const response = await browser().post(signInCodePath, { email: newAddress() }, { headers })
+        const request = { email: newAddress(), token: humanToken }
+        const response = await browser().post(signInCodePath, request, { headers })
 
         expect(await answerOf(response)).toEqual(refusal(ownStatus, problem))
         const sent = new Headers(supabase.mock.lastCall![1]!.headers)

@@ -10,6 +10,7 @@ import {
     signOutPath,
     visitRequestPath,
 } from '../../data/links.ts'
+import { fakeTurnstile } from '../../test/fakeTurnstile.ts'
 import { renderAt } from '../../test/renderAt.tsx'
 
 const email = 'ania@example.com'
@@ -71,6 +72,7 @@ async function expectFilledIn() {
 }
 
 beforeEach(() => {
+    fakeTurnstile()
     freeStarts = [eight, noon]
     send.mockReset().mockImplementation(accepted)
     server.mockReset().mockImplementation(async (input) => {

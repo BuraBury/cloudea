@@ -71,6 +71,7 @@ A new page needs its address, without `/de`, in both `routes` and `prerenderedPa
 
 - **Panel:** set `PANEL_EMAILS` to the addresses that may open `/admin`, separated by commas. They also get the emails about new requests.
 - **Emails:** sign-in codes arrive in the test inbox at [127.0.0.1:54324](http://127.0.0.1:54324). Emails about visits are sent only with `GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD` set, and then really go out, so book with an address of your own, such as `you+client@gmail.com`.
+- **Bot check:** everywhere except the live site, the form uses Cloudflare's [test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/), which always pass. If no code is sent locally, run `npm run db:start` again to add the test secret.
 
 ## Database
 
@@ -102,6 +103,16 @@ Set these by hand in the dashboard, under **Authentication**. They match `supaba
 3. **Sign In / Providers > Email**: on, with **Confirm email**, codes of `8` digits that expire after `600` seconds, and sign-ups allowed.
 4. **Rate Limits**: `30` emails per hour, and **Enable IP address forwarding** on. Without it, all visitors share the limits meant for one.
 
+### Turnstile
+
+Turnstile keeps bots from requesting sign-in codes. Without its keys, nobody can sign in on the live site.
+
+1. In the Cloudflare dashboard, under **Turnstile**, add a widget in **Managed** mode with the hostname `cloudea-nails.com`, which covers `www` too.
+2. Put its site key in `turnstileSiteKey` in `src/data/links.ts`. It is public.
+3. Run `npx wrangler secret put TURNSTILE_SECRET_KEY` and paste the secret key.
+
+Leave Supabase's own CAPTCHA protection off: a token works only once, and the server already uses it.
+
 ### Previews
 
 A preview runs a branch on Cloudflare with the **test** database. Don't use `wrangler versions upload` for this: its links run with the live site's secrets.
@@ -111,6 +122,7 @@ Set up once, after `npx wrangler login` and `npx supabase login`:
 1. In the Cloudflare dashboard, open the Worker and go to **Settings > Build > Branch control**. Accept Worker Previews if offered, or clear **Enable Preview Builds**. Until then, every pushed branch can get a preview with the live site's secrets. The switch to Worker Previews can't be undone.
 2. Run `npx supabase link` and choose the test project.
 3. For each of `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` and `PANEL_EMAILS`, copy the value and run `pbpaste | tr -d ' ' | npx wrangler preview base-config secret put <name>`. Only previews created afterwards get them.
+4. Run `echo 1x0000000000000000000000000000000AA | npx wrangler preview base-config secret put TURNSTILE_SECRET_KEY`. This public test key lets everyone through, so remove previews you no longer need.
 
 For each preview:
 
