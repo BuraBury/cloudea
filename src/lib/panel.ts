@@ -1,5 +1,6 @@
 import {
     panelBlocksPath,
+    panelClientRemovalsPath,
     panelClientsPath,
     panelTourPath,
     panelHoursPath,
@@ -38,10 +39,17 @@ export const sendAnswer = (answer: PanelAnswer): Promise<AnswerResult> =>
 export const changeVisit = (change: VisitChange): Promise<ChangeResult> =>
     postJson<ChangeResult>(panelVisitChangesPath, change)
 
-export async function findClients(contact: Pick<ClientContact, 'phone' | 'email'>) {
+type SearchedContact = Partial<Pick<ClientContact, 'phone' | 'email'>>
+
+export async function searchClients(contact: SearchedContact) {
     const answer = await postJson<{ clients?: KnownClient[] }>(panelClientsPath, contact)
-    return 'clients' in answer ? (answer.clients ?? []) : []
+    return 'clients' in answer ? answer.clients : undefined
 }
+
+export const findClients = async (contact: SearchedContact) => (await searchClients(contact)) ?? []
+
+export const removeClient = (id: number): Promise<ChangeResult> =>
+    postJson<ChangeResult>(panelClientRemovalsPath, { id })
 
 export const finishTour = () => postJson(panelTourPath)
 

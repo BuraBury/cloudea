@@ -7,6 +7,9 @@ export const upcomingLimit = 2
 
 export const unansweredFor = '12 hours'
 
+// The privacy page promises this.
+export const clientsKeptFor = '12 months'
+
 // On the day before the visit, in salon time.
 export const reminderTime = '08:00'
 

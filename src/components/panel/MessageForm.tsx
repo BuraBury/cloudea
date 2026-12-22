@@ -7,6 +7,7 @@ type Props = {
     question?: ReactNode
     canWrite?: boolean
     submitLabel: string
+    sendingLabel?: string
     backLabel: string
     isSending: boolean
     onSubmit: (message: string) => void
@@ -14,7 +15,8 @@ type Props = {
 }
 
 export default function MessageForm(props: Props) {
-    const { question, canWrite = true, submitLabel, backLabel, isSending, onSubmit, onBack } = props
+    const { question, canWrite = true, submitLabel, sendingLabel = 'Zapisuję…' } = props
+    const { backLabel, isSending, onSubmit, onBack } = props
     const [message, setMessage] = useState('')
     const submit = (event: SubmitEvent) => {
         event.preventDefault()
@@ -36,7 +38,7 @@ export default function MessageForm(props: Props) {
                 />
             )}
             <button type="submit" disabled={isSending} className={wideButton}>
-                {isSending ? 'Zapisuję…' : submitLabel}
+                {isSending ? sendingLabel : submitLabel}
             </button>
             <button
                 type="button"

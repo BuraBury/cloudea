@@ -48,6 +48,7 @@ export const changeProblemStatuses = {
     invalidChange: 400,
     notFound: 409,
     timeTaken: 409,
+    upcomingVisit: 409,
     unavailable: 503,
 } as const
 

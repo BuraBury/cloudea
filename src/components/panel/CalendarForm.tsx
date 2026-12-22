@@ -2,9 +2,10 @@ import { useId, type ReactNode, type RefObject, type SubmitEvent } from 'react'
 import { textButton, wideButton } from '../buttonLooks.ts'
 
 type Props = {
-    title: RefObject<HTMLHeadingElement | null>
+    title?: RefObject<HTMLHeadingElement | null>
     heading: string
     submitLabel: string
+    sendingLabel?: string
     isSending: boolean
     refusal?: ReactNode
     onSubmit: () => void
@@ -13,7 +14,8 @@ type Props = {
 }
 
 export default function CalendarForm(props: Props) {
-    const { title, heading, submitLabel, isSending, refusal, onSubmit, onCancel, children } = props
+    const { title, heading, submitLabel, sendingLabel = 'Zapisuję…', isSending } = props
+    const { refusal, onSubmit, onCancel, children } = props
     const headingId = useId()
 
     const submit = (event: SubmitEvent) => {
@@ -36,7 +38,7 @@ export default function CalendarForm(props: Props) {
                 {refusal}
             </div>
             <button type="submit" disabled={isSending} className={wideButton}>
-                {isSending ? 'Zapisuję…' : submitLabel}
+                {isSending ? sendingLabel : submitLabel}
             </button>
             <button
                 type="button"

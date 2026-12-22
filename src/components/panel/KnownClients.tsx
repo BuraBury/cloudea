@@ -1,5 +1,6 @@
 import { hasEmail, type KnownClient } from '../../lib/panelRules.ts'
-import { secondaryButton, textButton } from '../buttonLooks.ts'
+import { textButton } from '../buttonLooks.ts'
+import ClientChoices from './ClientChoices.tsx'
 
 type Props = {
     clients: KnownClient[]
@@ -34,20 +35,7 @@ export default function KnownClients({ clients, email, chosen, onChoose, onForge
                             ? `Ten adres e-mail ma już ${sameEmail.name}. Wizyta trafi do niej, a wpisane tu imię i telefon zastąpią zapisane.`
                             : 'Masz już klientkę z tym numerem. Wybierz ją albo wypełnij formularz dalej, żeby dodać nową.'}
                     </p>
-                    <ul className="mt-3 grid gap-2">
-                        {clients.map((client) => (
-                            <li key={client.id}>
-                                <button
-                                    type="button"
-                                    onClick={() => onChoose(client)}
-                                    className={`${secondaryButton} w-full py-2 text-left wrap-anywhere`}
-                                >
-                                    <span className="block font-medium">{client.name}</span>
-                                    {[client.phone, client.email].filter(Boolean).join(', ')}
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
+                    <ClientChoices clients={clients} onChoose={onChoose} />
                 </>
             )}
         </div>
