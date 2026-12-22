@@ -1,16 +1,15 @@
-export default function CalendarIcon() {
+export default function BooksyIcon() {
     return (
         <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
+            strokeWidth="1.8"
             strokeLinejoin="round"
-            className="size-6 shrink-0"
+            className="size-6"
         >
-            <path d="M4 5.5h16v15H4zM4 10h16M8 3v5M16 3v5" />
+            <path d="M12.8 5v8.9a3.8 4.2 0 1 1 3.8 4.2C13.2 18.1 10.2 13.8 7 13.8c-1.8 0-2.9 1-3.5 2.4" />
         </svg>
     )
 }

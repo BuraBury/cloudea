@@ -121,6 +121,14 @@ export function estimate(selection: Selection): Estimate | undefined {
     }
 }
 
+export function selectionWith(category: Category, { id, choice }: Service): Selection {
+    if (choice === 'oneInCategory') return { [category.id]: id }
+    const chosen = { [id]: choice === 'count' ? 1 : true }
+    return extras.some((extra) => extra.id === id)
+        ? { styling: 'strengthening', ...chosen }
+        : chosen
+}
+
 export function presetSelection(input: unknown): Selection {
     const selection = parseSelection(input)
     if (!selection) return {}

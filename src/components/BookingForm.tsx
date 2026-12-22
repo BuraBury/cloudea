@@ -26,6 +26,7 @@ import BookingSummary from './BookingSummary.tsx'
 import CountInput from './CountInput.tsx'
 import ChevronIcon from './icons/ChevronIcon.tsx'
 import LengthGuide from './LengthGuide.tsx'
+import PageTitle from './PageTitle.tsx'
 import Price from './Price.tsx'
 import SignIn from './SignIn.tsx'
 import VisitDetails from './VisitDetails.tsx'
@@ -283,13 +284,17 @@ function CategoryChoices({ category, ...form }: FormProps & { category: Category
 
 const [styling, effects, decorations, services, pedicure] = serviceCategories
 
+const slideIn =
+    'entrance [--from:0_100vh] motion-safe:animate-[slide-in_0.6s_var(--ease-settle)_backwards]'
+
 const noDetails: ClientDetails = { name: '', phone: '', message: '' }
 
 type Props = { preset: Selection; session: Session; onSent: (visit: SavedVisit) => void }
 
 export default function BookingForm({ preset, session, onSent }: Props) {
     const { t } = useTranslation()
-    const [selection, setSelection] = useState(preset)
+    const [changedSelection, setSelection] = useState<Selection>()
+    const selection = changedSelection ?? preset
     const visitTime = useVisitTime(selection)
     const totals = estimate(selection)
     const start = totals && visitTime.start
@@ -298,6 +303,7 @@ export default function BookingForm({ preset, session, onSent }: Props) {
     const choice = useConfirmedChoice(requestKey)
     const isConfirmed = choice.isConfirmed && start !== undefined
     const wasConfirmed = useRef(false)
+    const [isTimeTaken, setIsTimeTaken] = useState(false)
     const heading = useRef<HTMLHeadingElement>(null)
     const form = useRef<HTMLFormElement>(null)
     const timeSection = useRef<HTMLFieldSetElement>(null)
@@ -311,16 +317,21 @@ export default function BookingForm({ preset, session, onSent }: Props) {
     }
     const askForAnotherTime = () => {
         visitTime.refuseStart()
+        setIsTimeTaken(true)
         choice.change()
+    }
+    const confirm = () => {
+        setIsTimeTaken(false)
+        choice.confirm()
     }
 
     useEffect(() => {
         if (wasConfirmed.current === isConfirmed) return
         wasConfirmed.current = isConfirmed
-        const target = isConfirmed ? heading.current : timeSection.current
+        const target = !isConfirmed && isTimeTaken ? timeSection.current : heading.current
         target?.scrollIntoView()
         target?.focus({ preventScroll: true })
-    }, [isConfirmed])
+    }, [isConfirmed, isTimeTaken])
 
     const choicesFor = (category: Category) => (
         <CategoryChoices
@@ -333,16 +344,21 @@ export default function BookingForm({ preset, session, onSent }: Props) {
 
     return (
         <>
-            <BookingColumn className={isConfirmed ? 'pb-6' : 'pb-section'}>
-                <h1
+            <BookingColumn className={`overflow-x-clip ${isConfirmed ? 'pb-6' : ''}`}>
+                <PageTitle
+                    key={isConfirmed ? 'details' : 'services'}
                     ref={heading}
                     tabIndex={-1}
-                    className="scroll-mt-32 text-heading font-medium text-balance outline-hidden"
-                >
-                    {t('bookingForm.heading')}
-                </h1>
-                {isConfirmed && totals ? (
-                    <details className="group mt-4 leading-snug">
+                    title={t('bookingForm.heading')}
+                    accent={
+                        !isConfirmed && (
+                            <span className="text-blue">{t('bookingForm.headingAccent')}</span>
+                        )
+                    }
+                    className="scroll-mt-32 text-[clamp(2.5rem,13vw,3.5rem)] outline-hidden md:text-[clamp(3.5rem,8.5vw,6.5rem)]"
+                />
+                {isConfirmed && totals && (
+                    <details className="entrance group mt-4 leading-snug [--from:2rem] motion-safe:animate-[drift_0.8s_ease-out_backwards]">
                         <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-x-2 font-medium [&::-webkit-details-marker]:hidden">
                             {t('bookingForm.chosen')}
                             <ChevronIcon className="transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
@@ -354,45 +370,49 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                             {t('bookingForm.change')}
                         </button>
                     </details>
-                ) : (
-                    <p className="mt-4 leading-relaxed">{t('bookingForm.intro')}</p>
                 )}
-                <form ref={form} hidden={isConfirmed} onSubmit={(event) => event.preventDefault()}>
-                    <div className="grid gap-x-16 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
-                        {choicesFor(styling)}
-                        <div className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1">
-                            {[effects, decorations].map(choicesFor)}
-                        </div>
-                        <div className="min-w-0 lg:row-start-3">{choicesFor(services)}</div>
-                        {choicesFor(pedicure)}
-                    </div>
-                    <VisitTimeChoice visitTime={visitTime} section={timeSection} />
-                </form>
             </BookingColumn>
-            <BookingBand isHidden={!isConfirmed}>
-                <SignIn session={session} texts={t('signIn', { returnObjects: true })}>
-                    {start !== undefined && (
-                        <VisitDetails
-                            requestKey={requestKey}
-                            selection={selection}
-                            start={start}
-                            details={details}
-                            onDetailsChange={setDetails}
-                            onTimeTaken={askForAnotherTime}
-                            onSessionEnded={session.expire}
-                            onSent={onSent}
-                        />
-                    )}
-                </SignIn>
-            </BookingBand>
-            {!isConfirmed && (
-                <BookingSummary
-                    selection={selection}
-                    start={start}
-                    onReset={reset}
-                    onConfirm={canConfirm ? choice.confirm : undefined}
-                />
-            )}
+            <div id="rezerwacja" hidden={isConfirmed} className={isTimeTaken ? undefined : slideIn}>
+                <BookingColumn className="pb-section">
+                    <form ref={form} onSubmit={(event) => event.preventDefault()}>
+                        <div className="grid gap-x-16 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
+                            {choicesFor(styling)}
+                            <div className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+                                {[effects, decorations].map(choicesFor)}
+                            </div>
+                            <div className="min-w-0 lg:row-start-3">{choicesFor(services)}</div>
+                            {choicesFor(pedicure)}
+                        </div>
+                        <VisitTimeChoice visitTime={visitTime} section={timeSection} />
+                    </form>
+                </BookingColumn>
+                {!isConfirmed && (
+                    <BookingSummary
+                        selection={selection}
+                        start={start}
+                        onReset={reset}
+                        onConfirm={canConfirm ? confirm : undefined}
+                    />
+                )}
+            </div>
+            <div hidden={!isConfirmed} className={slideIn}>
+                <BookingBand>
+                    <SignIn session={session} texts={t('signIn', { returnObjects: true })}>
+                        {start !== undefined && (
+                            <VisitDetails
+                                requestKey={requestKey}
+                                selection={selection}
+                                start={start}
+                                details={details}
+                                onDetailsChange={setDetails}
+                                onTimeTaken={askForAnotherTime}
+                                onSessionEnded={session.expire}
+                                onSent={onSent}
+                            />
+                        )}
+                    </SignIn>
+                </BookingBand>
+            </div>
         </>
     )
 }

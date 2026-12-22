@@ -14,9 +14,8 @@ function Booking({ onSent }: { onSent: (visit: SavedVisit) => void }) {
     const session = useSession()
 
     return (
-        // The prerendered page knows no preset, so the form starts over with it.
         <BookingForm
-            key={String(hydrated)}
+            // The prerendered page knows no preset.
             preset={hydrated ? presetSelection(search) : {}}
             session={session}
             onSent={onSent}
@@ -33,8 +32,8 @@ export default function BookingPage() {
 
     return (
         <>
-            <Header />
-            <main className="pt-32 pb-section">
+            <Header hasBookingLink={false} />
+            <main className="sliding-page pt-32 pb-section">
                 {visit ? <VisitSent visit={visit} /> : <Booking onSent={finish} />}
             </main>
         </>

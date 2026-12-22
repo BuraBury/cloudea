@@ -2,7 +2,7 @@
     "meta": {
         "home": {
             "title": "Cloudea Nail Studio",
-            "description": "Stylizacja paznokci: stylizacja żelowa, zdobienia, manicure i pedicure. Zobacz cennik i galerię, umów wizytę przez Booksy."
+            "description": "Stylizacja paznokci: stylizacja żelowa, zdobienia, manicure i pedicure. Zobacz cennik i galerię, a potem umów wizytę online."
         },
         "care": {
             "title": "Nail care | Cloudea Nail Studio",
@@ -31,14 +31,12 @@
     "booking": {
         "heading": "Umów wizytę",
         "booksy": "Zarezerwuj na Booksy",
-        "booksyHint": "Wybierz wolny termin online",
         "whatsapp": "Napisz na WhatsApp",
-        "whatsappHint": "Zapytaj i ustal termin",
         "whatsappMessage": "Dzień dobry, chcę umówić wizytę."
     },
     "bookingForm": {
         "heading": "Umów wizytę",
-        "intro": "Wybierz usługi, a pokażę Ci orientacyjną cenę i czas wizyty.",
+        "headingAccent": "Wybierz usługi",
         "none": {
             "styling": "Bez stylizacji",
             "pedicure": "Bez pedicure"

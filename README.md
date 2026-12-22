@@ -17,7 +17,7 @@
 
 - **Mother-of-pearl background** animated in WebGL, still for visitors who prefer reduced motion
 - **Prerendered pages** that show up before any JavaScript runs, in Polish and in German under `/de`
-- **Prices, gallery and salon policy** on the site, booking on Booksy or WhatsApp
+- **Prices, gallery, salon policy and online booking** on the site, with links to Booksy and WhatsApp
 
 Built with React, TypeScript, [TanStack Start](https://tanstack.com/start) and Tailwind CSS. Runs on Cloudflare Workers.
 
