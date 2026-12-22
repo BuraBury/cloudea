@@ -2,7 +2,9 @@ import { randomBytes, randomInt } from 'node:crypto'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
     panelBlocksPath,
+    panelClientRemovalsPath,
     panelClientsPath,
+    sessionPath,
     panelVisitChangesPath,
     panelVisitsPath,
     visitRequestPath,
@@ -269,6 +271,32 @@ describe('the clients of visits', () => {
         }
         expect(mail.sent).toMatchObject([{ to: [email] }, { to: [email] }])
         expect((await visits()).map((visit) => visit.email)).toEqual([email, email, email])
+    })
+
+    it('can be removed on request, but not before an upcoming visit is cancelled', async () => {
+        const { client, email } = await signedInBrowser()
+        await requestVisit(8, client)
+        const [ania] = await linkedClients()
+        await add(11, { name: 'Ewa', email: `ewa-${randomBytes(4).toString('hex')}@example.com` })
+        const remove = async () => {
+            const response = await klaudia.post(panelClientRemovalsPath, { id: ania })
+            return { status: response.status, ...(await response.json<ChangeResult>()) }
+        }
+
+        expect(await remove()).toEqual({ status: 409, problem: 'upcomingVisit' })
+        expect(await find({ email })).toHaveLength(1)
+
+        vi.setSystemTime(friday + dayMs)
+        expect(await remove()).toEqual(saved)
+        expect(await remove()).toEqual(saved)
+        expect(await find({ email })).toEqual([])
+        expect(await linkedClients()).toEqual([null, expect.any(Number)])
+        expect(await (await client.get(sessionPath)).json()).toEqual({ email: null })
+    })
+
+    it('are removed only by the panel', async () => {
+        expect((await ania.post(panelClientRemovalsPath, { id: 1 })).status).toBe(403)
+        expect((await browser().post(panelClientRemovalsPath, { id: 1 })).status).toBe(401)
     })
 
     it('are not shown to a client', async () => {

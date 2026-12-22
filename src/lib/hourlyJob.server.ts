@@ -1,7 +1,7 @@
 import { salonTimeZone } from './calendarRules.ts'
 import { createSupabaseClient, databaseTimeout, errorCause, type Supabase } from './supabase.server'
 import { sendWaitingEmail } from './visitEmails.server'
-import { reminderTime, unansweredFor } from './visitRules.ts'
+import { clientsKeptFor, reminderTime, unansweredFor } from './visitRules.ts'
 
 type Work = { waiting: number[]; lost: { id: number; kind: string }[] }
 
@@ -22,10 +22,25 @@ async function findWork(supabase: Supabase): Promise<Work> {
     return data
 }
 
+async function removeOldClients(supabase: Supabase) {
+    try {
+        await supabase
+            .rpc('remove_old_clients', {
+                seen_at: new Date().toISOString(),
+                kept_for: clientsKeptFor,
+            })
+            .abortSignal(databaseTimeout())
+            .throwOnError()
+    } catch (error) {
+        console.error('Old client data could not be removed', errorCause(error))
+    }
+}
+
 export async function runHourlyJob() {
     try {
         // One client for all, because creating it takes a good part of the CPU time.
         const supabase = createSupabaseClient()
+        await removeOldClients(supabase)
         const { waiting, lost } = await findWork(supabase)
         for (const { id, kind } of lost) {
             console.error(`Email ${id} (${kind}) may not have arrived and is not sent again`)

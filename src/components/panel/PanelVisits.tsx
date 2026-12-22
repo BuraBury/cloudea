@@ -20,6 +20,7 @@ import PanelActions from './PanelActions.tsx'
 import PanelCalendarTab, { type OpenForm } from './PanelCalendarTab.tsx'
 import PanelMonth from './PanelMonth.tsx'
 import PanelRequest from './PanelRequest.tsx'
+import RemoveClient from './RemoveClient.tsx'
 import PanelTabs, { type PanelTab } from './PanelTabs.tsx'
 
 const noteTexts = {
@@ -36,6 +37,7 @@ const noteTexts = {
     added: 'Wizyta dodana. Zablokuj teraz ten czas w Booksy.',
     moved: 'Wizyta przeniesiona. Zwolnij w Booksy stary termin i zablokuj nowy.',
     cancelled: 'Wizyta odwołana. Zwolnij ten termin także w Booksy.',
+    clientRemoved: 'Dane klientki są usunięte.',
     notCancelled: 'Nie wiadomo, czy wizyta została odwołana. Sprawdź kalendarz i spróbuj ponownie.',
 }
 
@@ -229,6 +231,9 @@ export default function PanelVisits({ ref, calendar, onAnswer, onReload }: Props
                     )}
                 </div>
                 <PanelTabs tabs={tabs} selected={tab} onSelect={openTab} />
+                <div className="mt-10">
+                    <RemoveClient onRemoved={() => showOutcome('clientRemoved')} />
+                </div>
             </div>
             {isWide && month}
         </div>
