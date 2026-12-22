@@ -2,6 +2,7 @@ import { useDayFormat } from '../hooks/useDateFormat.ts'
 import { useVisitPeriod } from '../hooks/useVisitPeriod.ts'
 import { salonDay } from '../lib/calendarRules.ts'
 import type { PanelVisit } from '../lib/panelRules.ts'
+import CheckIcon from './icons/CheckIcon.tsx'
 import ChevronIcon from './icons/ChevronIcon.tsx'
 import PanelVisitRows from './PanelVisitRows.tsx'
 
@@ -11,7 +12,7 @@ function WaitingVisit({ visit }: { visit: PanelVisit }) {
     return (
         <p className="py-3 leading-snug">
             {hours} <span className="wrap-anywhere">{visit.name}</span>
-            <span className="block">czeka na odpowiedź</span>
+            <span className="block text-red">czeka na odpowiedź</span>
         </p>
     )
 }
@@ -24,6 +25,8 @@ function ConfirmedVisit({ visit }: { visit: PanelVisit }) {
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 leading-snug [&::-webkit-details-marker]:hidden">
                 <span>
                     {hours} <span className="font-medium wrap-anywhere">{visit.name}</span>
+                    <CheckIcon className="ml-2 inline align-text-bottom text-green" />
+                    <span className="sr-only">, potwierdzona</span>
                 </span>
                 <ChevronIcon className="shrink-0 transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
             </summary>
