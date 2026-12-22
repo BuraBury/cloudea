@@ -170,7 +170,7 @@ describe('requests', () => {
         expect(await screen.findByText('Nie ma nowych próśb.')).toBeVisible()
 
         await press('Pokaż listę')
-        expect(screen.getByRole('tab', { name: 'Zablokuj w Booksy (1)' })).toHaveFocus()
+        expect(screen.getByRole('tab', { name: 'Zablokuj w Booksy\u00a0(1)' })).toHaveFocus()
         expect(screen.getByRole('tabpanel')).toHaveTextContent(
             'Aniapiątek, 29 stycznia, 8:00–11:00',
         )
@@ -218,7 +218,7 @@ describe('requests', () => {
             throw new TypeError()
         })
         await press('Potwierdź wizytę')
-        expect(await openTab('Zablokuj w Booksy (1)')).toHaveTextContent(
+        expect(await openTab('Zablokuj w Booksy\u00a0(1)')).toHaveTextContent(
             'Aniapiątek, 29 stycznia, 8:00–10:30',
         )
     })
@@ -227,7 +227,7 @@ describe('requests', () => {
         answers.set(sessionPath, signedIn)
         answers.set(panelVisitsPath, listOf({ ...ania, status: 'confirmed', expiresAt: null }))
         await renderAt('/admin')
-        await openTab('Zablokuj w Booksy (1)')
+        await openTab('Zablokuj w Booksy\u00a0(1)')
 
         answer.mockImplementationOnce(() =>
             Response.json({ problem: 'unavailable' }, { status: 503 }),
@@ -245,7 +245,7 @@ describe('requests', () => {
         await openRequest(ania)
         await press('Odrzuć')
         await userEvent.keyboard('Urlop')
-        await userEvent.click(screen.getByRole('tab', { name: 'Do odpowiedzi (1)' }))
+        await userEvent.click(screen.getByRole('tab', { name: 'Do odpowiedzi\u00a0(1)' }))
         await userEvent.keyboard('{ArrowLeft}')
         expect(screen.getByRole('tab', { name: 'Kalendarz' })).toHaveFocus()
         expect(screen.getByRole('tabpanel')).toHaveTextContent('czeka na odpowiedź')
@@ -258,7 +258,7 @@ describe('requests', () => {
         answers.set(panelVisitsPath, empty(503))
         await press('Potwierdź wizytę')
         expect(await screen.findByText(/^Nie udało się wczytać panelu/)).toBeVisible()
-        expect(screen.getByRole('tab', { name: 'Zablokuj w Booksy (1)' })).toBeVisible()
+        expect(screen.getByRole('tab', { name: 'Zablokuj w Booksy\u00a0(1)' })).toBeVisible()
         expect(cards()).toEqual([])
     })
 
