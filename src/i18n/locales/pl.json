@@ -153,10 +153,20 @@
         "declined": {
             "subject": "Nie mogę przyjąć wizyty: {{start}}",
             "heading": "Nie mogę przyjąć wizyty",
-            "text": "Cześć! Niestety nie mogę Cię przyjąć w tym terminie, więc ta wizyta się nie odbędzie.",
-            "message": "Wiadomość ode mnie",
-            "chooseAgain": "Wybierz inny termin"
+            "text": "Cześć! Niestety nie mogę Cię przyjąć w tym terminie, więc ta wizyta się nie odbędzie."
         },
+        "moved": {
+            "subject": "Nowy termin wizyty: {{start}}",
+            "heading": "Nowy termin wizyty",
+            "text": "Cześć! Twoja wizyta ma nowy termin. Jeśli Ci nie pasuje, daj mi znać."
+        },
+        "cancelled": {
+            "subject": "Wizyta odwołana: {{start}}",
+            "heading": "Wizyta odwołana",
+            "text": "Cześć! Twoja wizyta w tym terminie jest odwołana i się nie odbędzie."
+        },
+        "message": "Wiadomość ode mnie",
+        "chooseAgain": "Wybierz inny termin",
         "cancel": "Chcesz odwołać wizytę? Daj mi znać najpóźniej 24 godziny przed terminem.",
         "contact": "Odpowiedz na tę wiadomość albo napisz do mnie na WhatsApp."
     },

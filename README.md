@@ -81,7 +81,7 @@ Whoever reads the calendar must ignore requests past `expires_at`, because nothi
 
 ## Emails
 
-The database functions that save a request or an answer also record its emails in `visit_emails`, and the server sends them afterwards. A row without `claimed_at` waits for a retry. One with an old `claimed_at` but no `sent_at` may have arrived, so don't resend it blindly.
+The database functions that save a request, an answer or a changed visit also record its emails in `visit_emails`, and the server sends them afterwards. A row without `claimed_at` waits for a retry. One with an old `claimed_at` but no `sent_at` may have arrived, so don't resend it blindly.
 
 ## Online setup
 

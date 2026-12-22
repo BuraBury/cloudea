@@ -5,8 +5,8 @@ import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { sendAnswer } from '../../lib/panel.ts'
 import type { AnswerResult, PanelVisit, RequestAnswer } from '../../lib/panelRules.ts'
 import { textButton, wideButton } from '../buttonLooks.ts'
-import DeclineForm from './DeclineForm.tsx'
 import ChevronIcon from '../icons/ChevronIcon.tsx'
+import MessageForm from './MessageForm.tsx'
 import PanelVisitRows from './PanelVisitRows.tsx'
 import VisitLengthInput from './VisitLengthInput.tsx'
 
@@ -68,12 +68,14 @@ export default function PanelRequest({ request, now, onAnswered }: Props) {
             <div className="grid gap-6 pt-2 pb-6">
                 <PanelVisitRows visit={request} />
                 {isDeclining ? (
-                    <DeclineForm
+                    <MessageForm
+                        submitLabel="Odrzuć prośbę"
+                        backLabel="Anuluj"
                         isSending={isSending}
-                        onDecline={(message) =>
+                        onSubmit={(message) =>
                             void send({ id: request.id, answer: 'decline', message })
                         }
-                        onCancel={() => setIsDeclining(false)}
+                        onBack={() => setIsDeclining(false)}
                     />
                 ) : (
                     <div className="grid gap-4">

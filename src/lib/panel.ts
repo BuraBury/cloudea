@@ -1,6 +1,11 @@
-import { panelBlocksPath, panelHoursPath, panelVisitsPath } from '../data/links.ts'
+import {
+    panelBlocksPath,
+    panelHoursPath,
+    panelVisitChangesPath,
+    panelVisitsPath,
+} from '../data/links.ts'
 import type { BlockChange, ChangeResult, HoursChange, PanelCalendar } from './panelCalendar.ts'
-import type { AnswerResult, PanelAnswer } from './panelRules.ts'
+import type { AnswerResult, PanelAnswer, VisitChange } from './panelRules.ts'
 import { get, postJson } from './requests.ts'
 
 export type PanelAccess = 'allowed' | 'refused' | 'failed'
@@ -21,6 +26,9 @@ export async function fetchPanel(signal: AbortSignal): Promise<PanelContent> {
 
 export const sendAnswer = (answer: PanelAnswer): Promise<AnswerResult> =>
     postJson<AnswerResult>(panelVisitsPath, answer)
+
+export const changeVisit = (change: VisitChange): Promise<ChangeResult> =>
+    postJson<ChangeResult>(panelVisitChangesPath, change)
 
 export const changeBlock = (change: BlockChange): Promise<ChangeResult> =>
     postJson<ChangeResult>(panelBlocksPath, change)
