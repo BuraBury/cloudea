@@ -1,5 +1,5 @@
-import { actionButtonId, type PanelAction } from '../../lib/panelRules.ts'
 import Button from '../Button.tsx'
+import { actionButtonId, type PanelAction } from './panelElements.ts'
 
 const actions: { id: PanelAction; label: string }[] = [
     { id: 'visit', label: 'Dodaj wizytę' },

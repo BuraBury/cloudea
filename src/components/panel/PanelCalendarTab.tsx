@@ -4,27 +4,14 @@ import { usualHours } from '../../lib/calendarRules.ts'
 import { showAndFocus } from '../../lib/focus.ts'
 import { changeBlock, changeVisit } from '../../lib/panel.ts'
 import { panelDays, type PanelBlock, type PanelCalendar } from '../../lib/panelCalendar.ts'
-import {
-    actionButtonId,
-    daySummaryId,
-    type PanelAction,
-    type PanelVisit,
-} from '../../lib/panelRules.ts'
+import type { PanelVisit } from '../../lib/panelRules.ts'
 import AddVisitForm from './AddVisitForm.tsx'
 import BlockForm from './BlockForm.tsx'
 import HoursForm from './HoursForm.tsx'
 import MoveVisitForm from './MoveVisitForm.tsx'
 import PanelDays from './PanelDays.tsx'
-
-export type CalendarOutcome =
-    | 'blocked'
-    | 'unblocked'
-    | 'notUnblocked'
-    | 'hoursChanged'
-    | 'added'
-    | 'moved'
-    | 'cancelled'
-    | 'notCancelled'
+import { actionButtonId, daySummaryId, type PanelAction } from './panelElements.ts'
+import type { NoteKind } from './panelNotes.ts'
 
 export type OpenForm =
     | { kind: PanelAction; day: number; block?: PanelBlock }
@@ -40,7 +27,7 @@ type Props = {
     month?: ReactNode
     form?: OpenForm
     setForm: Dispatch<SetStateAction<OpenForm | undefined>>
-    onOutcome: (outcome: CalendarOutcome, oldVisit?: PanelVisit) => void
+    onOutcome: (outcome: NoteKind, oldVisit?: PanelVisit) => void
     onReload: () => void
 }
 
@@ -68,7 +55,7 @@ export default function PanelCalendarTab(props: Props) {
     }
     const closeFormOf = (id: number) =>
         setForm((open) => (open && changedEntry(open)?.id === id ? undefined : open))
-    const finish = (outcome: CalendarOutcome, oldVisit?: PanelVisit) => {
+    const finish = (outcome: NoteKind, oldVisit?: PanelVisit) => {
         setForm(undefined)
         onReload()
         onOutcome(outcome, oldVisit)

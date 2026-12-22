@@ -10,6 +10,7 @@ import {
     type PanelDay,
 } from '../../lib/panelCalendar.ts'
 import MonthGrid from '../MonthGrid.tsx'
+import { monthId } from './panelElements.ts'
 
 const summaryOf = ({ visits, blocks, change }: PanelDay) =>
     [
@@ -63,12 +64,19 @@ export default function PanelMonth({ calendar, onPick }: Props) {
     }
 
     return (
-        <MonthGrid
-            month={month}
-            firstDay={salonDay(now)}
-            lastDay={Math.max(bookableDays(now).end, ...days.map(({ day }) => day))}
-            onMonthChange={setMonth}
-            renderDay={renderDay}
-        />
+        <section
+            id={monthId}
+            aria-label="Miesiąc"
+            tabIndex={-1}
+            className="max-w-sm scroll-mt-28 self-start outline-hidden max-lg:mt-4 max-lg:mb-4 lg:sticky lg:top-28"
+        >
+            <MonthGrid
+                month={month}
+                firstDay={salonDay(now)}
+                lastDay={Math.max(bookableDays(now).end, ...days.map(({ day }) => day))}
+                onMonthChange={setMonth}
+                renderDay={renderDay}
+            />
+        </section>
     )
 }
