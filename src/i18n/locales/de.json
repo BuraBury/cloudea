@@ -36,7 +36,7 @@
     },
     "bookingForm": {
         "heading": "Termin buchen",
-        "intro": "Wähle deine Leistungen und ich zeige dir den voraussichtlichen Preis und die Dauer.",
+        "headingAccent": "Leistungen wählen",
         "none": {
             "styling": "Keine Modellage",
             "pedicure": "Keine Pediküre"

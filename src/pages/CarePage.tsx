@@ -4,6 +4,7 @@ import BackToTop from '../components/BackToTop.tsx'
 import GrowthDiagram from '../components/GrowthDiagram.tsx'
 import Header from '../components/Header.tsx'
 import HeaderLookArea from '../components/HeaderLookArea.tsx'
+import PageTitle from '../components/PageTitle.tsx'
 import PearlBackground from '../components/PearlBackground.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
 import Contact from '../sections/Contact.tsx'
@@ -27,17 +28,11 @@ function Intro() {
     return (
         <div className="shrink-0 overflow-x-clip px-gutter pt-44 pb-10 text-dark-brown md:pt-[clamp(7rem,30svh-5.5rem,14rem)]">
             <div className="page-width">
-                <h1 className="text-[clamp(3.5rem,8.5vw,6.5rem)] leading-none font-medium md:ml-[50%]">
-                    <span
-                        lang="en"
-                        className="entrance block [--from:-2rem] motion-safe:animate-[drift_0.8s_ease-out_backwards]"
-                    >
-                        {t('care.heading')}
-                    </span>{' '}
-                    <em className="entrance block font-script text-[0.75em] leading-tight font-normal not-italic [--from:2rem] motion-safe:animate-[drift_0.8s_ease-out_backwards]">
-                        {t('care.headingAccent')}
-                    </em>
-                </h1>
+                <PageTitle
+                    title={<span lang="en">{t('care.heading')}</span>}
+                    accent={t('care.headingAccent')}
+                    className="text-[clamp(3.5rem,8.5vw,6.5rem)] md:ml-[50%]"
+                />
             </div>
         </div>
     )
@@ -171,7 +166,7 @@ export default function CarePage() {
     return (
         <>
             <Header />
-            <main className="care-page relative">
+            <main className="sliding-page relative">
                 <div className="md:flex md:max-h-[max(100svh,41rem)] md:flex-col">
                     <Intro />
                     <Habits />

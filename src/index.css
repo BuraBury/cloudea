@@ -97,7 +97,7 @@
         @apply text-brown/80 underline underline-offset-4 transition-colors duration-300 hover:text-brown;
     }
 
-    /* An image can't read --color-brown, so its colour is repeated in both images. */
+    /* An image can't read --color-blue, so its colour is repeated in both images. */
     .cross-checkbox,
     .liquid-radio {
         @apply appearance-none border border-brown/60 bg-white checked:border-brown forced-colors:appearance-auto;
@@ -107,13 +107,13 @@
         @apply rounded-xs;
 
         &:checked {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath stroke='%23352820' stroke-width='2' stroke-linecap='round' d='M4.5 4.5 13.5 13.5M13.5 4.5 4.5 13.5'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath stroke='%23879ead' stroke-width='2' stroke-linecap='round' d='M4.5 4.5 13.5 13.5M13.5 4.5 4.5 13.5'/%3E%3C/svg%3E");
         }
     }
 
     .liquid-radio {
         @apply rounded-full;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30'%3E%3Cpath fill='%23352820' d='M0 2H20V25Q15 29 10 25T0 25Z'/%3E%3C/svg%3E");
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30'%3E%3Cpath fill='%23879ead' d='M0 2H20V25Q15 29 10 25T0 25Z'/%3E%3C/svg%3E");
         background-position: 0 -30px;
         background-size: 20px 30px;
         background-repeat: repeat-x;
@@ -268,11 +268,11 @@
         animation: 0.3s ease-out 0.1s both fade;
     }
 
-    ::view-transition-new(care-page) {
+    ::view-transition-new(sliding-page) {
         animation: 0.15s ease-out both fade;
     }
 
-    ::view-transition-old(care-page) {
+    ::view-transition-old(sliding-page) {
         animation: 0.4s cubic-bezier(0.4, 0, 0.9, 0.6) both slide-down;
     }
 
@@ -281,7 +281,7 @@
         animation: none;
     }
 
-    ::view-transition-group(care-page) {
+    ::view-transition-group(sliding-page) {
         z-index: 1;
     }
 
@@ -289,11 +289,11 @@
         z-index: 2;
     }
 
-    :root:has(.care-page) {
-        view-transition-name: care-page;
+    :root:has(.sliding-page) {
+        view-transition-name: sliding-page;
 
         /* Safari waits for these two to end even though neither is on screen. */
-        &::view-transition-old(care-page),
+        &::view-transition-old(sliding-page),
         &::view-transition-new(root) {
             animation: none;
         }
