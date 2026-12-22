@@ -13,7 +13,6 @@ import type { KnownClient } from '../../lib/panelRules.ts'
 import { finishBackgroundWork } from '../../test/backgroundWork.ts'
 import { query, removeEntries } from '../../test/localDatabase.ts'
 import { browser, removeClients, signedInBrowser, type Browser } from '../../test/serverBrowser.ts'
-import { randomYearFor } from '../../test/testYears.ts'
 
 const mail = vi.hoisted(() => ({ sent: [] as Email[], works: true }))
 
@@ -28,7 +27,8 @@ const hourMs = 60 * 60 * 1000
 const dayMs = 24 * hourMs
 const email = 'ola@example.com'
 
-const firstYear = randomYearFor('panel-visit-changes')
+// A random far year keeps test runs that share the database out of each other's way.
+const firstYear = randomInt(2100, 8900)
 let year = firstYear
 let friday: number
 let monday: number
