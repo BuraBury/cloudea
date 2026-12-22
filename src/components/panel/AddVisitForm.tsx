@@ -10,6 +10,7 @@ import { changeVisit } from '../../lib/panel.ts'
 import { suggestedRange, usualBlock, type ChangeResult } from '../../lib/panelCalendar.ts'
 import {
     findInvalidClientFields,
+    hasEmail,
     tidyClient,
     type ClientContact,
     type ContactField,
@@ -126,7 +127,8 @@ export default function AddVisitForm({ title, day, hours, onSaved, onFailed, onC
         }
 
         setIsSending(true)
-        if (!chosenClient && (await findUnseen()).length > 0) {
+        const unseen = chosenClient ? [] : await findUnseen()
+        if (unseen.length > 0 && !unseen.some((known) => hasEmail(known, client.email))) {
             setIsSending(false)
             return setMistake(
                 'Masz już taką klientkę. Wybierz ją z listy albo zapisz jeszcze raz, żeby dodać nową.',
@@ -185,6 +187,7 @@ export default function AddVisitForm({ title, day, hours, onSaved, onFailed, onC
                 ))}
                 <KnownClients
                     clients={knownClients}
+                    email={client.email}
                     chosen={chosenClient}
                     onChoose={chooseClient}
                     onForget={forgetClient}

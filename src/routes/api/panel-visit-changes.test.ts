@@ -239,6 +239,23 @@ describe('the clients of visits', () => {
         expect((await requestVisit(16, client)).status).toBe(409)
     })
 
+    it('are the same when the email is the same, and get the newest name', async () => {
+        const address = `ewa-${randomBytes(4).toString('hex')}@example.com`
+        await add(8, { name: 'Ewa', email: address })
+        await add(11, { name: 'Ola', phone: newPhone() })
+        const [ewa, ola] = await linkedClients()
+
+        await add(14, { name: 'Ewa Nowa', email: address.toUpperCase() })
+        await add(17, { name: 'Ewa Druga', email: address }, ola)
+        expect(await linkedClients()).toEqual([ewa, ola, ewa, ewa])
+        expect((await visits()).map(({ name }) => name)).toEqual([
+            'Ewa Druga',
+            'Ola',
+            'Ewa Druga',
+            'Ewa Druga',
+        ])
+    })
+
     it('keep the email they confirmed, whatever Klaudia writes', async () => {
         const { client, email } = await signedInBrowser()
         await requestVisit(8, client)

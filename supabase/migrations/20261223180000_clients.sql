@@ -14,7 +14,7 @@ grant select, insert, update (account_id, name, phone, email) on public.clients 
 alter table public.visits rename column client_id to account_id;
 alter table public.visits add column client_id bigint;
 
--- Visits of one account share a client. Others do only when all their details are the same.
+-- Visits with the same email share a client, who gets the newest details.
 update public.visits
 set client_id = sources.entry_id
 from (
@@ -22,8 +22,8 @@ from (
         visits.entry_id as visit,
         first_value(visits.entry_id) over (
             partition by coalesce(
-                visits.account_id::text,
-                lower(visits.email) || jsonb_build_array(visits.name, visits.phone)::text,
+                lower(visits.email),
+                (select lower(users.email) from auth.users where users.id = visits.account_id),
                 visits.entry_id::text
             )
             order by visits.requested_at desc, visits.entry_id desc
@@ -34,7 +34,17 @@ where visits.entry_id = sources.visit;
 
 insert into public.clients (id, account_id, name, phone, email)
 overriding system value
-select visits.entry_id, visits.account_id, visits.name, visits.phone, visits.email
+select
+    visits.entry_id,
+    (
+        select same_client.account_id
+        from public.visits as same_client
+        where same_client.client_id = visits.client_id and same_client.account_id is not null
+        limit 1
+    ),
+    visits.name,
+    visits.phone,
+    visits.email
 from public.visits
 where visits.client_id = visits.entry_id;
 
@@ -135,12 +145,11 @@ begin
     -- One request at a time, so that neither the limit nor the key can be raced.
     perform pg_advisory_xact_lock(hashtextextended('request_visit', 0));
 
-    -- The code has confirmed the address, so a client Klaudia added with it is the same person.
     select clients.id into client
     from public.clients
     where clients.account_id = account
-        or clients.account_id is null and lower(clients.email) = lower(client_email)
-    order by clients.account_id is null, clients.id desc
+        or lower(clients.email) = lower(client_email)
+    order by clients.account_id is not distinct from account desc, clients.id desc
     limit 1;
 
     select visits.entry_id into entry
@@ -355,7 +364,17 @@ begin
     perform pg_advisory_xact_lock(hashtextextended('request_visit', 0));
     perform public.expire_requests(added_at, period);
 
-    if known_client is null then
+    -- The same email means the same client, unless Klaudia picked one whose own email is confirmed.
+    select clients.id into client
+    from public.clients
+    where clients.id = known_client and clients.account_id is not null
+        or lower(clients.email) = lower(client_email)
+    order by clients.id is not distinct from known_client desc, clients.id desc
+    limit 1;
+
+    client := coalesce(client, known_client);
+
+    if client is null then
         insert into public.clients (name, phone, email)
         values (client_name, client_phone, client_email)
         returning id into client;
@@ -365,7 +384,7 @@ begin
             phone = client_phone,
             -- The address confirmed with a code also gets the emails about visits booked online.
             email = case when account_id is null then client_email else email end
-        where clients.id = known_client
+        where clients.id = client
         returning id into client;
     end if;
 

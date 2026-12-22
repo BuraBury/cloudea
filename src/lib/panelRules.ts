@@ -67,6 +67,9 @@ export function findInvalidClientFields({ email, ...details }: ClientContact) {
     return email && !isEmail(email) ? [...fields, 'email' as const] : fields
 }
 
+export const hasEmail = (client: KnownClient, email: string) =>
+    client.email !== null && client.email.toLowerCase() === tidy(email).toLowerCase()
+
 export function searchableContact(input: { phone?: unknown; email?: unknown }) {
     const { phone, email } = tidyClient(input)
     const invalid = findInvalidClientFields({ name: '', phone, email })
