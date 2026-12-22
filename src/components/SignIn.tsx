@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Session } from '../hooks/useSession.ts'
-import { textButton } from './buttonLooks.ts'
+import Button from './Button.tsx'
 import SignInSteps, { type SignInTexts } from './SignInSteps.tsx'
 
 function ConfirmedEmail({ email, onChange }: { email: string; onChange: () => void }) {
@@ -12,14 +12,9 @@ function ConfirmedEmail({ email, onChange }: { email: string; onChange: () => vo
             <p>{t('signIn.email')}</p>
             <div className="flex flex-wrap items-center gap-x-4">
                 <p className="min-w-0 font-medium wrap-anywhere">{email}</p>
-                <button
-                    type="button"
-                    onClick={onChange}
-                    aria-label={t('signIn.changeEmail')}
-                    className={textButton}
-                >
+                <Button variant="text" onClick={onChange} aria-label={t('signIn.changeEmail')}>
                     {t('signIn.change')}
-                </button>
+                </Button>
             </div>
         </div>
     )
@@ -65,9 +60,9 @@ export default function SignIn({ session, texts, children }: Props) {
                 {after === 'expiry' && texts.expired}
             </p>
             {status === 'failed' && (
-                <button type="button" onClick={retry} className={textButton}>
+                <Button variant="text" onClick={retry}>
                     {t('signIn.retry')}
-                </button>
+                </Button>
             )}
             {(status === 'signedOut' || isChangingEmail) && (
                 <SignInSteps
@@ -78,9 +73,9 @@ export default function SignIn({ session, texts, children }: Props) {
                 />
             )}
             {isChangingEmail && (
-                <button type="button" onClick={keepEmail} className={`${textButton} mt-2`}>
+                <Button variant="text" onClick={keepEmail} className="mt-2">
                     {t('signIn.cancel')}
-                </button>
+                </Button>
             )}
             {status === 'signedIn' && children && !isChangingEmail && (
                 <>

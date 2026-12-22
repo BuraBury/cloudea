@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { flushSync } from 'react-dom'
 import { withAnswer, type PanelVisit } from '../../lib/panelRules.ts'
-import { filledButton } from '../buttonLooks.ts'
+import Button from '../Button.tsx'
 import ArrowIcon from '../icons/ArrowIcon.tsx'
 import CloseIcon from '../icons/CloseIcon.tsx'
 import IconButton from '../IconButton.tsx'
@@ -128,23 +128,19 @@ export default function PanelTour({ onClose, onFinish }: Props) {
                 {content}
                 <div className="flex gap-3">
                     {index > 0 && (
-                        <button
-                            type="button"
-                            onClick={back}
-                            className="flex min-h-12 cursor-pointer items-center gap-2 transition-colors duration-300 hover:text-blue"
-                        >
+                        <Button variant="text" onClick={back}>
                             <ArrowIcon direction="left" />
                             Wstecz
-                        </button>
+                        </Button>
                     )}
                     {!press && (
-                        <button
-                            type="button"
+                        <Button
+                            variant="primary"
                             onClick={isLast ? onFinish : next}
-                            className={`${filledButton} ml-auto`}
+                            className="ml-auto"
                         >
                             {isLast ? 'Gotowe' : 'Dalej'}
-                        </button>
+                        </Button>
                     )}
                 </div>
             </section>

@@ -1,6 +1,8 @@
 import { useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { lengths } from '../data/services.ts'
+import { openModal } from '../lib/focus.ts'
+import Button from './Button.tsx'
 import IconButton from './IconButton.tsx'
 import CloseIcon from './icons/CloseIcon.tsx'
 import LengthDiagram from './LengthDiagram.tsx'
@@ -10,23 +12,17 @@ export default function LengthGuide() {
     const dialog = useRef<HTMLDialogElement>(null)
     const headingId = useId()
 
-    const open = () => {
-        dialog.current!.showModal()
-        // Otherwise the close button opens with a visible focus ring.
-        dialog.current!.focus()
-    }
     const close = () => dialog.current!.close()
 
     return (
         <>
-            <button
-                type="button"
+            <Button
+                variant="text"
                 aria-haspopup="dialog"
-                onClick={open}
-                className="text-link cursor-pointer py-2.5"
+                onClick={() => openModal(dialog.current!)}
             >
                 {t('services.lengthGuide.open')}
-            </button>
+            </Button>
             <dialog
                 ref={dialog}
                 tabIndex={-1}

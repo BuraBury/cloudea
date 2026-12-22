@@ -1,44 +1,29 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { privateHeaders, refuseBecauseOf } from '../../lib/auth.server'
-import { isBookingOpenFor } from '../../lib/bookingAccess.server'
+import { answerWith, readBody } from '../../lib/answers.server'
+import { bookingOnly } from '../../lib/bookingAccess.server'
+import { logError } from '../../lib/errors.server'
 import { isPhotoCount, photoProblemStatuses, type PhotoLinksAnswer } from '../../lib/photoRules.ts'
 import { createUploadLinks } from '../../lib/photos.server'
-import { readSession } from '../../lib/session.server'
-import { errorCause } from '../../lib/supabase.server'
-
-const answerWith = (answer: PhotoLinksAnswer) =>
-    Response.json(answer, {
-        status: answer.problem ? photoProblemStatuses[answer.problem] : 200,
-        headers: privateHeaders,
-    })
 
 async function handleRequest(account: string, request: Request): Promise<PhotoLinksAnswer> {
-    const { count } = Object(await request.json().catch(() => null))
+    const { count } = await readBody(request)
     if (!isPhotoCount(count)) return { problem: 'invalidRequest' }
 
     try {
         const links = await createUploadLinks(account, count)
         return links ? { links } : { problem: 'tooManyPhotos' }
     } catch (error) {
-        console.error('The upload links could not be created', errorCause(error))
+        logError('The upload links could not be created', error)
         return { problem: 'unavailable' }
     }
 }
 
 export const Route = createFileRoute('/api/visit-photos')({
     server: {
+        middleware: [bookingOnly],
         handlers: {
-            POST: async ({ request }) => {
-                try {
-                    const session = await readSession()
-                    if (!session) return answerWith({ problem: 'signedOut' })
-                    const { user } = session
-                    if (!isBookingOpenFor(user.email)) return answerWith({ problem: 'notOpen' })
-                    return answerWith(await handleRequest(user.id, request))
-                } catch (error) {
-                    return refuseBecauseOf(error)
-                }
-            },
+            POST: async ({ context, request }) =>
+                answerWith(await handleRequest(context.user.id, request), photoProblemStatuses),
         },
     },
 })

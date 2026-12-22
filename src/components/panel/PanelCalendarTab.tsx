@@ -1,29 +1,17 @@
 import { useEffect, useRef, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { flushSync } from 'react-dom'
-import { usualHours } from '../../lib/calendarRules.ts'
+import { hoursOn } from '../../lib/calendarRules.ts'
+import { showAndFocus } from '../../lib/focus.ts'
 import { changeBlock, changeVisit } from '../../lib/panel.ts'
 import { panelDays, type PanelBlock, type PanelCalendar } from '../../lib/panelCalendar.ts'
-import {
-    actionButtonId,
-    daySummaryId,
-    type PanelAction,
-    type PanelVisit,
-} from '../../lib/panelRules.ts'
+import type { PanelVisit } from '../../lib/panelRules.ts'
 import AddVisitForm from './AddVisitForm.tsx'
 import BlockForm from './BlockForm.tsx'
 import HoursForm from './HoursForm.tsx'
 import MoveVisitForm from './MoveVisitForm.tsx'
 import PanelDays from './PanelDays.tsx'
-
-export type CalendarOutcome =
-    | 'blocked'
-    | 'unblocked'
-    | 'notUnblocked'
-    | 'hoursChanged'
-    | 'added'
-    | 'moved'
-    | 'cancelled'
-    | 'notCancelled'
+import { actionButtonId, daySummaryId, type PanelAction } from './panelElements.ts'
+import type { NoteKind } from './panelNotes.ts'
 
 export type OpenForm =
     | { kind: PanelAction; day: number; block?: PanelBlock }
@@ -39,7 +27,7 @@ type Props = {
     month?: ReactNode
     form?: OpenForm
     setForm: Dispatch<SetStateAction<OpenForm | undefined>>
-    onOutcome: (outcome: CalendarOutcome, oldVisit?: PanelVisit) => void
+    onOutcome: (outcome: NoteKind, oldVisit?: PanelVisit) => void
     onReload: () => void
 }
 
@@ -48,15 +36,9 @@ export default function PanelCalendarTab(props: Props) {
     const { visits, changedDays } = calendar
     const formTitle = useRef<HTMLHeadingElement>(null)
     const days = panelDays(calendar)
-    const hoursOn = (day: number) => {
-        const change = changedDays.find((changed) => changed.day === day)
-        return change ? change.hours : usualHours(day)
-    }
 
     useEffect(() => {
-        if (!form) return
-        formTitle.current?.scrollIntoView({ block: 'start' })
-        formTitle.current?.focus({ preventScroll: true })
+        if (form) showAndFocus(formTitle.current)
     }, [form])
 
     const cancel = (closed: OpenForm) => {
@@ -69,7 +51,7 @@ export default function PanelCalendarTab(props: Props) {
     }
     const closeFormOf = (id: number) =>
         setForm((open) => (open && changedEntry(open)?.id === id ? undefined : open))
-    const finish = (outcome: CalendarOutcome, oldVisit?: PanelVisit) => {
+    const finish = (outcome: NoteKind, oldVisit?: PanelVisit) => {
         setForm(undefined)
         onReload()
         onOutcome(outcome, oldVisit)
@@ -96,7 +78,7 @@ export default function PanelCalendarTab(props: Props) {
                     key={formKey}
                     title={formTitle}
                     day={form.day}
-                    hours={hoursOn(form.day)}
+                    hours={hoursOn(form.day, changedDays)}
                     onSaved={() => finish('added')}
                     onFailed={onReload}
                     onCancel={() => cancel(form)}
@@ -118,7 +100,7 @@ export default function PanelCalendarTab(props: Props) {
                     title={formTitle}
                     block={form.block}
                     day={form.day}
-                    hours={hoursOn(form.day)}
+                    hours={hoursOn(form.day, changedDays)}
                     onSaved={() => finish('blocked')}
                     onFailed={onReload}
                     onCancel={() => cancel(form)}

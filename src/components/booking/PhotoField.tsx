@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PhotoChoice } from '../../hooks/usePhotoChoice.ts'
 import { mostPhotos } from '../../lib/photoRules.ts'
+import Button from '../Button.tsx'
 import CloseIcon from '../icons/CloseIcon.tsx'
 import PhotoIcon from '../icons/PhotoIcon.tsx'
 import IconButton from '../IconButton.tsx'
@@ -69,20 +70,17 @@ export default function PhotoField({ choice, isLocked }: Props) {
                     void add(files)
                 }}
             />
-            <button
+            <Button
                 ref={button}
-                type="button"
+                variant="secondary"
                 aria-disabled={isFull || isPreparing || isLocked}
                 onClick={() => {
                     if (!isFull && !isPreparing && !isLocked) input.current?.click()
                 }}
-                className="group flex cursor-pointer items-center gap-3 rounded-full pr-4 text-left outline-brown aria-disabled:pointer-events-none aria-disabled:opacity-50"
             >
-                <span className="grid size-14 shrink-0 place-items-center rounded-full border border-brown transition-colors duration-300 group-hover:bg-brown group-hover:text-beige">
-                    <PhotoIcon />
-                </span>
+                <PhotoIcon />
                 {t('visitDetails.addPhotos')}
-            </button>
+            </Button>
             <p aria-live="polite" className="leading-snug not-empty:mt-2">
                 {isPreparing && t('visitDetails.preparingPhotos')}
             </p>

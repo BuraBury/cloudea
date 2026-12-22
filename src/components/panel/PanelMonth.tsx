@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useDayFormat } from '../../hooks/useDateFormat.ts'
 import { bookableDays, salonDay } from '../../lib/calendarRules.ts'
+import { fullDay } from '../../lib/formats.ts'
 import { monthOf } from '../../lib/monthGrid.ts'
 import {
     daysWithFreeTimes,
@@ -9,6 +10,7 @@ import {
     type PanelDay,
 } from '../../lib/panelCalendar.ts'
 import MonthGrid from '../MonthGrid.tsx'
+import { monthId } from './panelElements.ts'
 
 const summaryOf = ({ visits, blocks, change }: PanelDay) =>
     [
@@ -22,7 +24,7 @@ const freeTimesLabel = 'wolne terminy'
 type Props = { calendar: PanelCalendar; onPick: (day: number) => void }
 
 export default function PanelMonth({ calendar, onPick }: Props) {
-    const formatDay = useDayFormat({ weekday: 'long', day: 'numeric', month: 'long' })
+    const formatDay = useDayFormat(fullDay)
     const [now] = useState(Date.now)
     const [month, setMonth] = useState(monthOf(salonDay(now)))
     const days = panelDays(calendar)
@@ -62,12 +64,19 @@ export default function PanelMonth({ calendar, onPick }: Props) {
     }
 
     return (
-        <MonthGrid
-            month={month}
-            firstDay={salonDay(now)}
-            lastDay={Math.max(bookableDays(now).end, ...days.map(({ day }) => day))}
-            onMonthChange={setMonth}
-            renderDay={renderDay}
-        />
+        <section
+            id={monthId}
+            aria-label="Miesiąc"
+            tabIndex={-1}
+            className="max-w-sm scroll-mt-28 self-start outline-hidden max-lg:mt-4 max-lg:mb-4 lg:sticky lg:top-28"
+        >
+            <MonthGrid
+                month={month}
+                firstDay={salonDay(now)}
+                lastDay={Math.max(bookableDays(now).end, ...days.map(({ day }) => day))}
+                onMonthChange={setMonth}
+                renderDay={renderDay}
+            />
+        </section>
     )
 }

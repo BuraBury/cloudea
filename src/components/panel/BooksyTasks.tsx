@@ -1,6 +1,6 @@
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import type { PanelVisit } from '../../lib/panelRules.ts'
-import { mainButton } from '../buttonLooks.ts'
+import Button from '../Button.tsx'
 import WarningIcon from '../icons/WarningIcon.tsx'
 
 type OnBlocked = (visit: PanelVisit) => void
@@ -17,9 +17,9 @@ function BooksyTask({ visit, onBlocked }: { visit: PanelVisit; onBlocked: OnBloc
                     {day}, {hours}
                 </span>
             </p>
-            <button type="button" onClick={() => onBlocked(visit)} className={mainButton}>
+            <Button variant="secondary" onClick={() => onBlocked(visit)}>
                 Zablokowane
-            </button>
+            </Button>
         </li>
     )
 }

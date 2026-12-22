@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import { openModal } from '../../lib/focus.ts'
 import IconButton from '../IconButton.tsx'
 import CloseIcon from '../icons/CloseIcon.tsx'
 import PhotoArrows from './PhotoArrows.tsx'
@@ -22,9 +23,7 @@ export default function PhotoViewer({ photos, index, onChange, onClose }: Props)
 
     useLayoutEffect(() => {
         const element = dialog.current!
-        element.showModal()
-        // Otherwise the close button opens with a visible focus ring.
-        element.focus()
+        openModal(element)
         return () => element.close()
     }, [])
 

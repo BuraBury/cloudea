@@ -5,6 +5,8 @@ import { useDayFormat, useSalonTimeFormat } from '../../hooks/useDateFormat.ts'
 import { useMediaQuery } from '../../hooks/useMediaQuery.ts'
 import type { VisitTime } from '../../hooks/useVisitTime.ts'
 import type { VisitDay } from '../../lib/calendarRules.ts'
+import { fullDay, hourAndMinute } from '../../lib/formats.ts'
+import Button from '../Button.tsx'
 import MonthCalendar from './MonthCalendar.tsx'
 
 const hoursShownFirst = 4
@@ -19,8 +21,8 @@ type HoursProps = {
 
 function Hours({ visitDay, chosen, legendRef, onPick }: HoursProps) {
     const { t } = useTranslation()
-    const formatDay = useDayFormat({ weekday: 'long', day: 'numeric', month: 'long' })
-    const formatHour = useSalonTimeFormat({ hour: 'numeric', minute: '2-digit' })
+    const formatDay = useDayFormat(fullDay)
+    const formatHour = useSalonTimeFormat(hourAndMinute)
     const hours = useRef<HTMLDivElement>(null)
     const toggle = useRef<HTMLButtonElement>(null)
     const [isOpen, setIsOpen] = useState(false)
@@ -62,15 +64,16 @@ function Hours({ visitDay, chosen, legendRef, onPick }: HoursProps) {
                 ))}
             </div>
             {!isWide && shownWhenClosed.length < starts.length && (
-                <button
-                    ref={toggle}
-                    type="button"
-                    aria-label={t(isOpen ? 'visitTime.fewerHours' : 'visitTime.moreHours')}
-                    onClick={isOpen ? close : open}
-                    className="text-link mt-1 ml-auto block min-h-11 min-w-11 text-right enabled:cursor-pointer disabled:opacity-50"
-                >
-                    {t(isOpen ? 'visitTime.fewer' : 'visitTime.more')}
-                </button>
+                <div className="mt-1 flex justify-end">
+                    <Button
+                        ref={toggle}
+                        variant="text"
+                        aria-label={t(isOpen ? 'visitTime.fewerHours' : 'visitTime.moreHours')}
+                        onClick={isOpen ? close : open}
+                    >
+                        {t(isOpen ? 'visitTime.fewer' : 'visitTime.more')}
+                    </Button>
+                </div>
             )}
         </fieldset>
     )
@@ -105,9 +108,9 @@ export default function VisitTimeChoice({ visitTime, section }: Props) {
                 {status !== 'ready' && t(`visitTime.${status}`)}
             </p>
             {status === 'failed' && (
-                <button type="button" onClick={retry} className="text-link min-h-11 cursor-pointer">
+                <Button variant="text" onClick={retry}>
                     {t('visitTime.retry')}
-                </button>
+                </Button>
             )}
             {chosenDay && (
                 <fieldset

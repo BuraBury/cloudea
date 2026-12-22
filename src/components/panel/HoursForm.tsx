@@ -1,11 +1,13 @@
 import { useState, type RefObject } from 'react'
 import { useDaySpan } from '../../hooks/useDaySpan.ts'
+import { useSending } from '../../hooks/useSending.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { usualHours, type ChangedDay } from '../../lib/calendarRules.ts'
-import { clockTime } from '../../lib/formats.ts'
+import { formatHours } from '../../lib/formats.ts'
 import { changeHours } from '../../lib/panel.ts'
 import { longestSpan, hoursStep, visitsOutside, type DayHours } from '../../lib/panelCalendar.ts'
 import type { PanelVisit } from '../../lib/panelRules.ts'
+import ChoiceField from '../ChoiceField.tsx'
 import WarningIcon from '../icons/WarningIcon.tsx'
 import CalendarForm from './CalendarForm.tsx'
 import DateField from './DateField.tsx'
@@ -15,7 +17,7 @@ const usualOpening = { opens: 8, closes: 20 }
 
 const hoursText = (day: number) => {
     const hours = usualHours(day)
-    return hours ? `${clockTime(hours.opens * 60)}–${clockTime(hours.closes * 60)}` : 'zamknięte'
+    return hours ? formatHours(hours) : 'zamknięte'
 }
 
 function AffectedVisit({ visit }: { visit: PanelVisit }) {
@@ -59,7 +61,7 @@ export default function HoursForm(props: Props) {
     const span = useDaySpan(day)
     const { from, to, isOneDay } = span
     const [chosenHours, setHours] = useState<DayHours>()
-    const [isSending, setIsSending] = useState(false)
+    const { isSending, sending } = useSending()
     const [refusal, setRefusal] = useState<string>()
 
     const suggestedHours = (): DayHours => {
@@ -75,23 +77,19 @@ export default function HoursForm(props: Props) {
         if (span.end - span.start >= longestSpan) {
             return setRefusal('Wybierz najwyżej rok naraz.')
         }
-        setIsSending(true)
-        const { problem } = await changeHours({ from, to, hours })
-        setIsSending(false)
+        const { problem } = await sending(changeHours({ from, to, hours }))
         if (problem) setRefusal('Nie udało się zapisać godzin. Spróbuj ponownie.')
         else onSaved()
     }
     const option = (label: string, value: DayHours, isChosen: boolean) => (
-        <label className="flex min-h-12 cursor-pointer items-center gap-3 leading-snug">
-            <input
-                type="radio"
-                name="hours"
-                checked={isChosen}
-                onChange={() => setHours(value)}
-                className="liquid-radio size-5 shrink-0 cursor-pointer"
-            />
-            {label}
-        </label>
+        <ChoiceField
+            look="liquid-radio"
+            type="radio"
+            name="hours"
+            label={label}
+            checked={isChosen}
+            onChange={() => setHours(value)}
+        />
     )
 
     return (

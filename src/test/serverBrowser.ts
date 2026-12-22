@@ -71,6 +71,6 @@ export async function signedInBrowser(email = newAddress()) {
 }
 
 export async function removeClients() {
-    await query(`delete from auth.users where email like 'client-${testRun}-%' returning id`)
+    await query(`delete from auth.users where email like 'client-${testRun}-%'`)
     await fetch(mailCatcher + searchFor(`client-${testRun}`), { method: 'DELETE' })
 }

@@ -1,8 +1,11 @@
-import { privateHeaders } from './auth.server'
+import { answerWith } from './answers.server'
 import { changeProblemStatuses, type ChangeResult } from './panelCalendar.ts'
 
-export const answerChange = (result: ChangeResult) =>
-    Response.json(result, {
-        status: result.problem ? changeProblemStatuses[result.problem] : 200,
-        headers: privateHeaders,
-    })
+export async function answerChange<Change>(
+    change: Change | undefined,
+    save: (change: Change) => Promise<ChangeResult>,
+) {
+    const result: ChangeResult =
+        change === undefined ? { problem: 'invalidChange' } : await save(change)
+    return answerWith(result, changeProblemStatuses)
+}
