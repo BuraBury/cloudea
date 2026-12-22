@@ -2,6 +2,7 @@ import { waitUntil } from 'cloudflare:workers'
 import { minutesBetween } from './calendarRules.ts'
 import { sendEmail, type Delivery, type Email } from './email.server'
 import { logError } from './errors.server'
+import { tellMonitor } from './monitor.server'
 import { panelEmails } from './panel.server'
 import { createSupabaseClient, databaseTimeout, type Supabase } from './supabase.server'
 import {
@@ -89,23 +90,30 @@ async function sendClaimed(supabase: Supabase, recorded: RecordedEmail) {
             .eq('id', recorded.id)
             .abortSignal(databaseTimeout())
             .throwOnError()
+        return delivery === 'sent'
     } catch (error) {
         logFailure(error)
+        return false
     }
 }
 
 async function sendWaiting(supabase: Supabase, which: Which) {
     try {
-        await Promise.all(
-            (await claimEmails(supabase, which)).map((email) => sendClaimed(supabase, email)),
-        )
+        const emails = await claimEmails(supabase, which)
+        const areSent = await Promise.all(emails.map((email) => sendClaimed(supabase, email)))
+        return areSent.every(Boolean)
     } catch (error) {
         logFailure(error)
+        return false
     }
 }
 
-export const sendVisitEmails = (entry: number) =>
-    waitUntil(sendWaiting(createSupabaseClient(), { only_entry: entry }))
+async function sendEmailsOf(entry: number) {
+    const areSent = await sendWaiting(createSupabaseClient(), { only_entry: entry })
+    if (!areSent) await tellMonitor(false)
+}
+
+export const sendVisitEmails = (entry: number) => waitUntil(sendEmailsOf(entry))
 
 export const sendWaitingEmail = (supabase: Supabase, id: number) =>
     sendWaiting(supabase, { only_email: id })

@@ -1,8 +1,19 @@
 import { randomBytes, randomInt } from 'node:crypto'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+    afterAll,
+    afterEach,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    onTestFinished,
+    vi,
+} from 'vitest'
 import { panelVisitChangesPath, panelVisitsPath, siteUrl, visitRequestPath } from '../data/links.ts'
 import worker from '../server.ts'
 import { finishBackgroundWork } from '../test/backgroundWork.ts'
+import { startMonitor } from '../test/fakeServer.ts'
 import { query, removeEntries } from '../test/localDatabase.ts'
 import { salonWeekIn } from '../test/salonWeek.ts'
 import { askForLinks, storedFiles, upload, uploadPhotos } from '../test/photos.ts'
@@ -426,6 +437,48 @@ it('removes a forgotten photo again when it is uploaded late', async () => {
     await runJob(at(-4, 13))
     expect(await storedFiles([link.id])).toEqual([])
     expect(await query(`select id from visit_photos where id = '${link.id}'`)).toEqual([])
+})
+
+describe('the monitor', () => {
+    const well = '/check'
+    const failed = '/check/fail'
+
+    it('hears about an email that failed, until it is sent', async () => {
+        const heard = await startMonitor()
+        mail.deliver = () => 'failed'
+        await add(at(60, 10))
+        expect(heard).toEqual([failed])
+
+        await runJob(at(-4, 11))
+        mail.deliver = () => 'sent'
+        await runJob(at(-4, 12))
+        expect(heard).toEqual([failed, failed, well])
+    })
+
+    it.each(['remove_old_clients', 'take_unused_photos', 'start_hourly_job'])(
+        'hears that %s failed',
+        async (step) => {
+            const heard = await startMonitor()
+            const realFetch = globalThis.fetch
+            vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) =>
+                String(input).endsWith(`/rpc/${step}`)
+                    ? Response.json({ code: 'XX000' }, { status: 500 })
+                    : realFetch(input, init),
+            )
+            await runJob(at(-4, 11))
+            expect(heard).toEqual([failed])
+        },
+    )
+
+    it('does not stop the job when it cannot be reached', async () => {
+        await add(at(0, 10))
+        takeSubjects()
+        vi.stubEnv('MONITOR_URL', 'http://127.0.0.1:1')
+        onTestFinished(() => void vi.stubEnv('MONITOR_URL', undefined))
+        await runJob(at(-1, 8))
+        expect(takeSubjects()).toEqual([reminder])
+        expect(errorLog()).toContain('The monitor could not be reached')
+    })
 })
 
 it('logs that the database cannot be reached', async () => {

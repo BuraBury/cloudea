@@ -21,3 +21,14 @@ export async function silenceSupabase() {
     shortenTimeouts()
     vi.stubEnv('SUPABASE_URL', await startServer(() => {}))
 }
+
+export async function startMonitor() {
+    const heard: string[] = []
+    const url = await startServer((request, response) => {
+        heard.push(request.url!)
+        response.end()
+    })
+    vi.stubEnv('MONITOR_URL', `${url}/check`)
+    onTestFinished(() => void vi.stubEnv('MONITOR_URL', undefined))
+    return heard
+}
