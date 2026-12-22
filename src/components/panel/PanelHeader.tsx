@@ -29,10 +29,6 @@ export default function PanelHeader({ session, signedInAs, onHelp }: Props) {
                 </a>
                 {session.status === 'signedIn' && (
                     <>
-                        <p className="min-w-0 truncate">
-                            <span className="sr-only">{signedInAs}</span>{' '}
-                            <span>{session.email}</span>
-                        </p>
                         {onHelp && (
                             <button
                                 type="button"
@@ -44,6 +40,10 @@ export default function PanelHeader({ session, signedInAs, onHelp }: Props) {
                                 <QuestionIcon className="size-6" />
                             </button>
                         )}
+                        <p className="min-w-0 truncate">
+                            <span className="sr-only">{signedInAs}</span>{' '}
+                            <span>{session.email}</span>
+                        </p>
                         <button type="button" onClick={leave} className={`${textButton} shrink-0`}>
                             Wyloguj się
                         </button>
