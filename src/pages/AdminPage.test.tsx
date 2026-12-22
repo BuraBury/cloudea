@@ -269,4 +269,14 @@ describe('requests', () => {
         expect(await screen.findByText(/^Nie udało się wczytać panelu/)).toBeVisible()
         expect(cards()).toHaveLength(1)
     })
+
+    it('open on their day from the month calendar', async () => {
+        await openRequest(ania, { ...berta, start: ania.start })
+        await press('piątek, 29 stycznia, wizyty: 2')
+        expect(screen.getByRole('tab', { name: 'Kalendarz' })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        )
+        expect(screen.getByRole('heading', { name: 'piątek, 29 stycznia' })).toHaveFocus()
+    })
 })
