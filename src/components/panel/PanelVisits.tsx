@@ -141,7 +141,7 @@ export default function PanelVisits({ ref, calendar, onAnswer, onReload }: Props
             id={monthId}
             aria-label="Miesiąc"
             tabIndex={-1}
-            className="max-w-sm scroll-mt-28 self-start outline-hidden max-lg:mt-4 max-lg:mb-10 lg:sticky lg:top-28"
+            className="max-w-sm scroll-mt-28 self-start outline-hidden max-lg:mt-4 max-lg:mb-4 lg:sticky lg:top-28"
         >
             <PanelMonth calendar={calendar} onPick={openDay} />
         </section>
