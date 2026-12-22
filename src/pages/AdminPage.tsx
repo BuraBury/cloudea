@@ -35,12 +35,12 @@ export default function AdminPage() {
             <PanelHeader session={session} signedInAs={signInTexts.confirmed} />
             <main ref={main} tabIndex={-1} className="px-gutter py-section outline-hidden">
                 <div className="page-width">
-                    <h1 className="text-heading font-medium">
+                    <h1 className="text-heading font-medium max-[22rem]:text-4xl">
                         {openVisits ? (
                             <>
-                                Panel{' '}
-                                <em className="block font-script text-[1.25em] leading-none font-normal text-blue not-italic max-lg:-mt-[0.2em] max-lg:-ml-[0.1em] lg:inline">
-                                    Admina
+                                Witaj{' '}
+                                <em className="font-script text-[1.25em] leading-none font-normal text-blue not-italic">
+                                    Klaudia
                                 </em>
                             </>
                         ) : (
