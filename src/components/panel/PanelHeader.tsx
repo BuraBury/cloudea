@@ -16,9 +16,9 @@ const menuLink =
 
 type PanelLinks = { openTour: () => void; showMonth: () => void }
 
-type Props = { session: Session; signedInAs: string; links?: PanelLinks }
+type Props = { session: Session; signedInAs: string; links?: PanelLinks; isInert?: boolean }
 
-export default function PanelHeader({ session, signedInAs, links }: Props) {
+export default function PanelHeader({ session, signedInAs, links, isInert }: Props) {
     const { t } = useTranslation()
     const header = useRef<HTMLElement>(null)
     const menuButton = useRef<HTMLButtonElement>(null)
@@ -57,6 +57,7 @@ export default function PanelHeader({ session, signedInAs, links }: Props) {
     return (
         <header
             ref={header}
+            inert={isInert}
             data-menu-open={isMenuOpen || undefined}
             onKeyDown={closeOnEscape}
             className="glass sticky top-0 z-30 px-gutter leading-snug"
