@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { waitUntil } from 'cloudflare:workers'
 import { answerEmpty, readBody } from '../../lib/answers.server'
 import { refuse, refuseBecauseOf, sendCode } from '../../lib/auth.server'
-import { isEmail } from '../../lib/signInRules.ts'
+import { tellMonitor } from '../../lib/monitor.server'
+import { isEmail, problemStatuses } from '../../lib/signInRules.ts'
 import { isHuman } from '../../lib/turnstile.server'
 
 export const Route = createFileRoute('/api/sign-in-code')({
@@ -16,7 +18,11 @@ export const Route = createFileRoute('/api/sign-in-code')({
                     await sendCode(email)
                     return answerEmpty(204)
                 } catch (error) {
-                    return refuseBecauseOf(error)
+                    const refusal = refuseBecauseOf(error)
+                    if (refusal.status === problemStatuses.unavailable) {
+                        waitUntil(tellMonitor(false))
+                    }
+                    return refusal
                 }
             },
         },

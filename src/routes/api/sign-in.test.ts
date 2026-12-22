@@ -9,7 +9,8 @@ import {
 } from '../../data/links.ts'
 import { botCheckUrl } from '../../lib/turnstile.server'
 import { answerBotCheck, humanToken } from '../../test/answerBotChecks.ts'
-import { silenceSupabase } from '../../test/fakeServer.ts'
+import { finishBackgroundWork } from '../../test/backgroundWork.ts'
+import { silenceSupabase, startMonitor } from '../../test/fakeServer.ts'
 import { query } from '../../test/localDatabase.ts'
 import {
     browser,
@@ -342,6 +343,19 @@ describe('without a working Supabase', () => {
 
         vi.unstubAllEnvs()
         expect(await signedInAs(client)).toBe(email)
+    })
+
+    it('tells the monitor that no code could be sent', async () => {
+        const heard = await startMonitor()
+        const request = { email: newAddress(), token: humanToken }
+        await browser().post(signInCodePath, request)
+        await finishBackgroundWork()
+        expect(heard).toEqual([])
+
+        vi.stubEnv('SUPABASE_URL', 'http://127.0.0.1:1')
+        await browser().post(signInCodePath, request)
+        await finishBackgroundWork()
+        expect(heard).toEqual(['/check/fail'])
     })
 
     it('stops waiting for an answer that never comes', async () => {
