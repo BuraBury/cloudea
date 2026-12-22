@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { languageCodes } from '../../i18n/languages.ts'
-import { answerWith, readBody } from '../../lib/answers.server'
+import { answerWith, readBody, readTime } from '../../lib/answers.server'
 import { bookingOnly } from '../../lib/bookingAccess.server'
 import { chosenItems, estimate, parseSelection } from '../../lib/bookingRules.ts'
 import { bookableDays, isBookable } from '../../lib/calendarRules.ts'
@@ -24,7 +24,7 @@ async function readRequest(request: Request) {
     const body = await readBody(request)
     const selection = parseSelection(body.selection)
     const totals = selection && estimate(selection)
-    const start = Date.parse(String(body.start))
+    const start = readTime(body.start)
     const language = languageCodes.find((code) => code === body.language)
     const photos = body.photos ?? []
     if (!arePhotoIds(photos)) return
@@ -51,35 +51,36 @@ async function saveRequest(
     now: number,
 ): Promise<VisitAnswer> {
     const { key, items, price, minutes, start, details, photos, language } = request
-    const { data, error } = await createSupabaseClient()
-        .rpc('request_visit', {
-            account: client.id,
-            key,
-            sent_at: new Date(now).toISOString(),
-            visit_start: new Date(start).toISOString(),
-            visit_minutes: minutes,
-            hold_until: requestsNeedConfirmation
-                ? new Date(holdUntil(start, now)).toISOString()
-                : null,
-            upcoming_limit: upcomingLimit,
-            chosen_items: items,
-            total_price: price,
-            client_name: details.name,
-            client_phone: details.phone,
-            client_email: client.email || null,
-            client_message: details.message || null,
-            client_language: language,
-            chosen_photos: photos,
-        })
-        .abortSignal(databaseTimeout())
-
-    if (!error) {
+    try {
+        const { data } = await createSupabaseClient()
+            .rpc('request_visit', {
+                account: client.id,
+                key,
+                sent_at: new Date(now).toISOString(),
+                visit_start: new Date(start).toISOString(),
+                visit_minutes: minutes,
+                hold_until: requestsNeedConfirmation
+                    ? new Date(holdUntil(start, now)).toISOString()
+                    : null,
+                upcoming_limit: upcomingLimit,
+                chosen_items: items,
+                total_price: price,
+                client_name: details.name,
+                client_phone: details.phone,
+                client_email: client.email || null,
+                client_message: details.message || null,
+                client_language: language,
+                chosen_photos: photos,
+            })
+            .abortSignal(databaseTimeout())
+            .throwOnError()
         const { entry, ...answer } = data
         if (entry) sendVisitEmails(entry)
         return answer
+    } catch (error) {
+        logError('The visit request could not be saved', error)
+        return { problem: 'unavailable' }
     }
-    logError('The visit request could not be saved', error)
-    return { problem: 'unavailable' }
 }
 
 async function isInOpeningHours({ start, minutes }: CheckedRequest, now: number) {

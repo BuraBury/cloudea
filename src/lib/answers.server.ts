@@ -13,3 +13,5 @@ export const answerWith = <Problem extends string>(
 
 export const readBody = async (request: Request): Promise<Record<string, unknown>> =>
     Object(await request.json().catch(() => null))
+
+export const readTime = (input: unknown) => (typeof input === 'string' ? Date.parse(input) : NaN)

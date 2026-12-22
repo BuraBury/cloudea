@@ -479,15 +479,14 @@ describe('without a working database', () => {
         vi.spyOn(console, 'error').mockImplementation(errors)
     })
 
-    async function replaceDatabase(answer?: object) {
+    const usualHours = { '/rest/v1/changed_days': { status: 200, body: [] } }
+
+    async function replaceDatabase(answers: Record<string, { status: number; body: object }>) {
         const realUrl = process.env.SUPABASE_URL
         const url = await startServer(async ({ url = '', headers }, response) => {
-            if (answer && url.startsWith('/rest/v1/changed_days')) {
-                response.end('[]')
-                return
-            }
             if (url.startsWith('/rest/')) {
-                if (answer) response.writeHead(400).end(JSON.stringify(answer))
+                const answer = answers[url.split('?')[0]]
+                if (answer) response.writeHead(answer.status).end(JSON.stringify(answer.body))
                 return
             }
             const { authorization = '', apikey = '' } = headers
@@ -504,14 +503,24 @@ describe('without a working database', () => {
         expect(await answerTo(ania, requestFor(onFriday(10)))).toEqual(unavailable)
     })
 
-    it('stops waiting for an answer that never comes', async () => {
+    it.each([
+        ['the opening hours', {}, 'The opening hours could not be read'],
+        ['the saved request', usualHours, 'The visit request could not be saved'],
+    ])('stops waiting for %s when no answer comes', async (_, answers, message) => {
         shortenTimeouts()
-        await replaceDatabase()
+        await replaceDatabase(answers)
         expect(await answerTo(ania, requestFor(onFriday(10)))).toEqual(unavailable)
+        expect(errors).toHaveBeenCalledWith(message, 'TimeoutError')
     })
 
     it('keeps what the client wrote out of the log', async () => {
-        await replaceDatabase({ code: '23514', message: details.name, details: details.phone })
+        await replaceDatabase({
+            ...usualHours,
+            '/rest/v1/rpc/request_visit': {
+                status: 400,
+                body: { code: '23514', message: details.name, details: details.phone },
+            },
+        })
         expect(await answerTo(ania, requestFor(onFriday(10)))).toEqual(unavailable)
 
         const logged = JSON.stringify(errors.mock.calls)

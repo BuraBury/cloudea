@@ -119,15 +119,15 @@ function saving(answer: PanelAnswer) {
 }
 
 async function saveAnswer(answer: PanelAnswer): Promise<AnswerResult> {
-    const { data, error } = await saving(answer).abortSignal(databaseTimeout())
-
-    if (!error) {
+    try {
+        const { data } = await saving(answer).abortSignal(databaseTimeout()).throwOnError()
         const result: AnswerResult = data ?? {}
         if (!result.problem && answer.answer !== 'blockedInBooksy') sendVisitEmails(answer.id)
         return result
+    } catch (error) {
+        logError('An answer from the panel could not be saved', error)
+        return { problem: 'unavailable' }
     }
-    logError('An answer from the panel could not be saved', error)
-    return { problem: 'unavailable' }
 }
 
 export const Route = createFileRoute('/api/panel/visits')({

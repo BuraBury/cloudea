@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { languageCodes } from '../../i18n/languages.ts'
 import { chosenItems, estimate, parseSelection } from '../../lib/bookingRules.ts'
-import { readBody } from '../../lib/answers.server'
+import { readBody, readTime } from '../../lib/answers.server'
 import { logError } from '../../lib/errors.server'
 import { panelOnly } from '../../lib/panel.server'
 import type { ChangeResult } from '../../lib/panelCalendar.ts'
@@ -12,7 +12,7 @@ import { sendVisitEmails } from '../../lib/visitEmails.server'
 import { longest, tidy } from '../../lib/visitRules.ts'
 
 function readStart(input: unknown) {
-    const start = Date.parse(String(input))
+    const start = readTime(input)
     return start > Date.now() ? new Date(start).toISOString() : undefined
 }
 
@@ -88,15 +88,16 @@ function saving(change: CheckedChange) {
 }
 
 async function saveChange(change: CheckedChange): Promise<ChangeResult> {
-    const { data, error } = await saving(change).abortSignal(databaseTimeout())
-    if (error) {
+    try {
+        const { data } = await saving(change).abortSignal(databaseTimeout()).throwOnError()
+        const { entry, ...result }: ChangeResult & { entry?: number } = data
+        const changedEntry = change.change === 'add' ? entry : change.id
+        if (!result.problem && changedEntry) sendVisitEmails(changedEntry)
+        return result
+    } catch (error) {
         logError('A visit could not be changed', error)
         return { problem: 'unavailable' }
     }
-    const { entry, ...result }: ChangeResult & { entry?: number } = data
-    const changedEntry = change.change === 'add' ? entry : change.id
-    if (!result.problem && changedEntry) sendVisitEmails(changedEntry)
-    return result
 }
 
 export const Route = createFileRoute('/api/panel/visit-changes')({
