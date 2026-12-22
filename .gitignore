@@ -42,5 +42,6 @@ todos.json
 # Agent skills, recorded in skills-lock.json
 .agents/
 
-# Wrangler local files
+# Cloudflare builds, types and local files
+.cloudflare
 .wrangler

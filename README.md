@@ -28,17 +28,17 @@ npm run dev
 
 npm refuses to run on any Node version other than the one in `.nvmrc`. When upgrading Node, change `.nvmrc`, `devEngines` and `packageManager` together, or the Cloudflare deploy can fail.
 
-| Script               | What it does                                                                             |
-| -------------------- | ---------------------------------------------------------------------------------------- |
-| `npm run dev`        | Runs the site and its server code locally                                                |
-| `npm run check`      | Checks formatting, lint and types, runs the tests and builds. Run it before you push     |
-| `npm run format`     | Formats everything                                                                       |
-| `npm run build`      | Builds the Worker and prerenders the pages into `dist`                                   |
-| `npm run preview`    | Serves the finished build locally                                                        |
-| `npm run cf-typegen` | Updates `worker-configuration.d.ts` after a change in `wrangler.jsonc` or `.env.example` |
-| `npm run db:start`   | Starts the local database and replaces `.env.local` with its address and keys            |
-| `npm run db:types`   | Updates `src/lib/database.types.ts` after a new migration is applied                     |
-| `npm run deploy`     | Builds and deploys straight to the live site                                             |
+| Script               | What it does                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| `npm run dev`        | Runs the site and its server code locally                                            |
+| `npm run check`      | Checks formatting, lint and types, runs the tests and builds. Run it before you push |
+| `npm run format`     | Formats everything                                                                   |
+| `npm run build`      | Builds the Worker and prerenders the pages into `.cloudflare/output`                 |
+| `npm run preview`    | Serves the finished build locally                                                    |
+| `npm run cf-typegen` | Updates the Worker's types after a change in `cloudflare.config.ts`                  |
+| `npm run db:start`   | Starts the local database and replaces `.env.local` with its address and keys        |
+| `npm run db:types`   | Updates `src/lib/database.types.ts` after a new migration is applied                 |
+| `npm run deploy`     | Builds and deploys straight to the live site                                         |
 
 Add dependencies with plain `npm install <package>`, which saves the exact version. Their install scripts are blocked: review a new one with `npm install-scripts ls`, then approve or deny it.
 
@@ -107,7 +107,7 @@ The database functions that save a request, an answer or a changed visit also re
 
 ## Hourly job
 
-`src/server.ts` runs `src/lib/hourlyJob.server.ts` every hour, by the cron trigger in `wrangler.jsonc`. It removes the data of clients whose last visit was 12 months ago, expires old requests, records the reminders that are due, sends two waiting emails and removes photos that were never sent. More emails could exceed the free plan's 10 ms of CPU time, so the others follow an hour later.
+`src/server.ts` runs `src/lib/hourlyJob.server.ts` every hour, by the cron trigger in `cloudflare.config.ts`. It removes the data of clients whose last visit was 12 months ago, expires old requests, records the reminders that are due, sends two waiting emails and removes photos that were never sent. More emails could exceed the free plan's 10 ms of CPU time, so the others follow an hour later.
 
 - **Try it locally:** open `/cdn-cgi/local/scheduled` on the development server. It never runs there by itself. With Gmail set up in `.env`, it sends real emails about the visits in your local database.
 - **Find problems:** set up the [monitor](#monitor) to hear about them, and search the Worker's **Observability** in the Cloudflare dashboard for `hourly job` or `Email`. The number in the log is the `id` in `visit_emails`.
@@ -142,7 +142,7 @@ Turnstile keeps bots from requesting sign-in codes. Without its keys, nobody can
 
 1. In the Cloudflare dashboard, under **Turnstile**, add a widget in **Managed** mode with the hostname `cloudea-nails.com`, which covers `www` too.
 2. Put its site key in `turnstileSiteKey` in `src/data/links.ts`. It is public.
-3. Run `npx wrangler secret put TURNSTILE_SECRET_KEY` and paste the secret key.
+3. Run `npx cf workers secrets update TURNSTILE_SECRET_KEY --worker cloudea --type secret_text` and paste the secret key.
 
 Leave Supabase's own CAPTCHA protection off: a token works only once, and the server already uses it.
 
@@ -152,30 +152,30 @@ Without it, nothing sends alerts. The free plan of [Healthchecks.io](https://hea
 
 1. Create a check with a **Simple** schedule, a period of `1 hour` and a grace time of `2 hours`. The grace time lets a single missed run pass, and reported failures don't wait for it.
 2. Under **Integrations**, make sure the alerts go to an address that isn't the Gmail account that sends the emails.
-3. Run `npx wrangler secret put MONITOR_URL` and paste the check's ping URL. Keep it secret, because anyone who has it can send false reports.
+3. Run `npx cf workers secrets update MONITOR_URL --worker cloudea --type secret_text` and paste the check's ping URL. Keep it secret, because anyone who has it can send false reports.
 
 Leave `MONITOR_URL` out of `.env` and the previews, so that tests on them don't raise the alarm.
 
 ### Previews
 
-A preview runs a branch on Cloudflare with the **test** database. Don't use `wrangler versions upload` for this: its links run with the live site's secrets.
+A preview runs a branch on Cloudflare with the **test** database. Don't use `cf workers versions create` for this: its links run with the live site's secrets.
 
-Set up once, after `npx wrangler login` and `npx supabase login`:
+Set up once, after `npx cf auth login`, `npx wrangler login` and `npx supabase login`. Wrangler is only needed here, because `cf` can't set the secrets of previews yet:
 
 1. In the Cloudflare dashboard, open the Worker and go to **Settings > Build > Branch control**. Accept Worker Previews if offered, or clear **Enable Preview Builds**. Until then, every pushed branch can get a preview with the live site's secrets. The switch to Worker Previews can't be undone.
 2. Run `npx supabase link` and choose the test project.
-3. For each of `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` and `PANEL_EMAILS`, copy the value and run `pbpaste | tr -d ' ' | npx wrangler preview base-config secret put <name>`. Only previews created afterwards get them.
-4. Run `echo 1x0000000000000000000000000000000AA | npx wrangler preview base-config secret put TURNSTILE_SECRET_KEY`. This public test key lets everyone through, so remove previews you no longer need.
+3. For each of `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` and `PANEL_EMAILS`, copy the value and run `pbpaste | tr -d ' ' | npx wrangler preview base-config secret put <name> --worker-name cloudea`. Only previews created afterwards get them.
+4. Run `echo 1x0000000000000000000000000000000AA | npx wrangler preview base-config secret put TURNSTILE_SECRET_KEY --worker-name cloudea`. This public test key lets everyone through, so remove previews you no longer need.
 
 For each preview:
 
 1. Run `npx supabase db push --remote` if the branch has new migrations.
-2. Run `npm run build` and `npx wrangler preview`, and open `/api/status` at the address it prints. It answers 200 when the database works.
+2. Run `npx cf previews deploy` and open `/api/status` at the address it prints. It answers 200 when the database works.
 3. Check `$workers.cpuTimeMs` in the preview's **Observability** in the Cloudflare dashboard. The free plan allows 10 ms per request.
 
 Cron triggers never run in a preview.
 
-Preview addresses are public. Remove one with `npx wrangler preview delete --name <name>`.
+Preview addresses are public. Remove one with `npx cf previews delete <name> --worker cloudea`.
 
 ## Dependency updates
 
