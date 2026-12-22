@@ -1,10 +1,10 @@
-import { address, bookingPath, panelPath, siteName, siteUrl, whatsappUrl } from '../data/links.ts'
+import { address, bookingPath, panelPath, siteUrl, whatsappUrl } from '../data/links.ts'
 import { i18nFor } from '../i18n'
 import type { Language } from '../i18n/languages.ts'
 import { pathIn } from '../i18n/paths.ts'
 import type { ChosenItem } from './bookingRules.ts'
 import { chosenByCategory, itemLabel } from './chosenServices.ts'
-import { layOutEmail, type EmailBlock } from './emailLayout.ts'
+import { layOutEmail, type EmailBlock, type EmailRow } from './emailLayout.ts'
 import { currencyFormat, formatDuration, formatSalonDayAndHour } from './formats.ts'
 
 export type EmailedVisit = {
@@ -24,10 +24,14 @@ export type EmailedVisit = {
 
 export type ClientEmailKind = 'received' | 'confirmed' | 'declined'
 
-function visitRows(language: Language, { start, items, price, minutes }: EmailedVisit) {
+function visitRows(language: Language, { start, items, price, minutes }: EmailedVisit): EmailRow[] {
     const { t } = i18nFor[language]
     return [
-        { label: t('visitTime.heading'), value: formatSalonDayAndHour(language, start) },
+        {
+            label: t('visitTime.heading'),
+            value: formatSalonDayAndHour(language, start),
+            isMain: true,
+        },
         { label: t('contact.address'), value: `${address.street}, ${address.city}` },
         ...chosenByCategory(items).map(({ id, chosen }) => ({
             label: t(`services.category.${id}`),
@@ -49,8 +53,8 @@ export function clientEmail(kind: ClientEmailKind, visit: EmailedVisit) {
     return layOutEmail({
         language,
         subject: t(`emails.${kind}.subject`, { start: formatSalonDayAndHour(language, start) }),
+        heading: { text: t(`emails.${kind}.heading`), isScript: !isDeclined },
         blocks: [
-            { kind: 'text', text: t('emails.greeting') },
             { kind: 'text', text: t(`emails.${kind}.text`) },
             ...(isDeclined ? quote(t('emails.declined.message'), declineMessage) : []),
             { kind: 'rows', rows: visitRows(language, visit) },
@@ -63,7 +67,7 @@ export function clientEmail(kind: ClientEmailKind, visit: EmailedVisit) {
                 : { kind: 'text', text: t('emails.cancel') },
             { kind: 'text', text: t('emails.contact') },
             { kind: 'link', label: t('booking.whatsapp'), url: whatsappUrl },
-            { kind: 'text', text: `Klaudia\n${siteName}` },
+            { kind: 'signature', name: 'Klaudia' },
         ],
     })
 }
@@ -77,7 +81,7 @@ export function newRequestEmail(visit: EmailedVisit) {
     const { start, status, expiresAt, name, phone, email, message, language } = visit
     const isWaiting =
         status === 'requested' && expiresAt !== null && Date.parse(expiresAt) > Date.now()
-    const time = formatSalonDayAndHour('pl', start)
+    const title = newRequestTitle(isWaiting, status)
     const contact = [
         { label: 'Imię', value: name },
         { label: 'Telefon', value: phone },
@@ -87,7 +91,8 @@ export function newRequestEmail(visit: EmailedVisit) {
 
     return layOutEmail({
         language: 'pl',
-        subject: `${newRequestTitle(isWaiting, status)}: ${time}`,
+        subject: `${title}: ${formatSalonDayAndHour('pl', start)}`,
+        heading: { text: title },
         blocks: [
             ...(isWaiting
                 ? ([
