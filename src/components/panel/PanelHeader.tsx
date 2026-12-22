@@ -5,6 +5,7 @@ import type { Session } from '../../hooks/useSession.ts'
 import { signOut } from '../../lib/signIn.ts'
 import Button from '../Button.tsx'
 import Emblem from '../Emblem.tsx'
+import IconButton from '../IconButton.tsx'
 import CalendarIcon from '../icons/CalendarIcon.tsx'
 import CloseIcon from '../icons/CloseIcon.tsx'
 import MenuIcon from '../icons/MenuIcon.tsx'
@@ -71,17 +72,16 @@ export default function PanelHeader({ session, signedInAs, links, isInert }: Pro
                 </a>
                 {session.status === 'signedIn' && (
                     <>
-                        <button
+                        <IconButton
                             ref={menuButton}
-                            type="button"
-                            aria-label="Menu"
+                            isBorderless
+                            label="Menu"
+                            icon={isMenuOpen ? <CloseIcon /> : <MenuIcon />}
                             aria-expanded={isMenuOpen}
                             aria-controls={menuId}
                             onClick={() => setIsMenuOpen(!isMenuOpen)}
-                            className="-mr-2.5 grid size-11 cursor-pointer place-items-center"
-                        >
-                            {isMenuOpen ? <CloseIcon /> : <MenuIcon />}
-                        </button>
+                            className="-mr-3"
+                        />
                         <div
                             id={menuId}
                             className={`absolute top-20 flex flex-col items-start gap-4 overflow-y-auto overscroll-contain bg-beige py-6 max-sm:inset-x-0 max-sm:h-[calc(100dvh-5rem)] max-sm:px-gutter max-sm:text-xl sm:right-gutter sm:max-h-[calc(100dvh-6rem)] sm:w-80 sm:rounded-xs sm:border sm:border-brown sm:px-6 sm:shadow-lg ${isMenuOpen ? '' : 'hidden'}`}

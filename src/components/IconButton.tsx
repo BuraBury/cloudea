@@ -1,22 +1,28 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
-type Props = { label: string; icon: ReactNode; className?: string } & (
+type Props = { label: string; icon: ReactNode; isBorderless?: boolean; className?: string } & (
     | { href: string }
-    | { onClick: () => void; disabled?: boolean }
+    | Omit<ComponentProps<'button'>, 'aria-label' | 'children'>
 )
 
-export default function IconButton({ label, icon, className = '', ...action }: Props) {
+export default function IconButton({
+    label,
+    icon,
+    isBorderless = false,
+    className = '',
+    ...action
+}: Props) {
     const shared = {
         'aria-label': label,
-        className: `grid size-12 cursor-pointer place-items-center rounded-xs border border-current transition duration-300 not-disabled:hover:text-blue disabled:cursor-default disabled:opacity-30 ${className}`,
+        className: `grid size-12 cursor-pointer place-items-center rounded-xs transition duration-300 not-disabled:hover:text-blue disabled:cursor-default disabled:opacity-30 ${isBorderless ? '' : 'border border-current'} ${className}`,
     }
 
     return 'href' in action ? (
-        <a {...shared} {...action}>
+        <a {...action} {...shared}>
             {icon}
         </a>
     ) : (
-        <button type="button" {...shared} {...action}>
+        <button type="button" {...action} {...shared}>
             {icon}
         </button>
     )

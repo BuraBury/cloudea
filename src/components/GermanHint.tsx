@@ -35,13 +35,13 @@ export default function GermanHint() {
                 Diese Seite gibt es auch auf Deutsch
             </LanguageLink>
             <IconButton
+                isBorderless
                 label="Schließen"
                 icon={<CloseIcon />}
                 onClick={() => {
                     rememberDismissal()
                     setClosed(true)
                 }}
-                className="border-none"
             />
         </aside>
     )
