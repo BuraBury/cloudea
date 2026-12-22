@@ -311,7 +311,7 @@ it('asks for another time when somebody was faster and keeps everything else', a
 })
 
 it.each([
-    ['limitReached', 409, /^Masz już dwie nadchodzące wizyty lub prośby/],
+    ['limitReached', 409, 'Masz już dwie nadchodzące wizyty.'],
     ['notOpen', 403, 'Rezerwacja przez stronę nie jest jeszcze otwarta.'],
     ['invalidRequest', 400, /^Strona się zmieniła/],
 ])('explains the refusal %s', async (problem, status, text) => {
