@@ -107,7 +107,8 @@ it.each([
 it('asks to sign in again when the session has ended', async () => {
     answers.set(sessionPath, signedIn).set(panelVisitsPath, empty(401))
     await renderAt('/admin')
-    expect(await field('Adres e-mail')).toBeVisible()
+    expect(await screen.findByText('Sesja wygasła. Zaloguj się ponownie.')).toBeVisible()
+    expect(await field('Adres e-mail')).toHaveFocus()
 })
 
 it('stays Polish after German was chosen', async () => {
@@ -157,7 +158,7 @@ describe('requests', () => {
         await press('Potwierdź wizytę')
 
         const note = await screen.findByText(/w Booksy: piątek, 29 stycznia, 8:00–11:00\./)
-        expect(note.parentElement).toHaveFocus()
+        expect(note.closest('[role=group]')).toHaveFocus()
         expect(answer.mock.calls).toEqual([[{ id: 1, answer: 'confirm', minutes: 180 }]])
         expect(await screen.findByText('Nie ma nowych próśb.')).toBeVisible()
     })
@@ -190,11 +191,32 @@ describe('requests', () => {
             'Urlop',
         )
         await press('Odrzuć prośbę')
-        expect(await screen.findByText(/^Nie udało się zapisać odpowiedzi/)).toBeVisible()
+        expect(await screen.findByText(/^Nie wiadomo, czy odpowiedź się zapisała/)).toBeVisible()
 
         await press('Odrzuć prośbę')
         expect(await screen.findByText(/^Prośba odrzucona/)).toBeVisible()
         expect(answer).toHaveBeenLastCalledWith({ id: 1, answer: 'decline', message: 'Urlop' })
+    })
+
+    it('still remind about Booksy when they were confirmed but the answer got lost', async () => {
+        await openRequest(ania)
+        answer.mockImplementation(() => {
+            answers.set(panelVisitsPath, listOf({ ...ania, status: 'confirmed', expiresAt: null }))
+            throw new TypeError()
+        })
+        await press('Potwierdź wizytę')
+        expect(await screen.findByText(/w Booksy: piątek, 29 stycznia, 8:00–10:30\./)).toBeVisible()
+        await press('Zablokowane')
+        expect(screen.queryByText(/w Booksy/)).toBeNull()
+    })
+
+    it('are answered on the page even when the list cannot be loaded again', async () => {
+        await openRequest(ania)
+        answers.set(panelVisitsPath, empty(503))
+        await press('Potwierdź wizytę')
+        expect(await screen.findByText(/^Nie udało się wczytać panelu/)).toBeVisible()
+        expect(screen.getByText(/w Booksy: piątek, 29 stycznia/)).toBeVisible()
+        expect(cards()).toEqual([])
     })
 
     it('stay on the page when they cannot be loaded again', async () => {

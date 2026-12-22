@@ -24,7 +24,8 @@ begin
     from public.calendar_entries as entries
     where entries.id = entry
         and entries.status = 'requested'
-        and entries.expires_at > answered_at;
+        and entries.expires_at > answered_at
+    for update;
 
     if visit_start is null then
         return jsonb_build_object('problem', 'notWaiting');

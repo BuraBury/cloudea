@@ -8,6 +8,7 @@ const signInTexts: SignInTexts = {
     intro: 'Wyślę Ci kod do logowania.',
     confirm: 'Zaloguj się',
     confirmed: 'Zalogowano jako',
+    expired: 'Sesja wygasła. Zaloguj się ponownie.',
 }
 
 const messages = {
@@ -18,7 +19,7 @@ const messages = {
 
 export default function AdminPage() {
     const session = useSession()
-    const { access, visits, reload } = usePanel(session)
+    const { access, visits, reload, showAnswer } = usePanel(session)
     const isSignedIn = session.status === 'signedIn'
     const openVisits = isSignedIn ? visits : undefined
 
@@ -29,7 +30,9 @@ export default function AdminPage() {
                 <p aria-live="polite" className="leading-snug not-empty:mt-4">
                     {isSignedIn && access !== 'allowed' && messages[access]}
                 </p>
-                {openVisits && <PanelVisits visits={openVisits} onChange={reload} />}
+                {openVisits && (
+                    <PanelVisits visits={openVisits} onAnswer={showAnswer} onReload={reload} />
+                )}
                 <div className="mt-section">
                     <SignIn session={session} texts={signInTexts} />
                 </div>
