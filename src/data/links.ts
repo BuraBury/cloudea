@@ -22,6 +22,8 @@ export const signInPath = '/api/sign-in'
 export const signOutPath = '/api/sign-out'
 export const sessionPath = '/api/session'
 export const panelVisitsPath = '/api/panel/visits'
+export const panelBlocksPath = '/api/panel/blocks'
+export const panelHoursPath = '/api/panel/hours'
 export const bookingIsPublic: boolean = false
 
 export const address = {

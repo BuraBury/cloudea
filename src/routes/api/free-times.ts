@@ -1,6 +1,13 @@
 import { createFileRoute, defaultParseSearch } from '@tanstack/react-router'
 import { estimate, parseSelection } from '../../lib/bookingRules.ts'
-import { freeStarts, openingHours, type Period } from '../../lib/calendarRules.ts'
+import {
+    bookableDays,
+    dayMs,
+    freeStarts,
+    openingHours,
+    type Period,
+} from '../../lib/calendarRules.ts'
+import { readChangedDays } from '../../lib/changedDays.server'
 import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server'
 
 const headers = { 'Cache-Control': 'no-store' }
@@ -30,8 +37,12 @@ async function takenTimes({ start, end }: Period, now: number): Promise<Period[]
 
 async function findFreeTimes(minutes: number) {
     const now = Date.now()
-    const open = openingHours(now)
-    const taken = await takenTimes({ start: open[0].start, end: open.at(-1)!.end }, now)
+    const { start, end } = bookableDays(now)
+    const [taken, changedDays] = await Promise.all([
+        takenTimes({ start: now, end: end + dayMs }, now),
+        readChangedDays(start, end),
+    ])
+    const open = openingHours(now, changedDays)
     return freeStarts({ open, taken, minutes, now }).map((start) => new Date(start).toISOString())
 }
 

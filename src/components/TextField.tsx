@@ -1,6 +1,7 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
+import ChevronIcon from './icons/ChevronIcon.tsx'
 
-type FieldProps = { label: string; message?: string; isInvalid: boolean }
+type FieldProps = { label: string; message?: string; isInvalid?: boolean }
 
 type ControlProps = Pick<ComponentProps<'input'>, 'id' | 'aria-invalid' | 'aria-describedby'>
 
@@ -54,6 +55,21 @@ export function TextArea({ label, message, isInvalid, ...textarea }: TextAreaPro
                     {...control}
                     className={`block min-h-28 resize-y py-3 leading-snug ${look}`}
                 />
+            )}
+        </Field>
+    )
+}
+
+type SelectFieldProps = Pick<FieldProps, 'label'> & Omit<ComponentProps<'select'>, 'id'>
+
+export function SelectField({ label, ...select }: SelectFieldProps) {
+    return (
+        <Field label={label}>
+            {(control) => (
+                <div className="relative has-disabled:opacity-50">
+                    <select {...select} {...control} className={`h-12 appearance-none ${look}`} />
+                    <ChevronIcon className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2" />
+                </div>
             )}
         </Field>
     )

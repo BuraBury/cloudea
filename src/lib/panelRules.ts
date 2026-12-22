@@ -26,7 +26,7 @@ export type PanelVisit = {
     inBooksy: boolean
 }
 
-export const dayOf = ({ start }: PanelVisit) => salonDay(Date.parse(start))
+export const dayOf = ({ start }: Pick<PanelVisit, 'start'>) => salonDay(Date.parse(start))
 
 export const daySummaryId = (day: number) => `day-${day}`
 
