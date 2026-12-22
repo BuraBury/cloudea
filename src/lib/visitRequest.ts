@@ -1,5 +1,5 @@
 import { visitRequestPath } from '../data/links.ts'
-import { postJson } from './postJson.ts'
+import { postJson } from './requests.ts'
 import type { VisitAnswer, VisitRequest } from './visitRules.ts'
 
 // crypto.randomUUID is missing on phones that open the development server over http.
