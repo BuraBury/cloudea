@@ -9,6 +9,7 @@ import {
     type PanelVisit,
 } from '../../lib/panelRules.ts'
 import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server'
+import { sendVisitEmails } from '../../lib/visitEmails.server'
 import { longest, tidy } from '../../lib/visitRules.ts'
 
 type SavedEntry = Pick<PanelVisit, 'id' | 'status'> & {
@@ -76,7 +77,11 @@ function saving(answer: PanelAnswer) {
 async function saveAnswer(answer: PanelAnswer): Promise<AnswerResult> {
     const { data, error } = await saving(answer).abortSignal(databaseTimeout())
 
-    if (!error) return data ?? {}
+    if (!error) {
+        const result: AnswerResult = data ?? {}
+        if (!result.problem && answer.answer !== 'blockedInBooksy') sendVisitEmails(answer.id)
+        return result
+    }
     // The other parts of the error can repeat the message to the client.
     console.error('An answer from the panel could not be saved', error.code)
     return { problem: 'unavailable' }

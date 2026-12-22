@@ -5,6 +5,8 @@ import type { AnswerResult, PanelVisit } from '../../lib/panelRules.ts'
 import { query } from '../../test/localDatabase.ts'
 import { browser, removeClients, signedInBrowser, type Browser } from '../../test/serverBrowser.ts'
 
+vi.mock('../../lib/visitEmails.server', () => ({ sendVisitEmails: () => {} }))
+
 const hourMs = 60 * 60 * 1000
 const dayMs = 24 * hourMs
 const testRun = randomBytes(4).toString('hex')

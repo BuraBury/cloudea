@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 import pkg from './package.json' with { type: 'json' }
-import { bookingPath, carePath, policyPath, privacyPath } from './src/data/links.ts'
+import { bookingPath, carePath, panelPath, policyPath, privacyPath } from './src/data/links.ts'
 import { languageCodes } from './src/i18n/languages.ts'
 import { pathIn } from './src/i18n/paths.ts'
 
@@ -25,7 +25,7 @@ const routes = rootRoute('__root.tsx', [
     route('/api/sign-in', 'api/sign-in.ts'),
     route('/api/sign-out', 'api/sign-out.ts'),
     route('/api/session', 'api/session.ts'),
-    route('/admin', 'admin.tsx'),
+    route(panelPath, 'admin.tsx'),
     route('/api/panel/visits', 'api/panel-visits.ts'),
 ])
 
@@ -86,7 +86,11 @@ export default defineConfig(({ mode }) => ({
                     env: loadEnv(mode, process.cwd(), 'SUPABASE_'),
                     // worker-mailer's CommonJS build would load cloudflare:sockets past vi.mock
                     server: { deps: { inline: ['worker-mailer'] } },
-                    alias: { 'worker-mailer': 'worker-mailer/dist/index.mjs' },
+                    alias: {
+                        'worker-mailer': 'worker-mailer/dist/index.mjs',
+                        'cloudflare:workers': `${import.meta.dirname}/src/test/backgroundWork.ts`,
+                        'cloudflare:sockets': `${import.meta.dirname}/src/test/noSockets.ts`,
+                    },
                 },
             },
         ],
