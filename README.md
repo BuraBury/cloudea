@@ -52,6 +52,7 @@ Add dependencies with plain `npm install <package>`, which saves the exact versi
 | Booking rules             | `src/lib/bookingRules.ts`                                                                 |
 | Limits and confirmation   | `src/lib/visitRules.ts`                                                                   |
 | Opening hours             | `src/lib/calendarRules.ts`                                                                |
+| Components                | `src/components`, with those of one feature in `booking`, `panel` and `gallery`           |
 | Page sections             | `src/sections`                                                                            |
 | Colours, spacing and type | `src/index.css`                                                                           |
 | Routes                    | `src/routes`, matched to their addresses in `vite.config.ts`                              |
