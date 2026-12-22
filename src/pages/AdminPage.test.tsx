@@ -186,6 +186,32 @@ describe('the tour', () => {
         expect(fetch).toHaveBeenCalledWith(panelTourPath, expect.anything())
     })
 
+    it('goes back through every step and forward again', async () => {
+        await openPanel()
+        const title = () => within(tour()!).getByRole('heading').textContent
+        const forward = async () => {
+            const titles = [title()]
+            while (!screen.queryByRole('button', { name: 'Gotowe' })) {
+                if (screen.queryByRole('button', { name: 'Dalej' })) await press('Dalej')
+                else await pressHighlighted()
+                titles.push(title())
+            }
+            return titles
+        }
+
+        const titles = await forward()
+        for (const earlier of titles.slice(0, -1).reverse()) {
+            await press('Wstecz')
+            expect(title()).toBe(earlier)
+            if (earlier !== titles[0]) {
+                expect(document.querySelector('[data-highlighted]')).toBeVisible()
+            }
+        }
+        expect(screen.queryByRole('button', { name: 'Wstecz' })).toBeNull()
+        expect(await forward()).toEqual(titles)
+        expect(answer).not.toHaveBeenCalled()
+    })
+
     it('ignores every control except the highlighted one', async () => {
         await openPanel()
         await press('Dalej')

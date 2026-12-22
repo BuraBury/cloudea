@@ -30,7 +30,7 @@ export default function AdminPage() {
     const [tourChoice, setTourChoice] = useState<'open' | 'closed'>()
     const main = useRef<HTMLElement>(null)
     const panel = useRef<PanelHandle>(null)
-    const isTourOpen = tourChoice ? tourChoice === 'open' : openCalendar?.needsTour
+    const isTourOpen = openCalendar && (tourChoice ? tourChoice === 'open' : openCalendar.needsTour)
 
     const closeTour = () => {
         setTourChoice('closed')
@@ -47,6 +47,7 @@ export default function AdminPage() {
             <PanelHeader
                 session={session}
                 signedInAs={signInTexts.confirmed}
+                isInert={isTourOpen}
                 links={
                     openCalendar && !isTourOpen
                         ? {
@@ -73,7 +74,7 @@ export default function AdminPage() {
                     <p aria-live="polite" className="leading-snug not-empty:mt-4">
                         {isSignedIn && access !== 'allowed' && messages[access]}
                     </p>
-                    {openCalendar && isTourOpen ? (
+                    {isTourOpen ? (
                         <PanelTour
                             onClose={closeTour}
                             onFinish={() => {

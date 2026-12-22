@@ -103,7 +103,11 @@
     }
 
     [data-highlighted] {
-        @apply scroll-mt-28 rounded-xs outline-3 outline-offset-4 outline-blue!;
+        @apply relative z-40 scroll-mt-28 rounded-xs bg-beige outline-2 outline-beige!;
+        box-shadow:
+            0 0 0 8px var(--color-beige),
+            0 0 0 11px var(--color-blue),
+            0 0 0 200vmax --alpha(var(--color-dark-brown) / 60%);
     }
 
     .text-link {

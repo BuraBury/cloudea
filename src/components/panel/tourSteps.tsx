@@ -33,7 +33,7 @@ export const exampleCalendar = (now: number): PanelCalendar => ({
     needsTour: false,
 })
 
-type TourStep = {
+export type TourStep = {
     title: string
     content: ReactNode
     target?: string
