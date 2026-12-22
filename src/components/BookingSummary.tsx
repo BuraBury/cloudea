@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useSalonTimeFormat } from '../hooks/useDateFormat.ts'
 import { useDuration } from '../hooks/useDuration.ts'
 import { estimate, findProblem, type Estimate, type Selection } from '../lib/bookingRules.ts'
-import { mainButton } from './buttonLooks.ts'
+import { filledButton } from './buttonLooks.ts'
 import BookingColumn from './BookingColumn.tsx'
 import Price from './Price.tsx'
 
@@ -73,7 +73,7 @@ export default function BookingSummary({ selection, start, onReset, onConfirm }:
                     <button
                         type="button"
                         onClick={onConfirm}
-                        className={`${mainButton} max-lg:w-full`}
+                        className={`${filledButton} max-lg:w-full`}
                     >
                         {t('bookingForm.confirm')}
                     </button>
