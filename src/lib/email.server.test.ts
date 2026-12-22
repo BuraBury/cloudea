@@ -1,4 +1,4 @@
-import type { AddressInfo } from 'node:net'
+import type { AddressInfo, Socket } from 'node:net'
 import PostalMime, { type Email } from 'postal-mime'
 import { SMTPServer } from 'smtp-server'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
@@ -27,6 +27,8 @@ const sender = 'sender@example.com'
 const appPassword = 'abcdefghijklmnop'
 const client = 'client@example.com'
 const refusedClient = 'refused@example.com'
+const refusedText = 'refused'
+const lostText = 'lost'
 
 let delivered: { recipients: string[]; email: Email }[]
 
@@ -45,11 +47,13 @@ const server = new SMTPServer({
     onRcptTo: ({ address }, _, callback) =>
         callback(address === refusedClient ? new Error(`No such user: ${address}`) : null),
     onData: async (stream, { envelope }, callback) => {
-        delivered.push({
-            recipients: envelope.rcptTo.map(({ address }) => address),
-            email: await PostalMime.parse(Buffer.concat(await stream.toArray())),
-        })
-        callback()
+        const email = await PostalMime.parse(Buffer.concat(await stream.toArray()))
+        if (email.text?.trim() === refusedText) return callback(new Error('Message refused'))
+        delivered.push({ recipients: envelope.rcptTo.map(({ address }) => address), email })
+        if (email.text?.trim() !== lostText) return callback()
+        for (const { _socket: socket } of server.connections as Set<{ _socket: Socket }>) {
+            socket.destroy()
+        }
     },
 })
 
@@ -83,7 +87,7 @@ const sendToClient = () =>
 const errorLog = () => vi.mocked(console.error).mock.calls.flat().join('\n')
 
 it('sends Polish and German text to the client from the Gmail account', async () => {
-    expect(await sendToClient()).toBe(true)
+    expect(await sendToClient()).toBe('sent')
 
     expect(delivered).toHaveLength(1)
     const [{ recipients, email }] = delivered
@@ -101,7 +105,7 @@ it('logs a clear error without the password when the app password is wrong', asy
     const wrongPassword = 'wrongwrongwrongx'
     vi.stubEnv('GMAIL_APP_PASSWORD', wrongPassword)
 
-    expect(await sendToClient()).toBe(false)
+    expect(await sendToClient()).toBe('failed')
 
     expect(delivered).toEqual([])
     expect(errorLog()).toContain('Username and Password not accepted')
@@ -110,7 +114,9 @@ it('logs a clear error without the password when the app password is wrong', asy
 })
 
 it('logs why a recipient was refused without the address', async () => {
-    expect(await sendEmail({ to: [refusedClient], subject: 'Termin', text: 'Treść' })).toBe(false)
+    expect(await sendEmail({ to: [refusedClient], subject: 'Termin', text: 'Treść' })).toBe(
+        'failed',
+    )
 
     expect(delivered).toEqual([])
     expect(errorLog()).toContain('No such user')
@@ -122,11 +128,20 @@ it.each([
     ['recipient address', { to: ['client@example.com>\r\nRCPT TO:<list@example.com'] }],
 ])('refuses a line break in the %s, which could add headers or recipients', async (_, change) => {
     expect(await sendEmail({ to: [client], subject: 'Termin', text: 'Treść', ...change })).toBe(
-        false,
+        'failed',
     )
 
     expect(delivered).toEqual([])
     expect(errorLog()).toContain('line break')
+})
+
+it('knows a refused email from one whose answer was lost', async () => {
+    const send = (text: string) => sendEmail({ to: [client], subject: 'Termin', text })
+
+    expect(await send(refusedText)).toBe('failed')
+    expect(delivered).toHaveLength(0)
+    expect(await send(lostText)).toBe('unknown')
+    expect(delivered).toHaveLength(1)
 })
 
 it('logs a clear error when the mail server cannot be reached', async () => {
@@ -136,7 +151,7 @@ it('logs a clear error when the mail server cannot be reached', async () => {
         mailServer.port = port
     })
 
-    expect(await sendToClient()).toBe(false)
+    expect(await sendToClient()).toBe('failed')
 
     expect(errorLog()).toContain('ECONNREFUSED')
     expect(errorLog()).not.toContain(appPassword)

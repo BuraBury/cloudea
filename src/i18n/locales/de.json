@@ -156,6 +156,11 @@
             "heading": "Ich kann den Termin nicht annehmen",
             "text": "Hallo! Leider habe ich zu dieser Zeit keinen Platz für dich, der Termin findet also nicht statt."
         },
+        "expired": {
+            "subject": "Terminanfrage abgelaufen: {{start}}",
+            "heading": "Terminanfrage abgelaufen",
+            "text": "Hallo! Leider ist deine Terminanfrage abgelaufen, bevor du eine Antwort von mir bekommen hast. Das tut mir leid! Der Termin findet nicht statt."
+        },
         "moved": {
             "subject": "Neuer Termin: {{start}}",
             "heading": "Neuer Termin",
@@ -166,9 +171,15 @@
             "heading": "Termin abgesagt",
             "text": "Hallo! Dein Termin zu dieser Zeit ist abgesagt und findet nicht statt."
         },
+        "reminder": {
+            "subject": "Erinnerung an deinen Termin: {{start}}",
+            "heading": "Bis bald!",
+            "text": "Hallo! Ich erinnere dich an deinen Termin."
+        },
         "message": "Nachricht von mir",
         "chooseAgain": "Anderen Termin wählen",
         "cancel": "Möchtest du den Termin absagen? Gib mir spätestens 24 Stunden vorher Bescheid.",
+        "cancelLate": "Ist dir etwas dazwischengekommen? Gib mir so schnell wie möglich Bescheid.",
         "contact": "Antworte einfach auf diese E-Mail oder schreib mir per WhatsApp."
     },
     "opensInNewTab": "(öffnet in neuem Tab)",

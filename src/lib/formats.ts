@@ -1,3 +1,4 @@
+import type { Language } from '../i18n/languages.ts'
 import { salonTimeZone } from './calendarRules.ts'
 
 export const dayAndHour = {
@@ -8,10 +9,17 @@ export const dayAndHour = {
     minute: '2-digit',
 } as const satisfies Intl.DateTimeFormatOptions
 
-export const formatSalonDayAndHour = (language: string, time: string) =>
-    new Intl.DateTimeFormat(language, { ...dayAndHour, timeZone: salonTimeZone }).format(
-        Date.parse(time),
-    )
+const salonFormat = (language: Language) =>
+    new Intl.DateTimeFormat(language, { ...dayAndHour, timeZone: salonTimeZone })
+
+// Created while the Worker starts, because that takes too much of the 10 ms allowed per run.
+const salonFormats: Record<Language, Intl.DateTimeFormat> = {
+    pl: salonFormat('pl'),
+    de: salonFormat('de'),
+}
+
+export const formatSalonDayAndHour = (language: Language, time: string) =>
+    salonFormats[language].format(Date.parse(time))
 
 export const currencyFormat = (language: string) =>
     new Intl.NumberFormat(language, {

@@ -14,7 +14,7 @@ const rules = vi.hoisted(() => ({ needConfirmation: true }))
 vi.mock('../../lib/email.server', () => ({
     sendEmail: async (email: Email) => {
         if (mail.works) mail.sent.push(email)
-        return mail.works
+        return mail.works ? 'sent' : 'failed'
     },
 }))
 

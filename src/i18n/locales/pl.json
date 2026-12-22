@@ -156,6 +156,11 @@
             "heading": "Nie mogę przyjąć wizyty",
             "text": "Cześć! Niestety nie mogę Cię przyjąć w tym terminie, więc ta wizyta się nie odbędzie."
         },
+        "expired": {
+            "subject": "Prośba o wizytę wygasła: {{start}}",
+            "heading": "Prośba o wizytę wygasła",
+            "text": "Cześć! Niestety Twoja prośba o wizytę wygasła, zanim dostała ode mnie odpowiedź. Przepraszam! Wizyta w tym terminie się nie odbędzie."
+        },
         "moved": {
             "subject": "Nowy termin wizyty: {{start}}",
             "heading": "Nowy termin wizyty",
@@ -166,9 +171,15 @@
             "heading": "Wizyta odwołana",
             "text": "Cześć! Twoja wizyta w tym terminie jest odwołana i się nie odbędzie."
         },
+        "reminder": {
+            "subject": "Przypomnienie o wizycie: {{start}}",
+            "heading": "Do zobaczenia!",
+            "text": "Cześć! Przypominam o Twojej wizycie."
+        },
         "message": "Wiadomość ode mnie",
         "chooseAgain": "Wybierz inny termin",
         "cancel": "Chcesz odwołać wizytę? Daj mi znać najpóźniej 24 godziny przed terminem.",
+        "cancelLate": "Coś Ci wypadło? Daj mi znać jak najszybciej.",
         "contact": "Odpowiedz na tę wiadomość albo napisz do mnie na WhatsApp."
     },
     "opensInNewTab": "(otwiera się w nowej karcie)",
