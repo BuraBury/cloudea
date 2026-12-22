@@ -62,6 +62,8 @@ export const dayOf = ({ start }: Pick<PanelVisit, 'start'>) => salonDay(Date.par
 
 export const daySummaryId = (day: number) => `day-${day}`
 
+export const monthId = 'panel-month'
+
 export type PanelAction = 'visit' | 'block' | 'hours'
 
 export const actionButtonId = (action: PanelAction) => `action-${action}`

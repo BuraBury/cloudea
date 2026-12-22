@@ -101,6 +101,15 @@ it('stays open and says so when signing out fails', async () => {
     expect(screen.getByText(email)).toBeVisible()
 })
 
+it('leads from the menu to the month', async () => {
+    answers.set(sessionPath, signedIn)
+    await renderAt('/admin')
+    await heading('Witaj Klaudia')
+    await userEvent.click(screen.getByRole('button', { name: 'Kalendarz' }))
+    expect(screen.getByRole('tab', { selected: true })).toHaveTextContent('Kalendarz')
+    expect(screen.getByRole('region', { name: 'Miesiąc' })).toHaveFocus()
+})
+
 it('closes the menu with Escape and when the focus leaves it', async () => {
     answers.set(sessionPath, signedIn)
     await renderAt('/admin')
@@ -353,6 +362,8 @@ describe('requests', () => {
     })
 
     it('open on their day from the month calendar, even when the day is collapsed', async () => {
+        const wideScreen = { matches: true, addEventListener() {}, removeEventListener() {} }
+        vi.spyOn(globalThis, 'matchMedia').mockReturnValue(wideScreen as unknown as MediaQueryList)
         await openRequest(ania, { ...berta, start: ania.start })
         const day = within(await openTab('Kalendarz')).getByRole('heading', {
             name: 'piątek, 29 stycznia',
@@ -672,7 +683,7 @@ describe('the calendar', () => {
                 { day: Date.UTC(2027, 1, 6), hours: null },
             ],
         })
-        const month = within(screen.getByRole('complementary', { name: 'Miesiąc' }))
+        const month = within(screen.getByRole('region', { name: 'Miesiąc' }))
         const nameOf = (day: RegExp) => month.getByRole('button', { name: day }).ariaLabel
         expect(nameOf(/^sobota, 30 stycznia/)).toBe('sobota, 30 stycznia, blokady: 1')
         expect(month.queryAllByText(/wolne terminy/)).toHaveLength(0)

@@ -5,14 +5,20 @@ import type { Session } from '../../hooks/useSession.ts'
 import { signOut } from '../../lib/signIn.ts'
 import { textButton } from '../buttonLooks.ts'
 import Emblem from '../Emblem.tsx'
+import CalendarIcon from '../icons/CalendarIcon.tsx'
 import CloseIcon from '../icons/CloseIcon.tsx'
 import MenuIcon from '../icons/MenuIcon.tsx'
 import QuestionIcon from '../icons/QuestionIcon.tsx'
 import Logo from '../Logo.tsx'
 
-type Props = { session: Session; signedInAs: string; onHelp?: () => void }
+const menuLink =
+    'flex min-h-11 shrink-0 cursor-pointer items-center gap-2 transition-colors duration-300 hover:text-blue'
 
-export default function PanelHeader({ session, signedInAs, onHelp }: Props) {
+type PanelLinks = { openTour: () => void; showMonth: () => void }
+
+type Props = { session: Session; signedInAs: string; links?: PanelLinks }
+
+export default function PanelHeader({ session, signedInAs, links }: Props) {
     const { t } = useTranslation()
     const header = useRef<HTMLElement>(null)
     const menuButton = useRef<HTMLButtonElement>(null)
@@ -36,6 +42,10 @@ export default function PanelHeader({ session, signedInAs, onHelp }: Props) {
     }
     const closeOnEscape = ({ key }: KeyboardEvent) => {
         if (key === 'Escape') closeMenu()
+    }
+    const follow = (link: () => void) => {
+        closeMenu()
+        link()
     }
     const leave = async () => {
         closeMenu()
@@ -73,19 +83,26 @@ export default function PanelHeader({ session, signedInAs, onHelp }: Props) {
                             id={menuId}
                             className={`flex min-w-0 gap-4 max-sm:absolute max-sm:inset-x-0 max-sm:top-20 max-sm:h-[calc(100dvh-5rem)] max-sm:flex-col max-sm:items-start max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:bg-beige max-sm:px-gutter max-sm:py-6 max-sm:text-xl sm:items-center ${isMenuOpen ? '' : 'max-sm:hidden'}`}
                         >
-                            {onHelp && (
-                                <button
-                                    type="button"
-                                    title="Tutorial"
-                                    onClick={() => {
-                                        closeMenu()
-                                        onHelp()
-                                    }}
-                                    className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 transition-colors duration-300 hover:text-blue max-sm:w-full max-sm:border-b max-sm:border-brown/30 max-sm:mb-6 max-sm:pb-8 sm:-mx-2 sm:w-11 sm:justify-center"
-                                >
-                                    <QuestionIcon className="size-6" />
-                                    <span className="sm:sr-only">Tutorial</span>
-                                </button>
+                            {links && (
+                                <div className="contents max-sm:mb-6 max-sm:grid max-sm:w-full max-sm:gap-4 max-sm:border-b max-sm:border-brown/30 max-sm:pb-8">
+                                    <button
+                                        type="button"
+                                        title="Tutorial"
+                                        onClick={() => follow(links.openTour)}
+                                        className={`${menuLink} sm:-mx-2 sm:w-11 sm:justify-center`}
+                                    >
+                                        <QuestionIcon className="size-6" />
+                                        <span className="sm:sr-only">Tutorial</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => follow(links.showMonth)}
+                                        className={`${menuLink} sm:hidden`}
+                                    >
+                                        <CalendarIcon />
+                                        Kalendarz
+                                    </button>
+                                </div>
                             )}
                             <p className="min-w-0 max-sm:text-sm max-sm:wrap-anywhere max-sm:text-brown/70 sm:truncate">
                                 <span className="sr-only">{signedInAs}</span>{' '}
