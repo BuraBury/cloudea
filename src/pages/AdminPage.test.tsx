@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
     panelBlocksPath,
+    panelClientRemovalsPath,
     panelClientsPath,
     panelTourPath,
     panelHoursPath,
@@ -788,5 +789,52 @@ describe('the calendar', () => {
         expect(nameOf(/^piątek, 5 lutego/)).toMatch(/wolne terminy$/)
         expect(nameOf(/^sobota, 6 lutego/)).not.toMatch(/wolne terminy/)
         expect(month.getAllByText(/wolne terminy/)).toHaveLength(6)
+    })
+})
+
+describe('removing the data of a client', () => {
+    const press = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
+    const contact = 'Numer telefonu lub adres e-mail klientki'
+    const ola = { id: 7, name: 'Ola', phone: '512345678', email: 'ola@example.com' }
+    const unavailable = () => Response.json({ problem: 'unavailable' }, { status: 503 })
+
+    async function search(text: string) {
+        answers.set(sessionPath, signedIn)
+        await renderAt('/admin')
+        await userEvent.click(await screen.findByRole('button', { name: 'Usuń dane klientki' }))
+        await userEvent.type(await field(contact), text)
+        await press('Szukaj')
+    }
+
+    it('happens only after a warning and a second yes', async () => {
+        answer.mockImplementation(() => Response.json({ clients: [ola] }))
+        await search('ola@example.com')
+        expect(answer).toHaveBeenLastCalledWith({ email: 'ola@example.com' })
+        await userEvent.click(await screen.findByRole('button', { name: /^Ola/ }))
+        expect(screen.getByText('Tego nie da się cofnąć.')).toBeVisible()
+        expect(screen.getByRole('button', { name: 'Nie, zostaw' })).toHaveFocus()
+        expect(answer).toHaveBeenCalledOnce()
+
+        answer.mockImplementationOnce(() =>
+            Response.json({ problem: 'upcomingVisit' }, { status: 409 }),
+        )
+        await press('Tak, usuń dane')
+        expect(await screen.findByText(/^Ta klientka ma jeszcze wizytę lub prośbę/)).toBeVisible()
+
+        answer.mockImplementation(() => Response.json({}))
+        await press('Tak, usuń dane')
+        expect(await screen.findByText('Dane klientki są usunięte.')).toBeVisible()
+        expect(answer).toHaveBeenLastCalledWith({ id: 7 })
+        expect(vi.mocked(fetch).mock.calls.at(-1)![0]).toBe(panelClientRemovalsPath)
+    })
+
+    it('never says that a client is missing when the search failed', async () => {
+        answer.mockImplementation(unavailable)
+        await search('512345678')
+        expect(await screen.findByText(/^Nie udało się wyszukać/)).toBeVisible()
+
+        answer.mockImplementation(() => Response.json({ clients: [] }))
+        await press('Szukaj')
+        expect(await screen.findByText(/^Nie ma klientki/)).toBeVisible()
     })
 })

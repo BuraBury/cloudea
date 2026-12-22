@@ -27,7 +27,7 @@ const mostAttempts = 24
 const client = { name: 'Ania Testowa', phone: '+48 512 345 678' }
 
 // The job looks at the whole database. In the past it sees no visits of a developer or of other tests.
-let year = randomInt(2000, 2006)
+let year = randomInt(1989, 1995)
 let friday: number
 let klaudia: Browser
 let ania: Browser
@@ -49,8 +49,8 @@ async function post(browser: Browser, path: string, body: object) {
     return response.status
 }
 
-const request = (start: number) =>
-    post(ania, visitRequestPath, {
+const request = (start: number, browser = ania) =>
+    post(browser, visitRequestPath, {
         key: randomBytes(16).toString('hex'),
         selection: { styling: 'refill', length: 'M' },
         start: iso(start),
@@ -69,9 +69,9 @@ const add = (start: number, { email = aniaEmail, language = 'pl' } = {}) =>
         client: { ...client, email, language },
     })
 
-async function visitId() {
+async function visitId(address = aniaEmail) {
     const { visits }: PanelCalendar = await (await klaudia.get(panelVisitsPath)).json()
-    return visits.find(({ email }) => email === aniaEmail)!.id
+    return visits.find(({ email }) => email === address)!.id
 }
 
 function takeSubjects(address = aniaEmail) {
@@ -327,6 +327,77 @@ it('spreads many emails over several runs', async () => {
     for (const hour of hours) await runJob(at(-1, hour + 1))
     expect(new Set(mail.sent.map(({ text }) => text)).size).toBe(hours.length)
     expect(takeSubjects()).toHaveLength(hours.length)
+})
+
+describe('the data of a client', () => {
+    const oneYearAfter = (time: number) => new Date(time).setUTCFullYear(year + 1)
+    const visitEnd = () => at(0, 11)
+
+    async function traces(email: string) {
+        const [found] = await query<Record<string, number>>(`
+            select
+                (select count(*)::int from clients where email = '${email}') as clients,
+                (select count(*)::int from auth.users where email = '${email}') as accounts,
+                (
+                    select count(*)::int from auth.audit_log_entries
+                    where payload ->> 'actor_username' = '${email}'
+                ) as log`)
+        return found
+    }
+
+    const savedVisits = () =>
+        query(`
+            select client_id, message, price::int, count(kind)::int as emails
+            from visits
+            join calendar_entries on calendar_entries.id = visits.entry_id
+            left join visit_emails on visit_emails.entry_id = visits.entry_id
+            where starts_at between '${year}-01-01' and '${year}-12-31'
+            group by visits.entry_id`)
+
+    it('is removed 12 months after the last visit, which stays without it', async () => {
+        const { client: browser, email } = await signedInBrowser()
+        await request(at(0, 10), browser)
+        const id = await visitId(email)
+        await post(klaudia, panelVisitsPath, { id, answer: 'confirm', minutes: 60 })
+
+        await runJob(oneYearAfter(visitEnd()) - 1)
+        expect(await traces(email)).toMatchObject({ clients: 1, accounts: 1 })
+        expect(await savedVisits()).toMatchObject([{ message: 'Tajna wiadomość' }])
+
+        await runJob(oneYearAfter(visitEnd()))
+        expect(await traces(email)).toEqual({ clients: 0, accounts: 0, log: 0 })
+        expect(await savedVisits()).toEqual([
+            { client_id: null, message: null, price: 140, emails: 0 },
+        ])
+        await runJob(oneYearAfter(visitEnd()))
+        expect(console.error).not.toHaveBeenCalled()
+    })
+
+    it('stays while there is a newer or an upcoming visit', async () => {
+        const [newer, upcoming] = [newAddress(), newAddress()]
+        await add(at(0, 10), { email: newer })
+        await add(at(7, 10), { email: newer })
+        await add(at(0, 12), { email: upcoming })
+        await add(at(400, 12), { email: upcoming })
+
+        await runJob(oneYearAfter(visitEnd()))
+        expect(await traces(newer)).toMatchObject({ clients: 1 })
+        expect(await traces(upcoming)).toMatchObject({ clients: 1 })
+        await removeEntries(`starts_at between '${year + 1}-01-01' and '${year + 1}-12-31'`)
+    })
+
+    it('counts from the request when the visit was declined', async () => {
+        const { client: browser, email } = await signedInBrowser()
+        const requestedAt = Date.now()
+        await request(at(0, 10), browser)
+        const id = await visitId(email)
+        await post(klaudia, panelVisitsPath, { id, answer: 'decline', message: 'Urlop' })
+
+        await runJob(oneYearAfter(requestedAt) - 1)
+        expect(await traces(email)).toMatchObject({ clients: 1 })
+        await runJob(oneYearAfter(requestedAt) + 1000)
+        expect(await traces(email)).toMatchObject({ clients: 0 })
+    })
 })
 
 it('logs that the database cannot be reached', async () => {

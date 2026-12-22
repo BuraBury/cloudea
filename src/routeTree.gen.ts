@@ -24,6 +24,7 @@ import { Route as privacyRouteImport } from './routes/privacy'
 import { Route as policyRouteImport } from './routes/policy'
 import { Route as bookingRouteImport } from './routes/booking'
 import { Route as apiPanelBlocksRouteImport } from './routes/api/panel-blocks'
+import { Route as apiPanelClientRemovalsRouteImport } from './routes/api/panel-client-removals'
 import { Route as apiPanelClientsRouteImport } from './routes/api/panel-clients'
 import { Route as apiPanelHoursRouteImport } from './routes/api/panel-hours'
 import { Route as apiPanelTourRouteImport } from './routes/api/panel-tour'
@@ -105,6 +106,11 @@ const apiPanelBlocksRoute = apiPanelBlocksRouteImport.update({
   path: '/api/panel/blocks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const apiPanelClientRemovalsRoute = apiPanelClientRemovalsRouteImport.update({
+  id: '/api/panel/client-removals',
+  path: '/api/panel/client-removals',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const apiPanelClientsRoute = apiPanelClientsRouteImport.update({
   id: '/api/panel/clients',
   path: '/api/panel/clients',
@@ -147,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/{-$language}/regulamin': typeof policyRoute
   '/{-$language}/rezerwacja': typeof bookingRoute
   '/api/panel/blocks': typeof apiPanelBlocksRoute
+  '/api/panel/client-removals': typeof apiPanelClientRemovalsRoute
   '/api/panel/clients': typeof apiPanelClientsRoute
   '/api/panel/hours': typeof apiPanelHoursRoute
   '/api/panel/tour': typeof apiPanelTourRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   '/{-$language}/regulamin': typeof policyRoute
   '/{-$language}/rezerwacja': typeof bookingRoute
   '/api/panel/blocks': typeof apiPanelBlocksRoute
+  '/api/panel/client-removals': typeof apiPanelClientRemovalsRoute
   '/api/panel/clients': typeof apiPanelClientsRoute
   '/api/panel/hours': typeof apiPanelHoursRoute
   '/api/panel/tour': typeof apiPanelTourRoute
@@ -191,6 +199,7 @@ export interface FileRoutesById {
   '/{-$language}/regulamin': typeof policyRoute
   '/{-$language}/rezerwacja': typeof bookingRoute
   '/api/panel/blocks': typeof apiPanelBlocksRoute
+  '/api/panel/client-removals': typeof apiPanelClientRemovalsRoute
   '/api/panel/clients': typeof apiPanelClientsRoute
   '/api/panel/hours': typeof apiPanelHoursRoute
   '/api/panel/tour': typeof apiPanelTourRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/{-$language}/regulamin'
     | '/{-$language}/rezerwacja'
     | '/api/panel/blocks'
+    | '/api/panel/client-removals'
     | '/api/panel/clients'
     | '/api/panel/hours'
     | '/api/panel/tour'
@@ -236,6 +246,7 @@ export interface FileRouteTypes {
     | '/{-$language}/regulamin'
     | '/{-$language}/rezerwacja'
     | '/api/panel/blocks'
+    | '/api/panel/client-removals'
     | '/api/panel/clients'
     | '/api/panel/hours'
     | '/api/panel/tour'
@@ -258,6 +269,7 @@ export interface FileRouteTypes {
     | '/{-$language}/regulamin'
     | '/{-$language}/rezerwacja'
     | '/api/panel/blocks'
+    | '/api/panel/client-removals'
     | '/api/panel/clients'
     | '/api/panel/hours'
     | '/api/panel/tour'
@@ -276,6 +288,7 @@ export interface RootRouteChildren {
   apiStatusRoute: typeof apiStatusRoute
   apiVisitRequestsRoute: typeof apiVisitRequestsRoute
   apiPanelBlocksRoute: typeof apiPanelBlocksRoute
+  apiPanelClientRemovalsRoute: typeof apiPanelClientRemovalsRoute
   apiPanelClientsRoute: typeof apiPanelClientsRoute
   apiPanelHoursRoute: typeof apiPanelHoursRoute
   apiPanelTourRoute: typeof apiPanelTourRoute
@@ -390,6 +403,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof apiPanelBlocksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/panel/client-removals': {
+      id: '/api/panel/client-removals'
+      path: '/api/panel/client-removals'
+      fullPath: '/api/panel/client-removals'
+      preLoaderRoute: typeof apiPanelClientRemovalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/panel/clients': {
       id: '/api/panel/clients'
       path: '/api/panel/clients'
@@ -459,6 +479,7 @@ const rootRouteChildren: RootRouteChildren = {
   apiStatusRoute: apiStatusRoute,
   apiVisitRequestsRoute: apiVisitRequestsRoute,
   apiPanelBlocksRoute: apiPanelBlocksRoute,
+  apiPanelClientRemovalsRoute: apiPanelClientRemovalsRoute,
   apiPanelClientsRoute: apiPanelClientsRoute,
   apiPanelHoursRoute: apiPanelHoursRoute,
   apiPanelTourRoute: apiPanelTourRoute,
