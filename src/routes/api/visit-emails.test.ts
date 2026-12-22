@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto'
+import { randomBytes, randomInt } from 'node:crypto'
 import { JSDOM } from 'jsdom'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { panelVisitsPath, siteUrl, visitRequestPath } from '../../data/links.ts'
@@ -7,7 +7,6 @@ import type { VisitAnswer } from '../../lib/visitRules.ts'
 import { finishBackgroundWork } from '../../test/backgroundWork.ts'
 import { query, removeEntries } from '../../test/localDatabase.ts'
 import { removeClients, signedInBrowser, type Browser } from '../../test/serverBrowser.ts'
-import { randomYearFor } from '../../test/testYears.ts'
 
 const mail = vi.hoisted(() => ({ sent: [] as Email[], works: true }))
 const rules = vi.hoisted(() => ({ needConfirmation: true }))
@@ -30,7 +29,8 @@ const hourMs = 60 * 60 * 1000
 const dayMs = 24 * hourMs
 const details = { name: 'Ania Testowa', phone: '+48 512 345 678', message: 'Proszę o róż.' }
 
-let year = randomYearFor('visit-emails')
+// A random far year keeps test runs that share the database out of each other's way.
+let year = randomInt(2100, 8900)
 let friday: number
 let klaudia: Browser
 let ania: Browser

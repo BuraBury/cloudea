@@ -1,10 +1,10 @@
+import { randomInt } from 'node:crypto'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import handler from '@tanstack/react-start/server-entry'
 import { afterAll, afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { weeklyHours } from '../../lib/calendarRules.ts'
 import { query } from '../../test/localDatabase.ts'
-import { randomYearFor } from '../../test/testYears.ts'
 
 const createdIds: number[] = []
 
@@ -38,7 +38,8 @@ const lastSundayOf = (month: string) => {
     return dateAfter(lastDay, -new Date(lastDay).getUTCDay())
 }
 
-const year = randomYearFor('free-times')
+// A random far year keeps test runs that share the database out of each other's way.
+const year = randomInt(2100, 9000)
 const springChange = lastSundayOf(`${year}-03`)
 const autumnChange = lastSundayOf(`${year}-10`)
 const friday = dateAfter(springChange, -9)

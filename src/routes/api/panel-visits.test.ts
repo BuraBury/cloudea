@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto'
+import { randomBytes, randomInt } from 'node:crypto'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
     freeTimesPath,
@@ -10,7 +10,6 @@ import type { PanelCalendar } from '../../lib/panelCalendar.ts'
 import type { AnswerResult, PanelVisit } from '../../lib/panelRules.ts'
 import { query, removeEntries } from '../../test/localDatabase.ts'
 import { browser, removeClients, signedInBrowser, type Browser } from '../../test/serverBrowser.ts'
-import { randomYearFor } from '../../test/testYears.ts'
 
 vi.mock('../../lib/visitEmails.server', () => ({ sendVisitEmails: () => {} }))
 
@@ -19,7 +18,8 @@ const dayMs = 24 * hourMs
 const testRun = randomBytes(4).toString('hex')
 const phone = '+48 512 345 678'
 
-let year = randomYearFor('panel-visits')
+// A random far year keeps test runs that share the database out of each other's way.
+let year = randomInt(2100, 8900)
 let friday: number
 let monday: number
 
