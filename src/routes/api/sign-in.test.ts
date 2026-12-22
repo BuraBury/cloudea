@@ -1,7 +1,5 @@
-import { createServer } from 'node:http'
-import type { AddressInfo } from 'node:net'
 import handler from '@tanstack/react-start/server-entry'
-import { afterAll, afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
     panelVisitsPath,
     sessionPath,
@@ -11,6 +9,7 @@ import {
 } from '../../data/links.ts'
 import { botCheckUrl } from '../../lib/turnstile.server'
 import { answerBotCheck, humanToken } from '../../test/answerBotChecks.ts'
+import { silenceSupabase } from '../../test/fakeServer.ts'
 import { query } from '../../test/localDatabase.ts'
 import {
     browser,
@@ -53,8 +52,7 @@ const withoutLastMinutes = (email: string, minutes: number) =>
         update auth.users
         set confirmation_sent_at = confirmation_sent_at - interval '${minutes} minutes',
             recovery_sent_at = recovery_sent_at - interval '${minutes} minutes'
-        where email = '${email}'
-        returning id`)
+        where email = '${email}'`)
 
 afterEach(() => {
     vi.restoreAllMocks()
@@ -269,7 +267,7 @@ describe('session', () => {
 
     it('ends when the account is deleted', async () => {
         const { client, email } = await signedInBrowser()
-        await query(`delete from auth.users where email = '${email}' returning id`)
+        await query(`delete from auth.users where email = '${email}'`)
         expect(await signedInAs(client)).toBeNull()
     })
 })
@@ -346,16 +344,9 @@ describe('without a working Supabase', () => {
         expect(await signedInAs(client)).toBe(email)
     })
 
-    it('stops waiting for an answer that never comes', { timeout: 20_000 }, async () => {
+    it('stops waiting for an answer that never comes', async () => {
         const { client } = await signedInBrowser()
-        const silentServer = createServer(() => {})
-        await new Promise<void>((resolve) => silentServer.listen(0, resolve))
-        onTestFinished(() => {
-            silentServer.closeAllConnections()
-            silentServer.close()
-        })
-        const { port } = silentServer.address() as AddressInfo
-        vi.stubEnv('SUPABASE_URL', `http://127.0.0.1:${port}`)
+        await silenceSupabase()
         client.cookies.delete(access)
         await expectUnavailable(client)
     })

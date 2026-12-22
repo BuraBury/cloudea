@@ -4,8 +4,10 @@ import { panelVisitChangesPath, panelVisitsPath, siteUrl, visitRequestPath } fro
 import worker from '../server.ts'
 import { finishBackgroundWork } from '../test/backgroundWork.ts'
 import { query, removeEntries } from '../test/localDatabase.ts'
+import { salonWeekIn } from '../test/salonWeek.ts'
 import { askForLinks, storedFiles, upload, uploadPhotos } from '../test/photos.ts'
 import { newAddress, removeClients, signedInBrowser, type Browser } from '../test/serverBrowser.ts'
+import { dayMs, hourMs } from './calendarRules.ts'
 import type { Delivery, Email } from './email.server.ts'
 import type { PanelCalendar } from './panelCalendar.ts'
 
@@ -22,8 +24,6 @@ vi.mock('./email.server', () => ({
     },
 }))
 
-const hourMs = 60 * 60 * 1000
-const dayMs = 24 * hourMs
 const mostAttempts = 24
 const client = { name: 'Ania Testowa', phone: '+48 512 345 678' }
 
@@ -97,8 +97,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
     year += 1
-    const january10 = Date.UTC(year, 0, 10)
-    friday = january10 + ((5 - new Date(january10).getUTCDay() + 7) % 7) * dayMs
+    ;({ friday } = salonWeekIn(year))
     vi.setSystemTime(at(-4, 10))
     vi.spyOn(console, 'error').mockImplementation(() => {})
 })
@@ -420,7 +419,7 @@ it('removes a forgotten photo again when it is uploaded late', async () => {
     const { client: browser, email } = await signedInBrowser()
     const { links } = await askForLinks(browser, 1)
     const [link] = links!
-    await query(`delete from auth.users where email = '${email}' returning id`)
+    await query(`delete from auth.users where email = '${email}'`)
 
     await runJob(at(-4, 11))
     expect((await upload(link)).ok).toBe(true)

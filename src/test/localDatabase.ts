@@ -1,15 +1,15 @@
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
+import { Pool, types, type QueryResultRow } from 'pg'
 
-const run = promisify(execFile)
+// Postgres sends bigint as text, because it can hold more than a number can.
+types.setTypeParser(types.builtins.INT8, Number)
 
-export async function query<Row>(sql: string): Promise<Row[]> {
-    const { stdout } = await run('node_modules/.bin/supabase', [
-        ...['db', 'query', '--agent', 'no', '--output-format', 'json'],
-        sql,
-    ])
-    return JSON.parse(stdout)
-}
+const pool = new Pool({
+    connectionString: 'postgresql://postgres:postgres@127.0.0.1:54322/postgres',
+    allowExitOnIdle: true,
+})
+
+export const query = async <Row extends QueryResultRow>(sql: string) =>
+    (await pool.query<Row>(sql)).rows
 
 export async function removeEntries(condition: string) {
     await query(`
@@ -22,6 +22,5 @@ export async function removeEntries(condition: string) {
                 select from visits
                 where visits.client_id = clients.id
                     and visits.entry_id not in (select id from removed)
-            )
-        returning id`)
+            )`)
 }
