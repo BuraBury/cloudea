@@ -53,6 +53,7 @@ export default function AdminPage() {
                         ? {
                               openTour: () => setTourChoice('open'),
                               showMonth: () => panel.current?.showMonth(),
+                              removeClient: () => panel.current?.removeClient(),
                           }
                         : undefined
                 }

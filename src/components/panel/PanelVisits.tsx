@@ -60,7 +60,7 @@ function noteAfter({ answer }: RequestAnswer, problem: AnswerResult['problem']) 
 const byDeadline = (one: PanelVisit, other: PanelVisit) =>
     Date.parse(one.expiresAt!) - Date.parse(other.expiresAt!)
 
-export type PanelHandle = { showMonth: () => void }
+export type PanelHandle = { showMonth: () => void; removeClient: () => void }
 
 type Props = {
     ref?: Ref<PanelHandle>
@@ -74,10 +74,13 @@ export default function PanelVisits({ ref, calendar, onAnswer, onReload }: Props
     const now = useNow()
     const isWide = useMediaQuery('(width >= 64rem)')
     const noteArea = useRef<HTMLDivElement>(null)
+    const removalArea = useRef<HTMLDivElement>(null)
     const [answerCount, setAnswerCount] = useState(0)
     const [tab, setTab] = useState('requests')
     const [note, setNote] = useState<Note>()
     const [form, setForm] = useState<OpenForm>()
+    const [removalCount, setRemovalCount] = useState(0)
+    const [isRemoving, setIsRemoving] = useState(false)
     const requests = visits.filter(({ status }) => status === 'requested').sort(byDeadline)
     const visitsToBlock = visits.filter(
         ({ status, inBooksy }) => status === 'confirmed' && !inBooksy,
@@ -95,6 +98,10 @@ export default function PanelVisits({ ref, calendar, onAnswer, onReload }: Props
     }
     const closeNote = () => {
         setNote(undefined)
+        noteArea.current?.focus({ preventScroll: true })
+    }
+    const closeRemoval = () => {
+        setIsRemoving(false)
         noteArea.current?.focus({ preventScroll: true })
     }
     const openTab = (id: string) => {
@@ -119,6 +126,14 @@ export default function PanelVisits({ ref, calendar, onAnswer, onReload }: Props
             const month = document.getElementById(monthId)
             month?.scrollIntoView({ block: 'start' })
             month?.focus({ preventScroll: true })
+        },
+        removeClient: () => {
+            flushSync(() => {
+                setNote(undefined)
+                setIsRemoving(true)
+                setRemovalCount((count) => count + 1)
+            })
+            removalArea.current?.scrollIntoView({ block: 'start' })
         },
     }))
     const finish = (answer: RequestAnswer, problem: AnswerResult['problem']) => {
@@ -230,10 +245,19 @@ export default function PanelVisits({ ref, calendar, onAnswer, onReload }: Props
                         </div>
                     )}
                 </div>
+                {isRemoving && (
+                    <div ref={removalArea} className="mb-10 scroll-mt-28">
+                        <RemoveClient
+                            key={removalCount}
+                            onRemoved={() => {
+                                setIsRemoving(false)
+                                showOutcome('clientRemoved')
+                            }}
+                            onClose={closeRemoval}
+                        />
+                    </div>
+                )}
                 <PanelTabs tabs={tabs} selected={tab} onSelect={openTab} />
-                <div className="mt-10">
-                    <RemoveClient onRemoved={() => showOutcome('clientRemoved')} />
-                </div>
             </div>
             {isWide && month}
         </div>
