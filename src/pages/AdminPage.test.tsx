@@ -1,21 +1,49 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-    panelAccessPath,
+    panelVisitsPath,
     sessionPath,
     signInCodePath,
     signInPath,
     signOutPath,
 } from '../data/links.ts'
 import { chooseLanguage } from '../i18n/chosenLanguage.ts'
+import type { PanelVisit } from '../lib/panelRules.ts'
 import { renderAt } from '../test/renderAt.tsx'
 
 const email = 'ania@example.com'
 const empty = (status: number) => () => new Response(null, { status })
 const signedIn = () => Response.json({ email })
 
+const listOf =
+    (...visits: PanelVisit[]) =>
+    () =>
+        Response.json({ visits })
+
+const ania: PanelVisit = {
+    id: 1,
+    status: 'requested',
+    start: '2027-01-29T07:00:00+00:00',
+    expiresAt: '2027-01-26T15:30:00+00:00',
+    items: [{ id: 'refill', count: 1, price: 140, length: 'M' }],
+    price: 140,
+    minutes: 150,
+    name: 'Ania',
+    phone: '+49 (0)1512 3456789',
+    message: 'Proszę o róż.',
+    language: 'pl',
+}
+const berta: PanelVisit = {
+    ...ania,
+    id: 2,
+    start: '2027-01-30T11:00:00+00:00',
+    expiresAt: '2027-01-25T12:40:00+00:00',
+    name: 'Berta',
+}
+
 const answers = new Map<string, () => Response>()
+const answer = vi.fn<(body: unknown) => Response>()
 const heading = (name: string) => screen.findByRole('heading', { level: 1, name })
 const field = (name: string) => screen.findByRole('textbox', { name })
 
@@ -25,11 +53,18 @@ beforeEach(() => {
         .set(signInCodePath, empty(204))
         .set(signInPath, signedIn)
         .set(signOutPath, empty(204))
-        .set(panelAccessPath, empty(204))
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (path) => answers.get(String(path))!())
+        .set(panelVisitsPath, listOf())
+    answer.mockReset().mockImplementation(() => Response.json({}))
+    vi.setSystemTime('2027-01-25T12:00Z')
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (path, init) =>
+        path === panelVisitsPath && init?.method === 'POST'
+            ? answer(JSON.parse(String(init.body)))
+            : answers.get(String(path))!(),
+    )
 })
 
 afterEach(() => {
+    vi.useRealTimers()
     vi.restoreAllMocks()
 })
 
@@ -59,9 +94,9 @@ it('stays open and says so when signing out fails', async () => {
 
 it.each([
     [403, 'Ten adres nie ma dostępu do panelu.'],
-    [503, 'Nie udało się sprawdzić dostępu. Odśwież stronę.'],
+    [503, 'Nie udało się wczytać panelu. Odśwież stronę.'],
 ])('stays closed after the answer %i', async (status, message) => {
-    answers.set(sessionPath, signedIn).set(panelAccessPath, empty(status))
+    answers.set(sessionPath, signedIn).set(panelVisitsPath, empty(status))
     await renderAt('/admin')
 
     expect(await screen.findByText(message)).toBeVisible()
@@ -70,7 +105,7 @@ it.each([
 })
 
 it('asks to sign in again when the session has ended', async () => {
-    answers.set(sessionPath, signedIn).set(panelAccessPath, empty(401))
+    answers.set(sessionPath, signedIn).set(panelVisitsPath, empty(401))
     await renderAt('/admin')
     expect(await field('Adres e-mail')).toBeVisible()
 })
@@ -80,4 +115,93 @@ it('stays Polish after German was chosen', async () => {
     await renderAt('/admin')
     expect(await field('Adres e-mail')).toBeVisible()
     expect(document.documentElement).toHaveAttribute('lang', 'pl')
+})
+
+describe('requests', () => {
+    const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+    const cards = () =>
+        [...document.querySelectorAll('details')].filter((card) =>
+            card.textContent.includes('Czas na odpowiedź'),
+        )
+
+    async function openRequest(...visits: PanelVisit[]) {
+        answers.set(sessionPath, signedIn).set(panelVisitsPath, listOf(...visits))
+        await renderAt('/admin')
+        await heading('Panel')
+        await userEvent.click(cards()[0].querySelector('summary')!)
+    }
+
+    it('come first by the time left, and show what is needed to answer', async () => {
+        await openRequest(ania, berta)
+        expect(cards().map((card) => card.querySelector('summary')!.textContent)).toEqual([
+            expect.stringMatching(/^Bertasobota, 30 stycznia, 12:00–14:30.*: 40 min$/),
+            expect.stringMatching(/^Aniapiątek, 29 stycznia, 8:00–10:30.*: 27 godz\.$/),
+        ])
+
+        const card = within(cards()[0])
+        expect(card.getByText('Uzupełnienie, korekta żelowa, M')).toBeVisible()
+        expect(card.getByText('Proszę o róż.')).toBeVisible()
+        expect(card.getByRole('link', { name: berta.phone! })).toHaveAttribute(
+            'href',
+            'tel:+4915123456789',
+        )
+    })
+
+    it('can be confirmed with another length, with a reminder about Booksy', async () => {
+        await openRequest(ania)
+        await press('Dłużej o 30 minut')
+        answers.set(
+            panelVisitsPath,
+            listOf({ ...ania, status: 'confirmed', minutes: 180, expiresAt: null }),
+        )
+        await press('Potwierdź wizytę')
+
+        const note = await screen.findByText(/w Booksy: piątek, 29 stycznia, 8:00–11:00\./)
+        expect(note.parentElement).toHaveFocus()
+        expect(answer.mock.calls).toEqual([[{ id: 1, answer: 'confirm', minutes: 180 }]])
+        expect(await screen.findByText('Nie ma nowych próśb.')).toBeVisible()
+    })
+
+    it('say from when a longer visit would be in the way of another', async () => {
+        answer.mockImplementation(() =>
+            Response.json(
+                { problem: 'timeTaken', takenFrom: '2027-01-29T09:30:00+00:00' },
+                { status: 409 },
+            ),
+        )
+        await openRequest(ania)
+        await press('Dłużej o 30 minut')
+        await press('Potwierdź wizytę')
+        expect(await screen.findByText(/^Od 10:30 termin jest już zajęty/)).toBeVisible()
+
+        await press('Krócej o 30 minut')
+        expect(screen.queryByText(/termin jest już zajęty/)).toBeNull()
+        expect(screen.getByRole('button', { name: 'Potwierdź wizytę' })).toBeEnabled()
+    })
+
+    it('can be declined with a message, which survives a failure', async () => {
+        answer.mockImplementationOnce(() =>
+            Response.json({ problem: 'unavailable' }, { status: 503 }),
+        )
+        await openRequest(ania)
+        await press('Odrzuć')
+        await userEvent.type(
+            await field('Wiadomość do klientki (opcjonalnie, do 500 znaków)'),
+            'Urlop',
+        )
+        await press('Odrzuć prośbę')
+        expect(await screen.findByText(/^Nie udało się zapisać odpowiedzi/)).toBeVisible()
+
+        await press('Odrzuć prośbę')
+        expect(await screen.findByText(/^Prośba odrzucona/)).toBeVisible()
+        expect(answer).toHaveBeenLastCalledWith({ id: 1, answer: 'decline', message: 'Urlop' })
+    })
+
+    it('stay on the page when they cannot be loaded again', async () => {
+        await openRequest(ania)
+        answers.set(panelVisitsPath, empty(503))
+        document.dispatchEvent(new Event('visibilitychange'))
+        expect(await screen.findByText(/^Nie udało się wczytać panelu/)).toBeVisible()
+        expect(cards()).toHaveLength(1)
+    })
 })

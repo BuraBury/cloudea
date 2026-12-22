@@ -65,6 +65,7 @@ Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once, so `git blame
 | Routes                    | `src/routes`, matched to their addresses in `vite.config.ts`                                              |
 | Database structure        | `supabase/migrations`                                                                                     |
 | Server code               | `src/routes/api`, starting with `GET /api/status`                                                         |
+| Klaudia's panel           | `src/pages/AdminPage.tsx`, with the rules for answering in `src/lib/panelRules.ts`                        |
 | Sending email             | `src/lib/email.server.ts`                                                                                 |
 | Signing in                | `src/lib/session.server.ts`, and `src/lib/panel.server.ts` for who may open `/admin`                      |
 | Email with the code       | `supabase/templates/sign-in-code.html`                                                                    |
@@ -87,6 +88,8 @@ Change the structure only with migrations: `npx supabase migration new <name>` c
 Visits and blocked times share the table `calendar_entries`, which refuses overlaps between blocked times and requested or confirmed visits. `GET /api/free-times` reads it and answers only with the times when the chosen services fit.
 
 `POST /api/visit-requests` checks a request again and saves it with the database function `request_visit`. The function handles one request at a time, so the limit per client and double sending can't be raced. A request holds its time until `expires_at`. Nothing has to run at that moment: whoever reads the calendar ignores expired requests, and the function marks those in its way as `expired`. What the client chose and wrote is in `visits`, apart from the calendar, and the personal columns can be emptied while the visit stays.
+
+`/api/panel/visits` lists the upcoming visits for the panel and takes Klaudia's answers. The database functions `confirm_request` and `decline_request` answer only a request that still holds its time. Confirming can change the length, and a visit that would reach another one is refused.
 
 Tests of the API routes sit next to them and can set the clock with `vi.setSystemTime()`. That doesn't change `now()` in the database, so pass the time from the server code when it matters.
 

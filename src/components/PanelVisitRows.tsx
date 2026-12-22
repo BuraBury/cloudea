@@ -1,0 +1,35 @@
+import type { PanelVisit } from '../lib/panelRules.ts'
+import ChosenServices from './ChosenServices.tsx'
+import DetailRow from './DetailRow.tsx'
+import Price from './Price.tsx'
+
+const callable = (phone: string) => phone.replace('(0)', '').replace(/[^\d+]/g, '')
+
+export default function PanelVisitRows({ visit }: { visit: PanelVisit }) {
+    const { items, price, phone, message, language } = visit
+
+    return (
+        <dl className="grid gap-4 leading-snug">
+            {phone && (
+                <DetailRow label="Telefon">
+                    <a
+                        href={`tel:${callable(phone)}`}
+                        className="inline-flex min-h-11 items-center underline underline-offset-4"
+                    >
+                        {phone}
+                    </a>
+                </DetailRow>
+            )}
+            <ChosenServices items={items} />
+            <DetailRow label="Orientacyjna cena">
+                <Price price={{ kind: 'single', amount: price }} />
+            </DetailRow>
+            {message && (
+                <DetailRow label="Wiadomość">
+                    <span className="whitespace-pre-line">{message}</span>
+                </DetailRow>
+            )}
+            {language === 'de' && <DetailRow label="Język">niemiecki</DetailRow>}
+        </dl>
+    )
+}

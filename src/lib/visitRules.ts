@@ -55,7 +55,8 @@ export const holdUntil = (start: number, now: number) => Math.min(start, now + d
 
 const withoutUnstorable = (text: string) => text.replace(/(?!\n)[\p{Cc}\p{Cs}]/gu, ' ')
 
-const tidy = (value: unknown) => (typeof value === 'string' ? withoutUnstorable(value).trim() : '')
+export const tidy = (value: unknown) =>
+    typeof value === 'string' ? withoutUnstorable(value).trim() : ''
 
 export const tidyDetails = (input: { [Field in DetailField]?: unknown }): ClientDetails => ({
     name: tidy(input.name).replace(/\s+/g, ' '),
