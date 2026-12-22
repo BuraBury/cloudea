@@ -1,15 +1,36 @@
 import { useTranslation } from 'react-i18next'
 import LengthGuide from '../components/LengthGuide.tsx'
-import PrivacyLink from '../components/PrivacyLink.tsx'
+import PolicyLinks from '../components/PolicyLinks.tsx'
 import Price from '../components/Price.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
-import { bookingIsPublic, policyPath } from '../data/links.ts'
+import { bookingPath } from '../data/links.ts'
 import { serviceCategories } from '../data/services.ts'
 import { useLocalizedPath } from '../hooks/useLocalizedPath.ts'
+import { selectionWith } from '../lib/bookingRules.ts'
 
 type Category = (typeof serviceCategories)[number]
+type Service = Category['items'][number]
 
 const notes = serviceCategories.flatMap((category) => category.notes)
+
+function ServiceLink({ category, service }: { category: Category; service: Service }) {
+    const { t } = useTranslation()
+    const path = useLocalizedPath(bookingPath)
+    const selection = Object.entries(selectionWith(category, service))
+    const search = new URLSearchParams(selection.map(([key, value]) => [key, String(value)]))
+
+    return (
+        <a
+            href={`${path}?${search}`}
+            className="flex items-center justify-between gap-x-2 rounded-3xl border border-grey px-4 py-3 leading-snug transition-colors duration-300 hover:border-brown max-xs:flex-wrap md:gap-x-4 md:px-5"
+        >
+            <span className="min-w-0 wrap-break-word">{t(`services.item.${service.id}`)}</span>{' '}
+            <span className="ml-auto shrink-0 text-right font-medium whitespace-nowrap">
+                <Price price={service.price} />
+            </span>
+        </a>
+    )
+}
 
 function CategoryPrices({ category }: { category: Category }) {
     const { t } = useTranslation()
@@ -20,16 +41,8 @@ function CategoryPrices({ category }: { category: Category }) {
             <h3 className="spaced text-center">{t(`services.category.${category.id}`)}</h3>
             <ul className="mt-5 grid gap-2.5">
                 {category.items.map((item) => (
-                    <li
-                        key={item.id}
-                        className="flex items-center justify-between gap-x-2 rounded-3xl border border-grey px-4 py-3 leading-snug max-xs:flex-wrap md:gap-x-4 md:px-5"
-                    >
-                        <span className="min-w-0 wrap-break-word">
-                            {t(`services.item.${item.id}`)}
-                        </span>
-                        <span className="ml-auto shrink-0 text-right font-medium whitespace-nowrap">
-                            <Price price={item.price} />
-                        </span>
+                    <li key={item.id}>
+                        <ServiceLink category={category} service={item} />
                     </li>
                 ))}
             </ul>
@@ -42,31 +55,6 @@ function CategoryPrices({ category }: { category: Category }) {
     )
 }
 
-function PolicyLink() {
-    const { t } = useTranslation()
-    const href = useLocalizedPath(policyPath)
-
-    return (
-        <a href={href} className="text-link">
-            {t('policy.link')}
-        </a>
-    )
-}
-
-function DocumentLinks() {
-    return (
-        <>
-            <PolicyLink />
-            {bookingIsPublic && (
-                <>
-                    {' · '}
-                    <PrivacyLink className="text-link" />
-                </>
-            )}
-        </>
-    )
-}
-
 function Notes() {
     const { t } = useTranslation()
 
@@ -74,7 +62,8 @@ function Notes() {
         <ul className="mt-section grid gap-6 leading-relaxed text-brown/80 md:grid-cols-2 md:gap-16">
             {notes.map((note) => (
                 <li key={note} className="mx-5 border-l border-brown pl-5 md:max-w-sm">
-                    {t(`services.note.${note}`)} {note === notes.at(-1) && <DocumentLinks />}
+                    {t(`services.note.${note}`)}{' '}
+                    {note === notes.at(-1) && <PolicyLinks className="text-link" />}
                 </li>
             ))}
         </ul>

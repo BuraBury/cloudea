@@ -272,8 +272,8 @@ describe('the step after the choice', () => {
 
         await userEvent.click(screen.getByText('Wybrane usługi'))
         await press('Zmień wybór')
-        const time = await screen.findByRole('group', { name: 'Termin' })
-        await vi.waitFor(() => expect(time).toHaveFocus())
+        const title = await screen.findByRole('heading', { name: 'Umów wizytę Wybierz usługi' })
+        await vi.waitFor(() => expect(title).toHaveFocus())
         expect(section()).toBeNull()
         expect(screen.getByRole('radio', { name: '8:00' })).toBeChecked()
 

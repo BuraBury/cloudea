@@ -216,7 +216,9 @@ it('keeps the preset and later choices when the language changes', async () => {
     expect(german).toHaveAttribute('href', `/de${bookingPath}?styling=refill&length=M`)
 
     await userEvent.click(german)
-    expect(await screen.findByRole('heading', { name: 'Termin buchen' })).toBeVisible()
+    expect(
+        await screen.findByRole('heading', { name: 'Termin buchen Leistungen wählen' }),
+    ).toBeVisible()
     expect(summary()).toHaveTextContent(/Preis: 270 PLN.*Dauer: 5 Std\.$/)
 })
 
@@ -224,7 +226,9 @@ it('keeps the preset when it switches to the language chosen before', async () =
     chooseLanguage('de')
     await renderAt(`${bookingPath}?styling=strengthening`)
 
-    expect(await screen.findByRole('heading', { name: 'Termin buchen' })).toBeVisible()
+    expect(
+        await screen.findByRole('heading', { name: 'Termin buchen Leistungen wählen' }),
+    ).toBeVisible()
     expect(summary()).toHaveTextContent(/Preis: 130 PLN/)
     expect(screen.getByRole('link', { name: 'pl' })).toHaveAttribute(
         'href',
@@ -243,16 +247,24 @@ it('has nothing that pretends to send the choice', async () => {
     expect(form.querySelector('[type=submit], button:not([type])')).toBeNull()
 })
 
-it.each(['/', carePath, policyPath, '/nope'].flatMap((path) => [path, `/de${path}`]))(
-    'is not linked from %s',
+it.each(['/', carePath, policyPath].flatMap((path) => [path, `/de${path}`]))(
+    'is linked from %s, unlike the panel',
     async (path) => {
         await renderAt(path.replace(/\/$/, '') || '/')
         const addresses = screen
             .getAllByRole('link', { hidden: true })
             .map((link) => link.getAttribute('href'))
 
-        expect(addresses).not.toEqual([])
-        expect(addresses.join(' ')).not.toContain(bookingPath)
+        const isGerman = path.startsWith('/de')
+        expect(addresses).toContain(isGerman ? `/de${bookingPath}` : bookingPath)
         expect(addresses.join(' ')).not.toContain('/admin')
+    },
+)
+
+it.each([bookingPath, `/de${bookingPath}`])(
+    'has no link on %s that would start the booking over',
+    async (path) => {
+        await renderAt(path)
+        expect(document.querySelector(`a[href="${path}"]:not([hreflang])`)).toBeNull()
     },
 )

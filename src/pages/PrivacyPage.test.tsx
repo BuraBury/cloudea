@@ -16,6 +16,7 @@ vi.mock('../data/links.ts', async (importOriginal) => ({
 
 afterEach(() => {
     booking.isPublic = false
+    vi.unstubAllEnvs()
 })
 
 const languages = [
@@ -79,7 +80,8 @@ it.each(languages)('opens an email to the salon from "$name"', async ({ prefix }
 
 it.each(
     ['', carePath, policyPath, bookingPath, '/nope'].flatMap((path) => [path || '/', `/de${path}`]),
-)('is not linked from %s while booking is hidden', async (path) => {
+)('is not linked online from %s while booking is hidden', async (path) => {
+    vi.stubEnv('DEV', false)
     await renderAt(path)
     const addresses = screen
         .getAllByRole('link', { hidden: true })
@@ -88,12 +90,20 @@ it.each(
     expect(addresses.join(' ')).not.toContain(privacyPath)
 })
 
+it('is linked on localhost while booking is hidden', async () => {
+    await renderAt('/')
+    const links = screen.getAllByRole('link', { name: 'Polityka prywatności' })
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([privacyPath, privacyPath])
+})
+
 it.each(languages)(
     'links "$name" next to the salon policy once booking is public',
     async ({ prefix, name, policy }) => {
         booking.isPublic = true
+        vi.stubEnv('DEV', false)
         await renderAt(prefix || '/')
-        const note = screen.getByRole('link', { name: policy }).closest('li')!
+        const services = document.getElementById('uslugi')!
+        const note = within(services).getByRole('link', { name: policy }).closest('li')!
 
         expect(within(note).getByRole('link', { name })).toHaveAttribute(
             'href',
@@ -106,6 +116,7 @@ it.each(languages)(
     'links "$name" in the contact section once booking is public',
     async ({ prefix, name }) => {
         booking.isPublic = true
+        vi.stubEnv('DEV', false)
         await renderAt(prefix || '/')
         const contact = document.getElementById('kontakt')!
 

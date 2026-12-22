@@ -1,17 +1,19 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import leopard from '../assets/gallery/leopard.webp'
-import ButtonLink from '../components/ButtonLink.tsx'
+import { lightButton } from '../components/buttonLooks.ts'
 import ExternalLink from '../components/ExternalLink.tsx'
 import HeaderLookArea from '../components/HeaderLookArea.tsx'
+import BooksyIcon from '../components/icons/BooksyIcon.tsx'
 import FacebookIcon from '../components/icons/FacebookIcon.tsx'
 import InstagramIcon from '../components/icons/InstagramIcon.tsx'
 import WhatsAppIcon from '../components/icons/WhatsAppIcon.tsx'
-import PrivacyLink from '../components/PrivacyLink.tsx'
+import PolicyLinks from '../components/PolicyLinks.tsx'
 import { Section, SectionHeading } from '../components/Section.tsx'
 import SlidingArrow from '../components/SlidingArrow.tsx'
-import { address, bookingIsPublic, facebookUrl, instagramUrl } from '../data/links.ts'
+import { address, bookingPath, facebookUrl, instagramUrl } from '../data/links.ts'
 import { useBookingLinks } from '../hooks/useBookingLinks.ts'
+import { useLocalizedPath } from '../hooks/useLocalizedPath.ts'
 
 type SocialLinkProps = { href: string; label: string; icon: ReactNode }
 
@@ -29,6 +31,7 @@ function SocialLink({ href, label, icon }: SocialLinkProps) {
 
 export default function Contact() {
     const { t } = useTranslation()
+    const bookingHref = useLocalizedPath(bookingPath)
     const bookingLinks = useBookingLinks()
 
     return (
@@ -52,16 +55,10 @@ export default function Contact() {
                         <br />
                         {address.city}
                     </address>
-                    <div className="mt-10 grid w-fit gap-4">
-                        <ButtonLink href={bookingLinks.booksy} variant="filled">
-                            {t('booking.booksy')}
-                            <SlidingArrow className="max-xs:hidden" />
-                        </ButtonLink>
-                        <ButtonLink href={bookingLinks.whatsapp} variant="outlined">
-                            <WhatsAppIcon />
-                            {t('booking.whatsapp')}
-                        </ButtonLink>
-                    </div>
+                    <a href={bookingHref} className={`mt-10 ${lightButton}`}>
+                        {t('booking.heading')}
+                        <SlidingArrow />
+                    </a>
                     <div className="mt-10 flex gap-4">
                         <SocialLink
                             href={instagramUrl}
@@ -73,10 +70,20 @@ export default function Contact() {
                             label={t('contact.facebook')}
                             icon={<FacebookIcon />}
                         />
+                        <SocialLink
+                            href={bookingLinks.whatsapp}
+                            label={t('booking.whatsapp')}
+                            icon={<WhatsAppIcon />}
+                        />
+                        <SocialLink
+                            href={bookingLinks.booksy}
+                            label={t('booking.booksy')}
+                            icon={<BooksyIcon />}
+                        />
                     </div>
-                    {bookingIsPublic && (
-                        <PrivacyLink className="mt-6 inline-block py-2.5 underline underline-offset-4 transition-colors duration-300 hover:text-blue" />
-                    )}
+                    <p className="mt-6">
+                        <PolicyLinks className="inline-block py-2.5 underline underline-offset-4 transition-colors duration-300 hover:text-blue" />
+                    </p>
                 </div>
             </div>
             <div className="relative">
