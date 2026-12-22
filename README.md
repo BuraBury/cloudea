@@ -79,7 +79,9 @@ Change the structure only with migrations. `npx supabase migration new <name>` c
 
 New tables and functions can't be reached until the migration grants `service_role` what the server code needs. Only `src/lib/supabase.server.ts` may use the secret key.
 
-Names, phone numbers and emails are kept only in `clients`, and every visit points to one. A visit's length is the time between its start and end in `calendar_entries`.
+Names, phone numbers and emails are kept only in `clients`, and every visit points to one until its client is removed. A visit's length is the time between its start and end in `calendar_entries`.
+
+`forget_clients` removes a client's details, messages, recorded emails and sign-in account, for the hourly job and for the panel. Whatever else is ever stored about clients has to be removed there too, as the privacy page promises.
 
 Whoever reads the calendar must ignore requests past `expires_at`, because nothing changes their status at that moment.
 
@@ -97,7 +99,7 @@ The database functions that save a request, an answer or a changed visit also re
 
 ## Hourly job
 
-`src/server.ts` runs `src/lib/hourlyJob.server.ts` every hour, by the cron trigger in `wrangler.jsonc`. It expires old requests, records the reminders that are due and sends two waiting emails, because more could exceed the free plan's 10 ms of CPU time. The others follow an hour later.
+`src/server.ts` runs `src/lib/hourlyJob.server.ts` every hour, by the cron trigger in `wrangler.jsonc`. It removes the data of clients whose last visit was 12 months ago, expires old requests, records the reminders that are due and sends two waiting emails, because more could exceed the free plan's 10 ms of CPU time. The others follow an hour later.
 
 - **Try it locally:** open `/cdn-cgi/local/scheduled` on the development server. It never runs there by itself. With Gmail set up in `.env`, it sends real emails about the visits in your local database.
 - **Find problems:** search the Worker's **Observability** in the Cloudflare dashboard for `hourly job` or `Email`. The number in the log is the `id` in `visit_emails`.
