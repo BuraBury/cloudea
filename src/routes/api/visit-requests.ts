@@ -61,7 +61,7 @@ async function saveRequest(
     const { key, items, price, minutes, start, details, language } = request
     const { data, error } = await createSupabaseClient()
         .rpc('request_visit', {
-            client: client.id,
+            account: client.id,
             key,
             sent_at: new Date(now).toISOString(),
             visit_start: new Date(start).toISOString(),

@@ -14,7 +14,7 @@ import {
 } from 'vitest'
 import { freeTimesPath, visitRequestPath } from '../../data/links.ts'
 import type { VisitAnswer } from '../../lib/visitRules.ts'
-import { query } from '../../test/localDatabase.ts'
+import { query, removeEntries } from '../../test/localDatabase.ts'
 import {
     browser,
     newAddress,
@@ -100,14 +100,15 @@ async function freeStarts() {
 const ownEntries = () => `
     select entry_id from visits
     where client_id in (
-        select id from auth.users
+        select id from clients
         where email in (${addresses.map((address) => `'${address}'`).join()})
     )`
 
 const savedVisits = () =>
     query<Record<string, unknown>>(`
-        select visits.*, entries.status
+        select visits.*, clients.name, clients.phone, entries.status
         from visits
+        join clients on clients.id = visits.client_id
         join calendar_entries as entries on entries.id = visits.entry_id
         where entry_id in (${ownEntries()}) and entries.starts_at > '${new Date(monday).toISOString()}'
         order by entries.starts_at`)
@@ -138,7 +139,7 @@ afterEach(() => {
 
 afterAll(async () => {
     vi.useRealTimers()
-    await query(`delete from calendar_entries where id in (${ownEntries()}) returning id`)
+    await removeEntries(`id in (${ownEntries()})`)
     await removeClients()
 })
 
@@ -189,19 +190,21 @@ describe('a request', () => {
         const { client, email } = await signedInBrowser()
         vi.stubEnv('PANEL_EMAILS', email)
         await answerTo(client, requestFor(onFriday(10)))
-        const [{ entry_id }] = await query<{ entry_id: number }>(`
-            update visits set name = null, phone = null, message = null
-            where client_id = (select id from auth.users where email = '${email}')
-            returning entry_id`)
-        onTestFinished(async () => {
-            await query(`delete from calendar_entries where id = ${entry_id} returning id`)
-        })
+        const [{ id }] = await query<{ id: number }>(`
+            update clients set name = null, phone = null, email = null
+            where email = '${email}'
+            returning id`)
+        const itsVisit = `(select entry_id from visits where client_id = ${id})`
+        onTestFinished(() => removeEntries(`id in ${itsVisit}`))
         await query(`delete from auth.users where email = '${email}' returning id`)
 
         expect(await freeStarts()).not.toContain(onFriday(10))
         expect(
-            await query(`select client_id, name, minutes from visits where entry_id = ${entry_id}`),
-        ).toEqual([{ client_id: null, name: null, minutes: 150 }])
+            await query(`
+                select account_id, price::float from visits
+                join clients on clients.id = visits.client_id
+                where client_id = ${id}`),
+        ).toEqual([{ account_id: null, price: 147.5 }])
     })
 })
 

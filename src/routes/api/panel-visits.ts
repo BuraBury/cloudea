@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { hasSeenTour, privateHeaders } from '../../lib/auth.server'
-import { salonDay } from '../../lib/calendarRules.ts'
+import { minutesBetween, salonDay } from '../../lib/calendarRules.ts'
 import { readChangedDays } from '../../lib/changedDays.server'
 import { panelOnly } from '../../lib/panel.server'
 import type { PanelBlock, PanelCalendar } from '../../lib/panelCalendar.ts'
@@ -16,10 +16,15 @@ import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server
 import { sendVisitEmails } from '../../lib/visitEmails.server'
 import { longest, tidy } from '../../lib/visitRules.ts'
 
+type SavedClient = Pick<PanelVisit, 'name' | 'phone' | 'email'>
+
 type SavedEntry = Pick<PanelVisit, 'id' | 'status'> & {
     starts_at: string
+    ends_at: string
     expires_at: string | null
-    visits: Omit<PanelVisit, 'id' | 'status' | 'start' | 'expiresAt'>
+    visits: Pick<PanelVisit, 'items' | 'price' | 'message' | 'language' | 'inBooksy'> & {
+        clients: SavedClient
+    }
 }
 
 async function readVisits(): Promise<PanelVisit[]> {
@@ -27,7 +32,7 @@ async function readVisits(): Promise<PanelVisit[]> {
     const { data } = await createSupabaseClient()
         .from('calendar_entries')
         .select(
-            'id, status, starts_at, expires_at, visits!inner(items, price, minutes, name, phone, email, message, language, inBooksy:in_booksy)',
+            'id, status, starts_at, ends_at, expires_at, visits!inner(items, price, message, language, inBooksy:in_booksy, clients(name, phone, email))',
         )
         .or(`status.eq.confirmed,and(status.eq.requested,expires_at.gt.${now})`)
         .gt('ends_at', now)
@@ -36,13 +41,18 @@ async function readVisits(): Promise<PanelVisit[]> {
         .overrideTypes<SavedEntry[], { merge: false }>()
         .throwOnError()
 
-    return data.map(({ id, status, starts_at, expires_at, visits }) => ({
-        id,
-        status,
-        start: starts_at,
-        expiresAt: expires_at,
-        ...visits,
-    }))
+    return data.map(({ id, status, starts_at, ends_at, expires_at, visits }) => {
+        const { clients: client, ...visit } = visits
+        return {
+            id,
+            status,
+            start: starts_at,
+            minutes: minutesBetween(starts_at, ends_at),
+            expiresAt: expires_at,
+            ...visit,
+            ...client,
+        }
+    })
 }
 
 type SavedBlock = { id: number; starts_at: string; ends_at: string; note: string | null }
@@ -61,7 +71,7 @@ async function readBlocks(): Promise<PanelBlock[]> {
     return data.map(({ id, starts_at, ends_at, note }) => ({
         id,
         start: starts_at,
-        minutes: (Date.parse(ends_at) - Date.parse(starts_at)) / 60_000,
+        minutes: minutesBetween(starts_at, ends_at),
         note,
     }))
 }
