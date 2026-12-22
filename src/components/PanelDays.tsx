@@ -3,6 +3,7 @@ import { useVisitPeriod } from '../hooks/useVisitPeriod.ts'
 import { daySummaryId, dayOf, type PanelVisit } from '../lib/panelRules.ts'
 import CheckIcon from './icons/CheckIcon.tsx'
 import ChevronIcon from './icons/ChevronIcon.tsx'
+import PlusMinusIcon from './icons/PlusMinusIcon.tsx'
 import QuestionIcon from './icons/QuestionIcon.tsx'
 import WarningIcon from './icons/WarningIcon.tsx'
 import PanelVisitRows from './PanelVisitRows.tsx'
@@ -56,7 +57,7 @@ function Day({ day, visits }: { day: number; visits: PanelVisit[] }) {
                     <h2 className="first-letter:uppercase">{formatDay(day)}</h2>
                     <span>({visits.length})</span>
                 </span>
-                <ChevronIcon className="shrink-0 transition-transform duration-300 group-open/day:rotate-180 motion-reduce:transition-none" />
+                <PlusMinusIcon className="shrink-0" plusClassName="group-open/day:hidden" />
             </summary>
             <ul className="divide-y divide-brown/30 border-b border-brown/30">
                 {visits.map((visit) => (
