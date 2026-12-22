@@ -177,6 +177,17 @@ Cron triggers never run in a preview.
 
 Preview addresses are public. Remove one with `npx wrangler preview delete --name <name>`.
 
+## Dependency updates
+
+[Renovate](https://docs.renovatebot.com) opens pull requests with updates into `dev` early on Monday mornings, as set in `renovate.json`. GitHub merges each one by itself once its check passes, major versions included. Nothing goes live before the next release.
+
+- **Dependency Dashboard:** this GitHub issue lists all updates. Use it to see what is waiting or to trigger one early, which also skips the 3 days below.
+- **A failing pull request** stays open until someone fixes or closes it.
+- **Node and npm** share one pull request. The install fails with any npm other than the one that comes with Node, so Renovate takes npm's version from Node's release list.
+- **New versions of npm packages** wait 3 days, so that harmful ones can be found and removed first.
+
+After changing `renovate.json`, run `npx --package renovate -- renovate-config-validator --strict`.
+
 ## Releasing
 
 Work lands on `dev`. Every push to `main` goes live.
