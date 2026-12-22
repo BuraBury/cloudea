@@ -1,4 +1,4 @@
-import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useRef, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { flushSync } from 'react-dom'
 import { usualHours } from '../../lib/calendarRules.ts'
 import { changeBlock, changeVisit } from '../../lib/panel.ts'
@@ -36,6 +36,7 @@ function changedEntry(form: OpenForm) {
 
 type Props = {
     calendar: PanelCalendar
+    month?: ReactNode
     form?: OpenForm
     setForm: Dispatch<SetStateAction<OpenForm | undefined>>
     onOutcome: (outcome: CalendarOutcome, oldVisit?: PanelVisit) => void
@@ -43,7 +44,7 @@ type Props = {
 }
 
 export default function PanelCalendarTab(props: Props) {
-    const { calendar, form, setForm, onOutcome, onReload } = props
+    const { calendar, month, form, setForm, onOutcome, onReload } = props
     const { visits, changedDays } = calendar
     const formTitle = useRef<HTMLHeadingElement>(null)
     const days = panelDays(calendar)
@@ -134,16 +135,19 @@ export default function PanelCalendarTab(props: Props) {
                     onCancel={() => cancel(form)}
                 />
             )}
+            {month}
             {days.length === 0 ? (
                 <p className="mt-6">Nie ma nadchodzących wizyt ani blokad.</p>
             ) : (
-                <PanelDays
-                    days={days}
-                    onChangeBlock={(day, block) => setForm({ kind: 'block', day, block })}
-                    onRemoveBlock={(id) => void removeBlock(id)}
-                    onMoveVisit={(day, visit) => setForm({ kind: 'move', day, visit })}
-                    onCancelVisit={cancelVisit}
-                />
+                <div className="max-lg:pb-[50dvh]">
+                    <PanelDays
+                        days={days}
+                        onChangeBlock={(day, block) => setForm({ kind: 'block', day, block })}
+                        onRemoveBlock={(id) => void removeBlock(id)}
+                        onMoveVisit={(day, visit) => setForm({ kind: 'move', day, visit })}
+                        onCancelVisit={cancelVisit}
+                    />
+                </div>
             )}
         </>
     )

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { dayMs, salonInstant } from '../../lib/calendarRules.ts'
 import { nextOpenDay, type PanelCalendar } from '../../lib/panelCalendar.ts'
-import { actionButtonId, type PanelAnswer } from '../../lib/panelRules.ts'
+import { actionButtonId, monthId, type PanelAnswer } from '../../lib/panelRules.ts'
 import CheckIcon from '../icons/CheckIcon.tsx'
 import QuestionIcon from '../icons/QuestionIcon.tsx'
 import WarningIcon from '../icons/WarningIcon.tsx'
@@ -137,6 +137,23 @@ export const tourSteps: TourStep[] = [
         press: 'open',
     },
     {
+        title: 'Kolory w kalendarzu',
+        content: (
+            <ul className="grid gap-2">
+                <Sign sign={<Day className="border-2 border-blue" />}>
+                    Są wolne terminy, nie ma wizyt.
+                </Sign>
+                <Sign sign={<Day className="bg-blue" />}>
+                    Jest wizyta lub prośba. Naciśnij, żeby ją zobaczyć.
+                </Sign>
+                <Sign sign={<Day className="opacity-40" />}>
+                    Nie ma wizyt ani wolnych terminów.
+                </Sign>
+            </ul>
+        ),
+        target: `#${monthId}`,
+    },
+    {
         title: 'Znaki przy wizytach',
         content: (
             <>
@@ -209,27 +226,6 @@ export const tourSteps: TourStep[] = [
             </p>
         ),
         target: `#${actionButtonId('hours')}`,
-    },
-    {
-        title: 'Kolory w kalendarzu',
-        content: (
-            <>
-                <p>Na komputerze obok zakładek widać cały miesiąc:</p>
-                <ul className="grid gap-2">
-                    <Sign sign={<Day className="border-2 border-blue" />}>
-                        Niebieska obwódka: są wolne terminy i nie ma jeszcze wizyt.
-                    </Sign>
-                    <Sign sign={<Day className="bg-blue" />}>
-                        Niebieskie tło: jest już wizyta lub prośba. Naciśnij taki dzień, żeby ją
-                        zobaczyć.
-                    </Sign>
-                    <Sign sign={<Day className="opacity-40" />}>
-                        Blada liczba: nie ma wizyt ani wolnych terminów.
-                    </Sign>
-                </ul>
-            </>
-        ),
-        target: 'aside',
     },
     {
         title: 'To już wszystko',

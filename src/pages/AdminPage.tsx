@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import PanelHeader from '../components/panel/PanelHeader.tsx'
 import PanelTour from '../components/panel/PanelTour.tsx'
-import PanelVisits from '../components/panel/PanelVisits.tsx'
+import PanelVisits, { type PanelHandle } from '../components/panel/PanelVisits.tsx'
 import SignIn from '../components/SignIn.tsx'
 import type { SignInTexts } from '../components/SignInSteps.tsx'
 import { usePanel } from '../hooks/usePanel.ts'
@@ -29,6 +29,7 @@ export default function AdminPage() {
     const openCalendar = isSignedIn ? calendar : undefined
     const [tourChoice, setTourChoice] = useState<'open' | 'closed'>()
     const main = useRef<HTMLElement>(null)
+    const panel = useRef<PanelHandle>(null)
     const isTourOpen = tourChoice ? tourChoice === 'open' : openCalendar?.needsTour
 
     const closeTour = () => {
@@ -46,7 +47,14 @@ export default function AdminPage() {
             <PanelHeader
                 session={session}
                 signedInAs={signInTexts.confirmed}
-                onHelp={openCalendar && !isTourOpen ? () => setTourChoice('open') : undefined}
+                links={
+                    openCalendar && !isTourOpen
+                        ? {
+                              openTour: () => setTourChoice('open'),
+                              showMonth: () => panel.current?.showMonth(),
+                          }
+                        : undefined
+                }
             />
             <main ref={main} tabIndex={-1} className="px-gutter py-section outline-hidden">
                 <div className="page-width">
@@ -76,6 +84,7 @@ export default function AdminPage() {
                     ) : (
                         openCalendar && (
                             <PanelVisits
+                                ref={panel}
                                 calendar={openCalendar}
                                 onAnswer={showAnswer}
                                 onReload={reload}

@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { flushSync } from 'react-dom'
+import { useMediaQuery } from '../../hooks/useMediaQuery.ts'
 import { useNow } from '../../hooks/useNow.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { sendAnswer } from '../../lib/panel.ts'
 import { nextOpenDay, type PanelCalendar } from '../../lib/panelCalendar.ts'
 import {
     daySummaryId,
+    monthId,
     type AnswerResult,
     type PanelAction,
     type PanelAnswer,
@@ -56,15 +58,19 @@ function noteAfter({ answer }: RequestAnswer, problem: AnswerResult['problem']) 
 const byDeadline = (one: PanelVisit, other: PanelVisit) =>
     Date.parse(one.expiresAt!) - Date.parse(other.expiresAt!)
 
+export type PanelHandle = { showMonth: () => void }
+
 type Props = {
+    ref?: Ref<PanelHandle>
     calendar: PanelCalendar
     onAnswer: (answer: PanelAnswer) => void
     onReload: () => void
 }
 
-export default function PanelVisits({ calendar, onAnswer, onReload }: Props) {
+export default function PanelVisits({ ref, calendar, onAnswer, onReload }: Props) {
     const { visits } = calendar
     const now = useNow()
+    const isWide = useMediaQuery('(width >= 64rem)')
     const noteArea = useRef<HTMLDivElement>(null)
     const [answerCount, setAnswerCount] = useState(0)
     const [tab, setTab] = useState('requests')
@@ -100,9 +106,19 @@ export default function PanelVisits({ calendar, onAnswer, onReload }: Props) {
     const openDay = (day: number) => {
         flushSync(() => openTab('calendar'))
         const summary = document.getElementById(daySummaryId(day))
-        summary?.closest('details')?.setAttribute('open', '')
-        summary?.focus()
+        const details = summary?.closest('details')
+        details?.setAttribute('open', '')
+        ;(details ?? summary)?.scrollIntoView({ block: 'start' })
+        summary?.focus({ preventScroll: true })
     }
+    useImperativeHandle(ref, () => ({
+        showMonth: () => {
+            flushSync(() => openTab('calendar'))
+            const month = document.getElementById(monthId)
+            month?.scrollIntoView({ block: 'start' })
+            month?.focus({ preventScroll: true })
+        },
+    }))
     const finish = (answer: RequestAnswer, problem: AnswerResult['problem']) => {
         onReload()
         if (problem === 'timeTaken') return
@@ -120,6 +136,16 @@ export default function PanelVisits({ calendar, onAnswer, onReload }: Props) {
         closeNote()
     }
 
+    const month = (
+        <section
+            id={monthId}
+            aria-label="Miesiąc"
+            tabIndex={-1}
+            className="max-w-sm scroll-mt-28 self-start outline-hidden max-lg:mt-4 max-lg:mb-10 lg:sticky lg:top-28"
+        >
+            <PanelMonth calendar={calendar} onPick={openDay} />
+        </section>
+    )
     const tabs: PanelTab[] = [
         {
             id: 'requests',
@@ -156,6 +182,7 @@ export default function PanelVisits({ calendar, onAnswer, onReload }: Props) {
             content: (
                 <PanelCalendarTab
                     calendar={calendar}
+                    month={!isWide && month}
                     form={form}
                     setForm={setForm}
                     onOutcome={showOutcome}
@@ -203,9 +230,7 @@ export default function PanelVisits({ calendar, onAnswer, onReload }: Props) {
                 </div>
                 <PanelTabs tabs={tabs} selected={tab} onSelect={openTab} />
             </div>
-            <aside aria-label="Miesiąc" className="sticky top-28 max-w-sm self-start max-lg:hidden">
-                <PanelMonth calendar={calendar} onPick={openDay} />
-            </aside>
+            {isWide && month}
         </div>
     )
 }
