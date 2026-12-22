@@ -1,15 +1,12 @@
 import { Fragment, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { LengthAmounts, ServicePrice } from '../data/services.ts'
+import { currencyFormat } from '../lib/formats.ts'
 
 function useCurrencyFormat() {
     const { i18n } = useTranslation()
 
-    return new Intl.NumberFormat(i18n.language, {
-        style: 'currency',
-        currency: 'PLN',
-        trailingZeroDisplay: 'stripIfInteger',
-    })
+    return currencyFormat(i18n.language)
 }
 
 const currencySign = (currency: Intl.NumberFormat) =>
