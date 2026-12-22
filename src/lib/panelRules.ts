@@ -83,14 +83,6 @@ export function searchableContact(input: { phone?: unknown; email?: unknown }) {
 
 export const dayOf = ({ start }: Pick<PanelVisit, 'start'>) => salonDay(Date.parse(start))
 
-export const daySummaryId = (day: number) => `day-${day}`
-
-export const monthId = 'panel-month'
-
-export type PanelAction = 'visit' | 'block' | 'hours'
-
-export const actionButtonId = (action: PanelAction) => `action-${action}`
-
 export type RequestAnswer =
     | { id: number; answer: 'confirm'; minutes: number }
     | { id: number; answer: 'decline'; message: string }

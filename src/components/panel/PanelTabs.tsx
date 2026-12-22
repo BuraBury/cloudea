@@ -1,4 +1,5 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { tabId } from './panelElements.ts'
 
 export type PanelTab = { id: string; label: string; count?: number; content: ReactNode }
 
@@ -31,7 +32,7 @@ export default function PanelTabs({ tabs, selected, onSelect }: Props) {
                         key={id}
                         type="button"
                         role="tab"
-                        id={`tab-${id}`}
+                        id={tabId(id)}
                         aria-controls={`panel-${id}`}
                         aria-selected={id === selected}
                         tabIndex={id === selected ? 0 : -1}
@@ -48,7 +49,7 @@ export default function PanelTabs({ tabs, selected, onSelect }: Props) {
                     key={id}
                     role="tabpanel"
                     id={`panel-${id}`}
-                    aria-labelledby={`tab-${id}`}
+                    aria-labelledby={tabId(id)}
                     hidden={id !== selected}
                     className="pt-4"
                 >

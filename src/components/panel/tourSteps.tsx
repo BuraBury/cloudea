@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import { dayMs, salonInstant } from '../../lib/calendarRules.ts'
 import { nextOpenDay, type PanelCalendar } from '../../lib/panelCalendar.ts'
-import { actionButtonId, monthId, type PanelAnswer } from '../../lib/panelRules.ts'
+import type { PanelAnswer } from '../../lib/panelRules.ts'
 import CheckIcon from '../icons/CheckIcon.tsx'
 import QuestionIcon from '../icons/QuestionIcon.tsx'
 import WarningIcon from '../icons/WarningIcon.tsx'
 import { Day, Sign } from './TourSigns.tsx'
+import { actionButtonId, monthId } from './panelElements.ts'
 
 const exampleId = 1
 const exampleMinutes = 150

@@ -1,9 +1,6 @@
-import { useState, type ReactNode, type SyntheticEvent } from 'react'
 import { useDayFormat } from '../../hooks/useDateFormat.ts'
-import { useSending } from '../../hooks/useSending.ts'
-import { useNow } from '../../hooks/useNow.ts'
-import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
-import { salonDay, type ChangedDay } from '../../lib/calendarRules.ts'
+import { salonDay } from '../../lib/calendarRules.ts'
+import { fullDay } from '../../lib/formats.ts'
 import {
     entryEnd,
     isWholeDay,
@@ -11,198 +8,13 @@ import {
     type PanelBlock,
     type PanelDay,
 } from '../../lib/panelCalendar.ts'
-import { fullDay, openingHours } from '../../lib/formats.ts'
-import { daySummaryId, type PanelVisit } from '../../lib/panelRules.ts'
-import Button from '../Button.tsx'
-import Disclosure from '../Disclosure.tsx'
-import CheckIcon from '../icons/CheckIcon.tsx'
-import PlusMinusIcon from '../icons/PlusMinusIcon.tsx'
-import QuestionIcon from '../icons/QuestionIcon.tsx'
-import WarningIcon from '../icons/WarningIcon.tsx'
-import MessageForm from './MessageForm.tsx'
-import { callTheClient } from './panelTexts.ts'
-import PanelVisitRows from './PanelVisitRows.tsx'
-
-function WaitingVisit({ visit }: { visit: PanelVisit }) {
-    const { hours } = useVisitPeriod(visit)
-
-    return (
-        <p className="py-3 leading-snug">
-            {hours} <span className="wrap-anywhere">{visit.name}</span>
-            <QuestionIcon className="ml-2 inline align-text-bottom text-red" />
-            <span className="block text-red">czeka na odpowiedź</span>
-        </p>
-    )
-}
-
-type VisitProps = {
-    visit: PanelVisit
-    onMove: () => void
-    onCancel: (message: string) => Promise<void>
-}
-
-function VisitActions({ visit, onMove, onCancel }: VisitProps) {
-    const [isCancelling, setIsCancelling] = useState<boolean>()
-    const { isSending, sending } = useSending()
-
-    if (isCancelling) {
-        return (
-            <MessageForm
-                question={
-                    <p className="leading-snug">
-                        <span className="block font-medium">Na pewno odwołać tę wizytę?</span>
-                        {visit.email ? 'Klientka dostanie e-mail.' : callTheClient}
-                    </p>
-                }
-                canWrite={visit.email !== null}
-                submitLabel="Tak, odwołaj wizytę"
-                cancelLabel="Nie, zostaw"
-                isSending={isSending}
-                onSubmit={(message) => void sending(onCancel(message))}
-                onCancel={() => setIsCancelling(false)}
-            />
-        )
-    }
-    return (
-        <div data-tour="visit-actions" className="flex flex-wrap gap-x-8">
-            <Button variant="text" onClick={onMove}>
-                Przenieś wizytę
-            </Button>
-            <Button
-                variant="text"
-                autoFocus={isCancelling === false}
-                onClick={() => setIsCancelling(true)}
-            >
-                Odwołaj wizytę
-            </Button>
-        </div>
-    )
-}
-
-function ConfirmedVisit(props: VisitProps) {
-    const { visit } = props
-    const isUpcoming = Date.parse(visit.start) > useNow()
-    const { hours } = useVisitPeriod(visit)
-    const StatusIcon = visit.inBooksy ? CheckIcon : WarningIcon
-
-    return (
-        <Disclosure
-            summary={
-                <span>
-                    {hours} <span className="font-medium wrap-anywhere">{visit.name}</span>
-                    <StatusIcon
-                        className={`ml-2 inline align-text-bottom ${visit.inBooksy ? 'text-green' : 'text-yellow'}`}
-                    />
-                    <span className="sr-only">, potwierdzona</span>
-                    {!visit.inBooksy && <span className="block">zablokuj ten czas w Booksy</span>}
-                </span>
-            }
-        >
-            <div className="grid gap-4 pt-1 pb-5">
-                <PanelVisitRows visit={visit} />
-                {isUpcoming && <VisitActions {...props} />}
-            </div>
-        </Disclosure>
-    )
-}
-
-type BlockProps = { block: PanelBlock; onChange: () => void; onRemove: () => void }
-
-const BlockActions = ({ onChange, onRemove }: Omit<BlockProps, 'block'>) => (
-    <div className="flex flex-wrap gap-x-8">
-        <Button variant="text" onClick={onChange}>
-            Zmień blokadę
-        </Button>
-        <Button variant="text" onClick={onRemove}>
-            Usuń blokadę
-        </Button>
-    </div>
-)
-
-function BlockedTime({ block, ...actions }: BlockProps) {
-    const { hours } = useVisitPeriod(block)
-
-    return (
-        <Disclosure
-            summary={
-                <span>
-                    {hours} zablokowane
-                    {block.note && <span className="block wrap-anywhere">{block.note}</span>}
-                </span>
-            }
-        >
-            <div className="pb-4">
-                <BlockActions {...actions} />
-            </div>
-        </Disclosure>
-    )
-}
-
-function changedHours({ hours }: ChangedDay) {
-    if (!hours) return 'zamknięte'
-    return `otwarte ${openingHours(hours)}`
-}
-
-const Visit = (props: VisitProps) =>
-    props.visit.status === 'confirmed' ? (
-        <ConfirmedVisit {...props} />
-    ) : (
-        <WaitingVisit visit={props.visit} />
-    )
+import type { PanelVisit } from '../../lib/panelRules.ts'
+import CalendarBlock, { BlockActions } from './CalendarBlock.tsx'
+import CalendarVisit from './CalendarVisit.tsx'
+import DayDetails from './DayDetails.tsx'
 
 const byStart = (one: { start: string }, other: { start: string }) =>
     Date.parse(one.start) - Date.parse(other.start)
-
-// Closing the day above moves this one up, and not every browser corrects the scroll position.
-function keepInView({ currentTarget: day }: SyntheticEvent<HTMLDetailsElement>) {
-    if (day.open && day.getBoundingClientRect().top < 0) day.scrollIntoView()
-}
-
-type DayDetailsProps = {
-    day: number
-    heading: string
-    count?: number
-    change?: ChangedDay
-    startsOpen: boolean
-    children?: ReactNode
-}
-
-const dayRow =
-    'flex min-h-12 items-center justify-between gap-4 border-b border-brown/30 font-medium'
-
-function DayDetails({ day, heading, count = 0, change, startsOpen, children }: DayDetailsProps) {
-    const title = (
-        <span className="py-2 leading-snug">
-            <span className="flex gap-1">
-                <h2 className="first-letter:uppercase">{heading}</h2>
-                {count > 0 && <span>({count})</span>}
-            </span>
-            {change && <span className="font-normal">{changedHours(change)}</span>}
-        </span>
-    )
-
-    if (!children) {
-        return (
-            <div id={daySummaryId(day)} tabIndex={-1} className={`mt-4 scroll-mt-28 ${dayRow}`}>
-                {title}
-            </div>
-        )
-    }
-    return (
-        <details
-            name="day"
-            open={startsOpen}
-            onToggle={keepInView}
-            className="group/day mt-4 scroll-mt-28"
-        >
-            <summary id={daySummaryId(day)} className={dayRow}>
-                {title}
-                <PlusMinusIcon className="shrink-0" plusClassName="group-open/day:hidden" />
-            </summary>
-            {children}
-        </details>
-    )
-}
 
 type Actions = {
     onChangeBlock: (day: number, block: PanelBlock) => void
@@ -244,13 +56,13 @@ function Day({ entry, startsOpen, ...actions }: DayProps) {
                     {entries.map((item) => (
                         <li key={item.id}>
                             {'status' in item ? (
-                                <Visit
+                                <CalendarVisit
                                     visit={item}
                                     onMove={() => actions.onMoveVisit(day, item)}
                                     onCancel={(message) => actions.onCancelVisit(item, message)}
                                 />
                             ) : (
-                                <BlockedTime
+                                <CalendarBlock
                                     block={item}
                                     onChange={() => actions.onChangeBlock(day, item)}
                                     onRemove={() => actions.onRemoveBlock(item.id)}
