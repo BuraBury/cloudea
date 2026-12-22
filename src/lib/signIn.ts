@@ -13,8 +13,9 @@ export const signIn = (email: string, code: string) => post(signInPath, { email,
 export const signOut = () => post(signOutPath)
 
 export type SessionState =
-    | { status: 'loading' | 'failed' | 'signedOut'; email?: undefined; hasExpired?: boolean }
-    | { status: 'signedIn'; email: string; hasExpired?: undefined }
+    | { status: 'loading' | 'failed'; email?: undefined; after?: undefined }
+    | { status: 'signedOut'; email?: undefined; after?: 'signingOut' | 'expiry' }
+    | { status: 'signedIn'; email: string; after?: 'signingIn' }
 
 export async function fetchSession(signal: AbortSignal): Promise<SessionState> {
     try {

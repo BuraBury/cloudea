@@ -75,7 +75,9 @@ it('opens after signing in and closes after signing out', async () => {
     await userEvent.type(await field('Kod potwierdzający'), '12345678')
     await userEvent.click(screen.getByRole('button', { name: 'Zaloguj się' }))
     expect(await heading('Panel')).toBeVisible()
-    expect(screen.getByText(`Zalogowano jako ${email}`)).toBeVisible()
+    expect(screen.getByRole('main')).toHaveFocus()
+    expect(screen.getByRole('banner')).toHaveTextContent(`Zalogowano jako ${email}`)
+    expect(screen.queryByRole('textbox')).toBeNull()
 
     await userEvent.click(screen.getByRole('button', { name: 'Wyloguj się' }))
     expect(await heading('Logowanie')).toBeVisible()
@@ -89,7 +91,7 @@ it('stays open and says so when signing out fails', async () => {
     await renderAt('/admin')
     await userEvent.click(await screen.findByRole('button', { name: 'Wyloguj się' }))
     expect(await screen.findByText(/^Coś poszło nie tak/)).toBeVisible()
-    expect(screen.getByText(`Zalogowano jako ${email}`)).toBeVisible()
+    expect(screen.getByText(email)).toBeVisible()
 })
 
 it.each([
