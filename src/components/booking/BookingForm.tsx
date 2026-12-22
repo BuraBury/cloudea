@@ -5,10 +5,10 @@ import {
     serviceCategories,
     type LengthAmounts,
     type ServicePrice,
-} from '../data/services.ts'
-import type { Session } from '../hooks/useSession.ts'
-import { useConfirmedChoice } from '../hooks/useConfirmedChoice.ts'
-import { useVisitTime } from '../hooks/useVisitTime.ts'
+} from '../../data/services.ts'
+import type { Session } from '../../hooks/useSession.ts'
+import { useConfirmedChoice } from '../../hooks/useConfirmedChoice.ts'
+import { useVisitTime } from '../../hooks/useVisitTime.ts'
 import {
     canHaveExtras,
     canHaveRemoval,
@@ -16,19 +16,19 @@ import {
     estimate,
     withoutImpossible,
     type Selection,
-} from '../lib/bookingRules.ts'
-import { createRequestKey } from '../lib/visitRequest.ts'
-import type { ClientDetails, SavedVisit } from '../lib/visitRules.ts'
-import { textButton } from './buttonLooks.ts'
+} from '../../lib/bookingRules.ts'
+import { createRequestKey } from '../../lib/visitRequest.ts'
+import type { ClientDetails, SavedVisit } from '../../lib/visitRules.ts'
+import { textButton } from '../buttonLooks.ts'
 import BookingBand from './BookingBand.tsx'
 import BookingColumn from './BookingColumn.tsx'
 import BookingSummary from './BookingSummary.tsx'
 import CountInput from './CountInput.tsx'
-import ChevronIcon from './icons/ChevronIcon.tsx'
-import LengthGuide from './LengthGuide.tsx'
-import PageTitle from './PageTitle.tsx'
-import Price from './Price.tsx'
-import SignIn from './SignIn.tsx'
+import ChevronIcon from '../icons/ChevronIcon.tsx'
+import LengthGuide from '../LengthGuide.tsx'
+import PageTitle from '../PageTitle.tsx'
+import Price from '../Price.tsx'
+import SignIn from '../SignIn.tsx'
 import VisitDetails from './VisitDetails.tsx'
 import VisitRows from './VisitRows.tsx'
 import VisitTimeChoice from './VisitTimeChoice.tsx'

@@ -1,7 +1,7 @@
-import type { PanelVisit } from '../lib/panelRules.ts'
-import ChosenServices from './ChosenServices.tsx'
-import DetailRow from './DetailRow.tsx'
-import Price from './Price.tsx'
+import type { PanelVisit } from '../../lib/panelRules.ts'
+import ChosenServices from '../ChosenServices.tsx'
+import DetailRow from '../DetailRow.tsx'
+import Price from '../Price.tsx'
 
 const callable = (phone: string) => phone.replace('(0)', '').replace(/[^\d+]/g, '')
 

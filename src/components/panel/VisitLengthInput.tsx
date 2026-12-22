@@ -1,6 +1,6 @@
-import { useDuration } from '../hooks/useDuration.ts'
-import { isVisitLength, lengthStep } from '../lib/panelRules.ts'
-import IconButton from './IconButton.tsx'
+import { useDuration } from '../../hooks/useDuration.ts'
+import { isVisitLength, lengthStep } from '../../lib/panelRules.ts'
+import IconButton from '../IconButton.tsx'
 
 type Props = { minutes: number; hours: string; onChange: (minutes: number) => void }
 

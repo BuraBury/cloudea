@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import galaxy from '../assets/gallery/galaxy.webp'
+import galaxy from '../../assets/gallery/galaxy.webp'
 
 export default function BookingBand({ children }: { children: ReactNode }) {
     const { t } = useTranslation()

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import IconButton from './IconButton.tsx'
-import CloseIcon from './icons/CloseIcon.tsx'
+import IconButton from '../IconButton.tsx'
+import CloseIcon from '../icons/CloseIcon.tsx'
 import PhotoArrows from './PhotoArrows.tsx'
 
 const swipeDistance = 50
