@@ -37,10 +37,6 @@
     "bookingForm": {
         "heading": "Termin buchen",
         "headingAccent": "Leistungen wählen",
-        "none": {
-            "styling": "Keine Modellage",
-            "pedicure": "Keine Pediküre"
-        },
         "length": "Länge",
         "from": "ab",
         "fewer": "Weniger: {{service}}",

@@ -20,7 +20,7 @@ async function openFromPriceList(name: RegExp) {
 it.each([
     [/^Aura/, 'checkbox', /cena: 150 zł/],
     [/^Zdjęcie stylizacji/, 'checkbox', /cena: 50 zł/],
-    [/^Hybryda bez/, 'radio', /cena: 130 zł/],
+    [/^Hybryda bez/, 'checkbox', /cena: 130 zł/],
 ])('opens booking with %s selected', async (name, role, summary) => {
     await openFromPriceList(name)
     expect(screen.getByRole(role, { name })).toBeChecked()

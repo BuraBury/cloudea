@@ -37,10 +37,6 @@
     "bookingForm": {
         "heading": "Umów wizytę",
         "headingAccent": "Wybierz usługi",
-        "none": {
-            "styling": "Bez stylizacji",
-            "pedicure": "Bez pedicure"
-        },
         "length": "Długość",
         "from": "od",
         "fewer": "Mniej: {{service}}",
