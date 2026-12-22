@@ -5,6 +5,11 @@ export const requestsNeedConfirmation: boolean = true
 
 export const upcomingLimit = 2
 
+export const unansweredFor = '12 hours'
+
+// On the day before the visit, in salon time.
+export const reminderTime = '08:00'
+
 export const longest = { name: 100, phone: 30, message: 500 }
 
 const fewestPhoneDigits = 9

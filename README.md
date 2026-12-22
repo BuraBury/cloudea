@@ -50,7 +50,7 @@ Add dependencies with plain `npm install <package>`, which saves the exact versi
 | Prices, links, policies   | `src/data`                                                                                |
 | Opening booking to all    | `bookingIsPublic` in `src/data/links.ts`                                                  |
 | Booking rules             | `src/lib/bookingRules.ts`                                                                 |
-| Limits and confirmation   | `src/lib/visitRules.ts`                                                                   |
+| Limits and reminders      | `src/lib/visitRules.ts`                                                                   |
 | Opening hours             | `src/lib/calendarRules.ts`                                                                |
 | Components                | `src/components`, with those of one feature in `booking`, `panel` and `gallery`           |
 | Page sections             | `src/sections`                                                                            |
@@ -83,7 +83,22 @@ Whoever reads the calendar must ignore requests past `expires_at`, because nothi
 
 ## Emails
 
-The database functions that save a request, an answer or a changed visit also record its emails in `visit_emails`, and the server sends them afterwards. A row without `claimed_at` waits for a retry. One with an old `claimed_at` but no `sent_at` may have arrived, so don't resend it blindly.
+The database functions that save a request, an answer or a changed visit also record its emails in `visit_emails`, and the server sends them afterwards. What is left waits for the hourly job.
+
+| `claimed_at` | `sent_at` | `gave_up_at` | The email                                                                   |
+| ------------ | --------- | ------------ | --------------------------------------------------------------------------- |
+| empty        | empty     | empty        | waits, unless it is outdated, such as a reminder for a cancelled visit      |
+| set          | empty     | empty        | is being sent                                                               |
+| set          | set       | empty        | was sent                                                                    |
+| empty        | empty     | set          | failed 24 times and is not tried again                                      |
+| set          | empty     | set          | may have arrived, so look in Gmail's sent folder before you send it by hand |
+
+## Hourly job
+
+`src/server.ts` runs `src/lib/hourlyJob.server.ts` every hour, by the cron trigger in `wrangler.jsonc`. It expires old requests, records the reminders that are due and sends two waiting emails, because more could exceed the free plan's 10 ms of CPU time. The others follow an hour later.
+
+- **Try it locally:** open `/cdn-cgi/local/scheduled` on the development server. It never runs there by itself. With Gmail set up in `.env`, it sends real emails about the visits in your local database.
+- **Find problems:** search the Worker's **Observability** in the Cloudflare dashboard for `hourly job` or `Email`. The number in the log is the `id` in `visit_emails`.
 
 ## Online setup
 
@@ -129,6 +144,8 @@ For each preview:
 1. Run `npx supabase db push --remote` if the branch has new migrations.
 2. Run `npm run build` and `npx wrangler preview`, and open `/api/status` at the address it prints. It answers 200 when the database works.
 3. Check `$workers.cpuTimeMs` in the preview's **Observability** in the Cloudflare dashboard. The free plan allows 10 ms per request.
+
+Cron triggers never run in a preview.
 
 Preview addresses are public. Remove one with `npx wrangler preview delete --name <name>`.
 

@@ -8,14 +8,21 @@ export type Email = {
     html?: string
 }
 
+// Unknown means that the email was handed over but the answer never came.
+export type Delivery = 'sent' | 'failed' | 'unknown'
+
 const timeoutMs = 10_000
 
 const hasLineBreak = (value: string) => /[\r\n]/.test(value)
 
 const withoutAddresses = (text: string) => text.replace(/[^\s<>]+@[^\s<>]+/g, '[address]')
 
-export const sendEmail = async ({ to, subject, text, html }: Email) => {
+const isRefusal = (error: unknown) => String(error).includes('Failed send email body')
+
+export const sendEmail = async ({ to, subject, text, html }: Email): Promise<Delivery> => {
     const { GMAIL_ADDRESS: address, GMAIL_APP_PASSWORD: password } = process.env
+    // worker-mailer fills these in at the moment it hands over the email.
+    const headers: Record<string, string> = {}
     let mailer: WorkerMailer | undefined
     try {
         if (!address || !password) {
@@ -35,11 +42,12 @@ export const sendEmail = async ({ to, subject, text, html }: Email) => {
             responseTimeoutMs: timeoutMs,
             logLevel: LogLevel.NONE,
         })
-        await mailer.send({ from: { name: siteName, email: address }, to, subject, text, html })
-        return true
+        const from = { name: siteName, email: address }
+        await mailer.send({ from, to, subject, text, html, headers })
+        return 'sent'
     } catch (error) {
         console.error(`The email could not be sent: ${withoutAddresses(String(error))}`)
-        return false
+        return 'Message-ID' in headers && !isRefusal(error) ? 'unknown' : 'failed'
     } finally {
         await mailer?.close()
     }

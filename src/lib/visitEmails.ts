@@ -23,7 +23,16 @@ export type EmailedVisit = {
     cancelMessage: string | null
 }
 
-export type ClientEmailKind = 'received' | 'confirmed' | 'declined' | 'moved' | 'cancelled'
+export type ClientEmailKind =
+    | 'received'
+    | 'confirmed'
+    | 'declined'
+    | 'expired'
+    | 'moved'
+    | 'cancelled'
+    | 'reminder'
+
+export type SalonEmailKind = 'newRequest' | 'unanswered'
 
 function visitRows(language: Language, { start, items, price, minutes }: EmailedVisit): EmailRow[] {
     const { t } = i18nFor[language]
@@ -49,7 +58,7 @@ const quote = (label: string, text: string | null): EmailBlock[] =>
 export function clientEmail(kind: ClientEmailKind, visit: EmailedVisit) {
     const { language, start, declineMessage, cancelMessage } = visit
     const { t } = i18nFor[language]
-    const isOff = kind === 'declined' || kind === 'cancelled'
+    const isOff = kind === 'declined' || kind === 'expired' || kind === 'cancelled'
 
     return layOutEmail({
         language,
@@ -65,7 +74,10 @@ export function clientEmail(kind: ClientEmailKind, visit: EmailedVisit) {
                       label: t('emails.chooseAgain'),
                       url: siteUrl + pathIn(language, bookingPath),
                   }
-                : { kind: 'text', text: t('emails.cancel') },
+                : {
+                      kind: 'text',
+                      text: t(kind === 'reminder' ? 'emails.cancelLate' : 'emails.cancel'),
+                  },
             { kind: 'text', text: t('emails.contact') },
             { kind: 'link', label: t('booking.whatsapp'), url: whatsappUrl },
             { kind: 'signature', name: 'Klaudia' },
@@ -73,16 +85,18 @@ export function clientEmail(kind: ClientEmailKind, visit: EmailedVisit) {
     })
 }
 
-function newRequestTitle(isWaiting: boolean, status: string) {
-    if (isWaiting) return 'Nowa prośba o wizytę'
+function salonTitle(kind: SalonEmailKind, isWaiting: boolean, status: string) {
+    if (isWaiting) {
+        return kind === 'unanswered' ? 'Prośba bez odpowiedzi' : 'Nowa prośba o wizytę'
+    }
     return status === 'confirmed' ? 'Nowa wizyta' : 'Nieaktualna prośba o wizytę'
 }
 
-export function newRequestEmail(visit: EmailedVisit) {
+export function salonEmail(kind: SalonEmailKind, visit: EmailedVisit) {
     const { start, status, expiresAt, name, phone, email, message, language } = visit
     const isWaiting =
         status === 'requested' && expiresAt !== null && Date.parse(expiresAt) > Date.now()
-    const title = newRequestTitle(isWaiting, status)
+    const title = salonTitle(kind, isWaiting, status)
     const contact = [
         { label: 'Imię', value: name },
         { label: 'Telefon', value: phone },
@@ -99,7 +113,7 @@ export function newRequestEmail(visit: EmailedVisit) {
                 ? ([
                       {
                           kind: 'text',
-                          text: `Nowa prośba czeka na odpowiedź do: ${formatSalonDayAndHour('pl', expiresAt)}.`,
+                          text: `Prośba czeka na odpowiedź do: ${formatSalonDayAndHour('pl', expiresAt)}. Potem wygaśnie.`,
                       },
                       { kind: 'link', label: 'Otwórz panel', url: siteUrl + panelPath },
                   ] as const)
