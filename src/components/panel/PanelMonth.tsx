@@ -2,7 +2,12 @@ import { useState } from 'react'
 import { useDayFormat } from '../../hooks/useDateFormat.ts'
 import { bookableDays, salonDay } from '../../lib/calendarRules.ts'
 import { monthOf } from '../../lib/monthGrid.ts'
-import { panelDays, type PanelCalendar, type PanelDay } from '../../lib/panelCalendar.ts'
+import {
+    daysWithFreeTimes,
+    panelDays,
+    type PanelCalendar,
+    type PanelDay,
+} from '../../lib/panelCalendar.ts'
 import MonthGrid from '../MonthGrid.tsx'
 
 const summaryOf = ({ visits, blocks, change }: PanelDay) =>
@@ -12,6 +17,8 @@ const summaryOf = ({ visits, blocks, change }: PanelDay) =>
         change && (change.hours ? 'zmienione godziny' : 'zamknięte'),
     ].filter(Boolean)
 
+const freeTimesLabel = 'wolne terminy'
+
 type Props = { calendar: PanelCalendar; onPick: (day: number) => void }
 
 export default function PanelMonth({ calendar, onPick }: Props) {
@@ -19,18 +26,35 @@ export default function PanelMonth({ calendar, onPick }: Props) {
     const [now] = useState(Date.now)
     const [month, setMonth] = useState(monthOf(salonDay(now)))
     const days = panelDays(calendar)
+    const freeDays = daysWithFreeTimes(calendar, now)
 
     const renderDay = (day: number) => {
         const number = new Date(day).getUTCDate()
         const entry = days.find((panelDay) => panelDay.day === day)
-        if (!entry) return <span className="opacity-40">{number}</span>
+        const isFree = freeDays.has(day)
+        const isBooked = entry !== undefined && entry.visits.length > 0
+        const look = `size-10 rounded-full ${isBooked ? 'bg-blue' : isFree ? 'border-2 border-blue' : ''}`
+
+        if (!entry && !isFree) return <span className="opacity-40">{number}</span>
+        if (!entry) {
+            return (
+                <span className={`inline-grid place-items-center ${look}`}>
+                    {number}
+                    <span className="sr-only">, {freeTimesLabel}</span>
+                </span>
+            )
+        }
 
         return (
             <button
                 type="button"
-                aria-label={[formatDay(day), ...summaryOf(entry)].join(', ')}
+                aria-label={[
+                    formatDay(day),
+                    ...summaryOf(entry),
+                    ...(isFree && !isBooked ? [freeTimesLabel] : []),
+                ].join(', ')}
                 onClick={() => onPick(day)}
-                className={`size-10 cursor-pointer rounded-full transition-colors duration-300 hover:bg-brown hover:text-beige ${entry.visits.length > 0 ? 'bg-blue' : 'border border-brown'}`}
+                className={`cursor-pointer transition-colors duration-300 hover:bg-brown hover:text-beige ${look}`}
             >
                 {number}
             </button>

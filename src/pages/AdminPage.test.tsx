@@ -453,4 +453,27 @@ describe('the calendar', () => {
             hours: 'closed',
         })
     })
+
+    it('marks the days that can still be booked, by the rules of the booking page', async () => {
+        const wholeDay = { id: 7, start: '2027-01-30T05:00:00Z', minutes: 16 * 60, note: null }
+        const morning = { ...wholeDay, id: 8, start: '2027-02-05T05:00:00Z', minutes: 6 * 60 }
+        await openCalendar({
+            visits: [ania],
+            blocks: [wholeDay, morning],
+            changedDays: [
+                { day: Date.UTC(2027, 1, 3), hours: { opens: 8, closes: 12 } },
+                { day: Date.UTC(2027, 1, 6), hours: null },
+            ],
+        })
+        const month = within(screen.getByRole('complementary', { name: 'Miesiąc' }))
+        const nameOf = (day: RegExp) => month.getByRole('button', { name: day }).ariaLabel
+        expect(nameOf(/^sobota, 30 stycznia/)).toBe('sobota, 30 stycznia, blokady: 1')
+        expect(month.queryAllByText(/wolne terminy/)).toHaveLength(0)
+
+        await userEvent.click(month.getByRole('button', { name: 'Następny miesiąc' }))
+        expect(nameOf(/^środa, 3 lutego/)).toMatch(/wolne terminy$/)
+        expect(nameOf(/^piątek, 5 lutego/)).toMatch(/wolne terminy$/)
+        expect(nameOf(/^sobota, 6 lutego/)).not.toMatch(/wolne terminy/)
+        expect(month.getAllByText(/wolne terminy/)).toHaveLength(6)
+    })
 })

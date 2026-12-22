@@ -1,5 +1,7 @@
 import {
     dayMs,
+    freeStarts,
+    openingHours,
     salonDay,
     salonMinutes,
     usualHours,
@@ -9,6 +11,7 @@ import {
 } from './calendarRules.ts'
 import { dayOf, type PanelVisit } from './panelRules.ts'
 
+const shortestVisit = 30
 export const blockStep = 15
 export const hoursStep = 30
 export const earliest = 6 * 60
@@ -89,11 +92,12 @@ export const movedTo = (start: number, { from, to }: TimeRangeValue): TimeRangeV
 
 export const wholeDay: TimeRangeValue = { from: earliest, to: latest }
 
-export const blockEnd = ({ start, minutes }: PanelBlock) => Date.parse(start) + minutes * 60_000
+export const entryEnd = ({ start, minutes }: Pick<PanelBlock, 'start' | 'minutes'>) =>
+    Date.parse(start) + minutes * 60_000
 
 export const rangeOf = (block: PanelBlock): TimeRangeValue => ({
     from: salonMinutes(Date.parse(block.start)),
-    to: salonMinutes(blockEnd(block)),
+    to: salonMinutes(entryEnd(block)),
 })
 
 export const isWholeDay = ({ from, to }: TimeRangeValue) =>
@@ -127,4 +131,13 @@ export function nextOpenDay(now: number, changedDays: ChangedDay[]) {
     const today = salonDay(now)
     const week = [0, 1, 2, 3, 4, 5, 6].map((days) => today + days * dayMs)
     return week.find((day) => (changes.has(day) ? changes.get(day) : usualHours(day))) ?? today
+}
+
+export function daysWithFreeTimes({ visits, blocks, changedDays }: PanelCalendar, now: number) {
+    const taken = [...visits, ...blocks].map((entry) => ({
+        start: Date.parse(entry.start),
+        end: entryEnd(entry),
+    }))
+    const open = openingHours(now, changedDays)
+    return new Set(freeStarts({ open, taken, minutes: shortestVisit, now }).map(salonDay))
 }
