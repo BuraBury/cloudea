@@ -1,7 +1,7 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import ChevronIcon from './icons/ChevronIcon.tsx'
 
-type FieldProps = { label: string; message?: string; isInvalid?: boolean }
+type FieldProps = { label: string; message?: ReactNode; isInvalid?: boolean }
 
 type ControlProps = Pick<ComponentProps<'input'>, 'id' | 'aria-invalid' | 'aria-describedby'>
 
@@ -25,7 +25,7 @@ function Field({
             {children({
                 id,
                 'aria-invalid': isInvalid,
-                'aria-describedby': message && messageId,
+                'aria-describedby': message ? messageId : undefined,
             })}
             <p id={messageId} aria-live="polite" className="leading-snug text-red not-empty:mt-2">
                 {message}

@@ -15,6 +15,7 @@ import {
 import { chooseLanguage } from '../i18n/chosenLanguage.ts'
 import type { PanelCalendar } from '../lib/panelCalendar.ts'
 import type { PanelVisit } from '../lib/panelRules.ts'
+import { fakeTurnstile } from '../test/fakeTurnstile.ts'
 import { renderAt } from '../test/renderAt.tsx'
 
 const email = 'ania@example.com'
@@ -55,6 +56,7 @@ const heading = (name: string) => screen.findByRole('heading', { level: 1, name 
 const field = (name: string) => screen.findByRole('textbox', { name })
 
 beforeEach(() => {
+    fakeTurnstile()
     answers
         .set(sessionPath, () => Response.json({ email: null }))
         .set(signInCodePath, empty(204))

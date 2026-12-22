@@ -99,6 +99,7 @@
             "invalidEmail": "Wpisz pełny adres e-mail, na przykład ania@example.com.",
             "incompleteCode": "Kod ma {{digits}} cyfr. Wpisz wszystkie.",
             "wrongCode": "Ten kod jest błędny lub już nie działa. Sprawdź cyfry albo wyślij nowy kod.",
+            "notVerified": "Nie udało się sprawdzić, czy nie jesteś botem, więc kod nie został wysłany. Wyłącz blokowanie reklam na tej stronie i spróbuj ponownie. Jeśli to nie pomoże, odezwij się do mnie:",
             "tooSoon": "Ostatni kod wysłałam niecałą minutę temu. Sprawdź pocztę i spam. Za chwilę możesz wysłać nowy.",
             "tooMany": "Za dużo prób. Spróbuj ponownie później.",
             "unavailable": "Coś poszło nie tak. Spróbuj ponownie za chwilę."

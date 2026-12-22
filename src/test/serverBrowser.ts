@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import handler from '@tanstack/react-start/server-entry'
 import { expect } from 'vitest'
 import { signInCodePath, signInPath } from '../data/links.ts'
+import { humanToken } from './answerBotChecks.ts'
 import { query } from './localDatabase.ts'
 
 const mailCatcher = 'http://127.0.0.1:54324/api/v1'
@@ -56,7 +57,7 @@ export function browser() {
 export type Browser = ReturnType<typeof browser>
 
 export async function requestCode(client: Browser, email: string) {
-    const response = await client.post(signInCodePath, { email })
+    const response = await client.post(signInCodePath, { email, token: humanToken })
     expect(response.status, 'Start the local database with "npm run db:start"').toBe(204)
     return newestCode(email)
 }
