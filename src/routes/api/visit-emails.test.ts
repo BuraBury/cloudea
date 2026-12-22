@@ -252,7 +252,7 @@ it('shows what a client wrote only as text', async () => {
     expect(salon[0].subject).not.toContain('Ania')
 
     const { document } = new JSDOM(salon[0].html).window
-    expect(document.querySelector('img')).toBeNull()
+    expect([...document.images].map(({ src }) => src)).toEqual([`${siteUrl}/email/logo.png`])
     expect([...document.links].map(({ href }) => href)).toEqual([`${siteUrl}/admin`])
     expect(document.querySelector('blockquote')!.textContent).toBe(message)
     expect(document.body.textContent).toContain(name)

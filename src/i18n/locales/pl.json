@@ -140,18 +140,20 @@
         "care": "Przeczytaj o pielęgnacji paznokci"
     },
     "emails": {
-        "greeting": "Cześć!",
         "received": {
             "subject": "Prośba o wizytę: {{start}}",
-            "text": "Dziękuję, Twoja prośba o wizytę dotarła. Wizyta nie jest jeszcze potwierdzona. Gdy ją sprawdzę, dostaniesz ode mnie kolejny e-mail."
+            "heading": "Dziękuję!",
+            "text": "Cześć! Twoja prośba o wizytę dotarła. Wizyta nie jest jeszcze potwierdzona. Gdy ją sprawdzę, dostaniesz ode mnie kolejny e-mail."
         },
         "confirmed": {
             "subject": "Wizyta potwierdzona: {{start}}",
-            "text": "Twoja wizyta jest potwierdzona. Do zobaczenia w studiu!"
+            "heading": "Wizyta potwierdzona!",
+            "text": "Cześć. Dziękuję za zaufanie, jesteś w dobrych rękach."
         },
         "declined": {
             "subject": "Nie mogę przyjąć wizyty: {{start}}",
-            "text": "Niestety nie mogę Cię przyjąć w tym terminie, więc ta wizyta się nie odbędzie.",
+            "heading": "Nie mogę przyjąć wizyty",
+            "text": "Cześć! Niestety nie mogę Cię przyjąć w tym terminie, więc ta wizyta się nie odbędzie.",
             "message": "Wiadomość ode mnie",
             "chooseAgain": "Wybierz inny termin"
         },
