@@ -1,10 +1,11 @@
-import { panelVisitsPath } from '../data/links.ts'
-import type { AnswerResult, PanelVisit, PanelAnswer } from './panelRules.ts'
+import { panelBlocksPath, panelHoursPath, panelVisitsPath } from '../data/links.ts'
+import type { BlockChange, ChangeResult, HoursChange, PanelCalendar } from './panelCalendar.ts'
+import type { AnswerResult, PanelAnswer } from './panelRules.ts'
 import { get, postJson } from './requests.ts'
 
 export type PanelAccess = 'allowed' | 'refused' | 'failed'
 
-export type PanelContent = { access: PanelAccess | 'signedOut'; visits?: PanelVisit[] }
+export type PanelContent = { access: PanelAccess | 'signedOut'; calendar?: PanelCalendar }
 
 export async function fetchPanel(signal: AbortSignal): Promise<PanelContent> {
     try {
@@ -12,8 +13,7 @@ export async function fetchPanel(signal: AbortSignal): Promise<PanelContent> {
         if (response.status === 401) return { access: 'signedOut' }
         if (response.status === 403) return { access: 'refused' }
         if (!response.ok) return { access: 'failed' }
-        const { visits }: { visits: PanelVisit[] } = await response.json()
-        return { access: 'allowed', visits }
+        return { access: 'allowed', calendar: await response.json() }
     } catch {
         return { access: 'failed' }
     }
@@ -21,3 +21,9 @@ export async function fetchPanel(signal: AbortSignal): Promise<PanelContent> {
 
 export const sendAnswer = (answer: PanelAnswer): Promise<AnswerResult> =>
     postJson<AnswerResult>(panelVisitsPath, answer)
+
+export const changeBlock = (change: BlockChange): Promise<ChangeResult> =>
+    postJson<ChangeResult>(panelBlocksPath, change)
+
+export const changeHours = (change: HoursChange): Promise<ChangeResult> =>
+    postJson<ChangeResult>(panelHoursPath, change)

@@ -3,7 +3,8 @@ import { bookingIsPublic } from '../../data/links.ts'
 import { languageCodes } from '../../i18n/languages.ts'
 import { privateHeaders, refuseBecauseOf } from '../../lib/auth.server'
 import { chosenItems, estimate, parseSelection } from '../../lib/bookingRules.ts'
-import { isBookable } from '../../lib/calendarRules.ts'
+import { bookableDays, isBookable } from '../../lib/calendarRules.ts'
+import { readChangedDays } from '../../lib/changedDays.server'
 import { isPanelEmail } from '../../lib/panel.server'
 import { readSession } from '../../lib/session.server'
 import { createSupabaseClient, databaseTimeout } from '../../lib/supabase.server'
@@ -89,6 +90,12 @@ async function saveRequest(
     return { problem: 'unavailable' }
 }
 
+async function isInOpeningHours({ start, minutes }: CheckedRequest, now: number) {
+    const days = bookableDays(now)
+    const changedDays = await readChangedDays(days.start, days.end)
+    return isBookable({ start, minutes, now, changedDays })
+}
+
 async function handleRequest(client: Client, request: Request): Promise<VisitAnswer> {
     const now = Date.now()
     const checked = await readRequest(request)
@@ -96,7 +103,13 @@ async function handleRequest(client: Client, request: Request): Promise<VisitAns
 
     const invalidFields = findInvalidFields(checked.details)
     if (invalidFields.length > 0) return { problem: 'invalidDetails', invalidFields }
-    if (!isBookable(checked.start, checked.minutes, now)) return { problem: 'timeTaken' }
+
+    try {
+        if (!(await isInOpeningHours(checked, now))) return { problem: 'timeTaken' }
+    } catch (error) {
+        console.error('The opening hours could not be read', Object(error).code)
+        return { problem: 'unavailable' }
+    }
     return saveRequest(client, checked, now)
 }
 

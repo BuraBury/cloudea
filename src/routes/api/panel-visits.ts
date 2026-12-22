@@ -1,6 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { privateHeaders } from '../../lib/auth.server'
+import { salonDay } from '../../lib/calendarRules.ts'
+import { readChangedDays } from '../../lib/changedDays.server'
 import { panelOnly } from '../../lib/panel.server'
+import type { PanelBlock, PanelCalendar } from '../../lib/panelCalendar.ts'
 import {
     answerProblemStatuses,
     isVisitLength,
@@ -39,6 +42,36 @@ async function readVisits(): Promise<PanelVisit[]> {
         expiresAt: expires_at,
         ...visits,
     }))
+}
+
+type SavedBlock = { id: number; starts_at: string; ends_at: string; note: string | null }
+
+async function readBlocks(): Promise<PanelBlock[]> {
+    const { data } = await createSupabaseClient()
+        .from('calendar_entries')
+        .select('id, starts_at, ends_at, note')
+        .eq('status', 'blocked')
+        .gt('ends_at', new Date().toISOString())
+        .order('starts_at')
+        .abortSignal(databaseTimeout())
+        .overrideTypes<SavedBlock[], { merge: false }>()
+        .throwOnError()
+
+    return data.map(({ id, starts_at, ends_at, note }) => ({
+        id,
+        start: starts_at,
+        minutes: (Date.parse(ends_at) - Date.parse(starts_at)) / 60_000,
+        note,
+    }))
+}
+
+async function readCalendar(): Promise<PanelCalendar> {
+    const [visits, blocks, changedDays] = await Promise.all([
+        readVisits(),
+        readBlocks(),
+        readChangedDays(salonDay(Date.now())),
+    ])
+    return { visits, blocks, changedDays }
 }
 
 async function readAnswer(request: Request): Promise<PanelAnswer | undefined> {
@@ -93,12 +126,9 @@ export const Route = createFileRoute('/api/panel/visits')({
         handlers: {
             GET: async () => {
                 try {
-                    return Response.json(
-                        { visits: await readVisits() },
-                        { headers: privateHeaders },
-                    )
+                    return Response.json(await readCalendar(), { headers: privateHeaders })
                 } catch (error) {
-                    console.error('The visits could not be read', error)
+                    console.error('The calendar could not be read', error)
                     return new Response(null, { status: 503, headers: privateHeaders })
                 }
             },

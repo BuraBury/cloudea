@@ -19,9 +19,11 @@ const weekdays = [
 ] as const
 
 type Weekday = (typeof weekdays)[number]
+export type Hours = { opens: number; closes: number }
+export type ChangedDay = { day: number; hours: Hours | null }
 
 // A weekday that is missing here is closed.
-export const weeklyHours: Partial<Record<Weekday, { opens: number; closes: number }>> = {
+export const weeklyHours: Partial<Record<Weekday, Hours>> = {
     friday: { opens: 8, closes: 20 },
     saturday: { opens: 8, closes: 20 },
 }
@@ -59,27 +61,33 @@ const toInstant = (salonTime: number) => 2 * salonTime - toSalonTime(salonTime)
 
 export const salonDay = (instant: number) => Math.floor(toSalonTime(instant) / dayMs) * dayMs
 
+export const salonMinutes = (instant: number) =>
+    (toSalonTime(instant) - salonDay(instant)) / minuteMs
+
+export const salonInstant = (day: number, minutes: number) => toInstant(day + minutes * minuteMs)
+
+export const dateOf = (day: number) => new Date(day).toISOString().slice(0, 10)
+
 export const bookableDays = (now: number): Period => ({
     start: salonDay(now) + dayMs,
     end: salonDay(now) + daysAhead * dayMs,
 })
 
-function openingHoursOn(day: number): Period[] {
-    const hours = weeklyHours[weekdays[new Date(day).getUTCDay()]]
-    if (!hours) return []
-    return [
-        {
+export const usualHours = (day: number): Hours | null =>
+    weeklyHours[weekdays[new Date(day).getUTCDay()]] ?? null
+
+export function openingHours(now: number, changedDays: ChangedDay[]): Period[] {
+    const { start } = bookableDays(now)
+    const changes = new Map(changedDays.map(({ day, hours }) => [day, hours]))
+
+    return Array.from({ length: daysAhead }, (_, index) => start + index * dayMs).flatMap((day) => {
+        const hours = changes.has(day) ? changes.get(day) : usualHours(day)
+        if (!hours) return []
+        return {
             start: toInstant(day + hours.opens * hourMs),
             end: toInstant(day + hours.closes * hourMs),
-        },
-    ]
-}
-
-export function openingHours(now: number) {
-    const { start } = bookableDays(now)
-    return Array.from({ length: daysAhead }, (_, index) => start + index * dayMs).flatMap(
-        openingHoursOn,
-    )
+        }
+    })
 }
 
 function startsWithin({ start, end }: Period, length: number) {
@@ -99,8 +107,10 @@ export function freeStarts({ open, taken, minutes, now }: VisitRequest) {
         .filter((start) => start >= now + shortestNotice && isFree(start))
 }
 
-export const isBookable = (start: number, minutes: number, now: number) =>
-    freeStarts({ open: openingHours(now), taken: [], minutes, now }).includes(start)
+type BookableStart = { start: number; minutes: number; now: number; changedDays: ChangedDay[] }
+
+export const isBookable = ({ start, minutes, now, changedDays }: BookableStart) =>
+    freeStarts({ open: openingHours(now, changedDays), taken: [], minutes, now }).includes(start)
 
 export function visitDays(starts: number[]): VisitDay[] {
     const days = new Map<number, number[]>()
