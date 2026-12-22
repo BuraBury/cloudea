@@ -1,4 +1,4 @@
-import { AuthClient, isAuthError, type AuthError } from '@supabase/supabase-js'
+import { AuthClient, isAuthError, type AuthError, type User } from '@supabase/supabase-js'
 import { getRequestHeader } from '@tanstack/react-start/server'
 import { problemStatuses, type SignInProblem } from './signInRules.ts'
 
@@ -58,6 +58,11 @@ export const refreshSession = async (refreshToken: string) =>
 
 export const endSession = (accessToken: string) =>
     askAuth((auth) => auth.admin.signOut(accessToken, 'local'))
+
+export const hasSeenTour = ({ app_metadata }: User) => app_metadata.has_seen_tour === true
+
+export const rememberTourSeen = (userId: string) =>
+    askAuth((auth) => auth.admin.updateUserById(userId, { app_metadata: { has_seen_tour: true } }))
 
 function problemIn(error: unknown): SignInProblem {
     if (!isAuthError(error)) return 'unavailable'

@@ -1,6 +1,5 @@
 import { useState, type RefObject } from 'react'
 import { useDaySpan } from '../../hooks/useDaySpan.ts'
-import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { salonDay, salonInstant, type Hours } from '../../lib/calendarRules.ts'
 import { changeBlock } from '../../lib/panel.ts'
 import {
@@ -16,45 +15,18 @@ import {
     usualBlock,
     wholeDay,
     type ChangeResult,
-    type InTheWay,
     type PanelBlock,
 } from '../../lib/panelCalendar.ts'
 import TextField from '../TextField.tsx'
 import CalendarForm from './CalendarForm.tsx'
 import DateField from './DateField.tsx'
 import { TimeField } from './TimeRange.tsx'
+import TimeTaken from './TimeTaken.tsx'
 
 const minuteMs = 60_000
 
-const kinds = { requested: 'prośba', confirmed: 'wizyta', blocked: 'blokada' }
-
-function Obstacle({ entry }: { entry: InTheWay }) {
-    const { day, hours } = useVisitPeriod(entry)
-    return (
-        <li className="wrap-anywhere">
-            {kinds[entry.status]}
-            {entry.name && ` – ${entry.name}`}, {day}, {hours}
-        </li>
-    )
-}
-
-function Refusal({ problem, inTheWay = [] }: ChangeResult) {
-    if (problem === 'timeTaken' && inTheWay.length === 0) {
-        return 'Nie zablokowano, bo ten czas był jeszcze zajęty. Spróbuj ponownie.'
-    }
-    if (problem === 'timeTaken') {
-        return (
-            <>
-                <p>Nie zablokowano. W tym czasie jest już:</p>
-                <ul className="my-2 list-disc pl-5 font-medium">
-                    {inTheWay.map((entry) => (
-                        <Obstacle key={entry.start} entry={entry} />
-                    ))}
-                </ul>
-                <p>Wybierz inne godziny albo najpierw zwolnij ten termin.</p>
-            </>
-        )
-    }
+function Refusal({ problem, inTheWay }: ChangeResult) {
+    if (problem === 'timeTaken') return <TimeTaken refusal="Nie zablokowano" inTheWay={inTheWay} />
     if (problem === 'notFound') return 'Tej blokady już nie ma. Dodaj nową.'
     return 'Nie wiadomo, czy blokada się zapisała. Sprawdź kalendarz i spróbuj ponownie.'
 }

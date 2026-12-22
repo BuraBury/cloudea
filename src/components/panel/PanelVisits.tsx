@@ -1,18 +1,23 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { flushSync } from 'react-dom'
+import { useMediaQuery } from '../../hooks/useMediaQuery.ts'
 import { useNow } from '../../hooks/useNow.ts'
+import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { sendAnswer } from '../../lib/panel.ts'
-import type { PanelCalendar } from '../../lib/panelCalendar.ts'
+import { nextOpenDay, type PanelCalendar } from '../../lib/panelCalendar.ts'
 import {
     daySummaryId,
+    monthId,
     type AnswerResult,
+    type PanelAction,
     type PanelAnswer,
     type PanelVisit,
     type RequestAnswer,
 } from '../../lib/panelRules.ts'
 import BooksyTasks from './BooksyTasks.tsx'
 import { mainButton } from '../buttonLooks.ts'
-import PanelCalendarTab from './PanelCalendarTab.tsx'
+import PanelActions from './PanelActions.tsx'
+import PanelCalendarTab, { type OpenForm } from './PanelCalendarTab.tsx'
 import PanelMonth from './PanelMonth.tsx'
 import PanelRequest from './PanelRequest.tsx'
 import PanelTabs, { type PanelTab } from './PanelTabs.tsx'
@@ -28,6 +33,21 @@ const noteTexts = {
     unblocked: 'Blokada usunięta. Termin jest znowu wolny.',
     notUnblocked: 'Nie wiadomo, czy blokada się usunęła. Sprawdź kalendarz i spróbuj ponownie.',
     hoursChanged: 'Godziny otwarcia są zmienione.',
+    added: 'Wizyta dodana. Zablokuj teraz ten czas w Booksy.',
+    moved: 'Wizyta przeniesiona. Zwolnij w Booksy stary termin i zablokuj nowy.',
+    cancelled: 'Wizyta odwołana. Zwolnij ten termin także w Booksy.',
+    notCancelled: 'Nie wiadomo, czy wizyta została odwołana. Sprawdź kalendarz i spróbuj ponownie.',
+}
+
+type Note = { kind: keyof typeof noteTexts; oldVisit?: PanelVisit }
+
+function OldTime({ visit }: { visit: PanelVisit }) {
+    const { day, hours } = useVisitPeriod(visit)
+    return (
+        <p className="-mt-2 mb-4 leading-snug font-medium wrap-anywhere">
+            {visit.name}, {day}, {hours}
+        </p>
+    )
 }
 
 function noteAfter({ answer }: RequestAnswer, problem: AnswerResult['problem']) {
@@ -38,19 +58,24 @@ function noteAfter({ answer }: RequestAnswer, problem: AnswerResult['problem']) 
 const byDeadline = (one: PanelVisit, other: PanelVisit) =>
     Date.parse(one.expiresAt!) - Date.parse(other.expiresAt!)
 
+export type PanelHandle = { showMonth: () => void }
+
 type Props = {
+    ref?: Ref<PanelHandle>
     calendar: PanelCalendar
     onAnswer: (answer: PanelAnswer) => void
     onReload: () => void
 }
 
-export default function PanelVisits({ calendar, onAnswer, onReload }: Props) {
+export default function PanelVisits({ ref, calendar, onAnswer, onReload }: Props) {
     const { visits } = calendar
     const now = useNow()
+    const isWide = useMediaQuery('(width >= 64rem)')
     const noteArea = useRef<HTMLDivElement>(null)
     const [answerCount, setAnswerCount] = useState(0)
     const [tab, setTab] = useState('requests')
-    const [note, setNote] = useState<keyof typeof noteTexts>()
+    const [note, setNote] = useState<Note>()
+    const [form, setForm] = useState<OpenForm>()
     const requests = visits.filter(({ status }) => status === 'requested').sort(byDeadline)
     const visitsToBlock = visits.filter(
         ({ status, inBooksy }) => status === 'confirmed' && !inBooksy,
@@ -62,8 +87,8 @@ export default function PanelVisits({ calendar, onAnswer, onReload }: Props) {
         noteArea.current?.focus({ preventScroll: true })
     }, [answerCount])
 
-    const showOutcome = (next: keyof typeof noteTexts) => {
-        setNote(next)
+    const showOutcome = (kind: Note['kind'], oldVisit?: PanelVisit) => {
+        setNote({ kind, oldVisit })
         setAnswerCount((count) => count + 1)
     }
     const closeNote = () => {
@@ -74,12 +99,26 @@ export default function PanelVisits({ calendar, onAnswer, onReload }: Props) {
         setTab(id)
         setNote(undefined)
     }
+    const openForm = (kind: PanelAction) => {
+        openTab('calendar')
+        setForm({ kind, day: nextOpenDay(Date.now(), calendar.changedDays) })
+    }
     const openDay = (day: number) => {
         flushSync(() => openTab('calendar'))
         const summary = document.getElementById(daySummaryId(day))
-        summary?.closest('details')?.setAttribute('open', '')
-        summary?.focus()
+        const details = summary?.closest('details')
+        details?.setAttribute('open', '')
+        ;(details ?? summary)?.scrollIntoView({ block: 'start' })
+        summary?.focus({ preventScroll: true })
     }
+    useImperativeHandle(ref, () => ({
+        showMonth: () => {
+            flushSync(() => openTab('calendar'))
+            const month = document.getElementById(monthId)
+            month?.scrollIntoView({ block: 'start' })
+            month?.focus({ preventScroll: true })
+        },
+    }))
     const finish = (answer: RequestAnswer, problem: AnswerResult['problem']) => {
         onReload()
         if (problem === 'timeTaken') return
@@ -97,6 +136,16 @@ export default function PanelVisits({ calendar, onAnswer, onReload }: Props) {
         closeNote()
     }
 
+    const month = (
+        <section
+            id={monthId}
+            aria-label="Miesiąc"
+            tabIndex={-1}
+            className="max-w-sm scroll-mt-28 self-start outline-hidden max-lg:mt-4 max-lg:mb-10 lg:sticky lg:top-28"
+        >
+            <PanelMonth calendar={calendar} onPick={openDay} />
+        </section>
+    )
     const tabs: PanelTab[] = [
         {
             id: 'requests',
@@ -131,7 +180,14 @@ export default function PanelVisits({ calendar, onAnswer, onReload }: Props) {
             id: 'calendar',
             label: 'Kalendarz',
             content: (
-                <PanelCalendarTab calendar={calendar} onOutcome={showOutcome} onReload={onReload} />
+                <PanelCalendarTab
+                    calendar={calendar}
+                    month={!isWide && month}
+                    form={form}
+                    setForm={setForm}
+                    onOutcome={showOutcome}
+                    onReload={onReload}
+                />
             ),
         },
     ]
@@ -139,6 +195,9 @@ export default function PanelVisits({ calendar, onAnswer, onReload }: Props) {
     return (
         <div className="mt-8 gap-x-16 lg:grid lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
             <div className="max-w-xl min-w-0">
+                <div className="mb-10">
+                    <PanelActions onOpen={openForm} />
+                </div>
                 <div
                     ref={noteArea}
                     tabIndex={-1}
@@ -148,8 +207,9 @@ export default function PanelVisits({ calendar, onAnswer, onReload }: Props) {
                 >
                     {note && (
                         <div className="rounded-xs bg-blue p-5">
-                            <p className="mb-4 leading-snug">{noteTexts[note]}</p>
-                            {note === 'confirmed' ? (
+                            <p className="mb-4 leading-snug">{noteTexts[note.kind]}</p>
+                            {note.oldVisit && <OldTime visit={note.oldVisit} />}
+                            {note.kind === 'confirmed' || note.kind === 'added' ? (
                                 <button
                                     type="button"
                                     onClick={() => {
@@ -170,9 +230,7 @@ export default function PanelVisits({ calendar, onAnswer, onReload }: Props) {
                 </div>
                 <PanelTabs tabs={tabs} selected={tab} onSelect={openTab} />
             </div>
-            <aside aria-label="Miesiąc" className="sticky top-28 max-w-sm self-start max-lg:hidden">
-                <PanelMonth calendar={calendar} onPick={openDay} />
-            </aside>
+            {isWide && month}
         </div>
     )
 }

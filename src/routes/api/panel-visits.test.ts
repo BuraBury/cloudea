@@ -1,6 +1,12 @@
 import { randomBytes, randomInt } from 'node:crypto'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { freeTimesPath, panelVisitsPath, visitRequestPath } from '../../data/links.ts'
+import {
+    freeTimesPath,
+    panelTourPath,
+    panelVisitsPath,
+    visitRequestPath,
+} from '../../data/links.ts'
+import type { PanelCalendar } from '../../lib/panelCalendar.ts'
 import type { AnswerResult, PanelVisit } from '../../lib/panelRules.ts'
 import { query } from '../../test/localDatabase.ts'
 import { browser, removeClients, signedInBrowser, type Browser } from '../../test/serverBrowser.ts'
@@ -220,4 +226,15 @@ it('takes no answer from a client, not even for their own request', async () => 
         expect(await response.text()).toBe('')
     }
     expect(await visits()).toMatchObject([{ id, status: 'requested' }])
+})
+
+it('introduces the panel until its tour was finished, and then never again', async () => {
+    const needsTour = async () => {
+        const response = await klaudia.get(panelVisitsPath)
+        return ((await response.json()) as PanelCalendar).needsTour
+    }
+    expect(await needsTour()).toBe(true)
+    expect((await ania.post(panelTourPath)).status).toBe(403)
+    expect((await klaudia.post(panelTourPath)).status).toBe(204)
+    expect(await needsTour()).toBe(false)
 })

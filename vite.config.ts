@@ -27,6 +27,8 @@ const routes = rootRoute('__root.tsx', [
     route('/api/session', 'api/session.ts'),
     route(panelPath, 'admin.tsx'),
     route('/api/panel/visits', 'api/panel-visits.ts'),
+    route('/api/panel/visit-changes', 'api/panel-visit-changes.ts'),
+    route('/api/panel/tour', 'api/panel-tour.ts'),
     route('/api/panel/blocks', 'api/panel-blocks.ts'),
     route('/api/panel/hours', 'api/panel-hours.ts'),
 ])

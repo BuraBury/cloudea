@@ -6,7 +6,7 @@ import Price from '../Price.tsx'
 const callable = (phone: string) => phone.replace('(0)', '').replace(/[^\d+]/g, '')
 
 export default function PanelVisitRows({ visit }: { visit: PanelVisit }) {
-    const { items, price, phone, message, language } = visit
+    const { items, price, phone, email, message, language } = visit
 
     return (
         <dl className="grid gap-4 leading-snug">
@@ -20,6 +20,7 @@ export default function PanelVisitRows({ visit }: { visit: PanelVisit }) {
                     </a>
                 </DetailRow>
             )}
+            {email && <DetailRow label="E-mail">{email}</DetailRow>}
             <ChosenServices items={items} />
             <DetailRow label="Orientacyjna cena">
                 <Price price={{ kind: 'single', amount: price }} />
