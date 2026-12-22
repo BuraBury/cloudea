@@ -1,3 +1,4 @@
+import type { SyntheticEvent } from 'react'
 import { useDayFormat } from '../hooks/useDateFormat.ts'
 import { useVisitPeriod } from '../hooks/useVisitPeriod.ts'
 import { daySummaryId, dayOf, type PanelVisit } from '../lib/panelRules.ts'
@@ -44,11 +45,23 @@ function ConfirmedVisit({ visit }: { visit: PanelVisit }) {
     )
 }
 
-function Day({ day, visits }: { day: number; visits: PanelVisit[] }) {
+// Closing the day above moves this one up, and not every browser corrects the scroll position.
+function keepInView({ currentTarget: day }: SyntheticEvent<HTMLDetailsElement>) {
+    if (day.open && day.getBoundingClientRect().top < 0) day.scrollIntoView()
+}
+
+type DayProps = { day: number; visits: PanelVisit[]; startsOpen: boolean }
+
+function Day({ day, visits, startsOpen }: DayProps) {
     const formatDay = useDayFormat({ weekday: 'long', day: 'numeric', month: 'long' })
 
     return (
-        <details open className="group/day mt-4">
+        <details
+            name="day"
+            open={startsOpen}
+            onToggle={keepInView}
+            className="group/day mt-4 scroll-mt-28"
+        >
             <summary
                 id={daySummaryId(day)}
                 className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 border-b border-brown/30 font-medium [&::-webkit-details-marker]:hidden"
@@ -77,7 +90,12 @@ function Day({ day, visits }: { day: number; visits: PanelVisit[] }) {
 export default function PanelDays({ visits }: { visits: PanelVisit[] }) {
     const days = [...new Set(visits.map(dayOf))]
 
-    return days.map((day) => (
-        <Day key={day} day={day} visits={visits.filter((visit) => dayOf(visit) === day)} />
+    return days.map((day, index) => (
+        <Day
+            key={day}
+            day={day}
+            visits={visits.filter((visit) => dayOf(visit) === day)}
+            startsOpen={index === 0}
+        />
     ))
 }
