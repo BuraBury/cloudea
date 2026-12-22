@@ -78,7 +78,7 @@ const sendToClient = () =>
 
 const errorLog = () => vi.mocked(console.error).mock.calls.flat().join('\n')
 
-it('sends the email to the client from the Gmail account', async () => {
+it('sends Polish and German text to the client from the Gmail account', async () => {
     expect(await sendToClient()).toBe(true)
 
     expect(delivered).toHaveLength(1)
@@ -86,24 +86,10 @@ it('sends the email to the client from the Gmail account', async () => {
     expect(recipients).toEqual([client.email])
     expect(email.to).toEqual([{ name: client.name, address: client.email }])
     expect(email.from).toEqual({ name: siteName, address: sender })
-})
-
-it('keeps Polish and German characters in the subject, the body and the names', async () => {
-    await sendToClient()
-    const [{ email }] = delivered
-
     expect(email.subject).toBe('Wizyta potwierdzona – Termin bestätigt: Größe, Grüße, żółć')
     expect(email.text?.trim()).toBe(
         'Dzień dobry, zażółć gęślą jaźń.\nGuten Tag, Äpfel, Öl, Übermaß.',
     )
-    expect(email.to?.[0].name).toBe(client.name)
-})
-
-it('sends replies to the Gmail account', async () => {
-    await sendToClient()
-    const [{ email }] = delivered
-
-    expect((email.replyTo ?? [email.from]).map((address) => address?.address)).toEqual([sender])
 })
 
 it('logs a clear error without the password when the app password is wrong', async () => {

@@ -21,13 +21,11 @@ const searchFor = (address: string) => `/search?query=${encodeURIComponent(`to:"
 const mailsTo = async (address: string) =>
     (await askMailCatcher<{ messages: Mail[] }>(searchFor(address))).messages
 
-export async function newestMail(address: string) {
+export async function newestCode(address: string) {
     const [{ ID }] = await mailsTo(address)
-    return askMailCatcher<{ Subject: string; Text: string; HTML: string }>(`/message/${ID}`)
+    const { Text } = await askMailCatcher<{ Text: string }>(`/message/${ID}`)
+    return Text.match(/\b\d{8}\b/)![0]
 }
-
-export const newestCode = async (address: string) =>
-    (await newestMail(address)).Text.match(/\b\d{8}\b/)![0]
 
 type Options = { headers?: HeadersInit; origin?: string }
 
