@@ -29,9 +29,9 @@ const partOfHeader = (part: string) => ({
     viewTransitionClass: 'header',
 })
 
-type Props = { initialLook?: InitialLook }
+type Props = { initialLook?: InitialLook; hasBookingLink?: boolean }
 
-export default function Header({ initialLook = 'glass' }: Props) {
+export default function Header({ initialLook = 'glass', hasBookingLink = true }: Props) {
     const { t } = useTranslation()
     const homePath = useLocalizedPath('/')
     const look = looks[useHeaderLook(initialLook)]
@@ -60,7 +60,7 @@ export default function Header({ initialLook = 'glass' }: Props) {
                 className={`flex shrink-0 items-center gap-2 text-sm transition-colors duration-500 sm:gap-4 md:gap-14 md:text-base ${look.actions}`}
             >
                 <LanguageSwitcher />
-                <BookingLink />
+                {hasBookingLink && <BookingLink />}
             </div>
         </header>
     )

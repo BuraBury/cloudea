@@ -32,7 +32,7 @@ export default function BookingPage() {
 
     return (
         <>
-            <Header />
+            <Header hasBookingLink={false} />
             <main className="sliding-page pt-32 pb-section">
                 {visit ? <VisitSent visit={visit} /> : <Booking onSent={finish} />}
             </main>
