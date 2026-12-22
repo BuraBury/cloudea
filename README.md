@@ -59,6 +59,7 @@ Add dependencies with plain `npm install <package>`, which saves the exact versi
 | Klaudia's panel           | `src/pages/AdminPage.tsx`, with its rules in `src/lib/panelRules.ts`                      |
 | Emails about a visit      | `src/lib/visitEmails.ts`, with the look in `src/lib/emailLayout.ts`                       |
 | Email with the code       | `supabase/templates/sign-in-code.html`                                                    |
+| Logo and fonts in emails  | `public/email`. Sent emails load them, so keep the file names                             |
 | Database structure        | `supabase/migrations`                                                                     |
 
 A new page needs its address, without `/de`, in both `routes` and `prerenderedPaths` in `vite.config.ts`.
