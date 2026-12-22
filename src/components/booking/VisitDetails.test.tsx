@@ -181,7 +181,7 @@ describe('the step after the choice', () => {
 
     it('opens with a button once the services, the day and the time are chosen', async () => {
         await renderAt(bookingPath)
-        await userEvent.click(screen.getByRole('radio', { name: /^Uzupełnienie/ }))
+        await userEvent.click(screen.getByRole('checkbox', { name: /^Uzupełnienie/ }))
         expect(confirmButton()).toBeNull()
         await userEvent.click(screen.getByRole('radio', { name: /^M / }))
         await screen.findByRole('radio', { name: '8:00' })
