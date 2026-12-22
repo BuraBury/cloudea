@@ -5,13 +5,14 @@ import { useConfirmedChoice } from '../../hooks/useConfirmedChoice.ts'
 import { usePhotoChoice } from '../../hooks/usePhotoChoice.ts'
 import { useVisitTime } from '../../hooks/useVisitTime.ts'
 import { chosenItems, estimate, withoutImpossible, type Selection } from '../../lib/bookingRules.ts'
+import { showAndFocus } from '../../lib/focus.ts'
 import { createRequestKey } from '../../lib/visitRequest.ts'
 import type { ClientDetails, SavedVisit } from '../../lib/visitRules.ts'
 import Button from '../Button.tsx'
 import BookingBand from './BookingBand.tsx'
 import BookingColumn from './BookingColumn.tsx'
 import BookingSummary from './BookingSummary.tsx'
-import ChevronIcon from '../icons/ChevronIcon.tsx'
+import Disclosure from '../Disclosure.tsx'
 import PageTitle from '../PageTitle.tsx'
 import SignIn from '../SignIn.tsx'
 import ServiceChoices from './ServiceChoices.tsx'
@@ -64,9 +65,7 @@ export default function BookingForm({ preset, session, onSent }: Props) {
     useEffect(() => {
         if (wasConfirmed.current === isConfirmed) return
         wasConfirmed.current = isConfirmed
-        const target = !isConfirmed && isTimeTaken ? timeSection.current : heading.current
-        target?.scrollIntoView()
-        target?.focus({ preventScroll: true })
+        showAndFocus(!isConfirmed && isTimeTaken ? timeSection.current : heading.current)
     }, [isConfirmed, isTimeTaken])
 
     return (
@@ -85,18 +84,18 @@ export default function BookingForm({ preset, session, onSent }: Props) {
                     className="scroll-mt-32 text-[clamp(2.5rem,13vw,3.5rem)] outline-hidden md:text-[clamp(3.5rem,8.5vw,6.5rem)]"
                 />
                 {isConfirmed && totals && (
-                    <details className="entrance group mt-4 leading-snug [--from:2rem] motion-safe:animate-[drift_0.8s_ease-out_backwards]">
-                        <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-x-2 font-medium [&::-webkit-details-marker]:hidden">
-                            {t('bookingForm.chosen')}
-                            <ChevronIcon className="transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
-                        </summary>
+                    <Disclosure
+                        summary={t('bookingForm.chosen')}
+                        className="entrance mt-4 leading-snug [--from:2rem] motion-safe:animate-[drift_0.8s_ease-out_backwards]"
+                        summaryClassName="w-fit font-medium"
+                    >
                         <dl className="grid gap-x-16 gap-y-4 pt-2 pb-4 sm:flex sm:flex-wrap">
                             <VisitRows start={start} items={chosenItems(selection)} {...totals} />
                         </dl>
                         <Button variant="text" onClick={choice.change}>
                             {t('bookingForm.change')}
                         </Button>
-                    </details>
+                    </Disclosure>
                 )}
             </BookingColumn>
             <div id="rezerwacja" hidden={isConfirmed} className={isTimeTaken ? undefined : slideIn}>

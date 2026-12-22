@@ -72,6 +72,14 @@
         scroll-padding-bottom: 13rem;
     }
 
+    summary {
+        @apply cursor-pointer list-none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
     body:has(dialog[open]) {
         overflow: hidden;
     }

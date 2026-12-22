@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useSalonTimeFormat } from '../../hooks/useDateFormat.ts'
 import { useDuration } from '../../hooks/useDuration.ts'
+import { useSending } from '../../hooks/useSending.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
+import { hourAndMinute } from '../../lib/formats.ts'
 import { sendAnswer } from '../../lib/panel.ts'
 import type { AnswerResult, PanelVisit, RequestAnswer } from '../../lib/panelRules.ts'
 import Button from '../Button.tsx'
-import ChevronIcon from '../icons/ChevronIcon.tsx'
+import Disclosure from '../Disclosure.tsx'
 import MessageForm from './MessageForm.tsx'
 import PanelVisitRows from './PanelVisitRows.tsx'
 import VisitLengthInput from './VisitLengthInput.tsx'
@@ -31,9 +33,9 @@ type Props = {
 export default function PanelRequest({ request, now, onAnswered }: Props) {
     const [minutes, setMinutes] = useState(request.minutes)
     const [isDeclining, setIsDeclining] = useState<boolean>()
-    const [isSending, setIsSending] = useState(false)
+    const { isSending, sending } = useSending()
     const [refusal, setRefusal] = useState<string>()
-    const formatHour = useSalonTimeFormat({ hour: 'numeric', minute: '2-digit' })
+    const formatHour = useSalonTimeFormat(hourAndMinute)
     const requested = useVisitPeriod(request)
     const chosen = useVisitPeriod({ ...request, minutes })
 
@@ -44,16 +46,15 @@ export default function PanelRequest({ request, now, onAnswered }: Props) {
 
     const send = async (answer: RequestAnswer) => {
         if (isSending) return
-        setIsSending(true)
-        const { problem, takenFrom } = await sendAnswer(answer)
-        setIsSending(false)
+        const { problem, takenFrom } = await sending(sendAnswer(answer))
         if (problem === 'timeTaken') setRefusal(refusalFor(takenFrom))
         onAnswered(answer, problem)
     }
 
     return (
-        <details className="group border-b border-brown/30">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 leading-snug [&::-webkit-details-marker]:hidden">
+        <Disclosure
+            className="border-b border-brown/30"
+            summary={
                 <span>
                     <span className="block font-medium wrap-anywhere">{request.name}</span>
                     <span className="block">
@@ -63,19 +64,18 @@ export default function PanelRequest({ request, now, onAnswered }: Props) {
                         <TimeLeft until={request.expiresAt!} now={now} />
                     </span>
                 </span>
-                <ChevronIcon className="shrink-0 transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
-            </summary>
+            }
+        >
             <div className="grid gap-6 pt-2 pb-6">
                 <PanelVisitRows visit={request} />
                 {isDeclining ? (
                     <MessageForm
                         submitLabel="Odrzuć prośbę"
-                        backLabel="Anuluj"
                         isSending={isSending}
                         onSubmit={(message) =>
                             void send({ id: request.id, answer: 'decline', message })
                         }
-                        onBack={() => setIsDeclining(false)}
+                        onCancel={() => setIsDeclining(false)}
                     />
                 ) : (
                     <div className="grid gap-4">
@@ -112,6 +112,6 @@ export default function PanelRequest({ request, now, onAnswered }: Props) {
                     </div>
                 )}
             </div>
-        </details>
+        </Disclosure>
     )
 }

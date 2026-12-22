@@ -1,6 +1,7 @@
-import { useRef, useState, type RefObject } from 'react'
+import { useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useKnownClients } from '../../hooks/useKnownClients.ts'
+import { useSending } from '../../hooks/useSending.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { useVisitStart } from '../../hooks/useVisitStart.ts'
 import { languageCodes, type Language } from '../../i18n/languages.ts'
@@ -21,6 +22,7 @@ import ServiceChoices from '../booking/ServiceChoices.tsx'
 import TextField, { SelectField } from '../TextField.tsx'
 import CalendarForm from './CalendarForm.tsx'
 import KnownClients from './KnownClients.tsx'
+import { timePassed } from './panelTexts.ts'
 import TimeTaken from './TimeTaken.tsx'
 import VisitLengthInput from './VisitLengthInput.tsx'
 import VisitStartFields from './VisitStartFields.tsx'
@@ -47,7 +49,7 @@ const fields = {
 
 const contactFields = ['name', 'phone', 'email'] as const
 
-function Refusal({ problem, inTheWay }: ChangeResult) {
+function refusalFor({ problem, inTheWay }: ChangeResult) {
     if (problem === 'timeTaken') {
         return <TimeTaken refusal="Nie dodano wizyty" inTheWay={inTheWay} />
     }
@@ -79,14 +81,10 @@ export default function AddVisitForm({ title, day, hours, onSaved, onFailed, onC
     const { knownClients, findUnseen } = useKnownClients(chosenClient ? typedClient : client)
     const [language, setLanguage] = useState<Language>('pl')
     const [invalidFields, setInvalidFields] = useState<ContactField[]>([])
-    const [isSending, setIsSending] = useState(false)
-    const [failure, setFailure] = useState<ChangeResult>()
-    const [mistake, setMistake] = useState<string>()
+    const { isSending, sending } = useSending()
+    const [refusal, setRefusal] = useState<ReactNode>()
 
-    const forgetRefusal = () => {
-        setFailure(undefined)
-        setMistake(undefined)
-    }
+    const forgetRefusal = () => setRefusal(undefined)
     const changeServices = (changes: Selection) => {
         setSelection(withoutImpossible({ ...selection, ...changes }))
         setChosenMinutes(undefined)
@@ -120,31 +118,30 @@ export default function AddVisitForm({ title, day, hours, onSaved, onFailed, onC
         setInvalidFields(invalid)
         forgetRefusal()
         const problem = findProblem(selection)
-        if (problem) return setMistake(t(`bookingForm.problem.${problem}`))
-        if (Date.parse(start) <= Date.now()) return setMistake('Ten czas już minął.')
+        if (problem) return setRefusal(t(`bookingForm.problem.${problem}`))
+        if (Date.parse(start) <= Date.now()) return setRefusal(timePassed)
         if (invalid.length > 0) {
             return focusContact(invalid[0])
         }
 
-        setIsSending(true)
-        const unseen = chosenClient ? [] : await findUnseen()
+        const unseen = chosenClient ? [] : await sending(findUnseen())
         if (unseen.length > 0 && !unseen.some((known) => hasEmail(known, client.email))) {
-            setIsSending(false)
-            return setMistake(
+            return setRefusal(
                 'Masz już taką klientkę. Wybierz ją z listy albo zapisz jeszcze raz, żeby dodać nową.',
             )
         }
-        const result = await changeVisit({
-            change: 'add',
-            start,
-            minutes,
-            selection,
-            clientId: chosenClient?.id,
-            client: { ...contact, language },
-        })
-        setIsSending(false)
+        const result = await sending(
+            changeVisit({
+                change: 'add',
+                start,
+                minutes,
+                selection,
+                clientId: chosenClient?.id,
+                client: { ...contact, language },
+            }),
+        )
         if (!result.problem) return onSaved()
-        setFailure(result)
+        setRefusal(refusalFor(result))
         onFailed()
     }
 
@@ -154,7 +151,7 @@ export default function AddVisitForm({ title, day, hours, onSaved, onFailed, onC
             heading="Dodaj wizytę"
             submitLabel="Zapisz wizytę"
             isSending={isSending}
-            refusal={mistake ?? (failure && <Refusal {...failure} />)}
+            refusal={refusal}
             onSubmit={() => void save()}
             onCancel={onCancel}
         >

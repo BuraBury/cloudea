@@ -4,6 +4,7 @@ import { policyPath, privacyPath } from '../../data/links.ts'
 import { useLanguage } from '../../hooks/useLanguage.ts'
 import { useLocalizedPath } from '../../hooks/useLocalizedPath.ts'
 import type { PhotoChoice } from '../../hooks/usePhotoChoice.ts'
+import { useSending } from '../../hooks/useSending.ts'
 import type { Selection } from '../../lib/bookingRules.ts'
 import { uploadPhotos } from '../../lib/visitPhotos.ts'
 import { sendVisitRequest } from '../../lib/visitRequest.ts'
@@ -93,7 +94,7 @@ export default function VisitDetails({
     const form = useRef<HTMLFormElement>(null)
     const [invalidFields, setInvalidFields] = useState<DetailField[]>([])
     const [problem, setProblem] = useState<ShownProblem>()
-    const [isSending, setIsSending] = useState(false)
+    const { isSending, sending } = useSending()
     const { photos, setPhotos, isPreparing } = photoChoice
 
     const refuseFields = (fields: DetailField[]) => {
@@ -111,18 +112,18 @@ export default function VisitDetails({
         else setProblem('photosMissing')
     }
     const send = async () => {
-        setIsSending(true)
-        const photoIds = await sendPhotos()
-        if (!photoIds) return setIsSending(false)
-        const { visit, ...refusal } = await sendVisitRequest({
-            key: requestKey,
-            selection,
-            start: new Date(start).toISOString(),
-            details: tidyDetails(details),
-            photos: photoIds,
-            language,
-        })
-        setIsSending(false)
+        const photoIds = await sending(sendPhotos())
+        if (!photoIds) return
+        const { visit, ...refusal } = await sending(
+            sendVisitRequest({
+                key: requestKey,
+                selection,
+                start: new Date(start).toISOString(),
+                details: tidyDetails(details),
+                photos: photoIds,
+                language,
+            }),
+        )
         if (visit) return onSent(visit)
 
         switch (refusal.problem) {

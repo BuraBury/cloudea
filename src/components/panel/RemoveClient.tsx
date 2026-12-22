@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { useSending } from '../../hooks/useSending.ts'
 import { removeClient, searchClients } from '../../lib/panel.ts'
 import type { ChangeResult } from '../../lib/panelCalendar.ts'
 import { searchableContact, type KnownClient } from '../../lib/panelRules.ts'
 import TextField from '../TextField.tsx'
 import CalendarForm from './CalendarForm.tsx'
 import ClientChoices from './ClientChoices.tsx'
+import ClientSummary from './ClientSummary.tsx'
 import MessageForm from './MessageForm.tsx'
 
 type SearchProps = { onChoose: (client: KnownClient) => void; onCancel: () => void }
@@ -13,7 +15,7 @@ function ClientSearch({ onChoose, onCancel }: SearchProps) {
     const [text, setText] = useState('')
     const [clients, setClients] = useState<KnownClient[]>([])
     const [mistake, setMistake] = useState<string>()
-    const [isSearching, setIsSearching] = useState(false)
+    const { isSending, sending } = useSending()
 
     const change = (next: string) => {
         setText(next)
@@ -24,9 +26,7 @@ function ClientSearch({ onChoose, onCancel }: SearchProps) {
         const contact = searchableContact(text.includes('@') ? { email: text } : { phone: text })
         if (!contact) return setMistake('Wpisz pełny numer telefonu albo adres e-mail.')
 
-        setIsSearching(true)
-        const found = await searchClients(contact)
-        setIsSearching(false)
+        const found = await sending(searchClients(contact))
         setClients(found ?? [])
         if (!found) return setMistake('Nie udało się wyszukać. Spróbuj ponownie.')
         setMistake(found.length === 0 ? 'Nie ma klientki z takim numerem ani adresem.' : undefined)
@@ -37,7 +37,7 @@ function ClientSearch({ onChoose, onCancel }: SearchProps) {
             heading="Usuń dane klientki"
             submitLabel="Szukaj"
             sendingLabel="Szukam…"
-            isSending={isSearching}
+            isSending={isSending}
             refusal={mistake}
             onSubmit={() => void search()}
             onCancel={onCancel}
@@ -49,7 +49,7 @@ function ClientSearch({ onChoose, onCancel }: SearchProps) {
                 autoComplete="off"
                 spellCheck={false}
                 autoFocus
-                readOnly={isSearching}
+                readOnly={isSending}
                 value={text}
                 onChange={(event) => change(event.target.value)}
             />
@@ -70,17 +70,15 @@ const refusalFor = (problem: ChangeResult['problem']) =>
         ? 'Ta klientka ma jeszcze wizytę lub prośbę. Najpierw odwołaj wizytę albo odrzuć prośbę.'
         : 'Nie wiadomo, czy dane się usunęły. Spróbuj ponownie.'
 
-type RemovalProps = { client: KnownClient; onRemoved: () => void; onBack: () => void }
+type RemovalProps = { client: KnownClient; onRemoved: () => void; onCancel: () => void }
 
-function ClientRemoval({ client, onRemoved, onBack }: RemovalProps) {
-    const [isSending, setIsSending] = useState(false)
+function ClientRemoval({ client, onRemoved, onCancel }: RemovalProps) {
+    const { isSending, sending } = useSending()
     const [refusal, setRefusal] = useState<string>()
 
     const remove = async () => {
-        setIsSending(true)
         setRefusal(undefined)
-        const { problem } = await removeClient(client.id)
-        setIsSending(false)
+        const { problem } = await sending(removeClient(client.id))
         if (problem) return setRefusal(refusalFor(problem))
         onRemoved()
     }
@@ -91,8 +89,7 @@ function ClientRemoval({ client, onRemoved, onBack }: RemovalProps) {
                 <div className="grid gap-3 leading-snug">
                     <h2 className="text-xl font-medium">Na pewno usunąć dane tej klientki?</h2>
                     <p className="wrap-anywhere">
-                        <span className="block font-medium">{client.name}</span>
-                        {[client.phone, client.email].filter(Boolean).join(', ')}
+                        <ClientSummary client={client} />
                     </p>
                     <p className="font-medium text-red">Tego nie da się cofnąć.</p>
                     <p>
@@ -108,10 +105,10 @@ function ClientRemoval({ client, onRemoved, onBack }: RemovalProps) {
             canWrite={false}
             submitLabel="Tak, usuń dane"
             sendingLabel="Usuwam…"
-            backLabel="Nie, zostaw"
+            cancelLabel="Nie, zostaw"
             isSending={isSending}
             onSubmit={() => void remove()}
-            onBack={onBack}
+            onCancel={onCancel}
         />
     )
 }
@@ -122,5 +119,5 @@ export default function RemoveClient({ onRemoved, onClose }: Props) {
     const [client, setClient] = useState<KnownClient>()
 
     if (!client) return <ClientSearch onChoose={setClient} onCancel={onClose} />
-    return <ClientRemoval client={client} onRemoved={onRemoved} onBack={onClose} />
+    return <ClientRemoval client={client} onRemoved={onRemoved} onCancel={onClose} />
 }

@@ -1,4 +1,5 @@
-import { useState, type RefObject } from 'react'
+import { useState, type ReactNode, type RefObject } from 'react'
+import { useSending } from '../../hooks/useSending.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { useVisitStart } from '../../hooks/useVisitStart.ts'
 import { salonMinutes } from '../../lib/calendarRules.ts'
@@ -6,10 +7,11 @@ import { changeVisit } from '../../lib/panel.ts'
 import type { ChangeResult } from '../../lib/panelCalendar.ts'
 import { dayOf, type PanelVisit } from '../../lib/panelRules.ts'
 import CalendarForm from './CalendarForm.tsx'
+import { callTheClient, timePassed } from './panelTexts.ts'
 import TimeTaken from './TimeTaken.tsx'
 import VisitStartFields from './VisitStartFields.tsx'
 
-function Refusal({ problem, inTheWay }: ChangeResult) {
+function refusalFor({ problem, inTheWay }: ChangeResult) {
     if (problem === 'timeTaken') {
         return <TimeTaken refusal="Nie przeniesiono wizyty" inTheWay={inTheWay} />
     }
@@ -30,25 +32,19 @@ export default function MoveVisitForm({ title, visit, onSaved, onFailed, onCance
     const { start } = visitStart
     const current = useVisitPeriod(visit)
     const chosen = useVisitPeriod({ start, minutes: visit.minutes })
-    const [isSending, setIsSending] = useState(false)
-    const [failure, setFailure] = useState<ChangeResult>()
-    const [mistake, setMistake] = useState<string>()
+    const { isSending, sending } = useSending()
+    const [refusal, setRefusal] = useState<ReactNode>()
 
-    const forgetRefusal = () => {
-        setFailure(undefined)
-        setMistake(undefined)
-    }
+    const forgetRefusal = () => setRefusal(undefined)
     const save = async () => {
         if (Date.parse(start) === Date.parse(visit.start)) {
-            return setMistake('Wybierz inny dzień albo godzinę.')
+            return setRefusal('Wybierz inny dzień albo godzinę.')
         }
-        if (Date.parse(start) <= Date.now()) return setMistake('Ten czas już minął.')
+        if (Date.parse(start) <= Date.now()) return setRefusal(timePassed)
 
-        setIsSending(true)
-        const result = await changeVisit({ change: 'move', id: visit.id, start })
-        setIsSending(false)
+        const result = await sending(changeVisit({ change: 'move', id: visit.id, start }))
         if (!result.problem) return onSaved()
-        setFailure(result)
+        setRefusal(refusalFor(result))
         onFailed()
     }
 
@@ -58,7 +54,7 @@ export default function MoveVisitForm({ title, visit, onSaved, onFailed, onCance
             heading="Przenieś wizytę"
             submitLabel="Przenieś"
             isSending={isSending}
-            refusal={mistake ?? (failure && <Refusal {...failure} />)}
+            refusal={refusal}
             onSubmit={() => void save()}
             onCancel={onCancel}
         >
@@ -73,11 +69,7 @@ export default function MoveVisitForm({ title, visit, onSaved, onFailed, onCance
                 <p aria-live="polite" className="font-medium">
                     Nowy termin: {chosen.day}, {chosen.hours}
                 </p>
-                <p>
-                    {visit.email
-                        ? 'Klientka dostanie e-mail z nowym terminem.'
-                        : 'Klientka nie podała adresu e-mail. Daj jej znać telefonicznie.'}
-                </p>
+                <p>{visit.email ? 'Klientka dostanie e-mail z nowym terminem.' : callTheClient}</p>
             </div>
         </CalendarForm>
     )

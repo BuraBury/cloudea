@@ -1,6 +1,7 @@
 import { useEffect, useRef, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { flushSync } from 'react-dom'
 import { usualHours } from '../../lib/calendarRules.ts'
+import { showAndFocus } from '../../lib/focus.ts'
 import { changeBlock, changeVisit } from '../../lib/panel.ts'
 import { panelDays, type PanelBlock, type PanelCalendar } from '../../lib/panelCalendar.ts'
 import {
@@ -54,9 +55,7 @@ export default function PanelCalendarTab(props: Props) {
     }
 
     useEffect(() => {
-        if (!form) return
-        formTitle.current?.scrollIntoView({ block: 'start' })
-        formTitle.current?.focus({ preventScroll: true })
+        if (form) showAndFocus(formTitle.current)
     }, [form])
 
     const cancel = (closed: OpenForm) => {

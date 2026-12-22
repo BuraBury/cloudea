@@ -1,5 +1,6 @@
 import { useState, type ReactNode, type SyntheticEvent } from 'react'
 import { useDayFormat } from '../../hooks/useDateFormat.ts'
+import { useSending } from '../../hooks/useSending.ts'
 import { useNow } from '../../hooks/useNow.ts'
 import { useVisitPeriod } from '../../hooks/useVisitPeriod.ts'
 import { salonDay, type ChangedDay } from '../../lib/calendarRules.ts'
@@ -10,15 +11,16 @@ import {
     type PanelBlock,
     type PanelDay,
 } from '../../lib/panelCalendar.ts'
-import { clockTime } from '../../lib/formats.ts'
+import { fullDay, openingHours } from '../../lib/formats.ts'
 import { daySummaryId, type PanelVisit } from '../../lib/panelRules.ts'
 import Button from '../Button.tsx'
+import Disclosure from '../Disclosure.tsx'
 import CheckIcon from '../icons/CheckIcon.tsx'
-import ChevronIcon from '../icons/ChevronIcon.tsx'
 import PlusMinusIcon from '../icons/PlusMinusIcon.tsx'
 import QuestionIcon from '../icons/QuestionIcon.tsx'
 import WarningIcon from '../icons/WarningIcon.tsx'
 import MessageForm from './MessageForm.tsx'
+import { callTheClient } from './panelTexts.ts'
 import PanelVisitRows from './PanelVisitRows.tsx'
 
 function WaitingVisit({ visit }: { visit: PanelVisit }) {
@@ -41,13 +43,7 @@ type VisitProps = {
 
 function VisitActions({ visit, onMove, onCancel }: VisitProps) {
     const [isCancelling, setIsCancelling] = useState<boolean>()
-    const [isSending, setIsSending] = useState(false)
-
-    const cancel = async (message: string) => {
-        setIsSending(true)
-        await onCancel(message)
-        setIsSending(false)
-    }
+    const { isSending, sending } = useSending()
 
     if (isCancelling) {
         return (
@@ -55,17 +51,15 @@ function VisitActions({ visit, onMove, onCancel }: VisitProps) {
                 question={
                     <p className="leading-snug">
                         <span className="block font-medium">Na pewno odwołać tę wizytę?</span>
-                        {visit.email
-                            ? 'Klientka dostanie e-mail.'
-                            : 'Klientka nie podała adresu e-mail. Daj jej znać telefonicznie.'}
+                        {visit.email ? 'Klientka dostanie e-mail.' : callTheClient}
                     </p>
                 }
                 canWrite={visit.email !== null}
                 submitLabel="Tak, odwołaj wizytę"
-                backLabel="Nie, zostaw"
+                cancelLabel="Nie, zostaw"
                 isSending={isSending}
-                onSubmit={(message) => void cancel(message)}
-                onBack={() => setIsCancelling(false)}
+                onSubmit={(message) => void sending(onCancel(message))}
+                onCancel={() => setIsCancelling(false)}
             />
         )
     }
@@ -92,8 +86,8 @@ function ConfirmedVisit(props: VisitProps) {
     const StatusIcon = visit.inBooksy ? CheckIcon : WarningIcon
 
     return (
-        <details className="group">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 leading-snug [&::-webkit-details-marker]:hidden">
+        <Disclosure
+            summary={
                 <span>
                     {hours} <span className="font-medium wrap-anywhere">{visit.name}</span>
                     <StatusIcon
@@ -102,13 +96,13 @@ function ConfirmedVisit(props: VisitProps) {
                     <span className="sr-only">, potwierdzona</span>
                     {!visit.inBooksy && <span className="block">zablokuj ten czas w Booksy</span>}
                 </span>
-                <ChevronIcon className="shrink-0 transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
-            </summary>
+            }
+        >
             <div className="grid gap-4 pt-1 pb-5">
                 <PanelVisitRows visit={visit} />
                 {isUpcoming && <VisitActions {...props} />}
             </div>
-        </details>
+        </Disclosure>
     )
 }
 
@@ -129,24 +123,24 @@ function BlockedTime({ block, ...actions }: BlockProps) {
     const { hours } = useVisitPeriod(block)
 
     return (
-        <details className="group">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 leading-snug [&::-webkit-details-marker]:hidden">
+        <Disclosure
+            summary={
                 <span>
                     {hours} zablokowane
                     {block.note && <span className="block wrap-anywhere">{block.note}</span>}
                 </span>
-                <ChevronIcon className="shrink-0 transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
-            </summary>
+            }
+        >
             <div className="pb-4">
                 <BlockActions {...actions} />
             </div>
-        </details>
+        </Disclosure>
     )
 }
 
 function changedHours({ hours }: ChangedDay) {
     if (!hours) return 'zamknięte'
-    return `otwarte ${clockTime(hours.opens * 60)}–${clockTime(hours.closes * 60)}`
+    return `otwarte ${openingHours(hours)}`
 }
 
 const Visit = (props: VisitProps) =>
@@ -201,10 +195,7 @@ function DayDetails({ day, heading, count = 0, change, startsOpen, children }: D
             onToggle={keepInView}
             className="group/day mt-4 scroll-mt-28"
         >
-            <summary
-                id={daySummaryId(day)}
-                className={`cursor-pointer list-none [&::-webkit-details-marker]:hidden ${dayRow}`}
-            >
+            <summary id={daySummaryId(day)} className={dayRow}>
                 {title}
                 <PlusMinusIcon className="shrink-0" plusClassName="group-open/day:hidden" />
             </summary>
@@ -244,7 +235,7 @@ function BlockedDays({ entry, block, startsOpen, ...actions }: DayProps & { bloc
 function Day({ entry, startsOpen, ...actions }: DayProps) {
     const { day, visits, blocks, change } = entry
     const entries = [...visits, ...blocks].sort(byStart)
-    const formatDay = useDayFormat({ weekday: 'long', day: 'numeric', month: 'long' })
+    const formatDay = useDayFormat(fullDay)
 
     return (
         <DayDetails {...{ day, change, startsOpen }} heading={formatDay(day)} count={visits.length}>

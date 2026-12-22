@@ -5,6 +5,7 @@ import { useDayFormat, useSalonTimeFormat } from '../../hooks/useDateFormat.ts'
 import { useMediaQuery } from '../../hooks/useMediaQuery.ts'
 import type { VisitTime } from '../../hooks/useVisitTime.ts'
 import type { VisitDay } from '../../lib/calendarRules.ts'
+import { fullDay, hourAndMinute } from '../../lib/formats.ts'
 import Button from '../Button.tsx'
 import MonthCalendar from './MonthCalendar.tsx'
 
@@ -20,8 +21,8 @@ type HoursProps = {
 
 function Hours({ visitDay, chosen, legendRef, onPick }: HoursProps) {
     const { t } = useTranslation()
-    const formatDay = useDayFormat({ weekday: 'long', day: 'numeric', month: 'long' })
-    const formatHour = useSalonTimeFormat({ hour: 'numeric', minute: '2-digit' })
+    const formatDay = useDayFormat(fullDay)
+    const formatHour = useSalonTimeFormat(hourAndMinute)
     const hours = useRef<HTMLDivElement>(null)
     const toggle = useRef<HTMLButtonElement>(null)
     const [isOpen, setIsOpen] = useState(false)

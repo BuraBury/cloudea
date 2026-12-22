@@ -7,6 +7,7 @@ import {
     type ServicePrice,
 } from '../../data/services.ts'
 import { canHaveExtras, canHaveRemoval, type Selection } from '../../lib/bookingRules.ts'
+import { ChoiceInput } from '../ChoiceField.tsx'
 import LengthGuide from '../LengthGuide.tsx'
 import Price from '../Price.tsx'
 import CountInput from './CountInput.tsx'
@@ -93,13 +94,13 @@ function ToggleRow({ look, label, price, lockedReason, onChange, ...input }: Tog
             <label
                 className={`${row} cursor-pointer has-disabled:cursor-auto has-disabled:opacity-50`}
             >
-                <input
+                <ChoiceInput
                     {...input}
+                    look={look}
                     type="checkbox"
                     disabled={Boolean(lockedReason)}
                     aria-describedby={lockedReason && reasonId}
                     onChange={(event) => onChange(event.target.checked)}
-                    className={`size-5 shrink-0 enabled:cursor-pointer ${look}`}
                 />
                 <RowText label={label} price={price} className="max-xs:flex-wrap" />
             </label>
@@ -170,14 +171,14 @@ function LengthChoice({ amounts, selection, onChange }: Props & { amounts: Lengt
                         key={length}
                         className="flex min-h-11 cursor-pointer items-center gap-x-1 leading-snug xs:gap-x-2"
                     >
-                        <input
+                        <ChoiceInput
+                            look="liquid-radio"
                             type="radio"
                             name="length"
                             value={length}
                             required
                             checked={selection.length === length}
                             onChange={() => onChange({ length })}
-                            className="liquid-radio size-5 shrink-0 cursor-pointer"
                         />
                         <span className="flex flex-col sm:flex-row sm:gap-x-2">
                             <span>{length}</span>{' '}

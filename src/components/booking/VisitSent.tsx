@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { carePath } from '../../data/links.ts'
 import { useLocalizedPath } from '../../hooks/useLocalizedPath.ts'
+import { showAndFocus } from '../../lib/focus.ts'
 import type { SavedVisit } from '../../lib/visitRules.ts'
 import { buttonLooks } from '../buttonLooks.ts'
 import BookingBand from './BookingBand.tsx'
@@ -30,10 +31,7 @@ export default function VisitSent({ visit }: { visit: SavedVisit }) {
     const heading = useRef<HTMLHeadingElement>(null)
     const kind = visit.expiresAt ? 'requested' : 'confirmed'
 
-    useEffect(() => {
-        heading.current?.scrollIntoView()
-        heading.current?.focus({ preventScroll: true })
-    }, [])
+    useEffect(() => showAndFocus(heading.current), [])
 
     return (
         <>
